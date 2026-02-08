@@ -1,0 +1,134 @@
+use std::env;
+use std::fs;
+use std::io::Error;
+use std::io::Write;
+use std::path::Path;
+
+use crate::runconfig;
+
+
+fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<(), Error> {
+    let src_path: String = format!("{}/{}.vbld", project_name, project_name);
+    let mut file = fs::File::create(&src_path)?;
+    let mut arch:       String = "".to_string();
+    let mut final_lang: String = "".to_string();
+    let mut final_step: String = "".to_string();
+
+    let binname: String = match &platform[..] {
+        "c64" => {
+            arch       = "6510".to_string();
+            final_lang = "asm".to_string();
+            final_step = "cc65".to_string();
+            format!("{}.PRG", project_name.to_uppercase())
+        },
+        "f256k" => {
+            arch = "6502".to_string();
+            final_lang = "asm".to_string();
+            final_step = "cc65".to_string();
+            format!("{}.pgx", project_name)
+        },
+        "x16" => {
+            arch = "6502".to_string();
+            final_lang = "asm".to_string();
+            final_step = "cc65".to_string();
+            format!("{}.PRG", project_name.to_uppercase())
+        },
+        _ => {
+            // return Err(std::io::Error);
+            "".to_string()
+        }
+    };
+
+    file.write(format!("# Vintage Code Project -- Build Description\n").as_bytes())?;
+    file.write(b"\n")?;
+    file.write(format!("project    = \"{}\"\n", project_name).as_bytes())?;
+    file.write(format!("executable = \"{}\"\n", binname).as_bytes())?;
+    file.write(format!("platform   = \"{}\"\n", platform).as_bytes())?;
+    file.write(format!("arch       = \"{}\"\n", arch).as_bytes())?;
+    file.write(format!("final_lang = \"{}\"\n", final_lang).as_bytes())?;
+    file.write(format!("final_step = \"{}\"\n", final_step).as_bytes())?;
+    file.write(b"\n")?;
+    file.write(b"# NOTE: Order of source files is very important.\n")?;
+    file.write(b"sources = [\n")?;
+    file.write(b"    \"main.vnt\"\n")?;
+    file.write(b"]\n")?;
+
+    Ok(())
+}
+
+fn create_src_main(project_name: &str) -> core::result::Result<(), Error> {
+    let src_path: String = format!("{}/main.vnt", project_name);
+    let mut file = fs::File::create(&src_path)?;
+
+    file.write(format!("// Main source file for project: {}\n", project_name).as_bytes())?;
+    file.write(b"\n")?;
+    file.write(b"fn main() {\n")?;
+    file.write(b"    println(\"Hello World!\");\n")?;
+    file.write(b"}\n")?;
+
+    Ok(())
+}
+
+pub fn process_init(cfg: runconfig::RunCfg) {
+    let platform = match cfg.target {
+        Some(ref tgt) => { tgt.clone() },
+        None => {
+            println!("ERROR: When initializing a project, a target platform must be specified");
+            println!("       using `-t` or `--target`. Check `--help` for details.");
+            return;
+        }
+    };
+
+    let platform: String = cfg.target.clone().unwrap();
+    let project_name: String = cfg.srcfile.clone().unwrap();
+
+    //------------------------------------------------------------------------//
+    // Check that the platform target is one that is supported.               //
+    //------------------------------------------------------------------------//
+    match &platform[..] {
+        "c64"   => {},
+        "f256k" => {},
+        "x16"   => {},
+        _       => {
+            println!("ERROR: Unsupported target platform `{}` provided for initialization.",
+                &platform);
+            return;
+        }
+    }
+
+    //------------------------------------------------------------------------//
+    // Check that a folder of the desired project name doesn't already exist  //
+    //------------------------------------------------------------------------//
+    let project_path = Path::new(&project_name);
+    if project_path.exists() && project_path.is_dir() {
+        println!("ERROR: Failed to create project `{}`. A directory of that name already exists.",
+            &project_name);
+        return;
+    }
+
+    //------------------------------------------------------------------------//
+    // Create a new directory to contain the initialized project.             //
+    //------------------------------------------------------------------------//
+    match fs::create_dir(&project_name) {
+        Ok(_)  => {},
+        Err(_) => {
+            println!("ERROR: Failed to create project directory `{}`.",
+                &project_name);
+            return;
+        }
+    }
+
+    if create_src_main(&project_name).is_err() {
+        println!("ERROR: Failed to create main source file for `{}`.",
+            &project_name);
+        return;
+    }
+
+    if create_vbld_file(&project_name, &platform).is_err() {
+        println!("ERROR: Failed to create `vbld` file for `{}`.",
+            &project_name);
+        return;
+    }
+
+    println!("Initialized New {} Project: `{}`", platform, project_name)
+}

@@ -1,6 +1,8 @@
 #[allow(dead_code)]
 pub struct RunCfg {
     pub help:    bool,
+    pub build:   bool,
+    pub init:    bool,
     pub level:   Option<String>,
     pub srcfile: Option<String>,
     pub target:  Option<String>,
@@ -23,6 +25,8 @@ pub fn show_usage() {
     println!();
     println!("Options:");
     println!("  -h, --help        Show help/usage info (this text)");
+    println!("  -b, --build       Compile program described by a `vbld` file");
+    println!("  --init            Initialize a new project directory and files");
     println!("  -l, --level=LVL   LVL is the compilation level: [vll, vhl]");
     println!("  -t, --target=TGT  TGT is the target platform: [c64, f256k, x16]");
     println!();
@@ -33,6 +37,8 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     let mut shortexp:  String = "".to_string();
     //
     let mut help:      bool           = false;
+    let mut build:     bool           = false;
+    let mut init:      bool           = false;
     let mut level:     Option<String> = None;
     let mut srcfile:   Option<String> = None;
     let mut target:    Option<String> = None;
@@ -48,6 +54,14 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                 // longflag
                 if arg == "--help" {
                     help = true;
+                    continue;
+                }
+                if arg == "--build" {
+                    build = true;
+                    continue;
+                }
+                if arg == "--init" {
+                    init = true;
                     continue;
                 }
                 if arg.starts_with("--level=") {
@@ -68,6 +82,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                 match &arg[..] {
                     "-h" => {
                         help = true;
+                        continue;
+                    },
+                    "-b" => {
+                        build = true;
                         continue;
                     },
                     "-l" => {
@@ -127,6 +145,8 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
 
     cfg = RunCfg{
         help,
+        build,
+        init,
         level,
         srcfile,
         target,

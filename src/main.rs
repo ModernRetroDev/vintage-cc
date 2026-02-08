@@ -1,10 +1,12 @@
 mod vhl;
 mod vll;
+mod process_init;
 mod process_vhl;
 mod process_vll;
 mod runconfig;
 
 use std::env;
+use process_init::process_init;
 use process_vhl::process_vhl;
 use process_vll::process_vll;
 
@@ -16,6 +18,11 @@ fn main() {
         Some(cfg) => { cfg },
         None      => { return; }
     };
+
+    if runcfg.init {
+        process_init(runcfg);
+        return;
+    }
 
     match &runcfg.level {
         Some(lvl) => {
