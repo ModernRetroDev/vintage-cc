@@ -13,24 +13,28 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     let mut arch:       String = "".to_string();
     let mut final_lang: String = "".to_string();
     let mut final_step: String = "".to_string();
+    let mut emulator:   String = "".to_string();
 
     let binname: String = match &platform[..] {
         "c64" => {
             arch       = "6510".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
+            emulator   = "vice_c64".to_string();
             format!("{}.PRG", project_name.to_uppercase())
         },
         "f256k" => {
             arch = "6502".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
+            emulator   = "mame_f256".to_string();
             format!("{}.pgx", project_name)
         },
         "x16" => {
             arch = "6502".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
+            emulator   = "x16emu".to_string();
             format!("{}.PRG", project_name.to_uppercase())
         },
         _ => {
@@ -47,6 +51,11 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     file.write(format!("arch       = \"{}\"\n", arch).as_bytes())?;
     file.write(format!("final_lang = \"{}\"\n", final_lang).as_bytes())?;
     file.write(format!("final_step = \"{}\"\n", final_step).as_bytes())?;
+    file.write(b"\n")?;
+    file.write(b"# The following options are used with `vintagecc --run`:\n")?;
+    file.write(format!("emulator           = \"{}\"\n", emulator).as_bytes())?;
+    file.write(format!("emulator_opt_args  = []\n").as_bytes())?;
+    file.write(format!("emulator_kill_time = 0\n").as_bytes())?;
     file.write(b"\n")?;
     file.write(b"# NOTE: Order of source files is very important.\n")?;
     file.write(b"sources = [\n")?;

@@ -3,9 +3,22 @@ pub struct RunCfg {
     pub help:    bool,
     pub build:   bool,
     pub init:    bool,
+    pub run:     bool,
     pub level:   Option<String>,
     pub srcfile: Option<String>,
     pub target:  Option<String>,
+}
+
+pub fn get_single_runcfg(level: &str, target: &str, srcfile: &str) -> RunCfg {
+    return RunCfg {
+        help:    false,
+        build:   false,
+        init:    false,
+        run:     false,
+        level:   Some(level.to_string()),
+        srcfile: Some(srcfile.to_string()),
+        target:  Some(target.to_string()),
+    }
 }
 
 // impl RunCfg {
@@ -39,6 +52,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     let mut help:      bool           = false;
     let mut build:     bool           = false;
     let mut init:      bool           = false;
+    let mut run:       bool           = false;
     let mut level:     Option<String> = None;
     let mut srcfile:   Option<String> = None;
     let mut target:    Option<String> = None;
@@ -52,16 +66,20 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         if shortexp == "" {
             if arg.starts_with("--") {
                 // longflag
-                if arg == "--help" {
-                    help = true;
-                    continue;
-                }
                 if arg == "--build" {
                     build = true;
                     continue;
                 }
+                if arg == "--help" {
+                    help = true;
+                    continue;
+                }
                 if arg == "--init" {
                     init = true;
+                    continue;
+                }
+                if arg == "--run" {
+                    run = true;
                     continue;
                 }
                 if arg.starts_with("--level=") {
@@ -147,6 +165,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         help,
         build,
         init,
+        run,
         level,
         srcfile,
         target,

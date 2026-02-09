@@ -284,14 +284,14 @@ fn process_source(s: String) -> bool {
     return false;
 }
 
-pub fn process_vhl(cfg: runconfig::RunCfg) {
+pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
     let args: Vec<_> = env::args().collect();
     let source: Option<String>;
     let failed: bool;
 
     if args.len() == 1 {
         show_usage();
-        return;
+        return false;
     }
 
     let platform: String = cfg.target.clone().unwrap();
@@ -304,8 +304,5 @@ pub fn process_vhl(cfg: runconfig::RunCfg) {
         Some(source) => failed = process_source(source),
     }
 
-    if failed {
-        std::process::exit(1);
-    }
-    std::process::exit(0);
+    return failed;
 }

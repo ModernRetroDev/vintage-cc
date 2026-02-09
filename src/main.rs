@@ -1,12 +1,16 @@
 mod vhl;
 mod vll;
+mod process_build;
 mod process_init;
+mod process_run;
 mod process_vhl;
 mod process_vll;
 mod runconfig;
 
 use std::env;
+use process_build::process_build;
 use process_init::process_init;
+use process_run::process_run;
 use process_vhl::process_vhl;
 use process_vll::process_vll;
 
@@ -24,19 +28,40 @@ fn main() {
         return;
     }
 
+    if runcfg.run {
+        if process_build(&runcfg) {
+            std::process::exit(1);
+        }
+        if process_run(&runcfg) {
+            std::process::exit(1);
+        }
+        return;
+    } else if runcfg.build {
+        if process_build(&runcfg) {
+            std::process::exit(1);
+        }
+        return;
+    }
+
     match &runcfg.level {
         Some(lvl) => {
             match &lvl[..] {
                 "vll" => {
-                    process_vll(runcfg);
+                    if process_vll(runcfg) {
+                        std::process::exit(1);
+                    }
+                    return;
                 },
                 "vhl" => {
-                    process_vhl(runcfg);
+                    if process_vhl(runcfg) {
+                        std::process::exit(1);
+                    }
+                    return;
                 },
                 _ => {
                     println!("ERROR: Unsupported compilation level `{}`.",
                         lvl);
-                    return;
+                    std::process::exit(1);
                 },
             }
         },
@@ -44,9 +69,14 @@ fn main() {
             let srcfile: String = runcfg.srcfile.clone().unwrap();
 
             if srcfile.ends_with(".vll") {
-             process_vll(runcfg);
+                if process_vll(runcfg) {
+                    std::process::exit(1);
+                }
+                return;
             } else if srcfile.ends_with(".vnt") {
-             process_vhl(runcfg);
+                if process_vhl(runcfg) {
+                    std::process::exit(1);
+                }
             }
         }
     }

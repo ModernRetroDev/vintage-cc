@@ -54,8 +54,8 @@ use crate::vll::outputs;
 
 
 fn show_usage() {
-	println!("Usage: vintagecc [--target=] FILE");
-	println!();
+    println!("Usage: vintagecc [--target=] FILE");
+    println!();
 }
 
 fn load_source_file(fpath: &str) -> Option<String> {
@@ -64,11 +64,11 @@ fn load_source_file(fpath: &str) -> Option<String> {
         return None;
     }
 
-	if fpath.ends_with(".vll") {
-		let stop = fpath.len() - 4;
-		let outpath = format!("{}.s", &fpath[0..stop]);
-		outputs::set_output_filename(&outpath);
-	}
+    if fpath.ends_with(".vll") {
+        let stop = fpath.len() - 4;
+        let outpath = format!("{}.s", &fpath[0..stop]);
+        outputs::set_output_filename(&outpath);
+    }
 
     let contents = fs::read_to_string(&fpath).unwrap();
 
@@ -76,364 +76,367 @@ fn load_source_file(fpath: &str) -> Option<String> {
 }
 
 fn line_is_blank(line: &str) -> bool {
-	if line.trim().len() == 0 {
-		return true
-	}
-	return false
+    if line.trim().len() == 0 {
+        return true
+    }
+    return false
 }
 
 fn line_is_comment(line: &str) -> bool {
-	let s = line.trim();
-	if s.len() == 0 {
-		return false
-	}
+    let s = line.trim();
+    if s.len() == 0 {
+        return false
+    }
 
-	if s.chars().nth(0) == Some('#') {
-		return true
-	}
-	return false
+    if s.chars().nth(0) == Some('#') {
+        return true
+    }
+    return false
 }
 
 fn line_get_first(ln_no: u64, line: &str) -> LinePart {
-	let mut next:    String = "".to_string();
-	let mut rem:     String = "".to_string();
-	let mut first:   bool   = true;
-	let mut leading: bool   = true;
-	let     part:    LinePart;
+    let mut next:    String = "".to_string();
+    let mut rem:     String = "".to_string();
+    let mut first:   bool   = true;
+    let mut leading: bool   = true;
+    let     part:    LinePart;
 
-	let trimmed = line.trim();
+    let trimmed = line.trim();
 
-	for c in trimmed.chars() {
-		if first {
-			// read in first word of line; stop on whitespace
-			if c == ' ' || c == '\t' {
-				first = false;
-				continue;
-			}
-			next = format!("{}{}", next, c);
-		} else if leading {
-			// skip over whitespace between next and remainder
-			if c == ' ' || c == '\t' {
-				continue;
-			}
-			rem = format!("{}", c);
-			leading = false
-		} else {
-			rem = format!("{}{}", rem, c);
-		}
-	}
+    for c in trimmed.chars() {
+        if first {
+            // read in first word of line; stop on whitespace
+            if c == ' ' || c == '\t' {
+                first = false;
+                continue;
+            }
+            next = format!("{}{}", next, c);
+        } else if leading {
+            // skip over whitespace between next and remainder
+            if c == ' ' || c == '\t' {
+                continue;
+            }
+            rem = format!("{}", c);
+            leading = false
+        } else {
+            rem = format!("{}{}", rem, c);
+        }
+    }
 
-	part = LinePart{ln_no, next, rem};
-	return part
+    part = LinePart{ln_no, next, rem};
+    return part
 }
 
 // returns true if it exits for an abnormal reason
-fn process_source(s: String) {
-	let     lines = s.lines();
-	let mut ln_no: u64 = 0;
-	let mut next: LinePart;
+fn process_source(s: String) -> bool {
+    let     lines = s.lines();
+    let mut ln_no: u64 = 0;
+    let mut next: LinePart;
 
-	for line in lines {
-		ln_no += 1;
+    for line in lines {
+        ln_no += 1;
 
-		// println!("[{}]: `{}`", ln_no, &line);
+        // println!("[{}]: `{}`", ln_no, &line);
 
-		if line_is_blank(&line) {
-			continue;
-		}
-		if line_is_comment(&line) {
-			continue;
-		}
+        if line_is_blank(&line) {
+            continue;
+        }
+        if line_is_comment(&line) {
+            continue;
+        }
 
-		next = line_get_first(ln_no, line);
+        next = line_get_first(ln_no, line);
 
-		if next.is_arr8() {
-			if process_arr8::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_arr16() {
-			if process_arr16::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_bitwise_and() {
-			if process_bitwise_and::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_bitwise_or() {
-			if process_bitwise_or::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_break() {
-			if process_break::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_call() {
-			if process_call::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_close() {
-			if process_close::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_continue() {
-			if process_continue::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_else() {
-			if process_else::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_endfn() {
-			// println!("  ^^^^^ endfn");
-			continue;
-		}
-		if next.is_endif() {
-			if process_endif::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_endloop() {
-			if process_endloop::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_eq() {
-			if process_eval_eq::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_neq() {
-			if process_eval_neq::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_logi_and() {
-			if process_eval_logi_and::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_lt() {
-			if process_eval_lt::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_lteq() {
-			if process_eval_lteq::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_gteq() {
-			if process_eval_gteq::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_eval_gt() {
-			if process_eval_gt::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_equals() {
-			if process_equals::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_equals_not() {
-			if process_equals_not::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_fn() {
-			if process_fn::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_get_alloc() {
-			if process_get_alloc::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_get_length() {
-			if process_get_length::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_goto() {
-			if process_goto::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_if() {
-			if process_if::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_increment() {
-			if process_increment::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_label() {
-			if process_label::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_lang_asm() {
-			if process_lang_asm::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_loop() {
-			if process_loop::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_lshift() {
-			if process_lshift::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_minus_equals() {
-			if process_minus_equals::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_open() {
-			if process_open::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_plus_equals() {
-			if process_plus_equals::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_print() {
-			if process_print::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_ptr() {
-			if process_ptr::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_ref() {
-			if process_ref::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_return() {
-			if process_return::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_rshift() {
-			if process_rshift::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_setout() {
-			if process_setout::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_setup() {
-			if process_setup::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_shutdown() {
-			if process_shutdown::now(next) {
-				return;
-			}
-			continue;
-		}
-		if next.is_var() {
-			if process_var::now(next) {
-				return;
-			}
-			continue;
-		}
+        if next.is_arr8() {
+            if process_arr8::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_arr16() {
+            if process_arr16::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_bitwise_and() {
+            if process_bitwise_and::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_bitwise_or() {
+            if process_bitwise_or::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_break() {
+            if process_break::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_call() {
+            if process_call::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_close() {
+            if process_close::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_continue() {
+            if process_continue::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_else() {
+            if process_else::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_endfn() {
+            // println!("  ^^^^^ endfn");
+            continue;
+        }
+        if next.is_endif() {
+            if process_endif::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_endloop() {
+            if process_endloop::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_eq() {
+            if process_eval_eq::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_neq() {
+            if process_eval_neq::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_logi_and() {
+            if process_eval_logi_and::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_lt() {
+            if process_eval_lt::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_lteq() {
+            if process_eval_lteq::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_gteq() {
+            if process_eval_gteq::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_gt() {
+            if process_eval_gt::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_equals() {
+            if process_equals::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_equals_not() {
+            if process_equals_not::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_fn() {
+            if process_fn::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_get_alloc() {
+            if process_get_alloc::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_get_length() {
+            if process_get_length::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_goto() {
+            if process_goto::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_if() {
+            if process_if::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_increment() {
+            if process_increment::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_label() {
+            if process_label::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_lang_asm() {
+            if process_lang_asm::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_loop() {
+            if process_loop::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_lshift() {
+            if process_lshift::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_minus_equals() {
+            if process_minus_equals::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_open() {
+            if process_open::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_plus_equals() {
+            if process_plus_equals::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_print() {
+            if process_print::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_ptr() {
+            if process_ptr::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_ref() {
+            if process_ref::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_return() {
+            if process_return::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_rshift() {
+            if process_rshift::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_setout() {
+            if process_setout::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_setup() {
+            if process_setup::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_shutdown() {
+            if process_shutdown::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_var() {
+            if process_var::now(next) {
+                return true;
+            }
+            continue;
+        }
 
-		println!("!!![UNHANDLED] {}: {}", ln_no, line);
-	}
+        println!("!!![UNHANDLED] {}: {}", ln_no, line);
+    }
 
-	builtins::mark_required();
-	if builtins::process() {
-		return;
-	}
+    builtins::mark_required();
+    if builtins::process() {
+        return true;
+    }
 
-	if outputs::process() {
-		return
-	}
-	outputs::write();
+    if outputs::process() {
+        return true;
+    }
+    outputs::write();
+
+    return false;
 }
 
-pub fn process_vll(cfg: runconfig::RunCfg) {
-	let args: Vec<_> = env::args().collect();
-	let source: Option<String>;
+pub fn process_vll(cfg: runconfig::RunCfg) -> bool {
+    let args: Vec<_> = env::args().collect();
+    let source: Option<String>;
 
-	if args.len() == 1 {
-		show_usage();
-		return;
-	}
+    if args.len() == 1 {
+        show_usage();
+        return false;
+    }
 
-	let platform: String = cfg.target.clone().unwrap();
-	outputs::set_platform(&platform);
+    let platform: String = cfg.target.clone().unwrap();
+    outputs::set_platform(&platform);
 
-	let srcfile: String = cfg.srcfile.clone().unwrap();
-	source = load_source_file(&srcfile);
-	match source {
-		None => return,
-		Some(source) => process_source(source),
-	}
+    let srcfile: String = cfg.srcfile.clone().unwrap();
+    source = load_source_file(&srcfile);
+    let failed = match source {
+        None => { true },
+        Some(source) => { process_source(source) },
+    };
+    return failed;
 }
