@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -82,9 +83,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
     if is_simple_line(&line) {
         return as_simple(&line, part.ln_no);
     } else {
-        println!(
-            "ERROR: ln:{} LANG_ASM: Unhandled function variant.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!("LANG_ASM: Unhandled function variant."));
         return true;
     }
 }

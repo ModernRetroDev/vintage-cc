@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::process_println;
 
@@ -107,9 +108,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
             varname = vname.clone();
         },
         None => {
-            println!(
-                "ERROR: ln:{} Unable to get variable name from method call.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable name from method call."));
             return true;
         }
     }
@@ -119,9 +119,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
             methname = mname.clone();
         },
         None => {
-            println!(
-                "ERROR: ln:{} Unable to get method name from method call.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "Unable to get method name from method call."));
             return true;
         }
     }
@@ -142,9 +141,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     fname_arg = str_arg.clone();
                 },
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get leading string argument.",
-                        part.ln_no);
+                    errmsg(part.ln_no, &format!(
+                        "Failed to get leading string argument."));
                     return true;
                 }
             }
@@ -169,9 +167,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 varname, &fname_arg[1..]));
                     },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} Unsupported platform.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "Unsupported platform."));
                         return true;
                     }
                 }
@@ -189,9 +186,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
             return process_println::now(part, line, Some("writeln".to_string()));
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Unsupported method `{}` for type file.",
-                part.ln_no, methname_str);
+            errmsg(part.ln_no, &format!(
+                "Unsupported method `{}` for type file.", methname_str));
             return true;
         }
     }

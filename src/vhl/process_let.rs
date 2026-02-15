@@ -1,6 +1,7 @@
 use crate::vhl::outputs;
 use crate::vhl::fn_args;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -62,9 +63,8 @@ fn as_type_array(ln_no: u64, varname: &str, arrtype: &str, init_val: Option<Stri
         }
     }
     if !is_uint {
-        println!(
-            "ERROR: ln:{} Array of unsupported length `{}`.",
-            ln_no, alen);
+        errmsg(ln_no, &format!(
+            "Array of unsupported length `{}`.", alen));
         return true;
     }
 
@@ -73,9 +73,8 @@ fn as_type_array(ln_no: u64, varname: &str, arrtype: &str, init_val: Option<Stri
         "u8" => {},
         "u16" => {},
         _ => {
-            println!(
-                "ERROR: ln:{} Unsupported base type `{}` in array.",
-                ln_no, btype);
+            errmsg(ln_no, &format!(
+                "Unsupported base type `{}` in array.", btype));
             return true;
         }
     }
@@ -112,9 +111,8 @@ fn as_type_array(ln_no: u64, varname: &str, arrtype: &str, init_val: Option<Stri
             }
         }
     } else {
-        println!(
-            "ERROR: ln:{} Array length `{}` beyond maximum supported value.",
-            ln_no, alen);
+        errmsg(ln_no, &format!(
+            "Array length `{}` beyond maximum supported value.", alen));
         return true;
     }
 
@@ -142,9 +140,8 @@ fn as_type_bool(ln_no: u64, varname: &str, init_val: Option<String>) -> bool {
                         "    equals__bool_bool .{} {}", varname, ival));
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} Failed to parse bool value `{}`.",
-                        ln_no, ival);
+                    errmsg(ln_no, &format!(
+                        "Failed to parse bool value `{}`.", ival));
                     return true;
                 }
             }
@@ -186,8 +183,8 @@ fn as_type_ptr(ln_no: u64, varname: &str, ptrtype_str: &str, init_val: Option<St
     let ptrtype = match get_ptr_basetype(ptrtype_str) {
         Some(btype) => { btype },
         None => {
-            println!("ERROR: ln:{} Unable to determine basetype of pointer `{}`",
-                ln_no, ptrtype_str);
+            errmsg(ln_no, &format!(
+                "Unable to determine basetype of pointer `{}`.", ptrtype_str));
             return true;
         }
     };
@@ -200,8 +197,8 @@ fn as_type_ptr(ln_no: u64, varname: &str, ptrtype_str: &str, init_val: Option<St
                         "    equals__ptr_u16 .{} {}", varname, u16val));
                 },
                 None => {
-                    println!("ERROR: ln:{} Failed to get u16 value of `{}`",
-                        ln_no, ival);
+                    errmsg(ln_no, &format!(
+                        "Failed to get u16 value of `{}`.", ival));
                     return true;
                 }
             }
@@ -237,8 +234,8 @@ fn as_type_char(ln_no: u64, varname: &str, init_val: Option<String>) -> bool {
                         "    equals__u8_u8 .{} {}", varname, u8val));
                 },
                 None => {
-                    println!("ERROR: ln:{} Failed to get u8 value of `{}`",
-                        ln_no, ival);
+                    errmsg(ln_no, &format!(
+                        "Failed to get u8 value of `{}`.", ival));
                     return true;
                 }
             }
@@ -264,8 +261,8 @@ fn as_type_u8(ln_no: u64, varname: &str, init_val: Option<String>) -> bool {
                         "    equals__u8_u8 .{} {}", varname, u8val));
                 },
                 None => {
-                    println!("ERROR: ln:{} Failed to get u8 value of `{}`",
-                        ln_no, ival);
+                    errmsg(ln_no, &format!(
+                        "Failed to get u8 value of `{}`.", ival));
                     return true;
                 }
             }
@@ -291,8 +288,8 @@ fn as_type_u16(ln_no: u64, varname: &str, init_val: Option<String>) -> bool {
                         "    equals__u16_u16 .{} {}", varname, u16val));
                 },
                 None => {
-                    println!("ERROR: ln:{} Failed to get u16 value of `{}`",
-                        ln_no, ival);
+                    errmsg(ln_no, &format!(
+                        "Failed to get u16 value of `{}`.", ival));
                     return true;
                 }
             }
@@ -318,8 +315,8 @@ fn as_type_u24(ln_no: u64, varname: &str, init_val: Option<String>) -> bool {
                         "    equals__u24_u24 .{} {}", varname, u24val));
                 },
                 None => {
-                    println!("ERROR: ln:{} Failed to get u24 value of `{}`",
-                        ln_no, ival);
+                    errmsg(ln_no, &format!(
+                        "Failed to get u24 value of `{}`.", ival));
                     return true;
                 }
             }
@@ -407,15 +404,14 @@ pub fn now(part: LinePart) -> bool {
             vartype     = vartype_raw.next.to_string();
         } else {
             if colon_raw.next.chars().nth(0) == Some(':') {
-                println!(
-                    "ERROR: ln:{} Let declartion must have space between colon and type; not `{}`.",
-                    part.ln_no, colon_raw.next);
+                errmsg(part.ln_no, &format!(
+                    "Let declartion must have space between colon and type; not `{}`.", 
+                    colon_raw.next));
                 return true;
 
             } else {
-                println!(
-                    "ERROR: ln:{} Let declaration is missing a colon after varname.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Let declaration is missing a colon after varname."));
                 return true;
             }
         }
@@ -434,9 +430,8 @@ pub fn now(part: LinePart) -> bool {
 
         if equals_raw.next.chars().nth(0) == Some('=') {
             if equals_raw.next != "=" {
-                println!(
-                    "ERROR: ln:{} Let declaration must have space between `=` and value.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Let declaration must have space between `=` and value."));
                 return true;
             }
         }
@@ -454,9 +449,8 @@ pub fn now(part: LinePart) -> bool {
             for c in part.rem.chars() {
                 if end_copy {
                     if c != ';' {
-                        println!(
-                            "ERROR: ln:{} Let declaration is missing a trailing semicolon.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "Let declaration is missing a trailing semicolon."));
                         return true;
                     }
                     break;
@@ -532,15 +526,13 @@ pub fn now(part: LinePart) -> bool {
             end_copy = false;
             copy_chars = false;
             for c in final_part.chars() {
-                start += 1;
                 if end_copy {
                     if c == ' ' {
                         continue;
                     }
                     if c != ';' {
-                        println!(
-                            "ERROR: ln:{} Let declaration is missing a trailing semicolon.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "Let declaration is missing a trailing semicolon."));
                         return true;
                     }
                     break;
@@ -554,9 +546,8 @@ pub fn now(part: LinePart) -> bool {
                         // println!("Undefined array!!!");
                         break;
                     } else {
-                        println!(
-                            "ERROR: ln:{} Let declaration must have equals or semicolon after type.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "Let declaration must have equals or semicolon after type."));
                         return true;
                     }
 
@@ -589,9 +580,8 @@ pub fn now(part: LinePart) -> bool {
             value_len = value_raw.next.len()-1;
 
             if value_raw.next.chars().nth(value_len) != Some(';') {
-                println!(
-                    "ERROR: ln:{} Let declaration is missing a trailing semicolon.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Let declaration is missing a trailing semicolon."));
                 return true;
             }
             value = value_raw.next[..value_len].to_string();
@@ -662,9 +652,8 @@ pub fn now(part: LinePart) -> bool {
             return as_type_str8(part.ln_no, &varname, init_value);
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled vartype `{}` provided to let.",
-                part.ln_no, vartype);
+            errmsg(part.ln_no, &format!(
+                "Unhandled vartype `{}` provided to let.", vartype));
             return true;            
         }
     }

@@ -44,6 +44,7 @@ fn load_source_file(fpath: &str) -> Option<String> {
         let stop = fpath.len() - 4;
         let outpath = format!("{}.vll", &fpath[0..stop]);
         outputs::set_output_filename(&outpath);
+        outputs::set_source_filename(&fpath);
     }
 
     let contents = fs::read_to_string(&fpath).unwrap();

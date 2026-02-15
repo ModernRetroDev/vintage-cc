@@ -5,6 +5,9 @@ use std::fs::File;
 use std::io::Write;
 use std::sync::{LazyLock, Mutex};
 
+use crate::vhl::errmsg::errmsg_nofile;
+
+
 pub struct FnArg {
     pub arg_pos:  u8,
     pub arg_name: String,
@@ -42,6 +45,7 @@ impl DefBlock {
 
 struct FnBlock {
     fn_name:        String,
+    source_name:    String,
     module_name:    Option<String>,
     //
     fn_args:        Vec<FnArg>,
@@ -75,6 +79,7 @@ struct FnBlock {
 fn new_fn_block(fn_name: &str) -> FnBlock {
     return FnBlock{
         fn_name        : fn_name.to_string(),
+        source_name    : get_source_filename(),
         module_name    : None,
         //
         fn_args        : Vec::new(),
@@ -180,9 +185,9 @@ impl FnBlock {
                     u16_count += 1;
                 },
                 _ => {
-                    println!(
-                        "ERROR: loop_ctr_types_push(): unsupported type `{}`.",
-                        ltype);
+                    errmsg_nofile(&format!(
+                        "loop_ctr_types_push(): unsupported type `{}`.",
+                        ltype));
                     return true;
                 }
             }
@@ -507,6 +512,7 @@ impl FnBlock {
 static mut ACTIVE_FN:       String = String::new();
 static mut ACTIVE_DEFBLK:   String = String::new();
 static mut PLATFORM:        String = String::new();
+static mut SRC_FILENAME:    String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS:      Vec<DefBlock> = Vec::new();
 static mut FN_BLOCKS:       Vec<FnBlock> = Vec::new();
@@ -695,6 +701,12 @@ pub fn set_output_filename(outname: &str) {
     }
 }
 
+pub fn set_source_filename(srcname: &str) {
+    unsafe {
+       SRC_FILENAME = srcname.to_string();
+    }
+}
+
 pub fn mark_temptype_in_active_fn(temptype: &str) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -748,6 +760,12 @@ pub fn set_active_defblk(defblk_name: &str) {
 pub fn get_platform() -> String {
     unsafe {
         return PLATFORM.clone();
+    }
+}
+
+pub fn get_source_filename() -> String {
+    unsafe {
+        return SRC_FILENAME.clone();
     }
 }
 
@@ -939,7 +957,8 @@ pub fn write() -> bool {
         if OUTPUT_FILENAME.len() > 0 {
             outp_fname = OUTPUT_FILENAME.to_string();
         } else {
-            println!("ERROR: OUTPUT_FILENAME not set before writing output");
+            errmsg_nofile(&format!(
+                "OUTPUT_FILENAME not set before writing output."));
             return true;
         }
     }
@@ -947,6 +966,9 @@ pub fn write() -> bool {
 
     unsafe {
         for fn_blk in &mut FN_BLOCKS {
+            if fn_blk.source_name != get_source_filename() {
+                continue;
+            }
             fn_blk.write_output(&mut outfile);
         }
     }

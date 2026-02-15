@@ -1,14 +1,16 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
+
 pub fn now(part: LinePart) -> bool {
-    let next:        LinePart;
+    let next: LinePart;
 
     next = part.clone();
     if next.next != "continue;" {
-        println!(
-            "ERROR: ln:{} Expected `continue` got `{}`.", part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `continue` got `{}`.", next.next));
         return true;
     }
 
@@ -16,9 +18,8 @@ pub fn now(part: LinePart) -> bool {
     // Make sure that we are within at least one loop construct.              //
     //------------------------------------------------------------------------//
     if !outputs::blktypes_has_loop() {
-        println!(
-            "ERROR: ln:{} Keyword `continue` can not be used outside of a loop.", 
-                part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "Keyword `continue` can not be used outside of a loop."));
         return true;
     }
 

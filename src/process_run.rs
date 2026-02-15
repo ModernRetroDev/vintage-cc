@@ -1,56 +1,50 @@
 use serde;
-use std::env;
 use std::fs;
 use std::io;
-use std::io::Error;
 use std::io::Write;
 use std::path::Path;
 use std::process::Command;
 use std::{thread, time};
-use toml::Table;
 
 use crate::runconfig;
-use crate::runconfig::RunCfg;
-use crate::process_vhl::process_vhl;
-use crate::process_vll::process_vll;
 
 
 #[derive(serde::Deserialize)]
 struct BuildDesc {
     project:    String,
     executable: String,
-    platform:   String,
-    arch:       String,
-    final_lang: String,
-    final_step: String,
+    // platform:   String,
+    // arch:       String,
+    // final_lang: String,
+    // final_step: String,
     //
     emulator:          String,
     emulator_opt_args: Vec<String>,
     emulator_kill_time: u64,
     //
-    sources:    Vec<String>,
+    // sources:    Vec<String>,
 }
 
 impl BuildDesc {
-    fn show(&self) {
-        println!("project:    `{}`", self.project);
-        println!("executable: `{}`", self.executable);
-        println!("platform:   `{}`", self.platform);
-        println!("arch:       `{}`", self.arch);
-        println!("final_lang: `{}`", self.final_lang);
-        println!("final_step: `{}`", self.final_step);
-        println!("emulator:   `{}`", self.emulator);
-        println!("emulator_opt_args:");
-        for arg in &self.emulator_opt_args {
-            println!(" - `{}`", arg);
-        }
-        println!("emulator_kill_time: `{}`", self.emulator_kill_time);
-        println!("sources:");
-        for src in &self.sources {
-            println!(" - `{}`", src);
-        }
-        println!();
-    }
+    // fn show(&self) {
+    //     println!("project:    `{}`", self.project);
+    //     println!("executable: `{}`", self.executable);
+    //     println!("platform:   `{}`", self.platform);
+    //     println!("arch:       `{}`", self.arch);
+    //     println!("final_lang: `{}`", self.final_lang);
+    //     println!("final_step: `{}`", self.final_step);
+    //     println!("emulator:   `{}`", self.emulator);
+    //     println!("emulator_opt_args:");
+    //     for arg in &self.emulator_opt_args {
+    //         println!(" - `{}`", arg);
+    //     }
+    //     println!("emulator_kill_time: `{}`", self.emulator_kill_time);
+    //     println!("sources:");
+    //     for src in &self.sources {
+    //         println!(" - `{}`", src);
+    //     }
+    //     println!();
+    // }
 
     fn run(&self) -> bool {
         match &self.emulator[..] {

@@ -1,6 +1,8 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
+
 
 pub fn now(part: LinePart) -> bool {
     let mut next:        LinePart;
@@ -18,28 +20,27 @@ pub fn now(part: LinePart) -> bool {
                 let stop = next.next.len() - 1;
                 loop_label = Some(next.next[1..stop].to_string());
             } else {
-                println!(
-                    "ERROR: ln:{} Function call is missing a trailing semicolon.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Function call is missing a trailing semicolon."));
                 return true;
             }
 
             if !outputs::blktypes_has_named_loop(&loop_label.as_ref().unwrap()) {
-                println!(
-                    "ERROR: ln:{} BREAK: Can't break named loop `{}`, as it isn't active.",
-                    part.ln_no, loop_label.unwrap());
+                errmsg(part.ln_no, &format!(
+                    "BREAK: Can't break named loop `{}`, as it isn't active.",
+                    loop_label.unwrap()));
                 return true;
             }
 
         } else {
-            println!(
-                "ERROR: ln:{} Loop labels must start with an `@` char; got `{}`.",
-                part.ln_no, next.next.chars().nth(0).unwrap());
+            errmsg(part.ln_no, &format!(
+                "Loop labels must start with an `@` char; got `{}`.",
+                next.next.chars().nth(0).unwrap()));
             return true;
         }
     } else {
-        println!(
-            "ERROR: ln:{} Expected `break` got `{}`.", part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `break` got `{}`.", next.next));
         return true;
     }
 
@@ -47,9 +48,8 @@ pub fn now(part: LinePart) -> bool {
     // Make sure that we are within at least one loop construct.              //
     //------------------------------------------------------------------------//
     if !outputs::blktypes_has_loop() {
-        println!(
-            "ERROR: ln:{} Keyword `break` can not be used outside of a loop.", 
-                part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "Keyword `break` can not be used outside of a loop."));
         return true;
     }
 

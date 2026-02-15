@@ -2,6 +2,7 @@ use crate::vhl::array;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -87,9 +88,8 @@ pub fn now(part: LinePart) -> bool {
         if next.next == "{" {
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between final operand and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between final operand and `{{`."));
             return true;
         }
 
@@ -102,9 +102,8 @@ pub fn now(part: LinePart) -> bool {
     for epart in &eval_parts {
         if eval_part_is_op(&epart) {
             if req_stk_sz == 0 {
-                println!(
-                    "ERROR: ln:{} Operations can't be at start of RPN eval; got `{}`.",
-                    part.ln_no, epart);
+                errmsg(part.ln_no, &format!(
+                    "Operations can't be at start of RPN eval; got `{}`.", epart));
                 return true;
             }
             cur_stk_sz -= 1;
@@ -154,9 +153,8 @@ pub fn now(part: LinePart) -> bool {
                         req_elem_sz = 2;
                     }
                 } else {
-                    println!(
-                        "ERROR: ln:{} Unsupported variable/value `{}` in eval.",
-                        part.ln_no, epart);
+                    errmsg(part.ln_no, &format!(
+                        "Unsupported variable/value `{}` in eval.", epart));
                     return true;
                 }
             }
@@ -180,9 +178,8 @@ pub fn now(part: LinePart) -> bool {
             "_stk_24".to_string()
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Stack elements of size `{}` not currently supported.",
-                part.ln_no, req_elem_sz);
+            errmsg(part.ln_no, &format!(
+                "Stack elements of size `{}` not currently supported.", req_elem_sz));
             return true;
         }
     };
@@ -197,9 +194,9 @@ pub fn now(part: LinePart) -> bool {
     for epart0 in &eval_parts {
         if eval_part_is_op(&epart0) {
             if cur_stk_sz < 2 {
-                println!(
-                    "ERROR: ln:{} Operation `{}` not permitted on current stack of size`{}`.",
-                    part.ln_no, &epart0, cur_stk_sz);
+                errmsg(part.ln_no, &format!(
+                    "Operation `{}` not permitted on current stack of size`{}`.", 
+                    &epart0, cur_stk_sz));
                 return true;
             }
 
@@ -227,9 +224,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_cur));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (2).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (2).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -255,9 +252,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_cur));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (3).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -283,9 +280,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_cur));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (4).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (4).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -311,9 +308,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_cur));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (5).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (5).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -339,9 +336,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_cur));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (6).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (6).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -367,9 +364,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_cur));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (7).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (7).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -402,9 +399,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (8).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (8).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -437,9 +434,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (9).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (9).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -472,9 +469,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (10).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (10).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -507,9 +504,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (11).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (11).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -542,9 +539,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (12).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (12).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -577,9 +574,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (13).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (13).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -612,17 +609,16 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, stk_prev));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (14).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (14).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} Unhandled operation type `{}`.",
-                        part.ln_no, epart0);
+                    errmsg(part.ln_no, &format!(
+                        "Unhandled operation type `{}`.", epart0));
                     return true;
                 }
             }
@@ -659,9 +655,9 @@ pub fn now(part: LinePart) -> bool {
                 if epart_is_ref {
                     // we are getting a pointer address instead of underlying value
                     if !vtype.ends_with(":ptr") {
-                        println!(
-                            "ERROR: ln:{} Unsupported reference of `{}` in eval.",
-                            part.ln_no, epart0);
+                        errmsg(part.ln_no, &format!(
+                            "Unsupported reference of `{}` in eval.", 
+                            epart0));
                         return true;
                     }
                     resolved_arg = epart.to_string();
@@ -675,9 +671,9 @@ pub fn now(part: LinePart) -> bool {
                             &format!("    equals__u24_ptr .{}_{} .{}", 
                                 stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (3).", 
+                            req_elem_sz));
                         return true;
                     }
 
@@ -687,8 +683,9 @@ pub fn now(part: LinePart) -> bool {
                             resolved_arg = u8val.to_string();
                         },
                         None => {
-                            println!("ERROR: ln:{} Failed to get u8 value of `{}`",
-                                part.ln_no, epart);
+                            errmsg(part.ln_no, &format!(
+                                "Failed to get u8 value of `{}`.", 
+                                epart));
                             return true;
                         }
                     }
@@ -710,9 +707,9 @@ pub fn now(part: LinePart) -> bool {
                                     epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (2).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (2).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -722,8 +719,9 @@ pub fn now(part: LinePart) -> bool {
                             resolved_arg = u16val.clone();
                         },
                         None => {
-                            println!("ERROR: ln:{} Failed to get u16 value of `{}`",
-                                part.ln_no, epart);
+                            errmsg(part.ln_no, &format!(
+                                "Failed to get u16 value of `{}`.", 
+                                epart));
                             return true;
                         }
                     }
@@ -740,9 +738,9 @@ pub fn now(part: LinePart) -> bool {
                                     epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (15).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (15).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -752,8 +750,9 @@ pub fn now(part: LinePart) -> bool {
                             resolved_arg = u24val.clone();
                         },
                         None => {
-                            println!("ERROR: ln:{} Failed to get u24 value of `{}`",
-                                part.ln_no, epart);
+                            errmsg(part.ln_no, &format!(
+                                "Failed to get u24 value of `{}`.", 
+                                epart));
                             return true;
                         }
                     }
@@ -765,16 +764,16 @@ pub fn now(part: LinePart) -> bool {
                                     epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (16).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (16).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
                 } else {
-                    println!(
-                        "ERROR: ln:{} Unsupported element `{}`; type `{}`.",
-                        part.ln_no, &epart, vtype);
+                    errmsg(part.ln_no, &format!(
+                        "Unsupported element `{}`; type `{}`.", 
+                        &epart, vtype));
                     return true;
                 }
             },
@@ -797,9 +796,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, cur_stk_sz, epart));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (17).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (17).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -816,9 +815,9 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, cur_stk_sz, epart));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (18).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (18).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
@@ -830,16 +829,16 @@ pub fn now(part: LinePart) -> bool {
                                     stk_basename, cur_stk_sz, epart));
                         },
                         _ => {
-                            println!(
-                                "ERROR: ln:{} Stack elements of size `{}` not currently supported (19).",
-                                part.ln_no, req_elem_sz);
+                            errmsg(part.ln_no, &format!(
+                                "Stack elements of size `{}` not currently supported (19).", 
+                                req_elem_sz));
                             return true;
                         },
                     }
                 } else {
-                    println!(
-                        "ERROR: ln:{} Unsupported variable/value `{}` in eval.",
-                        part.ln_no, epart);
+                    errmsg(part.ln_no, &format!(
+                        "Unsupported variable/value `{}` in eval.", 
+                        epart));
                     return true;
                 }
             }
@@ -861,9 +860,9 @@ pub fn now(part: LinePart) -> bool {
                 &format!("    eval_neq__u24 ._cmpres .{}_0  0", stk_basename));
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Stack elements of size `{}` not currently supported (20).",
-                part.ln_no, req_elem_sz);
+            errmsg(part.ln_no, &format!(
+                "Stack elements of size `{}` not currently supported (20).", 
+                req_elem_sz));
             return true;
         }
     }

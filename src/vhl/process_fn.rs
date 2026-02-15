@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -34,9 +35,8 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
         if capture == "arg_name" {
             if c == ':' {
                 if next_arg_name == "" {
-                    println!(
-                        "ERROR: ln:{} Function argument provided with no name.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "Function argument provided with no name."));
                     return None;
                 }
                 // else
@@ -49,9 +49,8 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
         } else if capture == "arg_type" {
             if c == ',' {
                 if next_arg_type == "" {
-                    println!(
-                        "ERROR: ln:{} Function argument provided with no type.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "Function argument provided with no type."));
                     return None;
                 }
                 // else
@@ -63,9 +62,8 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 first         = true;
             } else if c == ')' {
                 if next_arg_type == "" {
-                    println!(
-                        "ERROR: ln:{} Function argument provided with no type.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "Function argument provided with no type."));
                     return None;
                 }
                 // else
@@ -112,18 +110,16 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
 
         if capture == "arrow" {
             if c != '-' {
-                println!(
-                    "ERROR: ln:{} Function return start after `->`; got `{}`.",
-                    ln_no, c);
+                errmsg(ln_no, &format!(
+                    "Function return start after `->`; got `{}`.", c));
                 return None;
             }
             capture = "arrow2".to_string();
             continue;
         } else if capture == "arrow2" {
             if c != '>' {
-                println!(
-                    "ERROR: ln:{} Function return start after `->`; got `-{}`.",
-                    ln_no, c);
+                errmsg(ln_no, &format!(
+                    "Function return start after `->`; got `-{}`.", c));
                 return None;
             }
             capture = "arg_type".to_string();
@@ -142,30 +138,26 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                     first   = true;
                     continue;
                 } else {
-                    println!(
-                        "ERROR: ln:{} FN: Multi-return values must be separated by a `,` between each value.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN: Multi-return values must be separated by a `,` between each value."));
                     return None;
                 }
             } else if c == '(' {
                 multi = true;
                 if next_arg_type != "" {
-                    println!(
-                        "ERROR: ln:{} FN: For multi-return values; the `(` must occur first.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN: For multi-return values; the `(` must occur first."));
                     return None;
                 }
                 continue;
             } else if c == ',' {
                 if !multi {
-                    println!(
-                        "ERROR: ln:{} FN: Unexpected comma; multi-return values start with a `(`.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN: Unexpected comma; multi-return values start with a `(`."));
                     return None;
                 } else if next_arg_type == "" {
-                    println!(
-                        "ERROR: ln:{} FN: Empty/blank argument type provided.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN: Empty/blank argument type provided."));
                     return None;
                 } else {
                     // this should be a fine variable type
@@ -177,14 +169,12 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 }
             } else if c == ')' {
                 if !multi {
-                    println!(
-                        "ERROR: ln:{} FN: Unexpected `)`; only used for multi-return values.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN: Unexpected `)`; only used for multi-return values."));
                     return None;
                 } else if next_arg_type == "" {
-                    println!(
-                        "ERROR: ln:{} FN: Empty/blank argument type provided.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN: Empty/blank argument type provided."));
                     return None;
                 } else {
                     // the final type of a multi-return function
@@ -199,9 +189,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
             }
         } else if capture == "open_curly" {
             if c != '{' {
-                println!(
-                    "ERROR: ln:{} FN: Expected `{{`; got `{}`.",
-                    ln_no, c);
+                errmsg(ln_no, &format!(
+                    "FN: Expected `{{`; got `{}`.", c));
                 return None;
             }
             break;
@@ -258,9 +247,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             fn_arg.arg_pos, fn_arg.arg_name));
                     },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} Unhandled vartype `{}` as fn argument.",
-                            part.ln_no, fn_arg.arg_type);
+                        errmsg(part.ln_no, &format!(
+                            "FN: Unhandled vartype `{}` as fn argument.", 
+                            fn_arg.arg_type));
                         return true;            
                     }
                 }
@@ -302,9 +291,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             ret_arg.arg_pos));
                     },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} Unhandled vartype `{}` as fn argument.",
-                            part.ln_no, ret_arg.arg_type);
+                        errmsg(part.ln_no, &format!(
+                            "FN: Unhandled vartype `{}` as fn return.", 
+                            ret_arg.arg_type));
                         return true;            
                     }
                 }

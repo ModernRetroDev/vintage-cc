@@ -1,12 +1,9 @@
 use serde;
-use std::env;
 use std::fs;
 use std::io;
-use std::io::Error;
 use std::io::Write;
 use std::path::Path;
 use std::process::Command;
-use toml::Table;
 
 use crate::runconfig;
 use crate::runconfig::RunCfg;
@@ -19,26 +16,26 @@ struct BuildDesc {
     project:    String,
     executable: String,
     platform:   String,
-    arch:       String,
+    // arch:       String,
     final_lang: String,
     final_step: String,
     sources:    Vec<String>,
 }
 
 impl BuildDesc {
-    fn show(&self) {
-        println!("project:    `{}`", self.project);
-        println!("executable: `{}`", self.executable);
-        println!("platform:   `{}`", self.platform);
-        println!("arch:       `{}`", self.arch);
-        println!("final_lang: `{}`", self.final_lang);
-        println!("final_step: `{}`", self.final_step);
-        println!("sources:");
-        for src in &self.sources {
-            println!(" - `{}`", src);
-        }
-        println!();
-    }
+    // fn show(&self) {
+    //     println!("project:    `{}`", self.project);
+    //     println!("executable: `{}`", self.executable);
+    //     println!("platform:   `{}`", self.platform);
+    //     println!("arch:       `{}`", self.arch);
+    //     println!("final_lang: `{}`", self.final_lang);
+    //     println!("final_step: `{}`", self.final_step);
+    //     println!("sources:");
+    //     for src in &self.sources {
+    //         println!(" - `{}`", src);
+    //     }
+    //     println!();
+    // }
 
     fn compile_vhl(&self) -> bool {
         for src in &self.sources {
@@ -57,7 +54,13 @@ impl BuildDesc {
 
     fn compile_vll(&self) -> bool {
         // println!("compiling vll...");
+        let mut final_src: String = "".to_string();
         for src in &self.sources {
+            final_src = src.to_string();
+        }
+
+        for src in &self.sources {
+            let is_final: bool;
             let mut vll_fname: String = src.to_string();
 
             if vll_fname.ends_with(".vnt") {
@@ -78,7 +81,12 @@ impl BuildDesc {
                 &self.platform,
                 &vll_fname);
 
-            if process_vll(runcfg) {
+            if *src == final_src[..] {
+                is_final = true;
+            } else {
+                is_final = false;
+            }
+            if process_vll(runcfg, is_final) {
                 return true;
             }
         }
@@ -95,10 +103,16 @@ impl BuildDesc {
             }
         };
 
+        let mut final_src: String = "".to_string();
+        for src in &self.sources {
+            final_src = src.to_string();
+        }
+
         // println!("compiling final...");
         for src in &self.sources {
             let mut final_fname: String = src.to_string();
             let     basename: String;
+            let     is_final: bool;
 
             if final_fname.ends_with(".vnt") {
                 let mut baselen = final_fname.len();
@@ -119,18 +133,26 @@ impl BuildDesc {
             }
             // println!(" - compiling `{}`", final_fname);
 
-            if self.final_step == "cc65" {
-                if self.platform == "x16" {
-                    let output = Command::new("cl65")
-                        .args(["-t", "cx16", "-o", &self.executable, "-l", 
-                            &format!("{}.list", basename), &final_fname])
-                        .output()
-                        .expect("failed to execute process");
+            if *src == final_src[..] {
+                is_final = true;
+            } else {
+                is_final = false;
+            }
 
-                    if ! output.status.success() {
-                        io::stdout().write_all(&output.stdout).unwrap();
-                        io::stderr().write_all(&output.stderr).unwrap();
-                        return true;
+            if is_final {
+                if self.final_step == "cc65" {
+                    if self.platform == "x16" {
+                        let output = Command::new("cl65")
+                            .args(["-t", "cx16", "-o", &self.executable, "-l", 
+                                &format!("{}.list", basename), &final_fname])
+                            .output()
+                            .expect("failed to execute process");
+
+                        if ! output.status.success() {
+                            io::stdout().write_all(&output.stdout).unwrap();
+                            io::stderr().write_all(&output.stderr).unwrap();
+                            return true;
+                        }
                     }
                 }
             }

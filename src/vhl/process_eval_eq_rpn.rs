@@ -3,6 +3,7 @@ use crate::vhl::fn_args;
 use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -78,9 +79,8 @@ fn eval_is_increment(part: LinePart) -> bool {
         next = next.get_next();
         if next.next == "" {
             if !terminated {
-                println!(
-                    "ERROR: ln:{} Statements must end with a terminator; generally a `;`.",
-                    next.ln_no);
+                errmsg(next.ln_no, &format!(
+                    "Statements must end with a terminator; generally a `;`."));
                 return true;
             }
             break;
@@ -95,9 +95,8 @@ fn eval_is_increment(part: LinePart) -> bool {
         }
 
         if terminated && trimmed.ends_with(";") {
-            println!(
-                "ERROR: ln:{} Only a single semicolon should occur at end of statement.",
-                next.ln_no);
+            errmsg(next.ln_no, &format!(
+                "Only a single semicolon should occur at end of statement."));
             return true;
         }
 
@@ -134,9 +133,8 @@ fn eval_is_decrement(part: LinePart) -> bool {
         next = next.get_next();
         if next.next == "" {
             if !terminated {
-                println!(
-                    "ERROR: ln:{} Statements must end with a terminator; generally a `;`.",
-                    next.ln_no);
+                errmsg(next.ln_no, &format!(
+                    "Statements must end with a terminator; generally a `;`."));
                 return true;
             }
             break;
@@ -151,9 +149,8 @@ fn eval_is_decrement(part: LinePart) -> bool {
         }
 
         if terminated && trimmed.ends_with(";") {
-            println!(
-                "ERROR: ln:{} Only a single semicolon should occur at end of statement.",
-                next.ln_no);
+            errmsg(next.ln_no, &format!(
+                "Only a single semicolon should occur at end of statement."));
             return true;
         }
 
@@ -202,9 +199,8 @@ fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                     // leading whitespace
                     continue;
                 } else if multi {
-                    println!(
-                        "ERROR: ln:{} EVAL: Multi-return values must be separated by a `,` between each value.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "EVAL: Multi-return values must be separated by a `,` between each value."));
                     return None;
                 } else {
                     lhs_vars.push(next_var.clone());
@@ -217,21 +213,18 @@ fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                     multi = true;
                     continue
                 } else {
-                    println!(
-                        "ERROR: ln:{} EVAL: For multi-return values; the `(` must occur first.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "EVAL: For multi-return values; the `(` must occur first."));
                     return None;
                 }
             } else if c == ',' {
                 if !multi {
-                    println!(
-                        "ERROR: ln:{} EVAL: Unexpected comma; multi-return vars start with a `(`.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "EVAL: Unexpected comma; multi-return vars start with a `(`."));
                     return None;
                 } else if next_var == "" {
-                    println!(
-                        "ERROR: ln:{} EVAL: Empty/blank return var provided.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "EVAL: Empty/blank return var provided."));
                     return None;
                 } else {
                     // this should be a fine return value
@@ -242,14 +235,12 @@ fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                 }
             } else if c == ')' {
                 if !multi {
-                    println!(
-                        "ERROR: ln:{} EVAL: Unexpected `)`; only used for multi-return vars.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "EVAL: Unexpected `)`; only used for multi-return vars."));
                     return None;
                 } else if next_var == "" {
-                    println!(
-                        "ERROR: ln:{} EVAL: Empty/blank argument type provided.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "EVAL: Empty/blank argument type provided."));
                     return None;
                 } else {
                     // the final type of a multi-return evaluation
@@ -263,9 +254,8 @@ fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
             }
         } else if capture == "equals" {
             if c != '=' {
-                println!(
-                    "ERROR: ln:{} EVAL: Expected `=`; got `{}`.",
-                    ln_no, c);
+                errmsg(ln_no, &format!(
+                    "EVAL: Expected `=`; got `{}`.", c));
                 return None;
             }
             break;
@@ -302,9 +292,9 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         match &next.next[..] {
             "=" => {},
             _   => {
-                println!(
-                    "ERROR: ln:{} Eval RPN with fn returns only supports `=`, not `{}`.",
-                    part.ln_no, next.next);
+                errmsg(part.ln_no, &format!(
+                    "Eval RPN with fn returns only supports `=`, not `{}`.",
+                    next.next));
                 return true;
             }
         }
@@ -324,9 +314,8 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
            return true;
         }
     } else {
-        println!(
-            "ERROR: ln:{} EVAL: Unsupported type of function call.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "EVAL: Unsupported type of function call."));
         return true;
     }
 
@@ -346,16 +335,16 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     match outputs::get_required_fn_rets_count(&fn_name) {
         Some(provided_rets_count) => {
             if req_rets != provided_rets_count.into() {
-                println!(
-                    "ERROR: ln:{} EVAL: Expecting {} return value(s); function `{}` returns {}.",
-                    part.ln_no, req_rets, fn_name, provided_rets_count);
+                errmsg(part.ln_no, &format!(
+                    "EVAL: Expecting {} return value(s); function `{}` returns {}.",
+                    req_rets, fn_name, provided_rets_count));
                 return true;
             }
         },
         None => {
-            println!(
-                "ERROR: ln:{} RETURN: Failed to determine return vars for Function `{}`.",
-                part.ln_no, fn_name);
+            errmsg(part.ln_no, &format!(
+                "EVAL: Failed to determine return vars for Function `{}`.",
+                fn_name));
             return true;
         }
     }
@@ -373,9 +362,9 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
             "u24" => { 3 },
             "ptr" => { 2 },
             _     => {
-                println!(
-                    "ERROR: ln:{} EVAL: Unsupported vartype `{}` in LHS of return.",
-                    part.ln_no, lhsvar_type);
+                errmsg(part.ln_no, &format!(
+                    "EVAL: Unsupported vartype `{}` in LHS of return.",
+                    lhsvar_type));
                 return true;
             }
         };
@@ -414,9 +403,9 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     &format!("    equals__u24_u8 .{} .{}._ret_{}", 
                         lhsvar_name, fn_name, retvar_pos));
             } else {
-                println!(
-                    "ERROR: ln:{} EVAL of element size `{}` not currently supported.",
-                    part.ln_no, req_elem_sz);
+                errmsg(part.ln_no, &format!(
+                    "EVAL of element size `{}` not currently supported.",
+                    req_elem_sz));
                 return true;
             }
         } else if ret_type == "u16" || ret_type == "u16:ptr" {
@@ -444,9 +433,9 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     &format!("    equals__u24_u16 .{} .{}._ret_{}", 
                         lhsvar_name, fn_name, retvar_pos));
             } else {
-                println!(
-                    "ERROR: ln:{} EVAL of element size `{}` not currently supported.",
-                    part.ln_no, req_elem_sz);
+                errmsg(part.ln_no, &format!(
+                    "EVAL of element size `{}` not currently supported.",
+                    req_elem_sz));
                 return true;
             }
         } else if ret_type == "u24" || ret_type == "u24:ptr" {
@@ -470,14 +459,15 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     &format!("    equals__u24_u24 .{} .{}._ret_{}", 
                         lhsvar_name, fn_name, retvar_pos));
             } else {
-                println!(
-                    "ERROR: ln:{} EVAL of element size `{}` not currently supported.",
-                    part.ln_no, req_elem_sz);
+                errmsg(part.ln_no, &format!(
+                    "EVAL of element size `{}` not currently supported.",
+                    req_elem_sz));
                 return true;
             }
         } else {
-            println!("ERROR: ln:{} Unhandled vartype `{}` for return value {}.",
-                part.ln_no, ret_type, retvar_pos);
+            errmsg(part.ln_no, &format!(
+                "Unhandled vartype `{}` for return value {}.",
+                ret_type, retvar_pos));
             return true;
         }
         retvar_pos += 1;
@@ -517,9 +507,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
     } else if varname.starts_with('(') {
         return as_fn_call_return(&part, line);
     } else if outputs::get_vartype(&varname).is_none() {
-        println!(
-            "ERROR: ln:{} EVAL: Unable to save evaluated value to undeclared variable `{}`.",
-            part.ln_no, varname);
+        errmsg(part.ln_no, &format!(
+            "EVAL: Unable to save evaluated value to undeclared variable `{}`.",
+            varname));
         return true;
     } else {
         var_is_deref = false;
@@ -535,9 +525,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
         "<<=" => { sugar = Some("<<=".to_string()) },
         ">>=" => { sugar = Some(">>=".to_string()) },
         _    => {
-            println!(
-                "ERROR: ln:{} Eval RPN must have `=` follow a variable name, not `{}`.",
-                part.ln_no, next.next);
+            errmsg(part.ln_no, &format!(
+                "Eval RPN must have `=` follow a variable name, not `{}`.",
+                next.next));
             return true;
         }
     }
@@ -587,9 +577,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         }
                     },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} EVAL_EQ: Increment not supported for type `{}`.",
-                            part.ln_no, vtype);
+                        errmsg(part.ln_no, &format!(
+                            "EVAL: Increment not supported for type `{}`.",
+                            vtype));
                         return true;
                     }
                 }
@@ -639,9 +629,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         }
                     },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} EVAL_EQ: Decrement not supported for type `{}`.",
-                            part.ln_no, vtype);
+                        errmsg(part.ln_no, &format!(
+                            "EVAL: Decrement not supported for type `{}`.",
+                            vtype));
                         return true;
                     }
                 }
@@ -686,9 +676,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
         next = next.get_next();
         if next.next == "" {
             if !terminated {
-                println!(
-                    "ERROR: ln:{} Statements must end with a terminator; generally a `;`.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Statements must end with a terminator; generally a `;`."));
                 return true;
             }
             break;
@@ -711,9 +700,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
         }
 
         if terminated && trimmed.ends_with(";") {
-            println!(
-                "ERROR: ln:{} Only a single semicolon should occur at end of statement.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "Only a single semicolon should occur at end of statement."));
             return true;
         }
 
@@ -735,9 +723,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
         if eval_part_is_op(&epart) {
             // println!("   ^^^ is_op");
             if req_stk_sz == 0 {
-                println!(
-                    "ERROR: ln:{} Operations can't be at start of RPN eval; got `{}`.",
-                    part.ln_no, epart);
+                errmsg(part.ln_no, &format!(
+                    "EVAL: Operations can't be at start of RPN eval; got `{}`.",
+                    epart));
                 return true;
             }
             cur_stk_sz -= 1;
@@ -760,9 +748,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
         deref_btype = retval_btype.clone();
     } else if var_is_ref {
         if !retval_btype.ends_with(":ptr") {
-            println!(
-                "ERROR: ln:{} Reference addresses `@{}`may only be set for pointers.",
-                part.ln_no, varname);
+            errmsg(part.ln_no, &format!(
+                "Reference addresses `@{}`may only be set for pointers.",
+                varname));
             return true;
         }
         retval_btype = "ptr".to_string();
@@ -776,9 +764,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
         "u24" => { req_elem_sz = 3; },
         "ptr" => { req_elem_sz = 2; },
         _     => {
-            println!(
-                "ERROR: ln:{} Unsupported vartype for `{}` in eval.",
-                part.ln_no, varname);
+            errmsg(part.ln_no, &format!(
+                "Unsupported vartype for `{}` in eval.",
+                varname));
             return true;
         }
     }
@@ -818,9 +806,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         req_elem_sz = 2;
                     }
                 } else {
-                    println!(
-                        "ERROR: ln:{} Unsupported variable/value `{}` in eval.",
-                        part.ln_no, epart);
+                    errmsg(part.ln_no, &format!(
+                        "Unsupported variable/value `{}` in eval.",
+                        epart));
                     return true;
                 }
             }
@@ -843,9 +831,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             "_stk_24".to_string()
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Stack elements of size `{}` not currently supported.",
-                part.ln_no, req_elem_sz);
+            errmsg(part.ln_no, &format!(
+                "Stack elements of size `{}` not currently supported.",
+                req_elem_sz));
             return true;
         }
     };
@@ -866,9 +854,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             }
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                part.ln_no, req_elem_sz);
+            errmsg(part.ln_no, &format!(
+                "Stack elements of size `{}` not currently supported (3).",
+                req_elem_sz));
             return true;
         },
     };
@@ -879,9 +867,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
     for epart0 in &eval_parts {
         if eval_part_is_op(&epart0) {
             if cur_stk_sz < 2 {
-                println!(
-                    "ERROR: ln:{} Operation `{}` not permitted on current stack of size`{}`.",
-                    part.ln_no, &epart0, cur_stk_sz);
+                errmsg(part.ln_no, &format!(
+                    "Operation `{}` not permitted on current stack of size`{}`.",
+                    &epart0, cur_stk_sz));
                 return true;
             }
 
@@ -905,9 +893,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2*).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2*).",
+                            req_elem_sz));
                         return true;
                     }
                 },
@@ -928,9 +916,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2*).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2*).",
+                            req_elem_sz));
                         return true;
                     }
                 },
@@ -951,9 +939,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2*).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2*).",
+                            req_elem_sz));
                         return true;
                     }
                 },
@@ -974,9 +962,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2*).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2*).",
+                            req_elem_sz));
                         return true;
                     }
                 },
@@ -997,9 +985,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2*).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2*).",
+                            req_elem_sz));
                         return true;
                     }
                 },
@@ -1015,16 +1003,15 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2*).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2*).",
+                            req_elem_sz));
                         return true;
                     }
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} Unhandled operation type `{}`.",
-                        part.ln_no, epart0);
+                    errmsg(part.ln_no, &format!(
+                        "Unhandled operation type `{}`.", epart0));
                     return true;
                 }
             }
@@ -1061,9 +1048,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 if epart_is_ref {
                     // we are getting a pointer address instead of underlying value
                     if !vtype.ends_with(":ptr") {
-                        println!(
-                            "ERROR: ln:{} Unsupported reference of `{}` in eval.",
-                            part.ln_no, epart0);
+                        errmsg(part.ln_no, &format!(
+                            "Unsupported reference of `{}` in eval.", epart0));
                         return true;
                     }
                     resolved_arg = epart.to_string();
@@ -1077,9 +1063,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_ptr .{}_{} .{}", 
                                 stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (3).",
+                            req_elem_sz));
                         return true;
                     }
 
@@ -1092,8 +1078,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 resolved_arg = u8val.clone();
                             },
                             None => {
-                                println!("ERROR: ln:{} Failed to get u8 value of `{}`",
-                                    part.ln_no, epart);
+                                errmsg(part.ln_no, &format!(
+                                    "Failed to get u8 value of `{}`.",
+                                    epart));
                                 return true;
                             }
                         }
@@ -1112,9 +1099,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u8{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (2).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2).",
+                            req_elem_sz));
                         return true;
                     }
                 } else if vtype == "u16" || vtype == "u16:ptr" {
@@ -1126,8 +1113,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 resolved_arg = u16val.clone();
                             },
                             None => {
-                                println!("ERROR: ln:{} Failed to get u16 value of `{}`",
-                                    part.ln_no, epart);
+                                errmsg(part.ln_no, &format!(
+                                    "Failed to get u16 value of `{}`.",
+                                    epart));
                                 return true;
                             }
                         }
@@ -1142,9 +1130,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u16{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (3).",
+                            req_elem_sz));
                         return true;
                     }
                 } else if vtype == "u24" || vtype == "u24:ptr" {
@@ -1156,8 +1144,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 resolved_arg = u24val.clone();
                             },
                             None => {
-                                println!("ERROR: ln:{} Failed to get u24 value of `{}`",
-                                    part.ln_no, epart);
+                                errmsg(part.ln_no, &format!(
+                                    "Failed to get u24 value of `{}`.",
+                                    epart));
                                 return true;
                             }
                         }
@@ -1168,14 +1157,14 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u24{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (3).",
+                            req_elem_sz));
                         return true;
                     }
                 } else {
-                    println!("ERROR: ln:{} Unhandled vartype `{}` for `{}`.",
-                        part.ln_no, vtype, &epart);
+                    errmsg(part.ln_no, &format!(
+                        "Unhandled vartype `{}` for `{}`.", vtype, &epart));
                     return true;
                 }
             },
@@ -1194,9 +1183,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u8 .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (4).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (4).",
+                            req_elem_sz));
                         return true;
                     }
                 } else if fn_args::is_type_u16(part.ln_no, epart, true) {
@@ -1209,9 +1198,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u16 .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (3).",
+                            req_elem_sz));
                         return true;
                     }
                 } else if fn_args::is_type_u24(part.ln_no, epart, true) {
@@ -1220,15 +1209,15 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u24 .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        println!(
-                            "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                            part.ln_no, req_elem_sz);
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (3).",
+                            req_elem_sz));
                         return true;
                     }
                 } else {
-                    println!(
-                        "ERROR: ln:{} Unsupported variable/value `{}` in eval.",
-                        part.ln_no, epart);
+                    errmsg(part.ln_no, &format!(
+                        "Unsupported variable/value `{}` in eval.",
+                        epart));
                     return true;
                 }
             }
@@ -1249,9 +1238,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             2 => { format!("u16") },
             3 => { format!("u24") },
             _ => {
-                println!(
-                    "ERROR: ln:{} Stack elements of size `{}` not currently supported (3).",
-                    part.ln_no, req_elem_sz);
+                errmsg(part.ln_no, &format!(
+                    "Stack elements of size `{}` not currently supported (3).",
+                    req_elem_sz));
                 return true;
             },
         };
@@ -1261,8 +1250,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             tempptr = match fn_args::get_u8_value_str(part.ln_no, &varname, true) {
                 Some(tempstr) => { tempstr }
                 None => {
-                    println!("ERROR: ln:{} Failed to get u8 deref of `{}`",
-                        part.ln_no, varname);
+                    errmsg(part.ln_no, &format!(
+                        "Failed to get u8 deref of `{}`.",
+                        varname));
                     return true;
                 }
             }
@@ -1271,8 +1261,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             tempptr = match fn_args::get_u16_value_str(part.ln_no, &varname, true) {
                 Some(tempstr) => { tempstr }
                 None => {
-                    println!("ERROR: ln:{} Failed to get u16 deref of `{}`",
-                        part.ln_no, varname);
+                    errmsg(part.ln_no, &format!(
+                        "Failed to get u16 deref of `{}`.",
+                        varname));
                     return true;
                 }
             }
@@ -1281,14 +1272,16 @@ pub fn now(part: LinePart, line: &str) -> bool {
             tempptr = match fn_args::get_u24_value_str(part.ln_no, &varname, true) {
                 Some(tempstr) => { tempstr }
                 None => {
-                    println!("ERROR: ln:{} Failed to get u24 deref of `{}`",
-                        part.ln_no, varname);
+                    errmsg(part.ln_no, &format!(
+                        "Failed to get u24 deref of `{}`.",
+                        varname));
                     return true;
                 }
             }
         } else {
-            println!("ERROR: ln:{} Unsupported type for deref of `{}`, got {}",
-                part.ln_no, varname, deref_btype);
+            errmsg(part.ln_no, &format!(
+                "Unsupported type for deref of `{}`, got {}.",
+                varname, deref_btype));
             return true;
         }
 

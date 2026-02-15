@@ -1,3 +1,4 @@
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::outputs;
 
 
@@ -89,9 +90,8 @@ fn get_arraytype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
             return Some(n_elem_str.clone());
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Unsupported desired part `{}` from arraytype.",
-                ln_no, &desired);
+            errmsg(ln_no, &format!(
+                "Unsupported desired part `{}` from arraytype.", &desired));
             return None;
         }
     }
@@ -115,9 +115,8 @@ fn get_arraytype_size(ln_no: u64, arg: &str) -> Option<u8> {
             array_size = uint;
         },
         Err(_) => {
-            println!(
-                "ERROR: ln:{} Invalid array size `{}`.",
-                ln_no, array_size_str);
+            errmsg(ln_no, &format!(
+                "Invalid array size `{}`.", array_size_str));
             return None;
         }
     }
@@ -158,9 +157,8 @@ fn get_arraytype_n_elem(ln_no: u64, arg: &str) -> Option<u64> {
             n_elem = uint;
         },
         Err(_) => {
-            println!(
-                "ERROR: ln:{} Invalid array size `{}`.",
-                ln_no, n_elem_str);
+            errmsg(ln_no, &format!(
+                "Invalid array size `{}`.", n_elem_str));
             return None;
         }
     }
@@ -323,9 +321,9 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
             match vtype_str {
                 "u8" => {
                     if array_size != 8 {
-                        println!(
-                            "ERROR: ln:{} arr8 can only be indexed using a u8 value, not `{}`.",
-                            ln_no, vtype_str);
+                        errmsg(ln_no, &format!(
+                            "arr8 can only be indexed using a u8 value, not `{}`.",
+                            vtype_str));
                         return None;
                     }
                     outputs::lines_main_push(&format!(
@@ -334,9 +332,9 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                 },
                 "u16" => {
                     if array_size != 16 {
-                        println!(
-                            "ERROR: ln:{} arr16 can only be indexed using a u16 value, not `{}`.",
-                            ln_no, vtype_str);
+                        errmsg(ln_no, &format!(
+                            "arr16 can only be indexed using a u16 value, not `{}`.",
+                            vtype_str));
                         return None;
                     }
                     outputs::lines_main_push(&format!(
@@ -344,9 +342,9 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                         ptr_varname, array_name, elem_index_str));
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} vartype `{}` can not be used to index into array.",
-                        ln_no, vtype_str);
+                    errmsg(ln_no, &format!(
+                        "Vartype `{}` can not be used to index into array.",
+                        vtype_str));
                     return None;
                 }
             }
@@ -358,14 +356,14 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
             match array_size {
                 8 => {
                     if elem_index > 0xFF {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds maximum possible array elements.",
-                            ln_no, elem_index);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds maximum possible array elements.",
+                            elem_index));
                         return None;
                     } else if elem_index >= array_elem {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds allocated array elements of `{}`.",
-                            ln_no, elem_index, array_elem);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds allocated array elements of `{}`.",
+                            elem_index, array_elem));
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
@@ -375,14 +373,14 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                 },
                 16 => {
                     if elem_index > 0xFFFF {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds maximum possible array elements.",
-                            ln_no, elem_index);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds maximum possible array elements.",
+                            elem_index));
                         return None;
                     } else if elem_index >= array_elem {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds allocated array elements of `{}`.",
-                            ln_no, elem_index, array_elem);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds allocated array elements of `{}`.",
+                            elem_index, array_elem));
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
@@ -391,9 +389,9 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                     }
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} unsupported array size `{}`.",
-                        ln_no, array_size);
+                    errmsg(ln_no, &format!(
+                        "Unsupported array size `{}`.",
+                        array_size));
                     return None;
                 },
             }

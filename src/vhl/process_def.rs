@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -54,13 +55,11 @@ pub fn now(part: LinePart, _line: &str) -> bool {
     //------------------------------------------------------------------------//
     if outputs::defblk_is_defined(&defblk_name) {
         if defblk_name == "" {
-            println!(
-                "ERROR: ln:{} Attempted redefintion of unlabeled `def` block.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "Attempted redefintion of unlabeled `def` block."));
         } else {
-            println!(
-                "ERROR: ln:{} Attempted redefintion of `def` block `{}`.",
-                part.ln_no, defblk_name);
+            errmsg(part.ln_no, &format!(
+                "Attempted redefintion of `def` block `{}`.", defblk_name));
         }
         return true;
     }
@@ -69,9 +68,8 @@ pub fn now(part: LinePart, _line: &str) -> bool {
     // Make sure that the def block was given a valid name.                   //
     //------------------------------------------------------------------------//
     if ! defblk_name_is_valid(&defblk_name) {
-        println!(
-            "ERROR: ln:{} Invalid name `{}` provided for `def` block.",
-            part.ln_no, defblk_name);
+        errmsg(part.ln_no, &format!(
+            "Invalid name `{}` provided for `def` block.", defblk_name));
         return true;
     }
 

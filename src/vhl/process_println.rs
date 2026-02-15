@@ -3,7 +3,9 @@ use crate::vhl::fn_args;
 use crate::vhl::outputs;
 use crate::vhl::type_strings;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
+
 
 fn as_type_newline(altmode: &Option<String>) -> bool {
     outputs::lines_main_push("    print__endl");
@@ -347,9 +349,8 @@ fn load_print_groups(
         start_at += 1;
         if is_first {
             if c != '"' {
-                println!(
-                    "ERROR: ln:{} First arg of println must be format string literal.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "First arg of println must be format string literal."));
                 return true;
             } else {
                 is_first = false;
@@ -460,9 +461,8 @@ fn load_follow_args(
             } else if c == ';' {
                 break;
             } else {
-                println!(
-                    "ERROR: ln:{} Function call is missing a trailing semicolon.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Function call is missing a trailing semicolon."));
                 return true;
             }
         }
@@ -481,9 +481,8 @@ fn load_follow_args(
                 arg_next = "".to_string();
                 // expect_another = true;
             } else if c == ';' {
-                println!(
-                    "ERROR: ln:{} Unexpected semicolon within arg.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Unexpected semicolon within arg."));
                 return true;
             } else {
                 arg_next.push(c);
@@ -495,19 +494,16 @@ fn load_follow_args(
                 // skip over ws between args
                 continue;
             } else if c == ')' {
-                println!(
-                    "ERROR: ln:{} Expected another arg; got `{}` instead.",
-                    part.ln_no, c);
+                errmsg(part.ln_no, &format!(
+                    "Expected another arg; got `{}` instead.", c));
                 return true;
             } else if c == ',' {
-                println!(
-                    "ERROR: ln:{} Expected another arg; got `{}` instead.",
-                    part.ln_no, c);
+                errmsg(part.ln_no, &format!(
+                    "Expected another arg; got `{}` instead.", c));
                 return true;
             } else if c == ';' {
-                println!(
-                    "ERROR: ln:{} Expected another arg; got `{}` instead.",
-                    part.ln_no, c);
+                errmsg(part.ln_no, &format!(
+                    "Expected another arg; got `{}` instead.", c));
                 return true;
             } else {
                 in_arg = true;
@@ -540,9 +536,8 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                         varname = vname.clone();
                     },
                     None => {
-                        println!(
-                            "ERROR: ln:{} Unable to get variable name from method call.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "Unable to get variable name from method call."));
                         return true;
                     }
                 }
@@ -551,9 +546,8 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                 match fn_args::resolve_varname(part.ln_no, &varname) {
                     Some(res) => { varname_res = res.clone(); }
                     None => {
-                        println!(
-                            "ERROR: ln:{} Unable to resolve variable name for {}.",
-                            part.ln_no, varname);
+                        errmsg(part.ln_no, &format!(
+                            "Unable to resolve variable name for {}.", varname));
                         return true;
                     }
                 }
@@ -576,9 +570,8 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             include_endl = false;
             vars_provided -= 1;
         } else if !include_endl {
-            println!(
-                "ERROR: ln:{} Normal arguments not allowed after optional ones (e.g., endl=false).",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "Normal arguments not allowed after optional ones (e.g., endl=false)."));
             return true;
         }
     }
@@ -604,9 +597,8 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             // print out some sort of variable
             vars_expected += 1;
             if flw_arg_ctr > flw_args.len() {
-                println!(
-                    "ERROR: ln:{} Println expected more follow on arguments.",
-                    part.ln_no);
+                errmsg(part.ln_no, &format!(
+                    "Println expected more follow on arguments."));
                 return true;
             }
 
@@ -618,9 +610,8 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                     resolved_arg = resolved;
                 },
                 None => {
-                    println!(
-                        "ERROR: ln:{} Println: Unable to resolve `{}`.",
-                        part.ln_no, single_arg);
+                    errmsg(part.ln_no, &format!(
+                        "Println: Unable to resolve `{}`.", single_arg));
                     return true;
                 }
             };
@@ -637,9 +628,8 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                         resolved_arg = resolved;
                     },
                     None => {
-                        println!(
-                            "ERROR: ln:{} Println: Unable to resolve `{}`.",
-                            part.ln_no, single_arg);
+                        errmsg(part.ln_no, &format!(
+                            "Println: Unable to resolve `{}`.", single_arg));
                         return true;
                     }
                 };
@@ -652,9 +642,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                 match get_supplied_basetype(part.ln_no, &single_arg) {
                     Some(vartype) => {
                         if !vartype.ends_with(":ptr") {
-                            println!(
-                                "ERROR: ln:{} Reference addresses `@{}`can only be grabbed from pointers.",
-                                part.ln_no, single_arg);
+                            errmsg(part.ln_no, &format!(
+                                "Reference addresses `@{}`can only be grabbed from pointers.",
+                                single_arg));
                             return true;
                         }
                         if as_type_ptr(&resolved_arg) {
@@ -662,9 +652,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                         }
                     },
                     None => {
-                        println!(
-                            "ERROR: ln:{} Unknown variable `{}` passed to println().",
-                            part.ln_no, single_arg);
+                        errmsg(part.ln_no, &format!(
+                            "Unknown variable `{}` passed to println().",
+                            single_arg));
                         return true;
                     }
                 }
@@ -720,9 +710,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                             }
                                         },
                                         _ => {
-                                            println!(
-                                                "ERROR: ln:{} Unsupported formatting `{}` provided for a u8 `{}`.",
-                                                part.ln_no, &grp[1..], single_arg);
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a u8 `{}`.",
+                                                &grp[1..], single_arg));
                                             return true;
                                         }
                                     }
@@ -750,9 +740,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                             }
                                         },
                                         _ => {
-                                            println!(
-                                                "ERROR: ln:{} Unsupported formatting `{}` provided for a u8ptr `{}`.",
-                                                part.ln_no, &grp[1..], single_arg);
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a u8ptr `{}`.",
+                                                &grp[1..], single_arg));
                                             return true;
                                         }
                                     }
@@ -780,9 +770,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                             }
                                         },
                                         _ => {
-                                            println!(
-                                                "ERROR: ln:{} Unsupported formatting `{}` provided for a u16 `{}`.",
-                                                part.ln_no, &grp[1..], single_arg);
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a u16 `{}`.",
+                                                &grp[1..], single_arg));
                                             return true;
                                         }
                                     }
@@ -810,9 +800,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                             }
                                         },
                                         _ => {
-                                            println!(
-                                                "ERROR: ln:{} Unsupported formatting `{}` provided for a u16ptr `{}`.",
-                                                part.ln_no, &grp[1..], single_arg);
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a u16ptr `{}`.",
+                                                &grp[1..], single_arg));
                                             return true;
                                         }
                                     }
@@ -840,9 +830,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                             }
                                         },
                                         _ => {
-                                            println!(
-                                                "ERROR: ln:{} Unsupported formatting `{}` provided for a u24 `{}`.",
-                                                part.ln_no, &grp[1..], single_arg);
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a u24 `{}`.",
+                                                &grp[1..], single_arg));
                                             return true;
                                         }
                                     }
@@ -870,9 +860,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                             }
                                         },
                                         _ => {
-                                            println!(
-                                                "ERROR: ln:{} Unsupported formatting `{}` provided for a u24ptr `{}`.",
-                                                part.ln_no, &grp[1..], single_arg);
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a u24ptr `{}`.",
+                                                &grp[1..], single_arg));
                                             return true;
                                         }
                                     }
@@ -885,9 +875,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                         }
                     },
                     None => {
-                        println!(
-                            "ERROR: ln:{} Unknown variable `{}` passed to println().",
-                            part.ln_no, single_arg);
+                        errmsg(part.ln_no, &format!(
+                            "Unknown variable `{}` passed to println().",
+                            single_arg));
                         return true;
                     }
                 }
@@ -895,15 +885,13 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
         }
     }
     if vars_expected != vars_provided {
-        println!(
-            "ERROR: ln:{} println() expected {} follow arguments; got `{}` instead.",
-            part.ln_no, vars_expected, vars_provided);
+        errmsg(part.ln_no, &format!(
+            "println() expected {} follow arguments; got `{}` instead.",
+            vars_expected, vars_provided));
         return true;
     }
 
     wrapup_call(include_endl, &altmode);
 
-    // } else if part.next == "print__char" {
-    //  return as_type_char(part);
     return false
 }

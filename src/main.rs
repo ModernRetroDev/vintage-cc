@@ -47,7 +47,7 @@ fn main() {
         Some(lvl) => {
             match &lvl[..] {
                 "vll" => {
-                    if process_vll(runcfg) {
+                    if process_vll(runcfg, true) {
                         std::process::exit(1);
                     }
                     return;
@@ -69,7 +69,7 @@ fn main() {
             let srcfile: String = runcfg.srcfile.clone().unwrap();
 
             if srcfile.ends_with(".vll") {
-                if process_vll(runcfg) {
+                if process_vll(runcfg, true) {
                     std::process::exit(1);
                 }
                 return;

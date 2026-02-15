@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -38,22 +39,19 @@ pub fn now(part: LinePart) -> bool {
     next = part.clone();
     if next.next == "loop" {
     } else if next.next == "loop{" {
-        println!(
-            "ERROR: ln:{} There must be at least one space between `loop` keyword and `{{`.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "There must be at least one space between `loop` keyword and `{{`."));
         return true;
     } else {
-        println!(
-            "ERROR: ln:{} Expected `loop` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `loop` got `{}`.", next.next));
         return true;
     }
 
     next = next.get_next();
     if next.next != "{" {
-        println!(
-            "ERROR: ln:{} Loop keywords must be immediately followed by a `{{`.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "Loop keywords must be immediately followed by a `{{`."));
         return true;
     }
 
@@ -61,16 +59,16 @@ pub fn now(part: LinePart) -> bool {
     if next.next == "" {
         loop_label = None;
     } else if !next.next.starts_with("@") {
-        println!(
-            "ERROR: ln:{} Loop labels must start with an `@` char; got `{}`.",
-            part.ln_no, next.next.chars().nth(0).unwrap());
+        errmsg(part.ln_no, &format!(
+            "Loop labels must start with an `@` char; got `{}`.",
+            next.next.chars().nth(0).unwrap()));
         return true;
     } else if is_valid_loop_label(&next.next) {
         loop_label = Some(next.next[1..].to_string());
     } else {
-        println!(
-            "ERROR: ln:{} Invalid loop label provided; got `{}`.",
-            part.ln_no, &next.next);
+        errmsg(part.ln_no, &format!(
+            "Invalid loop label provided; got `{}`.",
+            &next.next));
         return true;
     }
 

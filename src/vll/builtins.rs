@@ -9,7 +9,7 @@ use std::path::Path;
 static mut USED_BUILTIN_FNS: Vec<String> = Vec::new();
 
 
-fn get_builtin_path() -> Option<String> {
+pub fn get_builtin_path() -> Option<String> {
     let builtin_path: String;
 
     match env::var("VINTAGECC_BUILTINS_PATH") {

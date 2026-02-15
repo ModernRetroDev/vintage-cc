@@ -1,8 +1,8 @@
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::outputs;
 
 
 pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
-    // return Some(line.to_string());
     let mut resolved: String = "".to_string();
     let mut context:  String = "search".to_string();
     let mut escaped:  bool   = false;
@@ -35,9 +35,8 @@ pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
                     continue;
                 } else {
                     if !outputs::preproc_def_exists(&defstr) {
-                        println!(
-                            "ERROR: ln:{} Definition name `#{}` does not exist.",
-                            ln_no, &defstr);
+                        errmsg(ln_no, &format!(
+                            "Definition name `#{}` does not exist.", &defstr));
                         return None;
                     } else {
                         match outputs::preproc_get_def_str(&defstr) {
@@ -46,9 +45,8 @@ pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
                                 defstr = "".to_string();
                             },
                             None => {
-                                println!(
-                                    "ERROR: ln:{} Unable to resolve definition `#{}`.",
-                                    ln_no, &defstr);
+                                errmsg(ln_no, &format!(
+                                    "Unable to resolve definition `#{}`.", &defstr));
                                 return None;
                             },
                         }
@@ -239,9 +237,9 @@ pub fn load_def(ln_no: u64, line: &str) -> bool {
     //------------------------------------------------------------------------//
     if !defname_matches_defblk(&defname) {
         let prefix: String = format!("{}__", outputs::get_active_defblk());
-        println!(
-            "ERROR: ln:{} Invalid definition `{}`; must start with `{}`.",
-            ln_no, &defname, prefix);
+        errmsg(ln_no, &format!(
+            "Invalid definition `{}`; must start with `{}`.",
+            &defname, prefix));
         return true;
     }
 
@@ -249,9 +247,9 @@ pub fn load_def(ln_no: u64, line: &str) -> bool {
     // Make sure the defname is otherwise syntactically correct.              //
     //------------------------------------------------------------------------//
     if !defname_is_valid(&defname) {
-        println!(
-            "ERROR: ln:{} Invalid name `{}` used in definition.",
-            ln_no, &defname);
+        errmsg(ln_no, &format!(
+            "Invalid name `{}` used in definition.",
+            &defname));
         return true;
     }
 
@@ -259,17 +257,16 @@ pub fn load_def(ln_no: u64, line: &str) -> bool {
     // Make sure the defname isn't already in use.                            //
     //------------------------------------------------------------------------//
     if outputs::preproc_def_exists(&defname) {
-        println!(
-            "ERROR: ln:{} Definition name `{}` is already in use.",
-            ln_no, &defname);
+        errmsg(ln_no, &format!(
+            "Definition name `{}` is already in use.",
+            &defname));
         return true;
     }
 
     let defvalue: String = get_defvalue(line);
     if defvalue_includes_def(&defvalue) {
-        println!(
-            "ERROR: ln:{} Definitions can not contain other definitions.",
-            ln_no);
+        errmsg(ln_no, &format!(
+            "Definitions can not contain other definitions."));
         return true;
     }
 

@@ -3,7 +3,9 @@ use crate::vhl::fn_args;
 use crate::vhl::outputs;
 use crate::vhl::type_strings;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
+
 
 fn is_str_var(varname: &str) -> bool {
     match outputs::get_vartype(varname) {
@@ -53,9 +55,8 @@ fn is_for_loop(part: LinePart) -> Option<bool> {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `for` got `{}`.", next.next));
         return None;
     }
 
@@ -67,9 +68,8 @@ fn is_for_loop(part: LinePart) -> Option<bool> {
         if next.next == "{" {
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between loopable and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between loopable and `{{`."));
             return None;
         }
 
@@ -84,9 +84,8 @@ fn is_for_loop(part: LinePart) -> Option<bool> {
     if vtype.is_some() || eval_parts[0] == "_" {
         // looks good thus far
     } else {
-        println!(
-            "ERROR: ln:{} FOR: Expected variable or `_`; got `{}`.",
-            part.ln_no, eval_parts[0]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected variable or `_`; got `{}`.", eval_parts[0]));
         return None;
     }
 
@@ -108,9 +107,8 @@ fn is_for_all_loop(part: LinePart) -> Option<bool> {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `for` got `{}`.", next.next));
         return None;
     }
 
@@ -122,9 +120,8 @@ fn is_for_all_loop(part: LinePart) -> Option<bool> {
         if next.next == "{" {
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between loopable and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between loopable and `{{`."));
             return None;
         }
 
@@ -139,9 +136,9 @@ fn is_for_all_loop(part: LinePart) -> Option<bool> {
     if vtype.is_some() || eval_parts[0] == "_" {
         // looks good thus far
     } else {
-        println!(
-            "ERROR: ln:{} FOR: Expected variable or `_`; got `{}`.",
-            part.ln_no, eval_parts[0]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected variable or `_`; got `{}`.",
+            eval_parts[0]));
         return None;
     }
 
@@ -150,9 +147,9 @@ fn is_for_all_loop(part: LinePart) -> Option<bool> {
     }
 
     if eval_parts[2] == "all" {
-        println!(
-            "ERROR: ln:{} FOR: Expected `[all]`; got `{}`.",
-            part.ln_no, eval_parts[2]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `[all]`; got `{}`.",
+            eval_parts[2]));
         return None;
     }
     if eval_parts[2] != "[all]" {
@@ -173,9 +170,9 @@ fn is_enumerated_for_loop(part: LinePart) -> Option<bool> {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `for` got `{}`.",
+            next.next));
         return None;
     }
 
@@ -187,9 +184,8 @@ fn is_enumerated_for_loop(part: LinePart) -> Option<bool> {
         if next.next == "{" {
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between loopable and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between loopable and `{{`."));
             return None;
         }
 
@@ -205,9 +201,8 @@ fn is_enumerated_for_loop(part: LinePart) -> Option<bool> {
     }
 
     if eval_parts[3] == "enumerate" {
-        println!(
-            "ERROR: ln:{} FOR: Expected `[enumerate]`; got `{}`.",
-            part.ln_no, eval_parts[3]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `[enumerate]`; got `{}`.", eval_parts[3]));
         return None;
     }
     if eval_parts[3] != "[enumerate]" {
@@ -228,9 +223,8 @@ fn is_enumerated_for_loop(part: LinePart) -> Option<bool> {
     if vtype.is_some() || ind_var == "_" {
         // looks good thus far
     } else {
-        println!(
-            "ERROR: ln:{} FOR: Expected index variable or `_`; got `{}`.",
-            part.ln_no, eval_parts[0]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected index variable or `_`; got `{}`.", eval_parts[0]));
         return None;
     }
 
@@ -240,9 +234,8 @@ fn is_enumerated_for_loop(part: LinePart) -> Option<bool> {
     if vtype.is_some() || loopnext_var == "_" {
         // looks good thus far
     } else {
-        println!(
-            "ERROR: ln:{} FOR: Expected loop_next variable or `_`; got `{}`.",
-            part.ln_no, eval_parts[0]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected loop_next variable or `_`; got `{}`.", eval_parts[0]));
         return None;
     }
 
@@ -255,9 +248,8 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Option<bool> {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `for` got `{}`.", next.next));
         return None;
     }
 
@@ -269,9 +261,8 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Option<bool> {
         if next.next == "{" {
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between loopable and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between loopable and `{{`."));
             return None;
         }
 
@@ -287,15 +278,15 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Option<bool> {
     }
 
     if eval_parts[3] == "enumerate,all" {
-        println!(
-            "ERROR: ln:{} FOR: Expected `[enumerate,all]`; got `{}`.",
-            part.ln_no, eval_parts[3]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `[enumerate,all]`; got `{}`.",
+            eval_parts[3]));
         return None;
     }
     if eval_parts[3] == "all,enumerate" {
-        println!(
-            "ERROR: ln:{} FOR: Expected `[all,enumerate]`; got `{}`.",
-            part.ln_no, eval_parts[3]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `[all,enumerate]`; got `{}`.",
+            eval_parts[3]));
         return None;
     }
 
@@ -318,9 +309,9 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Option<bool> {
     if vtype.is_some() || ind_var == "_" {
         // looks good thus far
     } else {
-        println!(
-            "ERROR: ln:{} FOR: Expected index variable or `_`; got `{}`.",
-            part.ln_no, eval_parts[0]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected index variable or `_`; got `{}`.",
+            eval_parts[0]));
         return None;
     }
 
@@ -330,9 +321,9 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Option<bool> {
     if vtype.is_some() || loopnext_var == "_" {
         // looks good thus far
     } else {
-        println!(
-            "ERROR: ln:{} FOR: Expected loop_next variable or `_`; got `{}`.",
-            part.ln_no, eval_parts[0]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected loop_next variable or `_`; got `{}`.",
+            eval_parts[0]));
         return None;
     }
 
@@ -355,9 +346,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `for` got `{}`.", next.next));
         return true;
     }
 
@@ -375,23 +365,22 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
             if next.next == "" {
                 // In this case, the `{` was the final entry
             } else if !next.next.starts_with("@") {
-                println!(
-                    "ERROR: ln:{} Loop labels must start with an `@` char; got `{}`.",
-                    part.ln_no, next.next.chars().nth(0).unwrap());
+                errmsg(part.ln_no, &format!(
+                    "Loop labels must start with an `@` char; got `{}`.",
+                    next.next.chars().nth(0).unwrap()));
                 return true;
             } else if is_valid_loop_label(&next.next) {
                 loop_label = Some(next.next[1..].to_string());
             } else {
-                println!(
-                    "ERROR: ln:{} Invalid loop label provided; got `{}`.",
-                    part.ln_no, &next.next);
+                errmsg(part.ln_no, &format!(
+                    "Invalid loop label provided; got `{}`.",
+                    &next.next));
                 return true;
             }
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between loopable and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between loopable and `{{`."));
             return true;
         }
 
@@ -400,16 +389,14 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 
     if all {
         if eval_parts.len() != 4 {
-            println!(
-                "ERROR: ln:{} FOR: Expected 4 eval parts; got `{}`.",
-                part.ln_no, eval_parts.len());
+            errmsg(part.ln_no, &format!(
+                "FOR: Expected 4 eval parts; got `{}`.", eval_parts.len()));
             return true;
         }
     } else {
         if eval_parts.len() != 3 {
-            println!(
-                "ERROR: ln:{} FOR: Expected 3 eval parts; got `{}`.",
-                part.ln_no, eval_parts.len());
+            errmsg(part.ln_no, &format!(
+                "FOR: Expected 3 eval parts; got `{}`.", eval_parts.len()));
             return true;
         }
     }
@@ -425,9 +412,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
                 vtype_loopable_next = vt.clone();
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: Expected variable or `_`; got `{}`.",
-                    part.ln_no, loopable_next);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Expected variable or `_`; got `{}`.", loopable_next));
                 return true;
             },
         }
@@ -435,9 +421,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     }
 
     if eval_parts[1] != "in" {
-        println!(
-            "ERROR: ln:{} FOR: Expected `in`; got `{}`.",
-            part.ln_no, eval_parts[1]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `in`; got `{}`.", eval_parts[1]));
         return true;
     }
 
@@ -459,9 +444,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
             loopable_varname_res = res.clone();
         }
         None => {
-            println!(
-                "ERROR: ln:{} Unable to resolve variable name for {}.",
-                part.ln_no, loopable_varname);
+            errmsg(part.ln_no, &format!(
+                "Unable to resolve variable name for {}.", loopable_varname));
             return true;
         }
     }
@@ -475,9 +459,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
                 basetype_loopable = btype.clone();
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: Failed to get basetype for array `{}`.",
-                    part.ln_no, loopable_varname);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Failed to get basetype for array `{}`.", loopable_varname));
                 return true;
             }
         }
@@ -490,9 +473,9 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 
     if get_loopable_next {
         if vtype_loopable_next != basetype_loopable {
-            println!(
-                "ERROR: ln:{} FOR: Loopable next variable `{}` must be type `{}`; got `{}`.",
-                part.ln_no, loopable_next, basetype_loopable, vtype_loopable_next);
+            errmsg(part.ln_no, &format!(
+                "FOR: Loopable next variable `{}` must be type `{}`; got `{}`.", 
+                loopable_next, basetype_loopable, vtype_loopable_next));
             return true;
         }
     }
@@ -515,17 +498,15 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
                     "u8" => { index_type = ind_size.clone(); },
                     "u16" => { index_type = ind_size.clone(); },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} FOR: unsupported index type `{}`.",
-                            part.ln_no, ind_size);
+                        errmsg(part.ln_no, &format!(
+                            "FOR: unsupported index type `{}`.", ind_size));
                         return true;
                     },
                 };
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: unable to determine index type for `{}`.",
-                    part.ln_no, loopable_varname);
+                errmsg(part.ln_no, &format!(
+                    "FOR: unable to determine index type for `{}`.", loopable_varname));
                 return true;
             },
         }
@@ -556,9 +537,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
             increment_fn = "increment__u16".to_string();
         },
         _ => {
-            println!(
-                "ERROR: ln:{} FOR: unsupported index type for `{}`.",
-                part.ln_no, loopable_varname);
+            errmsg(part.ln_no, &format!(
+                "FOR: unsupported index type for `{}`.", loopable_varname));
             return true;
         },
     };
@@ -574,9 +554,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
             "equals__u16_u16ptr".to_string()
         },
         _ => {
-            println!(
-                "ERROR: ln:{} FOR: Unsupported basetype loopable `{}`.",
-                part.ln_no, basetype_loopable);
+            errmsg(part.ln_no, &format!(
+                "FOR: Unsupported basetype loopable `{}`.", basetype_loopable));
             return true;
         }
     };
@@ -647,9 +626,8 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
                     &format!("        plus_equals__ptr_u8 .{} 2", resolved_arg));
             },
             _ => {
-                println!(
-                    "ERROR: ln:{} FOR: Unsupported basetype loopable `{}`.",
-                    part.ln_no, basetype_loopable);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Unsupported basetype loopable `{}`.", basetype_loopable));
                 return true;
             }
         }
@@ -679,9 +657,8 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `for` got `{}`.", next.next));
         return true;
     }
 
@@ -699,23 +676,22 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
             if next.next == "" {
                 // In this case, the `{` was the final entry
             } else if !next.next.starts_with("@") {
-                println!(
-                    "ERROR: ln:{} Loop labels must start with an `@` char; got `{}`.",
-                    part.ln_no, next.next.chars().nth(0).unwrap());
+                errmsg(part.ln_no, &format!(
+                    "Loop labels must start with an `@` char; got `{}`.", 
+                    next.next.chars().nth(0).unwrap()));
                 return true;
             } else if is_valid_loop_label(&next.next) {
                 loop_label = Some(next.next[1..].to_string());
             } else {
-                println!(
-                    "ERROR: ln:{} Invalid loop label provided; got `{}`.",
-                    part.ln_no, &next.next);
+                errmsg(part.ln_no, &format!(
+                    "Invalid loop label provided; got `{}`.", 
+                    &next.next));
                 return true;
             }
             break;
         } else if next.next.ends_with("{") {
-            println!(
-                "ERROR: ln:{} There must be at least one space between loopable and `{{`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "There must be at least one space between loopable and `{{`."));
             return true;
         }
 
@@ -723,9 +699,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     }
 
     if eval_parts.len() != 5 {
-        println!(
-            "ERROR: ln:{} FOR: expected 5 eval parts; got `{}`.",
-            part.ln_no, eval_parts.len());
+        errmsg(part.ln_no, &format!(
+            "FOR: expected 5 eval parts; got `{}`.",
+            eval_parts.len()));
         return true;
     }
 
@@ -733,9 +709,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     if loopable_index.ends_with(",") {
         loopable_index = loopable_index[..loopable_index.len()-1].to_string();
         if loopable_index.ends_with(",") {
-            println!(
-                "ERROR: ln:{} FOR: Too many commas following loopindex_var `{}`.",
-                part.ln_no, loopable_index);
+            errmsg(part.ln_no, &format!(
+                "FOR: Too many commas following loopindex_var `{}`.",
+                loopable_index));
             return true;
         }
     }
@@ -749,9 +725,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                 vtype_loopable_index = vt.clone();
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: Expected variable or `_`; got `{}`.",
-                    part.ln_no, loopable_index);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Expected variable or `_`; got `{}`.",
+                    loopable_index));
                 return true;
             },
         }
@@ -769,9 +745,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                 vtype_loopable_next = vt.clone();
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: Expected variable or `_`; got `{}`.",
-                    part.ln_no, loopable_next);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Expected variable or `_`; got `{}`.",
+                    loopable_next));
                 return true;
             },
         }
@@ -779,9 +755,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     }
 
     if eval_parts[2] != "in" {
-        println!(
-            "ERROR: ln:{} FOR: Expected `in`; got `{}`.",
-            part.ln_no, eval_parts[2]);
+        errmsg(part.ln_no, &format!(
+            "FOR: Expected `in`; got `{}`.",
+            eval_parts[2]));
         return true;
     }
 
@@ -802,9 +778,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                 basetype_loopable = btype.clone();
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: Failed to get basetype for array `{}`.",
-                    part.ln_no, loopable_varname);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Failed to get basetype for array `{}`.",
+                    loopable_varname));
                 return true;
             }
         }
@@ -817,9 +793,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
     if get_loopable_next {
         if vtype_loopable_next != basetype_loopable {
-            println!(
-                "ERROR: ln:{} FOR: Loopable next variable `{}` must be type `{}`; got `{}`.",
-                part.ln_no, loopable_next, basetype_loopable, vtype_loopable_next);
+            errmsg(part.ln_no, &format!(
+                "FOR: Loopable next variable `{}` must be type `{}`; got `{}`.",
+                loopable_next, basetype_loopable, vtype_loopable_next));
             return true;
         }
     }
@@ -843,17 +819,17 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                     "u8" => { index_type = ind_size.clone(); },
                     "u16" => { index_type = ind_size.clone(); },
                     _ => {
-                        println!(
-                            "ERROR: ln:{} FOR: unsupported index type `{}`.",
-                            part.ln_no, ind_size);
+                        errmsg(part.ln_no, &format!(
+                            "FOR: unsupported index type `{}`.",
+                            ind_size));
                         return true;
                     },
                 };
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FOR: unable to determine index type for `{}`.",
-                    part.ln_no, loopable_varname);
+                errmsg(part.ln_no, &format!(
+                    "FOR: unable to determine index type for `{}`.",
+                    loopable_varname));
                 return true;
             },
         }
@@ -861,9 +837,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
     if get_loopable_index {
         if vtype_loopable_index != index_type {
-            println!(
-                "ERROR: ln:{} FOR: Loopable index variable `{}` must be type `{}`; got `{}`.",
-                part.ln_no, loopable_index, index_type, vtype_loopable_index);
+            errmsg(part.ln_no, &format!(
+                "FOR: Loopable index variable `{}` must be type `{}`; got `{}`.",
+                loopable_index, index_type, vtype_loopable_index));
             return true;
         }
     }
@@ -893,9 +869,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
             increment_fn = "increment__u16".to_string();
         },
         _ => {
-            println!(
-                "ERROR: ln:{} FOR: unsupported index type for `{}`.",
-                part.ln_no, loopable_varname);
+            errmsg(part.ln_no, &format!(
+                "FOR: unsupported index type for `{}`.",
+                loopable_varname));
             return true;
         },
     };
@@ -911,9 +887,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
             "equals__u16_u16ptr".to_string()
         },
         _ => {
-            println!(
-                "ERROR: ln:{} FOR: Unsupported basetype loopable `{}`.",
-                part.ln_no, basetype_loopable);
+            errmsg(part.ln_no, &format!(
+                "FOR: Unsupported basetype loopable `{}`.",
+                basetype_loopable));
             return true;
         }
     };
@@ -987,9 +963,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                     &format!("        plus_equals__ptr_u8 .{} 2", resolved_arg));
             },
             _ => {
-                println!(
-                    "ERROR: ln:{} FOR: Unsupported basetype loopable `{}`.",
-                    part.ln_no, basetype_loopable);
+                errmsg(part.ln_no, &format!(
+                    "FOR: Unsupported basetype loopable `{}`.",
+                    basetype_loopable));
                 return true;
             }
         }
@@ -1013,9 +989,8 @@ pub fn now(part: LinePart) -> bool {
 
     next = part.clone();
     if next.next != "for" {
-        println!(
-            "ERROR: ln:{} Expected `for` got `{}`.",
-            part.ln_no, next.next);
+        errmsg(part.ln_no, &format!(
+            "Expected `for` got `{}`.", next.next));
         return true;
     }
 

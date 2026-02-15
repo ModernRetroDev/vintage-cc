@@ -1,6 +1,7 @@
 use crate::vhl::array;
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
 
@@ -153,9 +154,8 @@ pub fn as_simple_fn_call(part: &LinePart, trailing_newline: bool) -> bool {
     for c in part.next.chars() {
         if first_char {
             if !c.is_ascii_alphabetic() {
-                println!(
-                    "ERROR: ln:{} FN_CALL: fn_names must start with alpha char; got `{}`.",
-                    part.ln_no, c);
+                errmsg(part.ln_no, &format!(
+                    "FN_CALL: fn_names must start with alpha char; got `{}`.", c));
                 return true;
             }
             fn_name.push(c);
@@ -173,45 +173,39 @@ pub fn as_simple_fn_call(part: &LinePart, trailing_newline: bool) -> bool {
             // end of function name
             break;
         } else {
-            println!(
-                "ERROR: ln:{} FN_CALL: Unexpected char `{}` in fn_name.",
-                part.ln_no, c);
+            errmsg(part.ln_no, &format!(
+                "FN_CALL: Unexpected char `{}` in fn_name.", c));
             return true;
         }
     }
 
     if !part.next.ends_with(';') {
-        println!(
-            "ERROR: ln:{} FN_CALL: line is missing a trailing semicolon.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "FN_CALL: line is missing a trailing semicolon."));
         return true;
     }
 
     if !outputs::fn_is_defined(&fn_name) {
-        println!(
-            "ERROR: ln:{} FN_CALL: Function `{}` is undefined.",
-            part.ln_no, fn_name);
+        errmsg(part.ln_no, &format!(
+            "FN_CALL: Function `{}` is undefined.", fn_name));
         return true;
     }
     if outputs::get_active_fn() == fn_name {
-        println!(
-            "ERROR: ln:{} FN_CALL: Recursive function calls not allowed.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "FN_CALL: Recursive function calls not allowed."));
         return true;
     }
     match outputs::get_required_fn_arg_count(&fn_name) {
         Some(req_args) => {
             if req_args != 0 {
-                println!(
-                    "ERROR: ln:{} FN_CALL: Function `{}` requires {} args; got 0.",
-                    part.ln_no, fn_name, req_args);
+                errmsg(part.ln_no, &format!(
+                    "FN_CALL: Function `{}` requires {} args; got 0.", fn_name, req_args));
                 return true;
             }
         },
         None => {
-            println!(
-                "ERROR: ln:{} FN_CALL: Failed to determine required args for Function `{}`.",
-                part.ln_no, fn_name);
+            errmsg(part.ln_no, &format!(
+                "FN_CALL: Failed to determine required args for Function `{}`.", fn_name));
             return true;
         }
     }
@@ -255,9 +249,8 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
     for c in trimmed.chars() {
         if first_char {
             if !c.is_ascii_alphabetic() {
-                println!(
-                    "ERROR: ln:{} FN_CALL: fn_names must start with alpha char; got `{}`.",
-                    ln_no, c);
+                errmsg(ln_no, &format!(
+                    "FN_CALL: fn_names must start with alpha char; got `{}`.", c));
                 return true;
             }
             fn_name.push(c);
@@ -267,9 +260,8 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
             if c == ',' {
                 let trimmed_arg = next_arg.trim();
                 if trimmed_arg.len() == 0 {
-                    println!(
-                        "ERROR: ln:{} FN_CALL: Expected argument, got `,`.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN_CALL: Expected argument, got `,`."));
                     return true;
                 }
                 // else:
@@ -279,9 +271,8 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
             } else if c == ')' {
                 let trimmed_arg = next_arg.trim();
                 if trimmed_arg.len() == 0 {
-                    println!(
-                        "ERROR: ln:{} FN_CALL: Expected argument, got `)`.",
-                        ln_no);
+                    errmsg(ln_no, &format!(
+                        "FN_CALL: Expected argument, got `)`."));
                     return true;
                 }
                 // else:
@@ -302,9 +293,8 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
                 expect_term = false;
                 break;
             } else {
-                println!(
-                    "ERROR: ln:{} FN_CALL: Expected line terminator; got `{}`.",
-                    ln_no, c);
+                errmsg(ln_no, &format!(
+                    "FN_CALL: Expected line terminator; got `{}`.", c));
                 return true;
             }
         }
@@ -320,30 +310,26 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
             expect_arg = true;
             continue;
         } else {
-            println!(
-                "ERROR: ln:{} FN_CALL: Unexpected char `{}` in fn_name.",
-                ln_no, c);
+            errmsg(ln_no, &format!(
+                "FN_CALL: Unexpected char `{}` in fn_name.", c));
             return true;
         }
     }
 
     if expect_term {
-        println!(
-            "ERROR: ln:{} FN_CALL: Line is missing a trailing line terminator.",
-            ln_no);
+        errmsg(ln_no, &format!(
+            "FN_CALL: Line is missing a trailing line terminator."));
         return true;
     }
 
     if !outputs::fn_is_defined(&fn_name) {
-        println!(
-            "ERROR: ln:{} FN_CALL: Function `{}` is undefined.",
-            ln_no, fn_name);
+        errmsg(ln_no, &format!(
+            "FN_CALL: Function `{}` is undefined.", fn_name));
         return true;
     }
     if outputs::get_active_fn() == fn_name {
-        println!(
-            "ERROR: ln:{} FN_CALL: Recursive function calls not allowed.",
-            ln_no);
+        errmsg(ln_no, &format!(
+            "FN_CALL: Recursive function calls not allowed."));
         return true;
     }
 
@@ -352,16 +338,15 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
     match outputs::get_required_fn_arg_count(&fn_name) {
         Some(req_args) => {
             if req_args != provided_arg_count {
-                println!(
-                    "ERROR: ln:{} FN_CALL: Function `{}` requires {} args; got {}.",
-                    ln_no, fn_name, req_args, provided_arg_count);
+                errmsg(ln_no, &format!(
+                    "FN_CALL: Function `{}` requires {} args; got {}.", 
+                    fn_name, req_args, provided_arg_count));
                 return true;
             }
         },
         None => {
-            println!(
-                "ERROR: ln:{} FN_CALL: Failed to determine required args for Function `{}`.",
-                ln_no, fn_name);
+            errmsg(ln_no, &format!(
+                "FN_CALL: Failed to determine required args for Function `{}`.", fn_name));
             return true;
         }
     }
@@ -380,9 +365,8 @@ pub fn as_fn_call_with_args(line: &str, ln_no: u64, skip_lhs: bool, trailing_new
                 }
             },
             None => {
-                println!(
-                    "ERROR: ln:{} FN_CALL: Unable to determine type for `{}`.",
-                    ln_no, arg);
+                errmsg(ln_no, &format!(
+                    "FN_CALL: Unable to determine type for `{}`.", arg));
                 return true;
             }
         };
@@ -417,9 +401,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
     } else if is_fn_call_with_args(&part) {
         return as_fn_call_with_args(line, part.ln_no, false, true);
     } else {
-        println!(
-            "ERROR: ln:{} FN_CALL: Unsupported type of function call.",
-            part.ln_no);
+        errmsg(part.ln_no, &format!(
+            "FN_CALL: Unsupported type of function call."));
         return true;
     }
 }

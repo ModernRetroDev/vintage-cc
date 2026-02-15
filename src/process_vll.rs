@@ -128,7 +128,7 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
 }
 
 // returns true if it exits for an abnormal reason
-fn process_source(s: String) -> bool {
+fn process_source(s: String, is_final: bool) -> bool {
     let     lines = s.lines();
     let mut ln_no: u64 = 0;
     let mut next: LinePart;
@@ -407,26 +407,32 @@ fn process_source(s: String) -> bool {
         println!("!!![UNHANDLED] {}: {}", ln_no, line);
     }
 
-    builtins::mark_required();
-    if builtins::process() {
-        return true;
-    }
+    if is_final {
+        builtins::mark_required();
+        if builtins::process() {
+            return true;
+        }
 
-    if outputs::process() {
-        return true;
+        if outputs::process() {
+            return true;
+        }
+        outputs::write();
     }
-    outputs::write();
 
     return false;
 }
 
-pub fn process_vll(cfg: runconfig::RunCfg) -> bool {
+pub fn process_vll(cfg: runconfig::RunCfg, is_final: bool) -> bool {
     let args: Vec<_> = env::args().collect();
     let source: Option<String>;
 
     if args.len() == 1 {
         show_usage();
         return false;
+    }
+
+    if builtins::get_builtin_path().is_none() {
+        return true;
     }
 
     let platform: String = cfg.target.clone().unwrap();
@@ -436,7 +442,8 @@ pub fn process_vll(cfg: runconfig::RunCfg) -> bool {
     source = load_source_file(&srcfile);
     let failed = match source {
         None => { true },
-        Some(source) => { process_source(source) },
+        Some(source) => { process_source(source, is_final) },
     };
+
     return failed;
 }

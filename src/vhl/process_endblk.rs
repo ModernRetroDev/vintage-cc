@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::process_if_rpn;
 
@@ -31,16 +32,17 @@ pub fn now(part: LinePart) -> bool {
             match blktype_str {
                 "fn" => {
                     if is_else {
-                        println!("ERROR: ln:{} an else block can not follow a fn block.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "An else block can not follow a fn block."));
                         return true;
                     }
 
                     let active_fn: String = outputs::get_active_fn();
                     if outputs::required_fn_rets_is_nonzero(&active_fn) {
                         if !outputs::fn_has_trailing_return(&active_fn) {
-                            println!("ERROR: ln:{} FN `{}` is missing a final return statement.",
-                                part.ln_no, &active_fn);
+                            errmsg(part.ln_no, &format!(
+                                "FN `{}` is missing a final return statement.",
+                                &active_fn));
                             return true;
                         }
                     }
@@ -106,8 +108,8 @@ pub fn now(part: LinePart) -> bool {
                 },
                 "else" => {
                     if is_else {
-                        println!("ERROR: ln:{} an else block can not follow an else block.",
-                            part.ln_no);
+                        errmsg(part.ln_no, &format!(
+                            "An else block can not follow an else block."));
                         return true;
                     }
                     let mut endif_ctr: u8 = 1;
@@ -148,16 +150,17 @@ pub fn now(part: LinePart) -> bool {
                         outputs::lines_main_push(&format!("    label loop_{}", &blktype_str[5..]));
                         outputs::lines_main_push("");
                     } else {
-                        println!("ERROR: ln:{} unhandled blktype `{}` at block end.",
-                            part.ln_no, blktype_str);
+                        errmsg(part.ln_no, &format!(
+                            "Unhandled blktype `{}` at block end.",
+                            blktype_str));
                         return true;
                     }
                 }
             }
         },
         None => {
-            println!("ERROR: ln:{} unmatched block end character `}}`.",
-                part.ln_no);
+            errmsg(part.ln_no, &format!(
+                "Unmatched block end character `}}`."));
             return true;
         }
     }

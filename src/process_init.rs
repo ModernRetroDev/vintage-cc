@@ -1,4 +1,3 @@
-use std::env;
 use std::fs;
 use std::io::Error;
 use std::io::Write;
@@ -59,7 +58,7 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     file.write(b"\n")?;
     file.write(b"# NOTE: Order of source files is very important.\n")?;
     file.write(b"sources = [\n")?;
-    file.write(b"    \"main.vnt\"\n")?;
+    file.write(b"    \"main.vnt\",\n")?;
     file.write(b"]\n")?;
 
     Ok(())
@@ -88,7 +87,6 @@ pub fn process_init(cfg: runconfig::RunCfg) {
         }
     };
 
-    let platform: String = cfg.target.clone().unwrap();
     let project_name: String = cfg.srcfile.clone().unwrap();
 
     //------------------------------------------------------------------------//

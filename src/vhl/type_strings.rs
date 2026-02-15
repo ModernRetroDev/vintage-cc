@@ -1,6 +1,8 @@
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
+use crate::vhl::errmsg::errmsg;
+
 
 pub fn arg_is_strings_index(arg: &str) -> bool {
     let mut varname:   String = "".to_string();
@@ -87,9 +89,8 @@ fn get_stringtype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
     }
 
     if !(strtype_str == "str" || strtype_str == "str8" || strtype_str == "str16") {
-        println!(
-            "ERROR: ln:{} Unsupported string type `{}`.",
-            ln_no, &strtype_str);
+        errmsg(ln_no, &format!(
+            "Unsupported string type `{}`.", &strtype_str));
         return None;
     }
 
@@ -107,9 +108,8 @@ fn get_stringtype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
             return Some(str_size_str.clone());
         },
         _ => {
-            println!(
-                "ERROR: ln:{} Unsupported desired part `{}` from stringtype.",
-                ln_no, &desired);
+            errmsg(ln_no, &format!(
+                "Unsupported desired part `{}` from stringtype.", &desired));
             return None;
         }
     }
@@ -133,9 +133,8 @@ fn get_stringtype_size(ln_no: u64, arg: &str) -> Option<u8> {
             string_size = uint;
         },
         Err(_) => {
-            println!(
-                "ERROR: ln:{} Invalid string size `{}`.",
-                ln_no, string_size_str);
+            errmsg(ln_no, &format!(
+                "Invalid string size `{}`.", string_size_str));
             return None;
         }
     }
@@ -165,9 +164,8 @@ fn get_stringtype_n_elem(ln_no: u64, arg: &str) -> Option<u64> {
             n_elem = uint;
         },
         Err(_) => {
-            println!(
-                "ERROR: ln:{} Invalid string size `{}`.",
-                ln_no, n_elem_str);
+            errmsg(ln_no, &format!(
+                "Invalid string size `{}`.", n_elem_str));
             return None;
         }
     }
@@ -304,9 +302,8 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
     match fn_args::resolve_varname(ln_no, &string_name) {
         Some(res) => { string_name_res = res.clone(); }
         None => {
-            println!(
-                "ERROR: ln:{} Unable to resolve variable name for {}.",
-                ln_no, string_name);
+            errmsg(ln_no, &format!(
+                "Unable to resolve variable name for {}.", string_name));
             return None;
         }
     }
@@ -320,9 +317,9 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
             match vtype_str {
                 "u8" => {
                     if string_size != 8 {
-                        println!(
-                            "ERROR: ln:{} str16 can only be indexed using a u16 value, not `{}`.",
-                            ln_no, vtype_str);
+                        errmsg(ln_no, &format!(
+                            "str16 can only be indexed using a u16 value, not `{}`.", 
+                            vtype_str));
                         return None;
                     }
                     outputs::lines_main_push(&format!(
@@ -331,9 +328,9 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                 },
                 "u16" => {
                     if ! (string_size == 16 || string_size == 0) {
-                        println!(
-                            "ERROR: ln:{} str8 can only be indexed using a u8 value, not `{}`.",
-                            ln_no, vtype_str);
+                        errmsg(ln_no, &format!(
+                            "str8 can only be indexed using a u8 value, not `{}`.", 
+                            vtype_str));
                         println!("elem_index_str = `{}`", elem_index_str);
                         return None;
                     }
@@ -342,9 +339,9 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                         ptr_varname, string_name_res, elem_index_str));
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} vartype `{}` can not be used to index into string.",
-                        ln_no, vtype_str);
+                    errmsg(ln_no, &format!(
+                        "vartype `{}` can not be used to index into string.", 
+                        vtype_str));
                     return None;
                 }
             }
@@ -356,14 +353,14 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
             match string_size {
                 8 => {
                     if elem_index > 0xFF {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds maximum possible string elements.",
-                            ln_no, elem_index);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds maximum possible string elements.", 
+                            elem_index));
                         return None;
                     } else if elem_index >= string_elem {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds allocated string elements of `{}`.",
-                            ln_no, elem_index, string_elem);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds allocated string elements of `{}`.", 
+                            elem_index, string_elem));
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
@@ -373,14 +370,14 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                 },
                 16 => {
                     if elem_index > 0xFFFF {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds maximum possible string elements.",
-                            ln_no, elem_index);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds maximum possible string elements.", 
+                            elem_index));
                         return None;
                     } else if elem_index >= string_elem {
-                        println!(
-                            "ERROR: ln:{} value `{}` exceeds allocated string elements of `{}`.",
-                            ln_no, elem_index, string_elem);
+                        errmsg(ln_no, &format!(
+                            "Value `{}` exceeds allocated string elements of `{}`.", 
+                            elem_index, string_elem));
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
@@ -389,9 +386,8 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                     }
                 },
                 _ => {
-                    println!(
-                        "ERROR: ln:{} unsupported string size `{}`.",
-                        ln_no, string_size);
+                    errmsg(ln_no, &format!(
+                        "Unsupported string size `{}`.", string_size));
                     return None;
                 },
             }
@@ -425,44 +421,3 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
     outputs::lines_main_push("    equals__u8_u8ptr ._temp_char ._temp_ptr");
     return Some("_temp_char".to_string());
 }
-
-// pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {
-//     let array_name: String;
-//     let base_type:  String;
-
-//     match get_array_name(ln_no, arg) {
-//         Some(aname) => { array_name = aname },
-//         None        => { return true },
-//     }
-//     match get_arraytype_basetype(ln_no, arg) {
-//         Some(btype) => { base_type = btype.clone() },
-//         None        => { return true },
-//     }
-
-//     if get_reference(ln_no, &arg, &base_type, false).is_none() {
-//         return true;
-//     }
-
-//     match &base_type[..] {
-//         "bool" => {
-//             outputs::lines_main_push(
-//                 &format!("    equals__boolptr_bool ._temp_ptr {}", val));
-//             return false;
-//         },
-//         "u8" => {
-//             outputs::lines_main_push(
-//                 &format!("    equals__u8ptr_u8 ._temp_ptr {}", val));
-//             return false;
-//         },
-//         "u16" => {
-//             outputs::lines_main_push(
-//                 &format!("    equals__u16ptr_u16 ._temp_ptr {}", val));
-//             return false;
-//         },
-//         _ => {
-//             println!("[TODO] array::store_value: Unsupported base type `{}` for array `{}`", 
-//                 base_type, array_name);
-//             return true
-//         }
-//     }
-// }
