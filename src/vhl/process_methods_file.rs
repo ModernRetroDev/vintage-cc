@@ -2,8 +2,32 @@ use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
+use crate::vhl::methods;
 use crate::vhl::process_println;
 
+
+pub fn init() {
+    methods::declare_prototype("file", "close", "",
+        // arg_names
+        vec!(),
+        // arg_types
+        vec!(),
+        // arg_is_opt
+        vec!(),
+        // ret_types
+        vec!(),
+    );
+    methods::declare_prototype("file", "create", "",
+        // arg_names
+        vec!("filename".to_string()),
+        // arg_types
+        vec!("str8".to_string()),
+        // arg_is_opt
+        vec!(false),
+        // ret_types
+        vec!(),
+    );
+}
 
 fn get_string_arg(line: &str, _ln_no: u64, start: usize) -> Option<String> {
     let mut escaped:    bool   = false;
@@ -75,58 +99,25 @@ fn get_string_arg(line: &str, _ln_no: u64, start: usize) -> Option<String> {
     return None
 }
 
-fn get_variable_name(part: &LinePart) -> Option<String> {
-    let varname: String;
-
-    if part.next.contains(".") {
-        let dot_ind: usize = part.next.find('.').unwrap();
-        varname = part.next[..dot_ind].to_string();
-
-        return Some(varname);
-    }
-    return None;
-}
-
-fn get_method_name(part: &LinePart) -> Option<String> {
-    let method_name: String;
-    if part.next.contains(".") {
-        let dot_ind:   usize = part.next.find('.').unwrap();
-        let paren_ind: usize = part.next.find('(').unwrap();
-        method_name = part.next[dot_ind+1..paren_ind].to_string();
-
-        return Some(method_name);
-    }
-    return None;
-}
-
 pub fn now(part: LinePart, line: &str) -> bool {
-    let varname: String;
-    let methname: String;
-
-    match get_variable_name(&part) {
-        Some(vname) => {
-            varname = vname.clone();
-        },
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get variable name from method call."));
-            return true;
-        }
-    }
-
-    match get_method_name(&part) {
-        Some(mname) => {
-            methname = mname.clone();
-        },
-        None => {
+    let methname: String = match methods::get_method_name(&part) {
+        Some(m) => m,
+        None    => {
             errmsg(part.ln_no, &format!(
                 "Unable to get method name from method call."));
             return true;
         }
-    }
+    };
+    let varname: String = match methods::get_variable_name(&part) {
+        Some(v) => v,
+        None    => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable name from method call."));
+            return true;
+        }
+    };
 
-    let methname_str = &methname[..];
-    match methname_str {
+    match &methname[..] {
         "close" => {
             outputs::lines_main_push(
                 &format!("    close__file .{}", varname));
@@ -178,7 +169,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
             } else {
                 println!(
                     "TODO: ln:{} file.{}() Load file from string argument.",
-                    part.ln_no, methname_str);
+                    part.ln_no, methname);
                 return true;
             }
         },
@@ -187,10 +178,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
         },
         _ => {
             errmsg(part.ln_no, &format!(
-                "Unsupported method `{}` for type file.", methname_str));
+                "Unsupported method `{}` for type file.", methname));
             return true;
         }
     }
-
-    return false
+    return false;
 }
+

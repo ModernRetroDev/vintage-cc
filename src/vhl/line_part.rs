@@ -1,4 +1,5 @@
-use crate::vhl::outputs;
+use crate::vhl::methods::linepart_is_method;
+
 
 #[derive(Clone)]
 pub struct LinePart {
@@ -77,26 +78,6 @@ impl LinePart {
         }
         return false
     }
-    pub fn is_file_method(&self) -> bool {
-        let varname: String;
-        if self.next.contains(".") {
-            let dot_ind: usize = self.next.find('.').unwrap();
-            varname = self.next[..dot_ind].to_string();
-
-            match outputs::get_vartype(&varname) {
-                Some(vartype) => {
-                    // println!("vartype is `{}`", vartype);
-                    if vartype == "file" {
-                        // println!("varname = `{}`; IS FILE!", varname);
-                        return true;
-                    }
-                },
-                None => {}
-
-            }
-        }
-        return false
-    }
     pub fn is_fn(&self) -> bool {
         if self.next == "fn" {
             return true
@@ -172,5 +153,8 @@ impl LinePart {
             }
         }
         return false
+    }
+    pub fn is_method(&self) -> bool {
+        return linepart_is_method(&self);
     }
 }

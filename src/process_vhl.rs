@@ -6,6 +6,8 @@ use crate::runconfig;
 
 use crate::vhl::line_part::LinePart;
 use crate::vhl::preproc;
+use crate::vhl::methods;
+use crate::vhl::methods_init;
 
 use crate::vhl::process__asm;
 
@@ -24,10 +26,12 @@ use crate::vhl::process_println;
 use crate::vhl::process_return;
 use crate::vhl::process_while_rpn;
 
-use crate::vhl::process_methods_file;
-
 use crate::vhl::outputs;
 
+
+pub fn init() {
+    methods_init::init();
+}
 
 fn show_usage() {
     println!("Usage: vintagecc FILE");
@@ -242,12 +246,6 @@ fn process_source(s: String) -> bool {
             }
             continue;
         }
-        if next.is_file_method() {
-            if process_methods_file::now(next, &res_line) {
-                return true;
-            }
-            continue;
-        }
         if next.is_return() {
             if process_return::now(next, &res_line) {
                 return true;
@@ -268,11 +266,17 @@ fn process_source(s: String) -> bool {
             continue;
         }
 
+        //--------------------------------------------------------------------//
+        // The following must be last as they will match built-in functions.  //
+        //--------------------------------------------------------------------//
         if next.is_fn_call() {
-            //----------------------------------------------------------------//
-            // This one needs to be last as it will match built-in functions. //
-            //----------------------------------------------------------------//
             if process_fn_call::now(next, &res_line) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_method() {
+            if methods::process(&next, &res_line) {
                 return true;
             }
             continue;

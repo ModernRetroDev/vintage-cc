@@ -3,6 +3,8 @@ pub mod array;
 pub mod errmsg;
 pub mod fn_args;
 pub mod line_part;
+pub mod methods;
+pub mod methods_init;
 pub mod preproc;
 
 pub mod process__asm;
@@ -22,6 +24,7 @@ pub mod process_println;
 pub mod process_return;
 pub mod process_while_rpn;
 
+pub mod process_methods_array;
 pub mod process_methods_file;
 
 pub mod type_strings;

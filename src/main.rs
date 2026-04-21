@@ -15,8 +15,14 @@ use process_vhl::process_vhl;
 use process_vll::process_vll;
 
 
+fn init() {
+    process_vhl::init();
+}
+
 fn main() {
     let args: Vec<_> = env::args().collect();
+
+    init();
 
     let runcfg: runconfig::RunCfg = match runconfig::process_args(args) {
         Some(cfg) => { cfg },

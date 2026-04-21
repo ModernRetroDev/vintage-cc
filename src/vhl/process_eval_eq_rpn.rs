@@ -1,5 +1,6 @@
 use crate::vhl::array;
 use crate::vhl::fn_args;
+use crate::vhl::methods;
 use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
@@ -23,6 +24,14 @@ fn eval_part_is_fn_call(part: &LinePart) -> bool {
     if process_fn_call::is_simple_fn_call(part) {
         return true;
     } else if process_fn_call::is_fn_call_with_args(part) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+fn eval_part_is_method(part: &LinePart) -> bool {
+    if part.is_method() {
         return true;
     } else {
         return false;
@@ -478,6 +487,216 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     return false;
 }
 
+fn as_method_return(part: &LinePart, line: &str) -> bool {
+    let mut next: LinePart;
+    let mut method_part: LinePart;
+
+    let lhs_vars = match get_lhs_vars(line, part.ln_no) {
+        Some(vars) => { vars },
+        None => { return true }
+    };
+    let req_rets = lhs_vars.len();
+
+    next = part.get_next();
+    loop {
+        let mut is_lhs_var: bool = false;
+        for lhsvar in &lhs_vars {
+            let next_str = &next.next;
+            if next_str.find(lhsvar).is_some() {
+                is_lhs_var = true;
+                break;
+            }
+        }
+        if is_lhs_var {
+            next = next.get_next();
+            continue;
+        }
+
+        match &next.next[..] {
+            "=" => {},
+            _   => {
+                errmsg(part.ln_no, &format!(
+                    "Eval RPN with fn returns only supports `=`, not `{}`.",
+                    next.next));
+                return true;
+            }
+        }
+        break;
+    }
+
+    let trimmed: String = line.trim().to_string();
+    outputs::lines_main_push(&format!("    # {}", trimmed));
+
+    method_part = next.get_next();
+    next        = next.get_next();       
+    if methods::process(&method_part, line) {
+        return true;
+    }
+
+    let method_name: String = match methods::get_method_name(&method_part) {
+        Some(m) => m,
+        None => {
+            errmsg(method_part.ln_no, &format!(
+                "Unable to get method name from method call."));
+            return true;
+        }
+    };
+    let retval_base: String = match methods::get_retvar_base_str(&method_part) {
+        Some(b) => b,
+        None => {
+            errmsg(method_part.ln_no, &format!(
+                "Unable to get method retval_basename from method call."));
+            return true;
+        }
+    };
+
+    // Make sure that there are enough return values on the LHS
+    match methods::get_required_rets_count(&method_part) {
+        Some(provided_rets_count) => {
+            if req_rets != provided_rets_count.into() {
+                errmsg(method_part.ln_no, &format!(
+                    "EVAL: Expecting {} return value(s); method `{}` returns {}.",
+                    req_rets, method_name, provided_rets_count));
+                return true;
+            }
+        },
+        None => {
+            errmsg(method_part.ln_no, &format!(
+                "EVAL: Failed to determine return vars for Method `{}`.",
+                method_name));
+            return true;
+        }
+    }
+
+    let mut retvar_pos: usize = 0;
+    while retvar_pos < req_rets.into() {
+
+        // get the name type and size of the variable on the left hand side
+        let lhsvar_name: String = lhs_vars[retvar_pos].clone();
+        let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
+
+        let req_elem_sz: u8 = match &lhsvar_type[..] {
+            "u8"  => { 1 },
+            "u16" => { 2 },
+            "u24" => { 3 },
+            "ptr" => { 2 },
+            _     => {
+                errmsg(part.ln_no, &format!(
+                    "EVAL: Unsupported vartype `{}` in LHS of return.",
+                    lhsvar_type));
+                return true;
+            }
+        };
+
+        // get the types of the return values from the function
+        let ret_type = methods::get_ret_type_by_pos(
+            &method_part, retvar_pos).unwrap();
+
+        // let resolved_arg: String;
+        if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
+            // if ret_type == "u8:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_u8_value_str(part.ln_no, &epart, true) {
+            //         Some(u8val) => {
+            //             resolved_arg = u8val.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get u8 value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 1 {
+                outputs::lines_main_push(
+                    &format!("    equals__u8_u8 .{} .{}__ret_{}", 
+                        lhsvar_name, retval_base, retvar_pos));
+            } else if req_elem_sz == 2 {
+                outputs::lines_main_push(
+                    &format!("    equals__u16_u8 .{} .{}__ret_{}", 
+                        lhsvar_name, retval_base, retvar_pos));
+            } else if req_elem_sz == 3 {
+                outputs::lines_main_push(
+                    &format!("    equals__u24_u8 .{} .{}__ret_{}", 
+                        lhsvar_name, retval_base, retvar_pos));
+            } else {
+                errmsg(part.ln_no, &format!(
+                    "EVAL of element size `{}` not currently supported.",
+                    req_elem_sz));
+                return true;
+            }
+        } else if ret_type == "u16" || ret_type == "u16:ptr" {
+            // if ret_type == "u16:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_u16_value_str(part.ln_no, &epart, true) {
+            //         Some(u16val) => {
+            //             resolved_arg = u16val.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get u16 value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 2 {
+                outputs::lines_main_push(
+                    &format!("    equals__u16_u16 .{} .{}__ret_{}", 
+                        lhsvar_name, retval_base, retvar_pos));
+            } else if req_elem_sz == 3 {
+                outputs::lines_main_push(
+                    &format!("    equals__u24_u16 .{} .{}__ret_{}", 
+                        lhsvar_name, retval_base, retvar_pos));
+            } else {
+                errmsg(part.ln_no, &format!(
+                    "EVAL of element size `{}` not currently supported.",
+                    req_elem_sz));
+                return true;
+            }
+        } else if ret_type == "u24" || ret_type == "u24:ptr" {
+            // if ret_type == "u24:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_u24_value_str(part.ln_no, &epart, true) {
+            //         Some(u24val) => {
+            //             resolved_arg = u24val.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get u24 value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 3 {
+                outputs::lines_main_push(
+                    &format!("    equals__u24_u24 .{} .{}__ret_{}", 
+                        lhsvar_name, retval_base, retvar_pos));
+            } else {
+                errmsg(part.ln_no, &format!(
+                    "EVAL of element size `{}` not currently supported.",
+                    req_elem_sz));
+                return true;
+            }
+        } else {
+            errmsg(part.ln_no, &format!(
+                "Unhandled vartype `{}` for return value {}.",
+                ret_type, retvar_pos));
+            return true;
+        }
+        retvar_pos += 1;
+    }
+
+    outputs::lines_main_push("");
+
+    return false;
+}
+
 pub fn now(part: LinePart, line: &str) -> bool {
     let     varname:       String;
     let     varname0:      String; // may include leading `@`
@@ -686,6 +905,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
         if first {
             if eval_part_is_fn_call(&next) {
                 return as_fn_call_return(&part, line);
+            } else if eval_part_is_method(&next) {
+                return as_method_return(&part, line);
             }
         }
         first = false;
