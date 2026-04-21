@@ -489,7 +489,7 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
 
 fn as_method_return(part: &LinePart, line: &str) -> bool {
     let mut next: LinePart;
-    let mut method_part: LinePart;
+    let method_part: LinePart;
 
     let lhs_vars = match get_lhs_vars(line, part.ln_no) {
         Some(vars) => { vars },
@@ -528,7 +528,6 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
     method_part = next.get_next();
-    next        = next.get_next();       
     if methods::process(&method_part, line) {
         return true;
     }
