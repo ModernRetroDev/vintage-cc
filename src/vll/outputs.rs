@@ -22,10 +22,12 @@ struct FnBlock {
     arr8_names:     Vec<String>,
     arr8_types:     Vec<String>,
     arr8_values:    Vec<Vec<u8>>,
+    arr8_len0:      Vec<u8>,
     //
     arr16_names:    Vec<String>,
     arr16_types:    Vec<String>,
     arr16_values:   Vec<Vec<u8>>,
+    arr16_len0:     Vec<u16>,
     //
     var_names:      Vec<String>,
     var_types:      Vec<String>,
@@ -52,10 +54,12 @@ fn new_fn_block(fn_name: &str) -> FnBlock {
         arr8_names     : Vec::new(),
         arr8_types     : Vec::new(),
         arr8_values    : Vec::new(),
+        arr8_len0      : Vec::new(),
         //
         arr16_names    : Vec::new(),
         arr16_types    : Vec::new(),
         arr16_values   : Vec::new(),
+        arr16_len0     : Vec::new(),
         //
         var_names      : Vec::new(),
         var_types      : Vec::new(),
@@ -220,6 +224,10 @@ impl FnBlock {
         self.arr8_values.push(value);
     }
 
+    pub fn arr8len0_append(&mut self, value: u8) {
+        self.arr8_len0.push(value);
+    }
+
     pub fn arr16types_append(&mut self, arr16type: &str) {
         self.arr16_types.push(arr16type.to_string());
     }
@@ -230,6 +238,10 @@ impl FnBlock {
 
     pub fn arr16values_append(&mut self, value: Vec<u8>) {
         self.arr16_values.push(value);
+    }
+
+    pub fn arr16len0_append(&mut self, value: u16) {
+        self.arr16_len0.push(value);
     }
 
     pub fn vartypes_append(&mut self, vartype: &str) {
@@ -451,7 +463,7 @@ impl FnBlock {
         for arr8name in self.arr8_names.iter() {
             let arr8type = self.arr8_types[arr8ind].to_string();
             let arr8vals = &self.arr8_values[arr8ind];
-            let arr8len  = arr8vals.len();
+            let arr8len  = self.arr8_len0[arr8ind];
 
             if arr8type == "u8".to_string() {
                 self.lines_vardefs.push(format!(
@@ -498,7 +510,7 @@ impl FnBlock {
         for arr16name in self.arr16_names.iter() {
             let arr16type = self.arr16_types[arr16ind].to_string();
             let arr16vals = &self.arr16_values[arr16ind];
-            let arr16len  = arr16vals.len();
+            let arr16len  = self.arr16_len0[arr16ind];
             let arr16len_lo = arr16len & 0x00FF;
             let arr16len_hi = (arr16len & 0xFF00) >> 8;
 
@@ -849,6 +861,13 @@ pub fn arr8values_append(value: Vec<u8>) {
     }
 }
 
+pub fn arr8len0_append(value: u8) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].arr8len0_append(value);
+    }
+}
+
 pub fn arr16types_append(arr16type: &str) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -867,6 +886,13 @@ pub fn arr16values_append(value: Vec<u8>) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         FN_BLOCKS[last_ind].arr16values_append(value);
+    }
+}
+
+pub fn arr16len0_append(value: u16) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].arr16len0_append(value);
     }
 }
 

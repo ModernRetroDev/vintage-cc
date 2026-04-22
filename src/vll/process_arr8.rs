@@ -9,6 +9,7 @@ fn as_type_u8(part: LinePart) -> bool {
 	let     arr8_decl  = part.next.clone();
 	let     varname    = part.get_next().next;
 	let     subsequent = part.get_next().get_next();
+	let     init_len: u8;
 	let mut u8_bytes: Vec<u8> = Vec::new();
 
 	globname = format!("arr8__{}__{}", 
@@ -34,10 +35,12 @@ fn as_type_u8(part: LinePart) -> bool {
 	}
 
 	if subsequent.next != "=" {
+		init_len = 0;
 		for _ in 0..len_sz {
 			u8_bytes.push(0);
 		}
 	} else {
+		init_len = len_sz as u8;
 		let values = subsequent.get_next().next;
 		let values_split = values.split(',');
 		for value_str in values_split {
@@ -64,6 +67,7 @@ fn as_type_u8(part: LinePart) -> bool {
 	outputs::arr8names_append(&globname);
 	outputs::arr8types_append("u8");
 	outputs::arr8values_append(u8_bytes);
+	outputs::arr8len0_append(init_len);
 
 	return false;
 }
