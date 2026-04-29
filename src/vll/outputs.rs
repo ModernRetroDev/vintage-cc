@@ -465,94 +465,271 @@ impl FnBlock {
             let arr8vals = &self.arr8_values[arr8ind];
             let arr8len  = self.arr8_len0[arr8ind];
 
-            if arr8type == "u8".to_string() {
-                self.lines_vardefs.push(format!(
-                    "{}: ; type: arr8__{}", arr8name, arr8type));
-                self.lines_vardefs.push(format!(
-                    "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
-                        arr8name, arr8name));
-                self.lines_vardefs.push(format!(
-                    "   .byte $01 ; array_type (u8)"));
-                self.lines_vardefs.push(format!(
-                    "   .byte ${:02X}, $00 ; length (u16)", arr8len));
-                self.lines_vardefs.push(format!(
-                    "   .byte ${:02X}, $00 ; alloc (u16)", arr8len));
-                self.lines_vardefs.push(format!(
-                    "   .byte ${:02X} ; element size (u8)", 1));
-                self.lines_vardefs.push(
-                    "   ; data start".to_string());
-                //------------------------------------------------------------//
-                // Write out contents of the string ten bytes at a time.      //
-                //------------------------------------------------------------//
-                let mut bytectr: u8 = 0;
-                let mut dataln: String = format!("   .byte ");
-                for value in arr8vals {
-                    if bytectr > 9 {
+            match &arr8type[..] {
+                "u8" => {
+                    self.lines_vardefs.push(format!(
+                        "{}: ; type: arr8__{}", arr8name, arr8type));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                            arr8name, arr8name));
+                    self.lines_vardefs.push(format!(
+                        "   .byte $01 ; array_type (u8)"));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X}, $00 ; length (u16)", arr8len));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X}, $00 ; alloc (u16)", arr8vals.len()));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X} ; element size (u8)", 1));
+                    self.lines_vardefs.push(
+                        "   ; data start".to_string());
+                    //--------------------------------------------------------//
+                    // Write out contents of the string ten bytes at a time.  //
+                    //--------------------------------------------------------//
+                    let mut bytectr: u8 = 0;
+                    let mut dataln: String = format!("   .byte ");
+                    for value in arr8vals {
+                        if bytectr > 9 {
+                            dataln = (dataln.trim_end_matches(",")).to_string();
+                            self.lines_vardefs.push(dataln);
+                            
+                            dataln = format!("   .byte ");
+                            bytectr = 0;
+                        }
+                        dataln = format!("{}${:02X},", dataln, value);
+                        bytectr += 1
+                    }
+                    if dataln != "   .byte ".to_string() {
                         dataln = (dataln.trim_end_matches(",")).to_string();
                         self.lines_vardefs.push(dataln);
-                        
-                        dataln = format!("   .byte ");
-                        bytectr = 0;
                     }
-                    dataln = format!("{}${:02X},", dataln, value);
-                    bytectr += 1
-                }
-                if dataln != "   .byte ".to_string() {
-                    dataln = (dataln.trim_end_matches(",")).to_string();
-                    self.lines_vardefs.push(dataln);
-                }
-                self.lines_vardefs.push("".to_string());
+                    self.lines_vardefs.push("".to_string());                    
+                },
+                "u16" => {
+                    self.lines_vardefs.push(format!(
+                        "{}: ; type: arr8__{}", arr8name, arr8type));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                            arr8name, arr8name));
+                    self.lines_vardefs.push(format!(
+                        "   .byte $01 ; array_type (u8)"));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X}, $00 ; length (u16)", arr8len));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X}, $00 ; alloc (u16)", arr8vals.len()/2));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X} ; element size (u16)", 2));
+                    self.lines_vardefs.push(
+                        "   ; data start".to_string());
+                    //--------------------------------------------------------//
+                    // Write out contents of the string ten bytes at a time.  //
+                    //--------------------------------------------------------//
+                    let mut bytectr: u8 = 0;
+                    let mut dataln: String = format!("   .byte ");
+                    for value in arr8vals {
+                        if bytectr > 9 {
+                            dataln = (dataln.trim_end_matches(",")).to_string();
+                            self.lines_vardefs.push(dataln);
+                            
+                            dataln = format!("   .byte ");
+                            bytectr = 0;
+                        }
+                        dataln = format!("{}${:02X},", dataln, value);
+                        bytectr += 1
+                    }
+                    if dataln != "   .byte ".to_string() {
+                        dataln = (dataln.trim_end_matches(",")).to_string();
+                        self.lines_vardefs.push(dataln);
+                    }
+                    self.lines_vardefs.push("".to_string());
+                },
+                "u24" => {
+                    self.lines_vardefs.push(format!(
+                        "{}: ; type: arr8__{}", arr8name, arr8type));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                            arr8name, arr8name));
+                    self.lines_vardefs.push(format!(
+                        "   .byte $01 ; array_type (u8)"));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X}, $00 ; length (u16)", arr8len));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X}, $00 ; alloc (u16)", arr8vals.len()/3));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X} ; element size (u24)", 3));
+                    self.lines_vardefs.push(
+                        "   ; data start".to_string());
+                    //--------------------------------------------------------//
+                    // Write out contents of the string ten bytes at a time.  //
+                    //--------------------------------------------------------//
+                    let mut bytectr: u8 = 0;
+                    let mut dataln: String = format!("   .byte ");
+                    for value in arr8vals {
+                        if bytectr > 9 {
+                            dataln = (dataln.trim_end_matches(",")).to_string();
+                            self.lines_vardefs.push(dataln);
+                            
+                            dataln = format!("   .byte ");
+                            bytectr = 0;
+                        }
+                        dataln = format!("{}${:02X},", dataln, value);
+                        bytectr += 1
+                    }
+                    if dataln != "   .byte ".to_string() {
+                        dataln = (dataln.trim_end_matches(",")).to_string();
+                        self.lines_vardefs.push(dataln);
+                    }
+                    self.lines_vardefs.push("".to_string());
+                },
+                _ => {
+                    println!("Unsupported basetype `{arr8type}` in array8.");
+                    return true;
+                },
             }
 
             arr8ind += 1;
         }
 
         for arr16name in self.arr16_names.iter() {
-            let arr16type = self.arr16_types[arr16ind].to_string();
-            let arr16vals = &self.arr16_values[arr16ind];
-            let arr16len  = self.arr16_len0[arr16ind];
-            let arr16len_lo = arr16len & 0x00FF;
-            let arr16len_hi = (arr16len & 0xFF00) >> 8;
+            let     arr16type = self.arr16_types[arr16ind].to_string();
+            let     arr16vals = &self.arr16_values[arr16ind];
+            let     arr16len  = self.arr16_len0[arr16ind];
+            let     arr16len_lo = arr16len & 0x00FF;
+            let     arr16len_hi = (arr16len & 0xFF00) >> 8;
+            let     arr16alloc  = arr16vals.len();
+            let mut arr16alloc_lo = arr16alloc & 0x00FF;
+            let mut arr16alloc_hi = (arr16alloc & 0xFF00) >> 8;
 
-            if arr16type == "u8".to_string() {
-                self.lines_vardefs.push(format!(
-                    "{}: ; type: arr16__{}", arr16name, arr16type));
-                self.lines_vardefs.push(format!(
-                    "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
-                        arr16name, arr16name));
-                self.lines_vardefs.push(format!(
-                    "   .byte $02 ; array_type (u8)"));
-                self.lines_vardefs.push(format!(
-                    "   .byte ${:02X},${:02X} ; length (u16)",
-                    arr16len_lo, arr16len_hi));
-                self.lines_vardefs.push(format!(
-                    "   .byte ${:02X},${:02X} ; alloc (u16)",
-                    arr16len_lo, arr16len_hi));
-                self.lines_vardefs.push(format!(
-                    "   .byte ${:02X} ; element size (u8)", 1));
-                self.lines_vardefs.push(
-                    "   ; data start".to_string());
-                //------------------------------------------------------------//
-                // Write out contents of the string ten bytes at a time.      //
-                //------------------------------------------------------------//
-                let mut bytectr: u8 = 0;
-                let mut dataln: String = format!("   .byte ");
-                for value in arr16vals {
-                    if bytectr > 9 {
+            match &arr16type[..] {
+                "u8" => {
+                    self.lines_vardefs.push(format!(
+                        "{}: ; type: arr16__{}", arr16name, arr16type));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                            arr16name, arr16name));
+                    self.lines_vardefs.push(format!(
+                        "   .byte $02 ; array_type (u16)"));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X},${:02X} ; length (u16)",
+                        arr16len_lo, arr16len_hi));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X},${:02X} ; alloc (u16)",
+                        arr16alloc_lo, arr16alloc_hi));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X} ; element size (u8)", 1));
+                    self.lines_vardefs.push(
+                        "   ; data start".to_string());
+                    //--------------------------------------------------------//
+                    // Write out contents of the string ten bytes at a time.  //
+                    //--------------------------------------------------------//
+                    let mut bytectr: u8 = 0;
+                    let mut dataln: String = format!("   .byte ");
+                    for value in arr16vals {
+                        if bytectr > 9 {
+                            dataln = (dataln.trim_end_matches(",")).to_string();
+                            self.lines_vardefs.push(dataln);
+                            
+                            dataln = format!("   .byte ");
+                            bytectr = 0;
+                        }
+                        dataln = format!("{}${:02X},", dataln, value);
+                        bytectr += 1
+                    }
+                    if dataln != "   .byte ".to_string() {
                         dataln = (dataln.trim_end_matches(",")).to_string();
                         self.lines_vardefs.push(dataln);
-                        
-                        dataln = format!("   .byte ");
-                        bytectr = 0;
                     }
-                    dataln = format!("{}${:02X},", dataln, value);
-                    bytectr += 1
-                }
-                if dataln != "   .byte ".to_string() {
-                    dataln = (dataln.trim_end_matches(",")).to_string();
-                    self.lines_vardefs.push(dataln);
-                }
-                self.lines_vardefs.push("".to_string());
+                    self.lines_vardefs.push("".to_string());
+                },
+                "u16" => {
+                    arr16alloc_lo = (arr16alloc/2)  & 0x00FF;
+                    arr16alloc_hi = ((arr16alloc/2) & 0xFF00) >> 8;
+
+                    self.lines_vardefs.push(format!(
+                        "{}: ; type: arr16__{}", arr16name, arr16type));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                            arr16name, arr16name));
+                    self.lines_vardefs.push(format!(
+                        "   .byte $02 ; array_type (u16)"));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X},${:02X} ; length (u16)",
+                        arr16len_lo, arr16len_hi));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X},${:02X} ; alloc (u16)",
+                        arr16alloc_lo, arr16alloc_hi));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X} ; element size (u16)", 2));
+                    self.lines_vardefs.push(
+                        "   ; data start".to_string());
+                    //--------------------------------------------------------//
+                    // Write out contents of the string ten bytes at a time.  //
+                    //--------------------------------------------------------//
+                    let mut bytectr: u8 = 0;
+                    let mut dataln: String = format!("   .byte ");
+                    for value in arr16vals {
+                        if bytectr > 9 {
+                            dataln = (dataln.trim_end_matches(",")).to_string();
+                            self.lines_vardefs.push(dataln);
+                            
+                            dataln = format!("   .byte ");
+                            bytectr = 0;
+                        }
+                        dataln = format!("{}${:02X},", dataln, value);
+                        bytectr += 1
+                    }
+                    if dataln != "   .byte ".to_string() {
+                        dataln = (dataln.trim_end_matches(",")).to_string();
+                        self.lines_vardefs.push(dataln);
+                    }
+                    self.lines_vardefs.push("".to_string());
+                },
+                "u24" => {
+                    arr16alloc_lo = (arr16alloc/3)  & 0x00FF;
+                    arr16alloc_hi = ((arr16alloc/3) & 0xFF00) >> 8;
+
+                    self.lines_vardefs.push(format!(
+                        "{}: ; type: arr16__{}", arr16name, arr16type));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                            arr16name, arr16name));
+                    self.lines_vardefs.push(format!(
+                        "   .byte $02 ; array_type (u16)"));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X},${:02X} ; length (u16)",
+                        arr16len_lo, arr16len_hi));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X},${:02X} ; alloc (u16)",
+                        arr16alloc_lo, arr16alloc_hi));
+                    self.lines_vardefs.push(format!(
+                        "   .byte ${:02X} ; element size (u24)", 3));
+                    self.lines_vardefs.push(
+                        "   ; data start".to_string());
+                    //--------------------------------------------------------//
+                    // Write out contents of the string ten bytes at a time.  //
+                    //--------------------------------------------------------//
+                    let mut bytectr: u8 = 0;
+                    let mut dataln: String = format!("   .byte ");
+                    for value in arr16vals {
+                        if bytectr > 9 {
+                            dataln = (dataln.trim_end_matches(",")).to_string();
+                            self.lines_vardefs.push(dataln);
+                            
+                            dataln = format!("   .byte ");
+                            bytectr = 0;
+                        }
+                        dataln = format!("{}${:02X},", dataln, value);
+                        bytectr += 1
+                    }
+                    if dataln != "   .byte ".to_string() {
+                        dataln = (dataln.trim_end_matches(",")).to_string();
+                        self.lines_vardefs.push(dataln);
+                    }
+                    self.lines_vardefs.push("".to_string());
+                },
+                _ => {
+                    println!("Unsupported basetype `{arr16type}` in array16.");
+                    return true;
+                },
             }
 
             arr16ind += 1;

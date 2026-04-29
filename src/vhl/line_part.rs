@@ -158,3 +158,38 @@ impl LinePart {
         return linepart_is_method(&self);
     }
 }
+
+pub fn get_line_terminator(line: &str) -> Option<String> {
+    // process line in reverse, skipping over whitespace.
+    // Start capturing first non-whitespace characters; stop when a `?` or `;`
+    // is hit.
+
+    let mut capture: bool = false;
+    let mut term: String = "".to_string();
+
+    for c in line.chars().rev() {
+        if !capture {
+            match c {
+                ' ' | '\t' => {
+                    continue;
+                },
+                _ => {
+                    capture = true;
+                    term.push(c);
+                }
+            }
+        }
+        match c {
+            ';' | '?' => {
+                // end of the line terminator
+                return Some(term);
+            },
+            _ => {
+                term.push(c);
+            }
+        }
+    }
+
+    // If we haven't exited yet; then a line terminator wasn't found
+    return None;
+}

@@ -419,6 +419,7 @@ pub fn get_value_ptr(ln_no: u64, arg: &str) -> Option<String> {
         "bool" => {},
         "u8" => {},
         "u16" => {},
+        "u24" => {},
         _ => {
             println!("[TODO] array::get_value_ptr: Unsupported base type `{}` for array `{}`", 
                 base_type, array_name);
@@ -472,6 +473,11 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
             outputs::lines_main_push("    equals__u16_u16ptr ._temp_u16 ._temp_ptr");
             return Some("_temp_u16".to_string());
         },
+        "u24" => {
+            outputs::mark_temptype_in_active_fn("var__u24 _temp_u24");
+            outputs::lines_main_push("    equals__u24_u24ptr ._temp_u24 ._temp_ptr");
+            return Some("_temp_u24".to_string());
+        },
         _ => {
             println!("[TODO] array::get_value: Unsupported base type `{}` for array `{}`", 
                 base_type, array_name);
@@ -511,6 +517,11 @@ pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {
         "u16" => {
             outputs::lines_main_push(
                 &format!("    equals__u16ptr_u16 ._temp_ptr {}", val));
+            return false;
+        },
+        "u24" => {
+            outputs::lines_main_push(
+                &format!("    equals__u24ptr_u24 ._temp_ptr {}", val));
             return false;
         },
         _ => {

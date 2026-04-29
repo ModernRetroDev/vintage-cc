@@ -72,6 +72,7 @@ fn as_type_array(ln_no: u64, varname: &str, arrtype: &str, init_val: Option<Stri
     match basetype_str {
         "u8" => {},
         "u16" => {},
+        "u24" => {},
         _ => {
             errmsg(ln_no, &format!(
                 "Unsupported base type `{}` in array.", btype));

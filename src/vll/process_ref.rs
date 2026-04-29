@@ -16,8 +16,6 @@ fn as_type_arr8(part: LinePart) -> bool {
     let     index_res:   String;
     let mut array_res:   String;
 
-    builtins::mark_as_used("ref__arr8");
-
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
@@ -54,14 +52,40 @@ fn as_type_arr8(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     array_res = get::arr8_fullname(&array);
 
-    if outputs::get_arr8type(&array_res).is_none() {
-        array_res = get::var_fullname(&array);
-        if outputs::get_arr8type(&array_res).is_none() {
-            println!("ERROR: ln:{} Expected an arr8 type; got `{}` instead",
-                part.ln_no, array);
+    let array_btype: String = match outputs::get_arr8type(&array_res) {
+        Some(btype) => btype,
+        None => {
+            array_res = get::var_fullname(&array);
+            match outputs::get_arr8type(&array_res) {
+                Some(btype) => btype,
+                None => {
+                    println!("ERROR: ln:{} Expected an arr8 type; got `{}` instead",
+                        part.ln_no, array);
+                    return true;
+                }
+            }
+        }
+    };
+
+    let ref_fn_str: String = match &array_btype[..] {
+        "u8"  => {
+            builtins::mark_as_used("ref__arr8");
+            "_ref__arr8".to_string()
+        },
+        "u16" => {
+            builtins::mark_as_used("ref__arr8_2b");
+            "_ref__arr8_2b".to_string()
+        },
+        "u24" => {
+            builtins::mark_as_used("ref__arr8_3b");
+            "_ref__arr8_3b".to_string()
+        },
+        _ => {
+            println!("ERROR: ln:{} Unhandled basetype `{}`, for reference.",
+                part.ln_no, array_btype);
             return true;
         }
-    }
+    };
 
     //------------------------------------------------------------------------//
     // Extract the array index                                                //
@@ -106,22 +130,22 @@ fn as_type_arr8(part: LinePart) -> bool {
         outputs::mainfn_append(         "   sta r0");
     }
     //
-    outputs::mainfn_append(         "   jsr _ref__arr8");
+    outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
     outputs::mainfn_append("");
 
     return false;
 }
 
 fn as_type_arr16(part: LinePart) -> bool {
-    let ptrname      = part.get_next().next;
-    let ptrname_part = part.get_next();
-    let array        = ptrname_part.get_next().next;
-    let array_part   = ptrname_part.get_next();
-    let index        = array_part.get_next().next;
-    let index_part   = array_part.get_next();
-    let array_res:   String;
-    let ptrname_res: String;
-    let index_res:   String;
+    let     ptrname      = part.get_next().next;
+    let     ptrname_part = part.get_next();
+    let     array        = ptrname_part.get_next().next;
+    let     array_part   = ptrname_part.get_next();
+    let     index        = array_part.get_next().next;
+    let     index_part   = array_part.get_next();
+    let     ptrname_res: String;
+    let     index_res:   String;
+    let mut array_res:   String;
 
     builtins::mark_as_used("ref__arr16");
 
@@ -146,7 +170,7 @@ fn as_type_arr16(part: LinePart) -> bool {
     ptrname_res = get::var_fullname(&ptrname);
     match outputs::get_vartype(&ptrname_res) {
         Some(vtype) => {
-            if vtype != "ptr" {
+            if ! (vtype == "ptr" || vtype.ends_with(":ptr")) {
                 println!(
                     "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
                     part.ln_no, ptrname, vtype);
@@ -160,11 +184,41 @@ fn as_type_arr16(part: LinePart) -> bool {
     // Extract the array name                                                 //
     //------------------------------------------------------------------------//
     array_res = get::arr16_fullname(&array);
-    if outputs::get_arr16type(&array_res).is_none() {
-        println!("ERROR: ln:{} Expected an arr16 type; got `{}` instead",
-            part.ln_no, array);
-        return true;
-    }
+
+    let array_btype: String = match outputs::get_arr16type(&array_res) {
+        Some(btype) => btype,
+        None => {
+            array_res = get::var_fullname(&array);
+            match outputs::get_arr16type(&array_res) {
+                Some(btype) => btype,
+                None => {
+                    println!("ERROR: ln:{} Expected an arr16 type; got `{}` instead",
+                        part.ln_no, array);
+                    return true;
+                }
+            }
+        }
+    };
+
+    let ref_fn_str: String = match &array_btype[..] {
+        "u8"  => {
+            builtins::mark_as_used("ref__arr16");
+            "_ref__arr16".to_string()
+        },
+        "u16" => {
+            builtins::mark_as_used("ref__arr16_2b");
+            "_ref__arr16_2b".to_string()
+        },
+        "u24" => {
+            builtins::mark_as_used("ref__arr16_3b");
+            "_ref__arr16_3b".to_string()
+        },
+        _ => {
+            println!("ERROR: ln:{} Unhandled basetype `{}`, for reference.",
+                part.ln_no, array_btype);
+            return true;
+        }
+    };
 
     //------------------------------------------------------------------------//
     // Extract the array index                                                //
@@ -213,7 +267,7 @@ fn as_type_arr16(part: LinePart) -> bool {
         outputs::mainfn_append(         "   sta r0+1");
     }
     //
-    outputs::mainfn_append(         "   jsr _ref__arr16");
+    outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
     outputs::mainfn_append("");
 
     return false;

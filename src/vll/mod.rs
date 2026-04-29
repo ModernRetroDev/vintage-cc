@@ -40,6 +40,7 @@ pub mod process_ptr;
 pub mod process_ref;
 pub mod process_return;
 pub mod process_rshift;
+pub mod process_set_length;
 pub mod process_setout;
 pub mod process_setup;
 pub mod process_shutdown;

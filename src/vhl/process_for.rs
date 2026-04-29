@@ -553,6 +553,9 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
         "u16" => {
             "equals__u16_u16ptr".to_string()
         },
+        "u24" => {
+            "equals__u24_u24ptr".to_string()
+        },
         _ => {
             errmsg(part.ln_no, &format!(
                 "FOR: Unsupported basetype loopable `{}`.", basetype_loopable));
@@ -624,6 +627,10 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
             "u16" => {
                 outputs::lines_main_push(
                     &format!("        plus_equals__ptr_u8 .{} 2", resolved_arg));
+            },
+            "u24" => {
+                outputs::lines_main_push(
+                    &format!("        plus_equals__ptr_u8 .{} 3", resolved_arg));
             },
             _ => {
                 errmsg(part.ln_no, &format!(
@@ -886,6 +893,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
         "u16" => {
             "equals__u16_u16ptr".to_string()
         },
+        "u24" => {
+            "equals__u24_u24ptr".to_string()
+        },
         _ => {
             errmsg(part.ln_no, &format!(
                 "FOR: Unsupported basetype loopable `{}`.",
@@ -961,6 +971,10 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
             "u16" => {
                 outputs::lines_main_push(
                     &format!("        plus_equals__ptr_u8 .{} 2", resolved_arg));
+            },
+            "u24" => {
+                outputs::lines_main_push(
+                    &format!("        plus_equals__ptr_u8 .{} 3", resolved_arg));
             },
             _ => {
                 errmsg(part.ln_no, &format!(

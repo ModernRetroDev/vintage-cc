@@ -606,7 +606,7 @@ fn as_types_u16_u16ptr(part: LinePart) -> bool {
             return true;
         },
     }
-    if vartype_rhs != "u16:ptr" {
+    if ! (vartype_rhs == "u16:ptr" || vartype_rhs == "ptr") {
         println!(
             "WARNING: ln:{} EQUALS: Expected a u16ptr type; got `{}`, which is type `{}`",
             part.ln_no, rhs, vartype_rhs)
@@ -657,7 +657,7 @@ fn as_types_u16ptr_u16(part: LinePart) -> bool {
             return true;
         },
     }
-    if vartype != "u16:ptr" {
+    if ! (vartype == "u16:ptr" || vartype == "ptr") {
         println!(
             "WARNING: ln:{} EQUALS: Expected a u16ptr type; got `{}`, which is type `{}`",
             part.ln_no, lhs, vartype)
@@ -1120,7 +1120,7 @@ fn as_types_u24_u24ptr(part: LinePart) -> bool {
             return true;
         },
     }
-    if vartype_rhs != "u24:ptr" {
+    if ! (vartype_rhs == "u24:ptr" || vartype_rhs == "ptr") {
         println!(
             "WARNING: ln:{} EQUALS: Expected a u24ptr type; got `{}`, which is type `{}`",
             part.ln_no, rhs, vartype_rhs)
@@ -1175,7 +1175,7 @@ fn as_types_u24ptr_u24(part: LinePart) -> bool {
             return true;
         },
     }
-    if vartype != "u24:ptr" {
+    if ! (vartype == "u24:ptr" || vartype == "ptr") {
         println!(
             "WARNING: ln:{} EQUALS: Expected a u24ptr type; got `{}`, which is type `{}`",
             part.ln_no, lhs, vartype)

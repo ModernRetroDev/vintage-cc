@@ -5,6 +5,7 @@ use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 
@@ -38,11 +39,11 @@ fn eval_part_is_method(part: &LinePart) -> bool {
     }
 }
 
-fn is_direct_deref(epart: &str) -> bool {
+pub fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
 }
 
-fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
+pub fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
     if array::arg_is_array(epart) {
         match array::get_arraytype_basetype(ln_no, epart) {
             Some(btype) => {

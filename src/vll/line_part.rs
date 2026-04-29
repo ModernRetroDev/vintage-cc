@@ -438,6 +438,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_set_length(&self) -> bool {
+        if self.next.starts_with("set_length__") {
+            return true
+        }
+        return false
+    }
     pub fn is_setout(&self) -> bool {
         if self.next.starts_with("setout__") {
             return true

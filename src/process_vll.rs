@@ -45,6 +45,7 @@ use crate::vll::process_ptr;
 use crate::vll::process_ref;
 use crate::vll::process_return;
 use crate::vll::process_rshift;
+use crate::vll::process_set_length;
 use crate::vll::process_setout;
 use crate::vll::process_setup;
 use crate::vll::process_shutdown;
@@ -375,6 +376,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_rshift() {
             if process_rshift::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_set_length() {
+            if process_set_length::now(next) {
                 return true;
             }
             continue;

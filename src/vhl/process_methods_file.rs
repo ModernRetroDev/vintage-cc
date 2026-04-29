@@ -16,6 +16,8 @@ pub fn init() {
         vec!(),
         // ret_types
         vec!(),
+        // may_fail
+        true,
     );
     methods::declare_prototype("file", "create", "",
         // arg_names
@@ -26,6 +28,8 @@ pub fn init() {
         vec!(false),
         // ret_types
         vec!(),
+        // may_fail
+        true,
     );
 }
 

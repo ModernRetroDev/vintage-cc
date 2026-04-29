@@ -20,17 +20,19 @@ struct MethodProto {
     arg_is_opt: Vec<bool>,
     ret_types:  Vec<String>,
     ret_args:   u8,
+    may_fail:   bool,
 }
 
 fn new_method_proto(
-        datatype:   &str, 
-        meth_name:  &str, 
-        ret_base:   &str,
-        arg_names:  Vec<String>,
-        arg_types:  Vec<String>,
-        arg_is_opt: Vec<bool>,
-        ret_types:  Vec<String>,
-    ) -> MethodProto {
+    datatype:   &str, 
+    meth_name:  &str, 
+    ret_base:   &str,
+    arg_names:  Vec<String>,
+    arg_types:  Vec<String>,
+    arg_is_opt: Vec<bool>,
+    ret_types:  Vec<String>,
+    may_fail:   bool,
+) -> MethodProto {
 
     let mut n_req_args: u8 = 0;
     for is_opt in &arg_is_opt {
@@ -51,6 +53,7 @@ fn new_method_proto(
         arg_is_opt : arg_is_opt.clone(),
         ret_types  : ret_types.clone(),
         ret_args   : n_ret_args,
+        may_fail   : may_fail,
     }
 }
 
@@ -58,14 +61,15 @@ static mut PROTOTYPES: Vec<MethodProto> = Vec::new();
 
 
 pub fn declare_prototype(
-        datatype:   &str, 
-        meth_name:  &str, 
-        ret_base:   &str,
-        arg_names:  Vec<String>,
-        arg_types:  Vec<String>,
-        arg_is_opt: Vec<bool>,
-        ret_types:  Vec<String>,
-    ) -> bool {
+    datatype:   &str, 
+    meth_name:  &str, 
+    ret_base:   &str,
+    arg_names:  Vec<String>,
+    arg_types:  Vec<String>,
+    arg_is_opt: Vec<bool>,
+    ret_types:  Vec<String>,
+    may_fail:   bool,
+) -> bool {
 
     if arg_names.len() != arg_types.len() {
         errmsg_nofile(&format!(
@@ -87,7 +91,8 @@ pub fn declare_prototype(
             arg_names,
             arg_types,
             arg_is_opt,
-            ret_types));
+            ret_types,
+            may_fail));
     }
     return false;
 }
@@ -111,6 +116,55 @@ pub fn get_method_name(part: &LinePart) -> Option<String> {
         method_name = part.next[dot_ind+1..paren_ind].to_string();
 
         return Some(method_name);
+    }
+    return None;
+}
+
+pub fn get_method_may_fail(part: &LinePart) -> Option<bool> {
+    let method_name: String = match get_method_name(&part) {
+        Some(m) => m,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get method name from method call."));
+            return None;
+        }
+    };
+
+    let vname: String = match get_variable_name(&part) {
+        Some(v) => v,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable name from method call."));
+            return None;
+        }
+    };
+
+    let vtype: String = match outputs::get_vartype(&vname) {
+        Some(t) => t,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable type from method call."));
+            return None;
+        }
+    };
+
+    unsafe {
+        for proto in PROTOTYPES.iter() {
+            if proto.datatype.starts_with("^") {
+                let typestart: String = proto.datatype[1..].to_string();
+
+                if !vtype.starts_with(&typestart) {
+                    continue;
+                }
+            } else if proto.datatype != vtype {
+                continue;
+            }
+            if proto.meth_name != method_name {
+                continue;
+            }
+
+            return Some(proto.may_fail);
+        }
     }
     return None;
 }
@@ -272,7 +326,101 @@ pub fn get_retvar_base_str(part: &LinePart) -> Option<String> {
     return None;
 }
 
-pub fn get_fn_arg_type_by_pos(part: &LinePart, arg_pos: usize) -> Option<String> {
+pub fn get_method_args(part: &LinePart) ->Option<Vec<String>> {
+    let mut next: LinePart;
+    let mut nextarg:  String = "".to_string();
+    let mut rd_mode:  String = "methcall".to_string();
+    let mut methargs: Vec<String> = vec!();
+
+    for c in part.next.chars() {
+        match &rd_mode[..] {
+            "methcall" => {
+                if c == '(' {
+                    rd_mode = "expect_arg".to_string();
+                    continue;
+                }
+            },
+            "expect_arg" => {
+                if c == ')' {
+                    rd_mode = "done".to_string();
+                    break;
+                } else if c == ' ' {
+                    continue
+                } else if c == '\t' {
+                    continue
+                } else {
+                    rd_mode = "in_arg".to_string();
+                    nextarg.push(c);
+                }
+            },
+            "in_arg" => {
+                if c == ')' {
+                    rd_mode = "done".to_string();
+                    break;
+                } else if c == ',' {
+                    rd_mode = "expect_arg".to_string();
+                    methargs.push(nextarg);
+                    nextarg = "".to_string();
+                    continue;
+                } else {
+                    nextarg.push(c);
+                }
+            }
+            _ => {},
+        }
+    }
+
+    next = part.get_next();
+
+    while rd_mode != "done" {
+        for c in next.next.chars() {
+            match &rd_mode[..] {
+                "expect_arg" => {
+                    if c == ')' {
+                        rd_mode = "done".to_string();
+                        break;
+                    } else if c == ' ' {
+                        continue
+                    } else if c == '\t' {
+                        continue
+                    } else {
+                        rd_mode = "in_arg".to_string();
+                        nextarg.push(c);
+                    }
+                },
+                "in_arg" => {
+                    if c == ')' {
+                        rd_mode = "done".to_string();
+                        break;
+                    } else if c == ',' {
+                        rd_mode = "expect_arg".to_string();
+                        methargs.push(nextarg);
+                        nextarg = "".to_string();
+                        continue;
+                    } else {
+                        nextarg.push(c);
+                    }
+                }
+                _ => {},
+            }
+        }
+        next = next.get_next();
+    }
+
+    if nextarg.len() > 0 {
+        methargs.push(nextarg);
+    }
+    if methargs.len() > 0 {
+        return Some(methargs);
+    }
+
+    return None
+}
+
+pub fn get_fn_arg_type_by_pos(
+    part: &LinePart,
+    arg_pos: usize
+) -> Option<String> {
     let method_name: String = match get_method_name(&part) {
         Some(m) => m,
         None => {
@@ -321,7 +469,10 @@ pub fn get_fn_arg_type_by_pos(part: &LinePart, arg_pos: usize) -> Option<String>
     return None;
 }
 
-pub fn get_ret_type_by_pos(part: &LinePart, arg_pos: usize) -> Option<String> {
+pub fn get_ret_type_by_pos(
+    part: &LinePart,
+    arg_pos: usize
+) -> Option<String> {
     let method_name: String = match get_method_name(&part) {
         Some(m) => m,
         None => {
@@ -371,7 +522,10 @@ pub fn get_ret_type_by_pos(part: &LinePart, arg_pos: usize) -> Option<String> {
 }
 
 pub fn get_fn_arg_type_by_name(
-    datatype: &str, method_name: &str, arg_name: &str) -> Option<String> {
+    datatype: &str,
+    method_name: &str,
+    arg_name: &str
+) -> Option<String> {
 
     unsafe {
         for proto in PROTOTYPES.iter() {
@@ -396,7 +550,10 @@ pub fn get_fn_arg_type_by_name(
 }
 
 pub fn get_fn_arg_varname_by_pos(
-    datatype: &str, method_name: &str, arg_pos: usize) -> Option<String> {
+    datatype: &str,
+    method_name: &str,
+    arg_pos: usize
+) -> Option<String> {
 
     unsafe {
         for proto in PROTOTYPES.iter() {
@@ -413,7 +570,10 @@ pub fn get_fn_arg_varname_by_pos(
     return None;
 }
 
-pub fn process(part: &LinePart, line: &str) -> bool {
+pub fn process(
+    part: &LinePart,
+    line: &str
+) -> bool {
     let vname: String = match get_variable_name(&part) {
         Some(v) => v,
         None => {
