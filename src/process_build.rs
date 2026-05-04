@@ -19,6 +19,8 @@ struct BuildDesc {
     // arch:       String,
     final_lang: String,
     final_step: String,
+    debug:      bool,
+    debug_lvl:  u8,
     sources:    Vec<String>,
 }
 
@@ -43,6 +45,8 @@ impl BuildDesc {
             let runcfg: RunCfg = runconfig::get_single_runcfg(
                 "vhl", 
                 &self.platform,
+                self.debug,
+                self.debug_lvl,
                 &src);
 
             if process_vhl(runcfg) {
@@ -79,6 +83,8 @@ impl BuildDesc {
             let runcfg: RunCfg = runconfig::get_single_runcfg(
                 "vll", 
                 &self.platform,
+                self.debug,
+                self.debug_lvl,
                 &vll_fname);
 
             if *src == final_src[..] {

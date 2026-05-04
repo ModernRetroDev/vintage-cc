@@ -43,23 +43,26 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     };
 
     file.write(format!("# Vintage Code Project -- Build Description\n").as_bytes())?;
-    file.write(b"\n")?;
+    file.write(       b"\n")?;
     file.write(format!("project    = \"{}\"\n", project_name).as_bytes())?;
     file.write(format!("executable = \"{}\"\n", binname).as_bytes())?;
     file.write(format!("platform   = \"{}\"\n", platform).as_bytes())?;
     file.write(format!("arch       = \"{}\"\n", arch).as_bytes())?;
     file.write(format!("final_lang = \"{}\"\n", final_lang).as_bytes())?;
     file.write(format!("final_step = \"{}\"\n", final_step).as_bytes())?;
-    file.write(b"\n")?;
-    file.write(b"# The following options are used with `vintagecc --run`:\n")?;
+    file.write(       b"debug      = true\n")?;
+    file.write(       b"debug_lvl  = 1\n")?;
+    file.write(       b"# ^^^ DEBUG LEVEL (1-9): 1 = most verbose; 9 = least verbose\n")?;
+    file.write(       b"\n")?;
+    file.write(       b"# The following options are used with `vintagecc --run`:\n")?;
     file.write(format!("emulator           = \"{}\"\n", emulator).as_bytes())?;
     file.write(format!("emulator_opt_args  = []\n").as_bytes())?;
     file.write(format!("emulator_kill_time = 0\n").as_bytes())?;
-    file.write(b"\n")?;
-    file.write(b"# NOTE: Order of source files is very important.\n")?;
-    file.write(b"sources = [\n")?;
-    file.write(b"    \"main.vnt\",\n")?;
-    file.write(b"]\n")?;
+    file.write(       b"\n")?;
+    file.write(       b"# NOTE: Order of source files is very important.\n")?;
+    file.write(       b"sources = [\n")?;
+    file.write(       b"    \"main.vnt\",\n")?;
+    file.write(       b"]\n")?;
 
     Ok(())
 }

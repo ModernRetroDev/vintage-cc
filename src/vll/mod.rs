@@ -10,6 +10,7 @@ pub mod process_bitwise_or;
 pub mod process_call;
 pub mod process_close;
 pub mod process_continue;
+pub mod process_decrement;
 pub mod process_else;
 pub mod process_endif;
 pub mod process_endloop;

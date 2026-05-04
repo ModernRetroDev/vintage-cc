@@ -524,6 +524,70 @@ static mut SRC_FILENAME:    String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS:      Vec<DefBlock> = Vec::new();
 static mut FN_BLOCKS:       Vec<FnBlock> = Vec::new();
+//
+static mut ON_FAIL_TERMINATE:     bool   = false;
+static mut ON_FAIL_TERMINATE_SRC: String = String::new();
+static mut ON_FAIL_TERMINATE_LN:  u64    = 0;
+static mut ON_FAIL_TERMINATE_LVL: u8     = 1;
+
+pub fn unset_on_fail_terminate() {
+    unsafe {
+        ON_FAIL_TERMINATE = false;
+    }
+}
+
+pub fn set_on_fail_srcfile(src: &str) {
+    unsafe {
+        ON_FAIL_TERMINATE_SRC = src.to_string();
+    }
+}
+
+pub fn set_on_fail_ln_no(ln_no: u64) {
+    unsafe {
+        ON_FAIL_TERMINATE_LN = ln_no;
+    }
+}
+
+pub fn set_on_fail_terminate(level: u8) {
+    unsafe {
+        ON_FAIL_TERMINATE     = true;
+        ON_FAIL_TERMINATE_LVL = level;
+    }
+}
+
+pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
+    let srcname:    String;
+    let ln_no:      String;
+    let onfail_lvl: u8;
+    let active_fn:  String;
+
+    unsafe {
+        if !ON_FAIL_TERMINATE {
+            return;
+        }
+
+        active_fn  = ACTIVE_FN.clone();
+        srcname    = ON_FAIL_TERMINATE_SRC.clone();
+        ln_no      = format!("{}", ON_FAIL_TERMINATE_LN);
+        onfail_lvl = ON_FAIL_TERMINATE_LVL;
+    }
+
+    lines_main_push(         "    # on-fail-terminate");
+    lines_main_push(         "    if ._error");
+
+    if debug && onfail_lvl >= debug_lvl {
+        lines_main_push(         "        print__endl");
+        lines_main_push(&format!("        print__str8 \"== FATAL ERROR == on {srcname}:{ln_no}\""));
+        lines_main_push(         "        print__endl");
+        lines_main_push(         "        print__endl");
+
+    }
+    if active_fn == "main" {
+        lines_main_push(         "        lang_asm \"   jmp __main_out__\"");
+    }
+
+    lines_main_push(         "    endif");
+}
 
 // pub fn show_active_fn_args() {
 //     unsafe {

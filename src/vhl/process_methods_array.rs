@@ -11,32 +11,6 @@ use crate::vhl::methods;
 
 
 pub fn init() {
-    // len - get array length
-    methods::declare_prototype("^array,8", "len", "_array8__len",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("u8".to_string()),
-        // may_fail
-        false,
-    );
-    methods::declare_prototype("^array,16", "len", "_array16__len",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("u16".to_string()),
-        // may_fail
-        false,
-    );
-
     // cap - get array capacity
     methods::declare_prototype("^array,8", "cap", "_array8__cap",
         // arg_names
@@ -63,6 +37,59 @@ pub fn init() {
         false,
     );
 
+    // len - get array length
+    methods::declare_prototype("^array,8", "len", "_array8__len",
+        // arg_names
+        vec!(),
+        // arg_types
+        vec!(),
+        // arg_is_opt
+        vec!(),
+        // ret_types
+        vec!("u8".to_string()),
+        // may_fail
+        false,
+    );
+    methods::declare_prototype("^array,16", "len", "_array16__len",
+        // arg_names
+        vec!(),
+        // arg_types
+        vec!(),
+        // arg_is_opt
+        vec!(),
+        // ret_types
+        vec!("u16".to_string()),
+        // may_fail
+        false,
+    );
+
+    // pop - pop and return a value off the end of an array
+    methods::declare_prototype("^array,8", "pop", "_array8__pop",
+        // arg_names
+        vec!(),
+        // arg_types
+        vec!(),
+        // arg_is_opt
+        vec!(),
+        // ret_types
+        vec!("*".to_string()),
+        // may_fail
+        true,
+    );
+    methods::declare_prototype("^array,16", "pop", "_array16__pop",
+        // arg_names
+        vec!(),
+        // arg_types
+        vec!(),
+        // arg_is_opt
+        vec!(),
+        // ret_types
+        vec!("*".to_string()),
+        // may_fail
+        true,
+    );
+
+    // push - push a value to the end of an array
     methods::declare_prototype("^array,8", "push", "_array8__push",
         // arg_names
         vec!("val".to_string()),
@@ -87,6 +114,32 @@ pub fn init() {
         // may_fail
         true,
     );
+}
+
+//----------------------------------------------------------------------------//
+// cap - get array capacity                                                   //
+//----------------------------------------------------------------------------//
+fn as_cap(
+    vtype: &str, 
+    varname: &str) 
+-> bool {
+    if vtype.starts_with("array,8,") {
+        let retval: String = "_array8__cap__ret_0".to_string();
+        outputs::mark_temptype_in_active_fn(
+            &format!("var__u8 {}", retval));
+        outputs::lines_main_push(
+            &format!("    get_alloc__arr8 .{} .{}", retval, varname));
+        //
+    } else if vtype.starts_with("array,16,") {
+        let retval: String = "_array16__cap__ret_0".to_string();
+        outputs::mark_temptype_in_active_fn(
+            &format!("var__u16 {}", retval));
+        outputs::lines_main_push(
+            &format!("    get_alloc__arr16 .{} .{}", retval, varname));
+        //
+    }
+
+    return false;
 }
 
 //----------------------------------------------------------------------------//
@@ -116,25 +169,178 @@ fn as_len(
 }
 
 //----------------------------------------------------------------------------//
-// cap - get array capacity                                                   //
+// pop - pop and return a value off the end of an array                       //
 //----------------------------------------------------------------------------//
-fn as_cap(
+fn as_pop(
+    part: &LinePart,
+    line: &str,
     vtype: &str, 
     varname: &str) 
 -> bool {
+    let meth_name: String;
+
+    let basetype = match array::get_arraytype_basetype(part.ln_no, varname) {
+        Some(bt) => bt,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to determine basetype of `{vtype}`."));
+            return true;
+        },
+    };
+    methods::push_star_type(&basetype);
+
+    let req_elem_sz: u8 = match &basetype[..] {
+        "u8"  => { 1 },
+        "u16" => { 2 },
+        "u24" => { 3 },
+        "ptr" => { 2 },
+        _     => {
+            errmsg(part.ln_no, &format!(
+                "Unsupported basetype `{}` for array.push() method.",
+                basetype));
+            return true;
+        }
+    };
+
+    outputs::update_active_fn_stack(1, req_elem_sz);
+
+    let trimmed: String = line.trim().to_string();
+    outputs::lines_main_push(&format!("    # {}", trimmed));
+
+    //--------------------------------------------------------------------//
+    // Mark required local variables.                                     //
+    //--------------------------------------------------------------------//
+    outputs::set_cmpres_in_active_fn();
+    outputs::set_array_ptr_in_active_fn();
+    outputs::mark_temptype_in_active_fn(&format!("var__bool _error"));
+
     if vtype.starts_with("array,8,") {
-        let retval: String = "_array8__cap__ret_0".to_string();
-        outputs::mark_temptype_in_active_fn(
-            &format!("var__u8 {}", retval));
+        meth_name = "array8__pop".to_string();
+        let len_retval: String = "_array8__len__ret_0".to_string();
+
+        //--------------------------------------------------------------------//
+        // Mark required local variables.                                     //
+        //--------------------------------------------------------------------//
+        outputs::mark_temptype_in_active_fn(&format!(
+            "var__u8 {}", len_retval));
+
+        //--------------------------------------------------------------------//
+        // Check if current array length > 0.                                 //
+        //--------------------------------------------------------------------//
+        outputs::lines_main_push(&format!(
+            "    get_length__arr8 .{len_retval} .{varname}"));
+
+        outputs::lines_main_push(&format!(
+            "    eval_gt__u8 ._cmpres .{len_retval} 0"));
         outputs::lines_main_push(
-            &format!("    get_alloc__arr8 .{} .{}", retval, varname));
+            "    if ._cmpres");
+
+        outputs::lines_main_push(&format!(
+            "        decrement__u8 .{len_retval}"));
+        outputs::lines_main_push(&format!(
+            "        ref__arr8 ._temp_ptr .{varname} .{len_retval}"));
+
+
+        let retval: String = format!("_{meth_name}__ret_0_{basetype}");
+        outputs::mark_temptype_in_active_fn(
+            &format!("var__{basetype} {retval}"));
+
+        match &basetype[..] {
+            "u8" => {
+                outputs::lines_main_push(&format!(
+                    "        equals__u8_u8ptr .{retval} ._temp_ptr"));
+            },
+            "u16" => {
+                outputs::lines_main_push(&format!(
+                    "        equals__u16_u16ptr .{retval} ._temp_ptr"));
+            },
+            "u24" => {
+                outputs::lines_main_push(&format!(
+                    "        equals__u24_u24ptr .{retval} ._temp_ptr"));
+            },
+            _ => {
+                errmsg(part.ln_no, &format!(
+                    "Unsupported array basetype `{}` for array8.pop().",
+                    basetype));
+                return true;
+            }
+        }
+
+        outputs::lines_main_push(&format!(
+            "        set_length__arr8 .{varname} .{len_retval}"));
+        outputs::lines_main_push(&format!(
+            "        equals__bool_bool ._error false"));
+        outputs::lines_main_push(
+            "    else");
+        outputs::lines_main_push(&format!(
+            "        equals__bool_bool ._error true"));
+        outputs::lines_main_push(
+            "    endif");
+        outputs::lines_main_push("");
         //
     } else if vtype.starts_with("array,16,") {
-        let retval: String = "_array16__cap__ret_0".to_string();
-        outputs::mark_temptype_in_active_fn(
-            &format!("var__u16 {}", retval));
+        meth_name = "array16__pop".to_string();
+        let len_retval: String = "_array16__len__ret_0".to_string();
+
+        //--------------------------------------------------------------------//
+        // Mark required local variables.                                     //
+        //--------------------------------------------------------------------//
+        outputs::mark_temptype_in_active_fn(&format!(
+            "var__u16 {}", len_retval));
+
+        //--------------------------------------------------------------------//
+        // Check if current array length > 0.                                 //
+        //--------------------------------------------------------------------//
+        outputs::lines_main_push(&format!(
+            "    get_length__arr16 .{len_retval} .{varname}"));
+
+        outputs::lines_main_push(&format!(
+            "    eval_gt__u16 ._cmpres .{len_retval} 0"));
         outputs::lines_main_push(
-            &format!("    get_alloc__arr16 .{} .{}", retval, varname));
+            "    if ._cmpres");
+
+        outputs::lines_main_push(&format!(
+            "        decrement__u16 .{len_retval}"));
+        outputs::lines_main_push(&format!(
+            "        ref__arr16 ._temp_ptr .{varname} .{len_retval}"));
+
+
+        let retval: String = format!("_{meth_name}__ret_0_{basetype}");
+        outputs::mark_temptype_in_active_fn(
+            &format!("var__{basetype} {retval}"));
+
+        match &basetype[..] {
+            "u8" => {
+                outputs::lines_main_push(&format!(
+                    "        equals__u8_u8ptr .{retval} ._temp_ptr"));
+            },
+            "u16" => {
+                outputs::lines_main_push(&format!(
+                    "        equals__u16_u16ptr .{retval} ._temp_ptr"));
+            },
+            "u24" => {
+                outputs::lines_main_push(&format!(
+                    "        equals__u24_u24ptr .{retval} ._temp_ptr"));
+            },
+            _ => {
+                errmsg(part.ln_no, &format!(
+                    "Unsupported array basetype `{}` for array16.pop().",
+                    basetype));
+                return true;
+            }
+        }
+
+        outputs::lines_main_push(&format!(
+            "        set_length__arr16 .{varname} .{len_retval}"));
+        outputs::lines_main_push(&format!(
+            "        equals__bool_bool ._error false"));
+        outputs::lines_main_push(
+            "    else");
+        outputs::lines_main_push(&format!(
+            "        equals__bool_bool ._error true"));
+        outputs::lines_main_push(
+            "    endif");
+        outputs::lines_main_push("");
         //
     }
 
@@ -473,7 +679,7 @@ fn as_push(
             },
             _ => {
                 errmsg(part.ln_no, &format!(
-                    "Unsupported array basetype `{}` for array16.push().",
+                    "Unsupported array basetype `{}` for array8.push().",
                     basetype));
                 return true;
             }
@@ -623,24 +829,61 @@ pub fn now(part: LinePart, line: &str) -> bool {
     if method_may_fail {
         if !ln_term.starts_with("?") {
             errmsg(part.ln_no, &format!(
-                "Statements which may-fail must end with a `?-type` terminator."));
+                "This statement may-fail; must use a `?-type` terminator."));
             return true;
+        }
+        match &ln_term[..] {
+            "?" => {},
+            "?!" | "?!,1" => {
+                outputs::set_on_fail_terminate(1);
+            },
+            "?!,2" => {
+                outputs::set_on_fail_terminate(2);
+            },
+            "?!,3" => {
+                outputs::set_on_fail_terminate(3);
+            },
+            "?!,4" => {
+                outputs::set_on_fail_terminate(4);
+            },
+            "?!,5" => {
+                outputs::set_on_fail_terminate(5);
+            },
+            "?!,6" => {
+                outputs::set_on_fail_terminate(6);
+            },
+            "?!,7" => {
+                outputs::set_on_fail_terminate(7);
+            },
+            "?!,8" => {
+                outputs::set_on_fail_terminate(8);
+            },
+            "?!,9" => {
+                outputs::set_on_fail_terminate(9);
+            },
+            _ => {
+                println!("Unhandled may-fail terminator `{}`", ln_term);
+                return true;
+            }
         }
     } else {
         if !ln_term.starts_with(";") {
             errmsg(part.ln_no, &format!(
-                "Statements which don't fail must end with a `;` terminator."));
+                "This statement can't fail; must use a `;` terminator."));
             return true;
         }
     }
 
     let methname_str = &methname[..];
     match methname_str {
+        "cap" => {
+            return as_cap(&vtype, &varname);
+        },
         "len" => {
             return as_len(&vtype, &varname);
         },
-        "cap" => {
-            return as_cap(&vtype, &varname);
+        "pop" => {
+            return as_pop(&part, line, &vtype, &varname);
         },
         "push" => {
             return as_push(&part, line, &vtype, &methname, &varname);

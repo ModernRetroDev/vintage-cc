@@ -58,7 +58,29 @@ fn new_method_proto(
 }
 
 static mut PROTOTYPES: Vec<MethodProto> = Vec::new();
+static mut METHOD_STAR_TYPES: Vec<String> = Vec::new();
 
+fn clear_star_types() {
+    unsafe {
+        METHOD_STAR_TYPES = vec!();
+    }
+}
+
+pub fn push_star_type(stype: &str) {
+    unsafe {
+        METHOD_STAR_TYPES.push(stype.to_string());
+    }
+}
+
+pub fn get_star_type_by_pos(pos: usize) -> Option<String> {
+    unsafe {
+        if METHOD_STAR_TYPES.len() <= pos {
+            return None;
+        } else {
+            return Some(METHOD_STAR_TYPES[pos].clone());
+        }
+    }
+}
 
 pub fn declare_prototype(
     datatype:   &str, 
@@ -179,54 +201,54 @@ pub fn linepart_is_method(part: &LinePart) -> bool {
     return true;
 }
 
-pub fn get_required_arg_count(part: &LinePart) -> Option<u8> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get method name from method call."));
-            return None;
-        }
-    };
+// pub fn get_required_arg_count(part: &LinePart) -> Option<u8> {
+//     let method_name: String = match get_method_name(&part) {
+//         Some(m) => m,
+//         None => {
+//             errmsg(part.ln_no, &format!(
+//                 "Unable to get method name from method call."));
+//             return None;
+//         }
+//     };
 
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get variable name from method call."));
-            return None;
-        }
-    };
+//     let vname: String = match get_variable_name(&part) {
+//         Some(v) => v,
+//         None => {
+//             errmsg(part.ln_no, &format!(
+//                 "Unable to get variable name from method call."));
+//             return None;
+//         }
+//     };
 
-    let vtype: String = match outputs::get_vartype(&vname) {
-        Some(t) => t,
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get variable type from method call."));
-            return None;
-        }
-    };
+//     let vtype: String = match outputs::get_vartype(&vname) {
+//         Some(t) => t,
+//         None => {
+//             errmsg(part.ln_no, &format!(
+//                 "Unable to get variable type from method call."));
+//             return None;
+//         }
+//     };
 
-    unsafe {
-        for proto in PROTOTYPES.iter() {
-            if proto.datatype.starts_with("^") {
-                let typestart: String = proto.datatype[1..].to_string();
+//     unsafe {
+//         for proto in PROTOTYPES.iter() {
+//             if proto.datatype.starts_with("^") {
+//                 let typestart: String = proto.datatype[1..].to_string();
 
-                if !vtype.starts_with(&typestart) {
-                    continue;
-                }
-            } else if proto.datatype != vtype {
-                continue;
-            }
-            if proto.meth_name != method_name {
-                continue;
-            }
+//                 if !vtype.starts_with(&typestart) {
+//                     continue;
+//                 }
+//             } else if proto.datatype != vtype {
+//                 continue;
+//             }
+//             if proto.meth_name != method_name {
+//                 continue;
+//             }
 
-            return Some(proto.req_args);
-        }
-    }
-    return None;
-}
+//             return Some(proto.req_args);
+//         }
+//     }
+//     return None;
+// }
 
 pub fn get_required_rets_count(part: &LinePart) -> Option<u8> {
     let method_name: String = match get_method_name(&part) {
@@ -417,57 +439,57 @@ pub fn get_method_args(part: &LinePart) ->Option<Vec<String>> {
     return None
 }
 
-pub fn get_fn_arg_type_by_pos(
-    part: &LinePart,
-    arg_pos: usize
-) -> Option<String> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get method name from method call."));
-            return None;
-        }
-    };
+// pub fn get_fn_arg_type_by_pos(
+//     part: &LinePart,
+//     arg_pos: usize
+// ) -> Option<String> {
+//     let method_name: String = match get_method_name(&part) {
+//         Some(m) => m,
+//         None => {
+//             errmsg(part.ln_no, &format!(
+//                 "Unable to get method name from method call."));
+//             return None;
+//         }
+//     };
 
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get variable name from method call."));
-            return None;
-        }
-    };
+//     let vname: String = match get_variable_name(&part) {
+//         Some(v) => v,
+//         None => {
+//             errmsg(part.ln_no, &format!(
+//                 "Unable to get variable name from method call."));
+//             return None;
+//         }
+//     };
 
-    let vtype: String = match outputs::get_vartype(&vname) {
-        Some(t) => t,
-        None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to get variable type from method call."));
-            return None;
-        }
-    };
+//     let vtype: String = match outputs::get_vartype(&vname) {
+//         Some(t) => t,
+//         None => {
+//             errmsg(part.ln_no, &format!(
+//                 "Unable to get variable type from method call."));
+//             return None;
+//         }
+//     };
 
-    unsafe {
-        for proto in PROTOTYPES.iter() {
-            if proto.datatype.starts_with("^") {
-                let typestart: String = proto.datatype[1..].to_string();
+//     unsafe {
+//         for proto in PROTOTYPES.iter() {
+//             if proto.datatype.starts_with("^") {
+//                 let typestart: String = proto.datatype[1..].to_string();
 
-                if !vtype.starts_with(&typestart) {
-                    continue;
-                }
-            } else if proto.datatype != vtype {
-                continue;
-            }
-            if proto.meth_name != method_name {
-                continue;
-            }
+//                 if !vtype.starts_with(&typestart) {
+//                     continue;
+//                 }
+//             } else if proto.datatype != vtype {
+//                 continue;
+//             }
+//             if proto.meth_name != method_name {
+//                 continue;
+//             }
 
-            return Some(proto.arg_types[arg_pos].clone());
-        }
-    }
-    return None;
-}
+//             return Some(proto.arg_types[arg_pos].clone());
+//         }
+//     }
+//     return None;
+// }
 
 pub fn get_ret_type_by_pos(
     part: &LinePart,
@@ -521,59 +543,62 @@ pub fn get_ret_type_by_pos(
     return None;
 }
 
-pub fn get_fn_arg_type_by_name(
-    datatype: &str,
-    method_name: &str,
-    arg_name: &str
-) -> Option<String> {
+// pub fn get_fn_arg_type_by_name(
+//     datatype: &str,
+//     method_name: &str,
+//     arg_name: &str
+// ) -> Option<String> {
 
-    unsafe {
-        for proto in PROTOTYPES.iter() {
-            if proto.datatype != datatype {
-                continue;
-            }
-            if proto.meth_name != method_name {
-                continue;
-            }
+//     unsafe {
+//         for proto in PROTOTYPES.iter() {
+//             if proto.datatype != datatype {
+//                 continue;
+//             }
+//             if proto.meth_name != method_name {
+//                 continue;
+//             }
 
-            let mut arg_ind: usize = 0;
-            for this_arg in proto.arg_names.iter() {
-                if this_arg == arg_name {
-                    return Some(proto.arg_names[arg_ind].clone());
-                }
+//             let mut arg_ind: usize = 0;
+//             for this_arg in proto.arg_names.iter() {
+//                 if this_arg == arg_name {
+//                     return Some(proto.arg_names[arg_ind].clone());
+//                 }
 
-                arg_ind += 1;
-            }
-        }
-    }
-    return None;
-}
+//                 arg_ind += 1;
+//             }
+//         }
+//     }
+//     return None;
+// }
 
-pub fn get_fn_arg_varname_by_pos(
-    datatype: &str,
-    method_name: &str,
-    arg_pos: usize
-) -> Option<String> {
+// pub fn get_fn_arg_varname_by_pos(
+//     datatype: &str,
+//     method_name: &str,
+//     arg_pos: usize
+// ) -> Option<String> {
 
-    unsafe {
-        for proto in PROTOTYPES.iter() {
-            if proto.datatype != datatype {
-                continue;
-            }
-            if proto.meth_name != method_name {
-                continue;
-            }
+//     unsafe {
+//         for proto in PROTOTYPES.iter() {
+//             if proto.datatype != datatype {
+//                 continue;
+//             }
+//             if proto.meth_name != method_name {
+//                 continue;
+//             }
 
-            return Some(proto.arg_names[arg_pos].clone());
-        }
-    }
-    return None;
-}
+//             return Some(proto.arg_names[arg_pos].clone());
+//         }
+//     }
+//     return None;
+// }
 
 pub fn process(
     part: &LinePart,
     line: &str
 ) -> bool {
+    // Make sure variable-type returns are unset before processing methods.
+    clear_star_types();
+
     let vname: String = match get_variable_name(&part) {
         Some(v) => v,
         None => {

@@ -252,6 +252,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_decrement(&self) -> bool {
+        if self.next.starts_with("decrement__") {
+            return true
+        }
+        return false
+    }
     pub fn is_else(&self) -> bool {
         if self.next == "else" {
             return true

@@ -175,18 +175,17 @@ pub fn get_line_terminator(line: &str) -> Option<String> {
                 },
                 _ => {
                     capture = true;
-                    term.push(c);
                 }
             }
         }
+        term.push(c);
         match c {
             ';' | '?' => {
                 // end of the line terminator
-                return Some(term);
+                let revstr: String = term.chars().rev().collect::<String>();
+                return Some(revstr.clone());
             },
-            _ => {
-                term.push(c);
-            }
+            _ => {},
         }
     }
 

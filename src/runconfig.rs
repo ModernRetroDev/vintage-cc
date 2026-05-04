@@ -1,23 +1,33 @@
 #[allow(dead_code)]
 pub struct RunCfg {
-    pub help:    bool,
-    pub build:   bool,
-    pub init:    bool,
-    pub run:     bool,
-    pub level:   Option<String>,
-    pub srcfile: Option<String>,
-    pub target:  Option<String>,
+    pub help:      bool,
+    pub build:     bool,
+    pub init:      bool,
+    pub run:       bool,
+    pub debug:     bool,
+    pub debug_lvl: u8,
+    pub level:     Option<String>,
+    pub srcfile:   Option<String>,
+    pub target:    Option<String>,
 }
 
-pub fn get_single_runcfg(level: &str, target: &str, srcfile: &str) -> RunCfg {
+pub fn get_single_runcfg(
+    level: &str, 
+    target: &str, 
+    dbg: bool,
+    dbg_lvl: u8,
+    srcfile: &str,
+) -> RunCfg {
     return RunCfg {
-        help:    false,
-        build:   false,
-        init:    false,
-        run:     false,
-        level:   Some(level.to_string()),
-        srcfile: Some(srcfile.to_string()),
-        target:  Some(target.to_string()),
+        help:      false,
+        build:     false,
+        init:      false,
+        run:       false,
+        debug:     dbg,
+        debug_lvl: dbg_lvl,
+        level:     Some(level.to_string()),
+        srcfile:   Some(srcfile.to_string()),
+        target:    Some(target.to_string()),
     }
 }
 
@@ -39,7 +49,9 @@ pub fn show_usage() {
     println!("Options:");
     println!("  -h, --help        Show help/usage info (this text)");
     println!("  -b, --build       Compile program described by a `vbld` file");
+    println!("  --ndebug          No debug; disables runtime error messages");
     println!("  --init            Initialize a new project directory and files");
+    println!("  --debug_lvl=DBL   Set debug level (1-9); 1=all msgs, 9=least msgs");
     println!("  -l, --level=LVL   LVL is the compilation level: [vll, vhl]");
     println!("  -t, --target=TGT  TGT is the target platform: [c64, f256k, x16]");
     println!();
@@ -53,6 +65,8 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     let mut build:     bool           = false;
     let mut init:      bool           = false;
     let mut run:       bool           = false;
+    let mut debug:     bool           = true;
+    let mut debug_lvl: u8             = 1;
     let mut level:     Option<String> = None;
     let mut srcfile:   Option<String> = None;
     let mut target:    Option<String> = None;
@@ -70,6 +84,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                     build = true;
                     continue;
                 }
+                if arg == "--ndebug" {
+                    debug = false;
+                    continue;
+                }
                 if arg == "--help" {
                     help = true;
                     continue;
@@ -80,6 +98,18 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                 }
                 if arg == "--run" {
                     run = true;
+                    continue;
+                }
+                if arg.starts_with("--debug_lvl=") {
+                    let debug_lvl_str: String = arg[12..].to_string();
+                    debug_lvl = match debug_lvl_str.parse::<u8>() {
+                        Ok(dbglvl) => dbglvl,
+                        Err(_) => {
+                            println!("ERROR: Invalid value `{}`, for `--debug_lvl`.",
+                                debug_lvl_str);
+                            return None;
+                        }
+                    };
                     continue;
                 }
                 if arg.starts_with("--level=") {
@@ -166,6 +196,8 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         build,
         init,
         run,
+        debug,
+        debug_lvl,
         level,
         srcfile,
         target,

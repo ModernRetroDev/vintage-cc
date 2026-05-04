@@ -79,7 +79,6 @@ fn eval_is_increment(part: LinePart) -> bool {
     let     varname:          String;
     let mut eval_parts:       Vec<String>  = Vec::new();
     let mut next:             LinePart;
-    let mut terminated:       bool = false;
 
     varname = part.next.clone();
 
@@ -88,26 +87,14 @@ fn eval_is_increment(part: LinePart) -> bool {
     loop {
         next = next.get_next();
         if next.next == "" {
-            if !terminated {
-                errmsg(next.ln_no, &format!(
-                    "Statements must end with a terminator; generally a `;`."));
-                return true;
-            }
             break;
         }
         let trimmed: String;
         if next.next.ends_with(";") {
             let stop_len = next.next.len() -1;
             trimmed = next.next[..stop_len].to_string();
-            terminated = true;
         } else {
             trimmed = next.next.clone();
-        }
-
-        if terminated && trimmed.ends_with(";") {
-            errmsg(next.ln_no, &format!(
-                "Only a single semicolon should occur at end of statement."));
-            return true;
         }
 
         eval_parts.push(trimmed.clone());
@@ -130,10 +117,9 @@ fn eval_is_increment(part: LinePart) -> bool {
 
 fn eval_is_decrement(part: LinePart) -> bool {
     // Look for `1 -;` on the RHS of a `x =`
-    let     varname:          String;
-    let mut eval_parts:       Vec<String>  = Vec::new();
-    let mut next:             LinePart;
-    let mut terminated:       bool = false;
+    let     varname:    String;
+    let mut eval_parts: Vec<String>  = Vec::new();
+    let mut next:       LinePart;
 
     varname = part.next.clone();
 
@@ -142,26 +128,14 @@ fn eval_is_decrement(part: LinePart) -> bool {
     loop {
         next = next.get_next();
         if next.next == "" {
-            if !terminated {
-                errmsg(next.ln_no, &format!(
-                    "Statements must end with a terminator; generally a `;`."));
-                return true;
-            }
             break;
         }
         let trimmed: String;
         if next.next.ends_with(";") {
             let stop_len = next.next.len() -1;
             trimmed = next.next[..stop_len].to_string();
-            terminated = true;
         } else {
             trimmed = next.next.clone();
-        }
-
-        if terminated && trimmed.ends_with(";") {
-            errmsg(next.ln_no, &format!(
-                "Only a single semicolon should occur at end of statement."));
-            return true;
         }
 
         eval_parts.push(trimmed.clone());
@@ -569,6 +543,7 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
     }
 
     let mut retvar_pos: usize = 0;
+    let mut startype_pos: usize = 0;
     while retvar_pos < req_rets.into() {
 
         // get the name type and size of the variable on the left hand side
@@ -589,8 +564,24 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
         };
 
         // get the types of the return values from the function
-        let ret_type = methods::get_ret_type_by_pos(
+        let mut ret_type = methods::get_ret_type_by_pos(
             &method_part, retvar_pos).unwrap();
+
+        let mut stype_suffix: String = "".to_string();
+        if ret_type == "*" {
+            match methods::get_star_type_by_pos(startype_pos) {
+                Some(stype) => {
+                    ret_type = stype.clone();
+                    stype_suffix = format!("_{stype}");
+                    startype_pos += 1;
+                },
+                None => {
+                    errmsg(part.ln_no, &format!(
+                        "EVAL: Not enough `*` types loaded into methods STAR_TYPES."));
+                    return true;
+                }
+            }
+        }
 
         // let resolved_arg: String;
         if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
@@ -611,16 +602,16 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
 
             if req_elem_sz == 1 {
                 outputs::lines_main_push(
-                    &format!("    equals__u8_u8 .{} .{}__ret_{}", 
-                        lhsvar_name, retval_base, retvar_pos));
+                    &format!("    equals__u8_u8 .{} .{}__ret_{}{}", 
+                        lhsvar_name, retval_base, retvar_pos, stype_suffix));
             } else if req_elem_sz == 2 {
                 outputs::lines_main_push(
-                    &format!("    equals__u16_u8 .{} .{}__ret_{}", 
-                        lhsvar_name, retval_base, retvar_pos));
+                    &format!("    equals__u16_u8 .{} .{}__ret_{}{}", 
+                        lhsvar_name, retval_base, retvar_pos, stype_suffix));
             } else if req_elem_sz == 3 {
                 outputs::lines_main_push(
-                    &format!("    equals__u24_u8 .{} .{}__ret_{}", 
-                        lhsvar_name, retval_base, retvar_pos));
+                    &format!("    equals__u24_u8 .{} .{}__ret_{}{}", 
+                        lhsvar_name, retval_base, retvar_pos, stype_suffix));
             } else {
                 errmsg(part.ln_no, &format!(
                     "EVAL of element size `{}` not currently supported.",
@@ -645,12 +636,12 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
 
             if req_elem_sz == 2 {
                 outputs::lines_main_push(
-                    &format!("    equals__u16_u16 .{} .{}__ret_{}", 
-                        lhsvar_name, retval_base, retvar_pos));
+                    &format!("    equals__u16_u16 .{} .{}__ret_{}{}", 
+                        lhsvar_name, retval_base, retvar_pos, stype_suffix));
             } else if req_elem_sz == 3 {
                 outputs::lines_main_push(
-                    &format!("    equals__u24_u16 .{} .{}__ret_{}", 
-                        lhsvar_name, retval_base, retvar_pos));
+                    &format!("    equals__u24_u16 .{} .{}__ret_{}{}", 
+                        lhsvar_name, retval_base, retvar_pos, stype_suffix));
             } else {
                 errmsg(part.ln_no, &format!(
                     "EVAL of element size `{}` not currently supported.",
@@ -675,8 +666,8 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
 
             if req_elem_sz == 3 {
                 outputs::lines_main_push(
-                    &format!("    equals__u24_u24 .{} .{}__ret_{}", 
-                        lhsvar_name, retval_base, retvar_pos));
+                    &format!("    equals__u24_u24 .{} .{}__ret_{}{}", 
+                        lhsvar_name, retval_base, retvar_pos, stype_suffix));
             } else {
                 errmsg(part.ln_no, &format!(
                     "EVAL of element size `{}` not currently supported.",
@@ -709,7 +700,6 @@ pub fn now(part: LinePart, line: &str) -> bool {
     let mut cur_stk_sz:    u8 = 0;
     let mut req_stk_sz:    u8 = 0;
     let mut req_elem_sz:   u8;
-    let mut terminated:    bool = false;
     let mut deref_btype:   String = "".to_string();
 
     varname0 = part.next.clone();
@@ -733,6 +723,16 @@ pub fn now(part: LinePart, line: &str) -> bool {
     } else {
         var_is_deref = false;
     }
+
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None    => {
+            errmsg(part.ln_no, &format!(
+                "Statements must end with a terminator; generally a `;`.[3]"));
+            return true;
+        }
+    };
 
     next = part.get_next();
     match &next.next[..] {
@@ -894,11 +894,6 @@ pub fn now(part: LinePart, line: &str) -> bool {
     loop {
         next = next.get_next();
         if next.next == "" {
-            if !terminated {
-                errmsg(part.ln_no, &format!(
-                    "Statements must end with a terminator; generally a `;`."));
-                return true;
-            }
             break;
         }
 
@@ -915,15 +910,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
         if next.next.ends_with(";") {
             let stop_len = next.next.len() -1;
             trimmed = next.next[..stop_len].to_string();
-            terminated = true;
         } else {
             trimmed = next.next.clone();
-        }
-
-        if terminated && trimmed.ends_with(";") {
-            errmsg(part.ln_no, &format!(
-                "Only a single semicolon should occur at end of statement."));
-            return true;
         }
 
         eval_parts.push(trimmed.clone());
@@ -934,6 +922,12 @@ pub fn now(part: LinePart, line: &str) -> bool {
             eval_parts.push(op.clone());
         },
         None => {},
+    }
+
+    if ln_term != ";" {
+        errmsg(part.ln_no, 
+            "Statements must end with a terminator; generally a `;`");
+        return true;
     }
 
     //------------------------------------------------------------------------//

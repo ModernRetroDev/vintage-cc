@@ -133,10 +133,18 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
 }
 
 // returns true if it exits for an abnormal reason
-fn process_source(s: String) -> bool {
+fn process_source(
+    srcfile: &str, 
+    s: String, 
+    debug: bool, 
+    debug_lvl: u8
+) -> bool {
     let     lines = s.lines();
     let mut ln_no: u64 = 0;
     let mut next: LinePart;
+
+    // set the sourcefile name
+    outputs::set_on_fail_srcfile(srcfile);
 
     // make sure defblock is initially inactive
     outputs::set_active_defblk("~");
@@ -150,6 +158,10 @@ fn process_source(s: String) -> bool {
         if line_is_comment(&line) {
             continue;
         }
+
+        outputs::handle_terminate_on_fail(debug, debug_lvl);
+        outputs::unset_on_fail_terminate();
+        outputs::set_on_fail_ln_no(ln_no);
 
         if outputs::defblk_is_active() {
             next = line_get_first(ln_no, &line);
@@ -306,7 +318,8 @@ pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
     source = load_source_file(&srcfile);
     match source {
         None => { failed = true; },
-        Some(source) => failed = process_source(source),
+        Some(source) => failed = process_source(
+            &srcfile, source, cfg.debug, cfg.debug_lvl),
     }
 
     return failed;

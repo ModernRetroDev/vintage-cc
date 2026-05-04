@@ -15,6 +15,7 @@ use crate::vll::process_break;
 use crate::vll::process_call;
 use crate::vll::process_close;
 use crate::vll::process_continue;
+use crate::vll::process_decrement;
 use crate::vll::process_else;
 use crate::vll::process_endif;
 use crate::vll::process_endloop;
@@ -192,6 +193,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_continue() {
             if process_continue::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_decrement() {
+            if process_decrement::now(next) {
                 return true;
             }
             continue;
