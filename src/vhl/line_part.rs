@@ -79,7 +79,7 @@ impl LinePart {
         return false
     }
     pub fn is_fn(&self) -> bool {
-        if self.next == "fn" {
+        if self.next == "fn" || self.next == "fn?" {
             return true
         }
         return false
@@ -116,6 +116,14 @@ impl LinePart {
     }
     pub fn is_return(&self) -> bool {
         if self.next == "return" || self.next == "return;" {
+            return true
+        }
+        return false
+    }
+    pub fn is_throw(&self) -> bool {
+        if self.next == "throw" {
+            return true
+        } else if self.next == "throw;" {
             return true
         }
         return false

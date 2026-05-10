@@ -22,6 +22,7 @@ pub mod process_loop;
 pub mod process_if_rpn;
 pub mod process_println;
 pub mod process_return;
+pub mod process_throw;
 pub mod process_while_rpn;
 
 pub mod process_methods_array;

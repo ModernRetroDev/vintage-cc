@@ -1,5 +1,6 @@
 use crate::vhl::array;
 use crate::vhl::fn_args;
+use crate::vhl::line_part;
 use crate::vhl::outputs;
 use crate::vhl::type_strings;
 
@@ -525,6 +526,21 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
     let mut vars_expected: usize = 0;
     let mut vars_provided: usize;
     let mut resolved_arg: String;
+
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None    => {
+            errmsg(part.ln_no, &format!(
+                "Statements must end with a terminator; generally a `;`."));
+            return true;
+        }
+    };
+    if ln_term != ";" {
+        errmsg(part.ln_no, &format!(
+            "This statement can't fail; must use a `;` terminator."));
+        return true;
+    }
 
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 

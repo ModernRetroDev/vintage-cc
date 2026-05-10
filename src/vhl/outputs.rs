@@ -5,6 +5,7 @@ use std::fs::File;
 use std::io::Write;
 use std::sync::{LazyLock, Mutex};
 
+use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::errmsg_nofile;
 
 
@@ -44,12 +45,16 @@ impl DefBlock {
 }
 
 struct FnBlock {
+    fn_def_ln_no:   u64,
     fn_name:        String,
     source_name:    String,
     module_name:    Option<String>,
     //
     fn_args:        Vec<FnArg>,
     fn_rets:        Vec<FnArg>,
+    fn_may_fail:    bool, // fn marked as one which may fail: (i.e., `fn?`)
+    fn_can_fail:    bool, // fn contains a throw/fail-throw statement
+    fn_can_term:    bool, // fn can terminate code execution
     //
     var_names:      Vec<String>,
     var_types:      Vec<String>,
@@ -76,14 +81,22 @@ struct FnBlock {
     lines_main:     Vec<String>,
 }
 
-fn new_fn_block(fn_name: &str) -> FnBlock {
+fn new_fn_block(
+    fn_name: &str, 
+    def_ln_no: u64, 
+    may_fail: bool
+) -> FnBlock {
     return FnBlock{
+        fn_def_ln_no   : def_ln_no,
         fn_name        : fn_name.to_string(),
         source_name    : get_source_filename(),
         module_name    : None,
         //
         fn_args        : Vec::new(),
         fn_rets        : Vec::new(),
+        fn_may_fail    : may_fail,
+        fn_can_fail    : false,
+        fn_can_term    : false,
         //
         var_names      : Vec::new(),
         var_types      : Vec::new(),
@@ -393,6 +406,16 @@ impl FnBlock {
         self.var_names.push(varname.to_string());
     }
 
+    pub fn perform_checks(&self) -> bool {
+        if self.fn_may_fail != self.fn_can_fail {
+            errmsg(self.fn_def_ln_no, &format!(
+                "Function `{}` can't fail; define using `fn` instead of `fn?`.",
+                self.fn_name));
+            return true;
+        }
+        return false;
+    }
+
     pub fn write_output(&self, outfile: &mut File) {
         //--------------------------------------------------------------------//
         // Write out the contents of the function.                            //
@@ -409,7 +432,20 @@ impl FnBlock {
             }
         }
 
-        if self.lines_vardecls.len() > 0 || self.fn_stk_size > 0 {
+        // Check if variable declaration lines need to be written
+        let write_vardel_lns: bool;
+
+        if self.lines_vardecls.len() > 0 {
+            write_vardel_lns = true;
+        } else if self.fn_stk_size > 0 {
+            write_vardel_lns = true;
+        } else if self.fn_temp_types.len() > 0 {
+            write_vardel_lns = true;
+        } else {
+            write_vardel_lns = false;
+        }
+
+        if write_vardel_lns {
             for ln in self.lines_vardecls.iter() {
                 out_lines.push(ln.to_string());
             }
@@ -525,13 +561,15 @@ static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS:      Vec<DefBlock> = Vec::new();
 static mut FN_BLOCKS:       Vec<FnBlock> = Vec::new();
 //
-static mut ON_FAIL_TERMINATE:     bool   = false;
-static mut ON_FAIL_TERMINATE_SRC: String = String::new();
-static mut ON_FAIL_TERMINATE_LN:  u64    = 0;
-static mut ON_FAIL_TERMINATE_LVL: u8     = 1;
+static mut USING_ON_FAIL_TERMINATE: bool   = false;
+static mut ON_FAIL_TERMINATE:       bool   = false;
+static mut ON_FAIL_TERMINATE_SRC:   String = String::new();
+static mut ON_FAIL_TERMINATE_LN:    u64    = 0;
+static mut ON_FAIL_TERMINATE_LVL:   u8     = 1;
 
 pub fn unset_on_fail_terminate() {
     unsafe {
+        USING_ON_FAIL_TERMINATE = false;
         ON_FAIL_TERMINATE = false;
     }
 }
@@ -550,8 +588,9 @@ pub fn set_on_fail_ln_no(ln_no: u64) {
 
 pub fn set_on_fail_terminate(level: u8) {
     unsafe {
-        ON_FAIL_TERMINATE     = true;
-        ON_FAIL_TERMINATE_LVL = level;
+        USING_ON_FAIL_TERMINATE = true;
+        ON_FAIL_TERMINATE       = true;
+        ON_FAIL_TERMINATE_LVL   = level;
     }
 }
 
@@ -572,21 +611,17 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
         onfail_lvl = ON_FAIL_TERMINATE_LVL;
     }
 
-    lines_main_push(         "    # on-fail-terminate");
-    lines_main_push(         "    if ._error");
+    lines_main_push("    # on-fail-terminate");
+    lines_main_push("    if ._error");
 
     if debug && onfail_lvl >= debug_lvl {
         lines_main_push(         "        print__endl");
         lines_main_push(&format!("        print__str8 \"== FATAL ERROR == on {srcname}:{ln_no}\""));
         lines_main_push(         "        print__endl");
         lines_main_push(         "        print__endl");
-
     }
-    if active_fn == "main" {
-        lines_main_push(         "        lang_asm \"   jmp __main_out__\"");
-    }
-
-    lines_main_push(         "    endif");
+    lines_main_push("        return");
+    lines_main_push("    endif");
 }
 
 // pub fn show_active_fn_args() {
@@ -647,11 +682,43 @@ pub fn get_active_fn() -> String {
     }
 }
 
+pub fn get_fn_may_fail(fn_name: &str) -> Option<bool> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            if fn_blk.fn_name == fn_name {
+                return Some(fn_blk.fn_may_fail);
+            }
+        }
+    }
+    return None;
+}
+
+pub fn get_fn_may_term(fn_name: &str) -> Option<bool> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            if fn_blk.fn_name == fn_name {
+                return Some(fn_blk.fn_can_term);
+            }
+        }
+    }
+    return None;
+}
+
+pub fn get_fn_def_ln_no(fn_name: &str) -> Option<u64> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            if fn_blk.fn_name == fn_name {
+                return Some(fn_blk.fn_def_ln_no);
+            }
+        }
+    }
+    return None;
+}
+
 pub fn get_required_fn_arg_count(fn_name: &str) -> Option<u8> {
     unsafe {
         for fn_blk in FN_BLOCKS.iter() {
             if fn_blk.fn_name == fn_name {
-                // return true;
                 return Some(fn_blk.fn_args.len().try_into().unwrap());
             }
         }
@@ -800,6 +867,20 @@ pub fn set_array_ptr_in_active_fn() {
     }
 }
 
+pub fn set_can_fail_in_active_fn() {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].fn_can_fail = true;
+    }
+}
+
+pub fn set_can_term_in_active_fn() {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].fn_can_term = true;
+    }
+}
+
 pub fn set_fn_args_in_active_fn(fn_args: Vec<FnArg>) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -864,14 +945,15 @@ pub fn set_platform(platform: &str) {
     }
 }
 
-pub fn set_active_fn(fn_name: &str) {
+pub fn set_active_fn(fn_name: &str, def_ln_no: u64, may_fail: bool) {
     if fn_name == "" {
         return
     }
+
     unsafe {
         ACTIVE_FN = fn_name.to_string();
 
-        FN_BLOCKS.push(new_fn_block(fn_name));
+        FN_BLOCKS.push(new_fn_block(fn_name, def_ln_no, may_fail));
     }
 }
 
@@ -1040,6 +1122,9 @@ pub fn write() -> bool {
         for fn_blk in &mut FN_BLOCKS {
             if fn_blk.source_name != get_source_filename() {
                 continue;
+            }
+            if fn_blk.perform_checks() {
+                return true;
             }
             fn_blk.write_output(&mut outfile);
         }

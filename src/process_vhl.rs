@@ -24,6 +24,7 @@ use crate::vhl::process_let;
 use crate::vhl::process_loop;
 use crate::vhl::process_println;
 use crate::vhl::process_return;
+use crate::vhl::process_throw;
 use crate::vhl::process_while_rpn;
 
 use crate::vhl::outputs;
@@ -264,9 +265,14 @@ fn process_source(
             }
             continue;
         }
-
         if next.is_println() {
             if process_println::now(next, &res_line, None) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_throw() {
+            if process_throw::now(next, &res_line) {
                 return true;
             }
             continue;

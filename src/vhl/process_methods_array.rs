@@ -642,7 +642,7 @@ fn as_push(
             "var__u8 {}", cap_retval));
         outputs::mark_temptype_in_active_fn(&format!(
             "var__u8 {}", len_retval));
-        outputs::mark_temptype_in_active_fn(&format!("var__bool _error"));
+        outputs::mark_temptype_in_active_fn("var__bool _error");
 
         //--------------------------------------------------------------------//
         // Check if current array length is less than allocated.              //
@@ -834,6 +834,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
         }
         match &ln_term[..] {
             "?" => {},
+            "?^" => {},
             "?!" | "?!,1" => {
                 outputs::set_on_fail_terminate(1);
             },
@@ -862,7 +863,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 outputs::set_on_fail_terminate(9);
             },
             _ => {
-                println!("Unhandled may-fail terminator `{}`", ln_term);
+                println!("ln:{}; Unhandled may-fail terminator `{}`",
+                    part.ln_no, ln_term);
                 return true;
             }
         }

@@ -290,7 +290,7 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
 
     next = next.get_next();
     if process_fn_call::is_simple_fn_call(&next) {
-        if process_fn_call::as_simple_fn_call(&next, false) {
+        if process_fn_call::as_simple_fn_call(&next, line, false) {
             return true;
         }
     } else if process_fn_call::is_fn_call_with_args(&next) {

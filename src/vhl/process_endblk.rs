@@ -46,7 +46,7 @@ pub fn now(part: LinePart) -> bool {
                             return true;
                         }
                     }
-                    outputs::set_active_fn("");
+                    outputs::set_active_fn("", 0, false);
                 },
                 "if" => {
                     if is_else {

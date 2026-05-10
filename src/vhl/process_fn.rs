@@ -203,6 +203,7 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
 pub fn now(part: LinePart, line: &str) -> bool {
     let fn_name: String;
     let fn_name_raw = part.get_next().next;
+    let fn_may_fail: bool;
 
     match fn_name_raw.find("(") {
         Some(index) => {
@@ -213,7 +214,14 @@ pub fn now(part: LinePart, line: &str) -> bool {
         }
     }
 
-    outputs::set_active_fn(&fn_name);
+    if part.next.ends_with("?") {
+        fn_may_fail = true;
+        println!("[TODO]: Make sure `._error` is re-initilzied to `false` for every FN? call!!!");
+    } else {
+        fn_may_fail = false;
+    }
+
+    outputs::set_active_fn(&fn_name, part.ln_no, fn_may_fail);
     outputs::blktypes_push("fn");
 
     match get_fn_args(line, part.ln_no) {

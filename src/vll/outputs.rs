@@ -305,7 +305,7 @@ impl FnBlock {
                 }
             }
 
-            self.lines_main.push("__main_out__:".to_string());
+            self.lines_main.push("out_fn_main:".to_string());
             self.lines_main.push("   rts".to_string());
             self.lines_main.push("".to_string());
         } else {
