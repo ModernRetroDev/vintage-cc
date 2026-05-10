@@ -78,7 +78,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln("* iterate over a while loop 0x14 (20) times; print ctr")
+    # outfile.writeln("* iterate over a while loop 0x14 (20) times; print ctr");
     setout__file .outfile
     print__str8 "* iterate over a while loop 0x14 (20) times; print ctr"
     print__endl

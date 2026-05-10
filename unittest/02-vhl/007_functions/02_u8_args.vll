@@ -149,7 +149,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln("print_sum(5, x)")
+    # outfile.writeln("print_sum(5, x)");
     setout__file .outfile
     print__str8 "print_sum(5, x)"
     print__endl

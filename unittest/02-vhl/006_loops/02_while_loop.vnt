@@ -27,7 +27,7 @@ fn main() {
 	}
 	outfile.writeln();
 
-	outfile.writeln("* iterate over a while loop 0x14 (20) times; print ctr")
+	outfile.writeln("* iterate over a while loop 0x14 (20) times; print ctr");
 	ctr = 0;
 	while ctr 0x14 < {
 		ctr = ctr 1 +;

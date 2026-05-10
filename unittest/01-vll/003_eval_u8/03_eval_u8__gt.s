@@ -1301,5 +1301,6 @@ eval_0x000D_out:
    ; shutdown
    jsr _shutdown
 
+out_fn_main:
    rts
 

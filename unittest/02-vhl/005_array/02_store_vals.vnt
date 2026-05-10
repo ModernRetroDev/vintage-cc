@@ -20,7 +20,7 @@ fn main() {
 	outfile.writeln("#-------------------------------------------------#");
 	outfile.writeln();
 
-	outfile.writeln("BEFORE:")
+	outfile.writeln("BEFORE:");
 	ctr = 0;
 	outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
 	ctr = ctr 1 +;
@@ -39,7 +39,7 @@ fn main() {
 	undef[3] = 7;
 	undef[4] = 13;
 
-	outfile.writeln("AFTER:")
+	outfile.writeln("AFTER:");
 	ctr = 0;
 	outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
 	ctr = ctr 1 +;

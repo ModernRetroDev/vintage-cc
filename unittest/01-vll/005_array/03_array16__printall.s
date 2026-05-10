@@ -103,8 +103,8 @@ str8_0x0004: ; type: str8
 
 arr16__main__array: ; type: arr16__u8
    .byte <(arr16__main__array+2), >(arr16__main__array+2) ; ptr_addr (u16)
-   .byte $02 ; array_type (u8)
-   .byte $00,$02 ; length (u16)
+   .byte $02 ; array_type (u16)
+   .byte $00,$00 ; length (u16)
    .byte $00,$02 ; alloc (u16)
    .byte $01 ; element size (u8)
    ; data start
@@ -962,5 +962,6 @@ loop_0x0000_out:
    ; shutdown
    jsr _shutdown
 
+out_fn_main:
    rts
 

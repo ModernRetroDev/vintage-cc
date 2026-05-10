@@ -42,7 +42,7 @@ fn main() {
 	outfile.writeln();
 	outfile.writeln();
 
-	outfile.writeln("print_sum(5, x)")
+	outfile.writeln("print_sum(5, x)");
 	outfile.writeln("---------------");
 	print_sum(5, x, outfile);
 	outfile.writeln();

@@ -475,5 +475,6 @@ fn_main:
    ; call shutdown
    jsr fn_shutdown
 
+out_fn_main:
    rts
 

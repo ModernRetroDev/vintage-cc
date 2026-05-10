@@ -617,5 +617,6 @@ if_0x0001_out:
    ; shutdown
    jsr _shutdown
 
+out_fn_main:
    rts
 

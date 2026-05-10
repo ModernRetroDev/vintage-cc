@@ -1357,5 +1357,6 @@ fn_main:
    ; shutdown
    jsr _shutdown
 
+out_fn_main:
    rts
 

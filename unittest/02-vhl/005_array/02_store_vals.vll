@@ -41,7 +41,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln("BEFORE:")
+    # outfile.writeln("BEFORE:");
     setout__file .outfile
     print__str8 "BEFORE:"
     print__endl
@@ -144,7 +144,7 @@ fn main
     ref__arr8 ._temp_ptr .undef 4
     equals__u8ptr_u8 ._temp_ptr ._stk_8_0
 
-    # outfile.writeln("AFTER:")
+    # outfile.writeln("AFTER:");
     setout__file .outfile
     print__str8 "AFTER:"
     print__endl
