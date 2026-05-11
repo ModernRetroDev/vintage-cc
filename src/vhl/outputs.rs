@@ -598,14 +598,12 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
     let srcname:    String;
     let ln_no:      String;
     let onfail_lvl: u8;
-    let active_fn:  String;
 
     unsafe {
         if !ON_FAIL_TERMINATE {
             return;
         }
 
-        active_fn  = ACTIVE_FN.clone();
         srcname    = ON_FAIL_TERMINATE_SRC.clone();
         ln_no      = format!("{}", ON_FAIL_TERMINATE_LN);
         onfail_lvl = ON_FAIL_TERMINATE_LVL;

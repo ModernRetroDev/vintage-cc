@@ -229,6 +229,11 @@ pub fn now(part: LinePart, line: &str) -> bool {
             for fn_arg in &fn_args {
                 // fn_arg.show();
                 match &fn_arg.arg_type[..] {
+                    "bool" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    var__bool _arg_{}__{}",
+                            fn_arg.arg_pos, fn_arg.arg_name));
+                    },
                     "u8" => {
                         outputs::lines_vardecl_push(&format!(
                             "    var__u8 _arg_{}__{}",
@@ -273,6 +278,11 @@ pub fn now(part: LinePart, line: &str) -> bool {
             for ret_arg in &fn_returns {
                 // ret_arg.show();
                 match &ret_arg.arg_type[..] {
+                    "bool" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    var__bool _ret_{}",
+                            ret_arg.arg_pos));
+                    },
                     "u8" => {
                         outputs::lines_vardecl_push(&format!(
                             "    var__u8 _ret_{}",

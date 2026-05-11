@@ -302,7 +302,6 @@ pub fn as_simple_fn_call(
         },
     };
 
-
     // otherwise we should be good to go.
     outputs::lines_main_push(&format!("    call {}", fn_call_name));
     if fn_call_may_fail {
@@ -376,11 +375,10 @@ pub fn as_fn_call_with_args(
     skip_lhs: bool, 
     trailing_newline: bool
 ) -> bool {
-    let mut fn_name:     String = "".to_string();
+    let mut fn_call_name:     String = "".to_string();
     let mut next_arg:    String = "".to_string();
     let mut first_char:  bool   = false;
     let mut expect_arg:  bool   = false;
-    let mut expect_term: bool   = false;
     let     trimmed:     String;
     let mut fn_args: Vec<String> = Vec::new();
 
@@ -409,7 +407,7 @@ pub fn as_fn_call_with_args(
                     "FN_CALL: fn_names must start with alpha char; got `{}`.", c));
                 return true;
             }
-            fn_name.push(c);
+            fn_call_name.push(c);
             first_char = false;
             continue;
         } else if expect_arg {
@@ -433,31 +431,16 @@ pub fn as_fn_call_with_args(
                 }
                 // else:
                 fn_args.push(trimmed_arg.to_string());
-                expect_arg  = false;
-                expect_term = true;
-                continue;
+                break;
             }
             // else:
             next_arg.push(c);
             continue;
-
-        } else if expect_term {
-            if c == ' ' || c == '\t' {
-                continue;
-            } else if c == ';' {
-                // looks like a standard terminator; break now
-                expect_term = false;
-                break;
-            } else {
-                errmsg(ln_no, &format!(
-                    "FN_CALL: Expected line terminator; got `{}`.", c));
-                return true;
-            }
         }
 
         // else
         if c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' {
-            fn_name.push(c);
+            fn_call_name.push(c);
             continue;
         }
         // else
@@ -472,18 +455,14 @@ pub fn as_fn_call_with_args(
         }
     }
 
-    if expect_term {
+    if !outputs::fn_is_defined(&fn_call_name) {
         errmsg(ln_no, &format!(
-            "FN_CALL: Line is missing a trailing line terminator."));
+            "FN_CALL: Function `{}` is undefined.", fn_call_name));
         return true;
     }
 
-    if !outputs::fn_is_defined(&fn_name) {
-        errmsg(ln_no, &format!(
-            "FN_CALL: Function `{}` is undefined.", fn_name));
-        return true;
-    }
-    if outputs::get_active_fn() == fn_name {
+    let active_fn: String = outputs::get_active_fn();
+    if active_fn == fn_call_name {
         errmsg(ln_no, &format!(
             "FN_CALL: Recursive function calls not allowed."));
         return true;
@@ -491,21 +470,112 @@ pub fn as_fn_call_with_args(
 
     let provided_arg_count: u8 = fn_args.len().try_into().unwrap();
 
-    match outputs::get_required_fn_arg_count(&fn_name) {
+    match outputs::get_required_fn_arg_count(&fn_call_name) {
         Some(req_args) => {
             if req_args != provided_arg_count {
                 errmsg(ln_no, &format!(
                     "FN_CALL: Function `{}` requires {} args; got {}.", 
-                    fn_name, req_args, provided_arg_count));
+                    fn_call_name, req_args, provided_arg_count));
                 return true;
             }
         },
         None => {
             errmsg(ln_no, &format!(
-                "FN_CALL: Failed to determine required args for Function `{}`.", fn_name));
+                "FN_CALL: Failed to determine required args for Function `{}`.", fn_call_name));
             return true;
         }
     }
+
+    // Check if this function is one that can fail
+    let fn_call_may_fail = match outputs::get_fn_may_fail(&fn_call_name) {
+        Some(may_fail) => {
+            may_fail
+        },
+        None => {
+            errmsg(ln_no, &format!(
+                "Unable to determine `may-fail` status of fn `{}`.",
+                fn_call_name));
+            return true;
+        },
+    };
+
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None    => {
+            errmsg(ln_no, &format!(
+                "Statements must end with a terminator; generally a `;`."));
+            return true;
+        }
+    };
+    if fn_call_may_fail {
+        if !ln_term.starts_with("?") {
+            errmsg(ln_no, &format!(
+                "This statement may-fail; must use a `?-type` terminator."));
+            return true;
+        }
+        match &ln_term[..] {
+            "?" => {},
+            "?^" => {
+                if active_fn == "main" {
+                    errmsg(ln_no, &format!(
+                        "Throw-error terminator `?^` not allowed within main function."));
+                    return true;
+                }
+            },
+            "?!" | "?!,1" => {
+                outputs::set_on_fail_terminate(1);
+            },
+            "?!,2" => {
+                outputs::set_on_fail_terminate(2);
+            },
+            "?!,3" => {
+                outputs::set_on_fail_terminate(3);
+            },
+            "?!,4" => {
+                outputs::set_on_fail_terminate(4);
+            },
+            "?!,5" => {
+                outputs::set_on_fail_terminate(5);
+            },
+            "?!,6" => {
+                outputs::set_on_fail_terminate(6);
+            },
+            "?!,7" => {
+                outputs::set_on_fail_terminate(7);
+            },
+            "?!,8" => {
+                outputs::set_on_fail_terminate(8);
+            },
+            "?!,9" => {
+                outputs::set_on_fail_terminate(9);
+            },
+            _ => {
+                println!("ln:{}; Unhandled may-fail terminator `{}`",
+                    ln_no, ln_term);
+                return true;
+            }
+        }
+    } else {
+        if !ln_term.starts_with(";") {
+            errmsg(ln_no, &format!(
+                "This statement can't fail; must use a `;` terminator."));
+            return true;
+        }
+    }
+
+    // Check if this function is one that can terminate the program
+    let fn_call_may_term = match outputs::get_fn_may_term(&fn_call_name) {
+        Some(may_term) => {
+            may_term
+        },
+        None => {
+            errmsg(ln_no, &format!(
+                "Unable to determine `may-terminate` status of fn `{}`.",
+                fn_call_name));
+            return true;
+        },
+    };
 
     let mut arg_ctr: usize = 0;
     for arg in &fn_args {
@@ -528,19 +598,77 @@ pub fn as_fn_call_with_args(
         };
 
         let fn_argname: String = outputs::get_fn_arg_varname_by_pos(
-            &fn_name, arg_ctr).unwrap();
+            &fn_call_name, arg_ctr).unwrap();
         let next_argtype: String = outputs::get_fn_arg_type_by_pos(
-            &fn_name, arg_ctr).unwrap();
+            &fn_call_name, arg_ctr).unwrap();
         let resolved_arg: String = resolve_supplied_arg(ln_no, arg).unwrap();
 
         outputs::lines_main_push(&format!(
             "    equals__{}_{} .{}.{} {}", 
-            next_argtype, supplied_type, fn_name, fn_argname, resolved_arg));
+            next_argtype, supplied_type, fn_call_name, fn_argname, resolved_arg));
         arg_ctr += 1;
     }
 
     // otherwise we should be good to go.
-    outputs::lines_main_push(&format!("    call {}", fn_name));
+    outputs::lines_main_push(&format!("    call {}", fn_call_name));
+    if fn_call_may_fail {
+        outputs::mark_temptype_in_active_fn("var__bool _error");
+        outputs::lines_main_push(&format!(
+            "    equals__bool_bool ._error .{fn_call_name}._error"));
+        println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
+        if ln_term == "?^" {
+            if active_fn != "main" {
+                // Make sure that calling function is marked as `may-fail`
+                let fn_may_fail = match outputs::get_fn_may_fail(&active_fn) {
+                    Some(mf) => mf,
+                    None => {
+                        errmsg(ln_no, &format!(
+                            "Unable to determine if function `may-fail`."));
+                        return true;
+                    }
+                };
+
+                let fn_def_ln_no = match outputs::get_fn_def_ln_no(&active_fn) {
+                    Some(mf) => mf,
+                    None => {
+                        errmsg(ln_no, &format!(
+                            "Unable to determine def line of function `{}`.",
+                            active_fn));
+                        return true;
+                    }
+                };
+
+                if !fn_may_fail {
+                    errmsg(fn_def_ln_no, &format!(
+                        "Function `{}` may fail; define using `fn?` instead of `fn`.",
+                        active_fn));
+                    return true;
+                }
+            }
+
+            // mark the function as one that can fail
+            outputs::set_can_fail_in_active_fn();
+            //
+            outputs::lines_main_push("    if ._error");
+            outputs::lines_main_push("        return");
+            outputs::lines_main_push("    endif");
+        } else if ln_term.starts_with("?!") {
+            // mark the function as one that can terminate the program
+            outputs::set_can_term_in_active_fn();
+        }
+    } else if fn_call_may_term {
+        outputs::mark_temptype_in_active_fn("var__bool _error");
+        outputs::lines_main_push(&format!(
+            "    equals__bool_bool ._error .{fn_call_name}._error"));
+
+        // mark the function as one that can terminate the program
+        outputs::set_can_term_in_active_fn();
+        outputs::lines_main_push("    # fn call can terminate");
+        //
+        outputs::lines_main_push("    if ._error");
+        outputs::lines_main_push("        return");
+        outputs::lines_main_push("    endif");
+    }
     if trailing_newline {
         outputs::lines_main_push("");
     }
