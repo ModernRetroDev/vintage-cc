@@ -365,7 +365,7 @@ pub fn as_simple_fn_call(
         outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"));
-        println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
+        // println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
         if ln_term == "?^" {
             if active_fn != "main" {
                 // Make sure that calling function is marked as `may-fail`
@@ -686,7 +686,7 @@ pub fn as_fn_call_with_args(
         outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"));
-        println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
+        // println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
         if ln_term == "?^" {
             if active_fn != "main" {
                 // Make sure that calling function is marked as `may-fail`

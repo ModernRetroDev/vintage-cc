@@ -262,7 +262,6 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     if part.next.ends_with("?") {
         fn_may_fail = true;
-        println!("[TODO]: Make sure `._error` is re-initilzied to `false` for every FN? call!!!");
     } else {
         fn_may_fail = false;
     }
