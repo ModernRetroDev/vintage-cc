@@ -45,6 +45,8 @@ pub fn is_direct_deref(epart: &str) -> bool {
 }
 
 pub fn check_evalpart(ln_no: u64, epart: &str) -> bool {
+    let varname: String; 
+
     if array::arg_is_array(epart) {
         varname = match array::get_array_name(ln_no, epart) {
             Some(vname) => vname,
@@ -58,34 +60,41 @@ pub fn check_evalpart(ln_no: u64, epart: &str) -> bool {
     } else if epart.contains("@:") {
         return false;
     } else {
-        let varname: String;
         if epart.starts_with("@") {
             varname = epart[1..].to_string();
         } else {
             varname = epart.to_string();
         }
-        match outputs::get_var_state(&varname) {
-            Some(var_state) => {
-                if var_state.maybe_def {
-                    errmsg(ln_no, &format!(
-                        "Cannot use value of possibly undefined variable `{}`.", 
-                        varname));
-                    return true;
-                } else if !var_state.defined {
-                    errmsg(ln_no, &format!(
-                        "Cannot use value of undefined variable `{}`.", varname));
-                    return true;
-                }
-                // else; everything is okay; mark as used...
-                outputs::push_var_bind_event(
-                    &varname, 
-                    ln_no,
-                    "use",
-                );
-            },
-            None => {},
-        }
     }
+
+    outputs::push_var_bind_event(
+        &varname, 
+        ln_no,
+        "use",
+    );
+
+    match outputs::get_var_state(&varname) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    varname));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.", varname));
+                return true;
+            }
+            // else; everything is okay; mark as used...
+            outputs::push_var_bind_event(
+                &varname, 
+                ln_no,
+                "use",
+            );
+        },
+        None => {},
+    }
+
     return false;
 }
 

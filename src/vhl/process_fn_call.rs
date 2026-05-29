@@ -58,7 +58,7 @@ fn check_variable(ln_no: u64, epart: &str) -> bool {
         return false;
     } else {
         match outputs::get_var_state(&epart) {
-            Some(var_state) => {
+            Some(_) => {
                 varname = epart.to_string();
             },
             None => {

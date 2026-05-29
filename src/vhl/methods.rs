@@ -3,7 +3,6 @@
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
-use crate::vhl::errmsg::errmsg_nofile;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
@@ -12,9 +11,9 @@ use crate::vhl::process_methods_file;
 
 #[derive(Clone)]
 pub struct ProtoArg {
-    ArgName:  String,
+    _ArgName:  String,
     ArgType:  String,
-    ArgIsMut: bool,
+    _ArgIsMut: bool,
     ArgIsOpt: bool,
 }
 
@@ -25,9 +24,9 @@ pub fn new_proto_arg(
     is_opt: bool
 ) -> ProtoArg {
     return ProtoArg {
-        ArgName:  aname.to_string(),
+        _ArgName:  aname.to_string(),
         ArgType:  atype.to_string(),
-        ArgIsMut: is_mut,
+        _ArgIsMut: is_mut,
         ArgIsOpt: is_opt,
     };
 }
@@ -39,8 +38,8 @@ struct MethodProto {
     may_fail:   bool, // method may fail?
     mut_req:    bool, // method requires mutable datatype
     //
-    req_args:   u8,     // number of required arguments
-    meth_args:  Vec<ProtoArg>, // method arguments
+    _req_args:   u8,     // number of required arguments
+    _meth_args:  Vec<ProtoArg>, // method arguments
     ret_vals:   Vec<ProtoArg>, // method return values
 }
 
@@ -62,8 +61,6 @@ fn new_method_proto(
         }
     }
 
-    let n_ret_args: u8 = ret_vals.len().try_into().unwrap();
-
     return MethodProto{
         datatype   : datatype.to_string(),
         meth_name  : meth_name.to_string(),
@@ -71,8 +68,8 @@ fn new_method_proto(
         may_fail   : may_fail,
         mut_req    : mut_req,
         //
-        req_args   : n_req_args,
-        meth_args  : meth_args.clone(),
+        _req_args   : n_req_args,
+        _meth_args  : meth_args.clone(),
         ret_vals   : ret_vals.clone(),
     }
 }

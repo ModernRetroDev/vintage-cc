@@ -235,7 +235,6 @@ fn get_variable_name(part: &LinePart) -> Option<String> {
 }
 
 fn check_supplied_arg(ln_no: u64, supplied: &str) -> bool {
-    let resolved_arg: String;
     let varname: String;
 
     if array::arg_is_array(&supplied) {

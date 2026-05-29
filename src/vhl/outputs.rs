@@ -392,31 +392,31 @@ impl FnBlock {
         return None;
     }
 
-    pub fn print_var_history(&self, varname: &str) {
-        let vname: &str;
+    // pub fn print_var_history(&self, varname: &str) {
+    //     let vname: &str;
 
-        if varname.starts_with("_temp_") {
-            return;
-        } else if varname.starts_with("_loop_ctr_") {
-            return;
-        } else if varname.contains("[") {
-            let stop = varname.find("[").unwrap();
-            vname = &varname[..stop];
-        } else {
-            vname = varname;
-        }
+    //     if varname.starts_with("_temp_") {
+    //         return;
+    //     } else if varname.starts_with("_loop_ctr_") {
+    //         return;
+    //     } else if varname.contains("[") {
+    //         let stop = varname.find("[").unwrap();
+    //         vname = &varname[..stop];
+    //     } else {
+    //         vname = varname;
+    //     }
 
-        if self.varname_is_fn_arg(vname) {
-            return;
-        }
+    //     if self.varname_is_fn_arg(vname) {
+    //         return;
+    //     }
 
-        for bind in &self.bindings {
-            if vname == bind.GetName() {
-                bind.PrintHistory();
-                return
-            }
-        }
-    }
+    //     for bind in &self.bindings {
+    //         if vname == bind.GetName() {
+    //             bind.PrintHistory();
+    //             return
+    //         }
+    //     }
+    // }
 
     pub fn push_var_bind_event(
         &mut self, 
@@ -1240,12 +1240,12 @@ pub fn get_var_state(varname: &str) -> Option<BindingState> {
     }
 }
 
-pub fn print_var_history(varname: &str) {
-    unsafe {
-        let last_ind = FN_BLOCKS.len() - 1;
-        FN_BLOCKS[last_ind].print_var_history(varname);
-    }
-}
+// pub fn print_var_history(varname: &str) {
+//     unsafe {
+//         let last_ind = FN_BLOCKS.len() - 1;
+//         FN_BLOCKS[last_ind].print_var_history(varname);
+//     }
+// }
 
 pub fn blktypes_push(blktype: &str) {
     unsafe {
@@ -1308,7 +1308,6 @@ pub fn push_binding(
     btype:  &str, 
     bmut:   bool,
     bundef: bool,
-    bndef:  u64,
 ) {
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
@@ -1321,7 +1320,6 @@ pub fn push_binding(
                 btype,
                 bmut,
                 bundef,
-                bndef,
             )
         );
         FN_BLOCKS[last_ind].push_var_bind_event(

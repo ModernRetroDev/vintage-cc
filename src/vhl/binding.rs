@@ -288,6 +288,7 @@ pub struct Binding {
     Name:    String,     // name of the binding
     Type:    String,     // type of the underlying binding
     Mutable: bool,       // binding declared as mutable?
+    _Undef:   bool,      // declared as undefined?
     History: Vec<Event>, // Tracks changes to the binding
 }
 
@@ -296,13 +297,13 @@ pub fn new_binding(
     btype:  &str, 
     bmut:   bool,
     bundef: bool,
-    bndef:  u64,
 ) -> Binding {
     //
     return Binding{
         Name:    bname.to_string(),
         Type:    btype.to_string(),
         Mutable: bmut,
+        _Undef:  bundef,
         History: vec!(),
     }
 }
@@ -349,20 +350,17 @@ impl Binding {
         levels0: Vec<String>,
         start:   usize,
         stop:    usize,
-        trail:   bool,
         debug:   bool,
     ) -> BindingState {
-        let mut ind:     usize = start;
-        let mut level:   usize = level0;
-        let mut levels:  Vec<String> = vec!();
-        let mut indices: Vec<usize>  = vec!();
-        let mut eval_single: bool;
+        let ind:     usize = start;
+        let level:   usize = level0;
+        let eval_single: bool;
 
-        let mut fnblk_state:   BindingState = new_binding_state();
+        let mut fnblk_state:   BindingState;
         let mut ifblk_state:   BindingState = new_binding_state();
         let mut elifblk_state: Vec<BindingState> = vec!();
         let mut elseblk_state: Option<BindingState> = None;
-        let mut loopblk_state: BindingState = new_binding_state();
+        let mut loopblk_state: BindingState;
 
         let mut state: BindingState = state0;
 
@@ -398,8 +396,8 @@ impl Binding {
         let mut ind0: usize = 0;
         let mut ind1: usize = 1;
         loop {
-            let     step_start: usize;
-            let mut step_stop:  usize;
+            let step_start: usize;
+            let step_stop:  usize;
 
             if eval_single {
                 step_start = lvl_inds[0];
@@ -427,7 +425,7 @@ impl Binding {
                 // event.PrintEvent(0);
 
                 let mut level_indent: String = "".to_string();
-                for ctr in 0..level {
+                for _ in 0..level {
                     level_indent = format!("    {}", level_indent);
                 }
                 println!("    |{}{} [{}]", level_indent, ev_type, lvl_inds[ind0]);
@@ -445,7 +443,7 @@ impl Binding {
 
                     fnblk_state = self.eval_block_state(
                         level+1, state, sublevels,
-                        step_start+1, stop, true, debug);
+                        step_start+1, stop, debug);
                     state = fnblk_state;
 
                     if debug {
@@ -512,7 +510,7 @@ impl Binding {
 
                     ifblk_state = self.eval_block_state(
                         level+1, state, sublevels,
-                        step_start+1, step_stop, true, debug);
+                        step_start+1, step_stop, debug);
                     elifblk_state = vec!();
                     elseblk_state = None;
 
@@ -531,7 +529,7 @@ impl Binding {
 
                     let elif_state: BindingState = self.eval_block_state(
                         level+1, state, sublevels,
-                        step_start+1, step_stop, true, debug);
+                        step_start+1, step_stop, debug);
                     // println!("    elif.def = {}, elif.mult = {}, elif.maybe = {}",
                     //     elif_state.defined,
                     //     elif_state.multi_def,
@@ -549,7 +547,7 @@ impl Binding {
 
                     let else_state: BindingState = self.eval_block_state(
                         level+1, state, sublevels,
-                        step_start+1, step_stop, false, debug);
+                        step_start+1, step_stop, debug);
 
                     // println!("    else.def = {}, else.mult = {}, else.maybe = {}",
                     //     else_state.defined,
@@ -757,7 +755,7 @@ impl Binding {
                     sublevels.push("forloop".to_string());
                     loopblk_state = self.eval_block_state(
                         level+1, state, sublevels,
-                        next_start, next_stop, true, debug);
+                        next_start, next_stop, debug);
 
                     if debug {
                         println!("<R> LEVELS :: `{:?}`", levels0);
@@ -804,7 +802,7 @@ impl Binding {
                     sublevels.push("loop".to_string());
                     loopblk_state = self.eval_block_state(
                         level+1, state, sublevels,
-                        next_start, next_stop, true, debug);
+                        next_start, next_stop, debug);
 
                     // println!("    loop.def = {}, loop.loop_def = {}, loop.mult = {}, loop.maybe = {}, loop.used = {}",
                     //     loopblk_state.defined,
@@ -920,16 +918,15 @@ impl Binding {
     }
 
     pub fn GetState(&self, debug: bool) -> BindingState {
-        let mut start: usize = 0;
-        let mut stop:  usize = self.History.len()-1;
-        let     level: usize = 0;
-        let     trail: bool  = true;
-        let     levels0: Vec<String> = vec!();
+        let start: usize = 0;
+        let stop:  usize = self.History.len()-1;
+        let level: usize = 0;
+        let levels0: Vec<String> = vec!();
 
         let state0: BindingState = new_binding_state();
 
         let state: BindingState = self.eval_block_state(level, state0,
-            levels0, start, stop, trail, debug);
+            levels0, start, stop, debug);
 
         return state;
     }

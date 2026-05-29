@@ -45,7 +45,7 @@ fn as_type_array(
     init_val:   Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let     n_assigned: u64;
+    let     assigned: bool;
     let     btype: String;
     let     alen: String;
     let     array_sz: u8;
@@ -100,10 +100,10 @@ fn as_type_array(
                     outputs::lines_vardecl_push(&format!("    arr8__{},{} {} = {}", 
                         btype, alen, varname, ival_ss_trim));
                 }
-                n_assigned = 1;
+                assigned = true;
             },
             None => {
-                n_assigned = 0;
+                assigned = false;
                 outputs::lines_vardecl_push(&format!("    arr8__{},{} {}", 
                     btype, alen, varname));
             }
@@ -117,10 +117,10 @@ fn as_type_array(
                 let ival_ss_trim = ival_ss.replace(" ", "");
                 outputs::lines_vardecl_push(&format!("    arr16__{},{} {} = {}", 
                     btype, alen, varname, ival_ss_trim));
-                n_assigned = 1;
+                assigned = true;
             },
             None => {
-                n_assigned = 0;
+                assigned = false;
                 outputs::lines_vardecl_push(&format!("    arr16__{},{} {}", 
                     btype, alen, varname));
             }
@@ -136,12 +136,11 @@ fn as_type_array(
         &format!("array,{},{},{}", array_sz, btype, alen), 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -158,8 +157,8 @@ fn as_type_bool(
     init_val:   Option<String>,
     is_mutable: bool
 ) -> bool {
-    let     n_assigned: u64;
-    let mut is_undef:   bool = false;
+    let     assigned: bool;
+    let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__bool {}", varname));
 
@@ -184,10 +183,10 @@ fn as_type_bool(
                     return true;
                 }
             }
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            n_assigned = 0;
+            assigned = false;
         },
     }
 
@@ -196,12 +195,11 @@ fn as_type_bool(
         "bool", 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -218,8 +216,7 @@ fn as_type_file(
     _init_val:  Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let n_assigned: u64  = 0;
-    let is_undef:   bool = true;
+    let is_undef: bool = true;
 
     outputs::lines_vardecl_push(&format!("    var__file {}", varname));
 
@@ -228,7 +225,6 @@ fn as_type_file(
         "file", 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
     let evtype: String = "decl/def".to_string();
@@ -261,8 +257,8 @@ fn as_type_ptr(
     init_val:    Option<String>,
     is_mutable:  bool,
 ) -> bool {
-    let     n_assigned: u64;
-    let mut is_undef:   bool = false;
+    let     assigned: bool;
+    let mut is_undef: bool = false;
 
     let ptrtype = match get_ptr_basetype(ptrtype_str) {
         Some(btype) => { btype },
@@ -290,10 +286,10 @@ fn as_type_ptr(
                     }
                 }
             }
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            n_assigned = 0;
+            assigned = false;
         }
     }
 
@@ -304,12 +300,11 @@ fn as_type_ptr(
         &format!("{}:ptr", &ptrtype), 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -326,8 +321,8 @@ fn as_type_char(
     init_val:   Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let     n_assigned: u64;
-    let mut is_undef:   bool = false;
+    let     assigned: bool;
+    let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__char {}", varname));
 
@@ -348,10 +343,10 @@ fn as_type_char(
                     }
                 }
             }
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            n_assigned = 0;
+            assigned = false;
         },
     }
 
@@ -360,12 +355,11 @@ fn as_type_char(
         "char", 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -382,8 +376,8 @@ fn as_type_u8(
     init_val:   Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let     n_assigned: u64;
-    let mut is_undef:   bool = false;
+    let     assigned: bool;
+    let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u8 {}", varname));
 
@@ -404,10 +398,10 @@ fn as_type_u8(
                     }
                 }
             }
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            n_assigned = 0;
+            assigned = false;
         },
     }
 
@@ -416,12 +410,11 @@ fn as_type_u8(
         "u8", 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -438,8 +431,8 @@ fn as_type_u16(
     init_val:   Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let     n_assigned: u64;
-    let mut is_undef:   bool = false;
+    let     assigned: bool;
+    let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u16 {}", varname));
 
@@ -460,10 +453,10 @@ fn as_type_u16(
                     }
                 }
             }
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            n_assigned = 0;
+            assigned = false;
         },
     }
 
@@ -472,12 +465,11 @@ fn as_type_u16(
         "u16", 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -494,8 +486,8 @@ fn as_type_u24(
     init_val:   Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let     n_assigned: u64;
-    let mut is_undef:   bool = false;
+    let     assigned: bool;
+    let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u24 {}", varname));
 
@@ -516,10 +508,10 @@ fn as_type_u24(
                     }
                 }
             }
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            n_assigned = 0;
+            assigned = false;
         },
     }
 
@@ -528,12 +520,11 @@ fn as_type_u24(
         "u24", 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
@@ -550,19 +541,21 @@ fn as_type_str8(
     init_val:   Option<String>,
     is_mutable: bool,
 ) -> bool {
-    let     n_assigned: u64;
-    let     str8len:    usize;
-    let mut is_undef:   bool = false;
+    let assigned: bool;
+    let str8len:  usize;
+    let is_undef: bool;
 
     match init_val {
         Some(ival) => {
+            is_undef = false;
             str8len = ival.len();
             outputs::lines_vardecl_push(
                 &format!("    var__str8 {} = {}", varname, ival));
-            n_assigned = 1;
+            assigned = true;
         },
         None => {
-            is_undef = true;
+            // is_undef = true;
+            // assigned = false;
             println!("TODO/ERROR: ln:{} Allocated strings without an init value",
                 ln_no);
             return true;
@@ -574,12 +567,11 @@ fn as_type_str8(
         &format!("str8;{str8len}"), 
         is_mutable,
         is_undef,
-        n_assigned,
     );
 
-    let evtype: String = match n_assigned {
-        0 => { "decl".to_string() },
-        _ => { "decl/def".to_string() },
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
     };
     outputs::push_var_bind_event(
         varname, 
