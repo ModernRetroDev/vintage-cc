@@ -16,29 +16,29 @@ fn main
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # outfile.create("02_while_loop.utest");
+    # outfile.create("02_while_loop.utest")?
     setup__file .outfile 'w' "@:02_while_loop.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #");
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #")?
     setout__file .outfile
     print__str8 "# PRINT ALL VALUES FROM WITHIN AN ARRAY #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -58,7 +58,7 @@ fn main
         break
     endif
 
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -73,12 +73,12 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("* iterate over a while loop 0x14 (20) times; print ctr");
+    # outfile.writeln("* iterate over a while loop 0x14 (20) times; print ctr")?
     setout__file .outfile
     print__str8 "* iterate over a while loop 0x14 (20) times; print ctr"
     print__endl
@@ -103,7 +103,7 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln("ctr = {}", ctr);
+    # outfile.writeln("ctr = {}", ctr)?
     setout__file .outfile
     print__str8 "ctr = "
     print__u8 .ctr

@@ -57,9 +57,11 @@ pub fn now(part: LinePart) -> bool {
     match loop_label {
         Some(label) => {
             outputs::lines_main_push(&format!("    goto loop_{}", label));
+            outputs::push_bind_event(part.ln_no, &format!("break:{label}"));
         },
         None => {
             outputs::lines_main_push("    break");
+            outputs::push_bind_event(part.ln_no, "break");
         }
     }
     outputs::lines_main_push("");

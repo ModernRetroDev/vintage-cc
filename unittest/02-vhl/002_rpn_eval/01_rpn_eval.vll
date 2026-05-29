@@ -28,46 +28,46 @@ fn main
     equals__u16_u16 .e 500
     equals__u16_u16 .f 0
 
-    # outfile.create("01_rpn_eval.utest");
+    # outfile.create("01_rpn_eval.utest")?
     setup__file .outfile 'w' "@:01_rpn_eval.utest"
     open__file .outfile
 
-    # outfile.writeln("#-------------------------------------#");
+    # outfile.writeln("#-------------------------------------#")?
     setout__file .outfile
     print__str8 "#-------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# TEST OUT RPN EVALUATION (I.E. MATH) #");
+    # outfile.writeln("# TEST OUT RPN EVALUATION (I.E. MATH) #")?
     setout__file .outfile
     print__str8 "# TEST OUT RPN EVALUATION (I.E. MATH) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#-------------------------------------#");
+    # outfile.writeln("#-------------------------------------#")?
     setout__file .outfile
     print__str8 "#-------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("RPN math using u8 values");
+    # outfile.writeln("RPN math using u8 values")?
     setout__file .outfile
     print__str8 "RPN math using u8 values"
     print__endl
     setout__default
 
-    # outfile.writeln("------------------------");
+    # outfile.writeln("------------------------")?
     setout__file .outfile
     print__str8 "------------------------"
     print__endl
     setout__default
 
-    # outfile.writeln("a = {}, b = {}", a, b);
+    # outfile.writeln("a = {}, b = {}", a, b)?
     setout__file .outfile
     print__str8 "a = "
     print__u8 .a
@@ -76,7 +76,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -87,7 +87,7 @@ fn main
     plus_equals__u8_u8 ._stk_8_0 ._stk_8_1
     equals__u8_u8 .c ._stk_8_0
 
-    # outfile.writeln("a ({}) + b ({}) = {}", a, b, c);
+    # outfile.writeln("a ({}) + b ({}) = {}", a, b, c)?
     setout__file .outfile
     print__str8 "a ("
     print__u8 .a
@@ -98,7 +98,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -113,14 +113,14 @@ fn main
     minus_equals__u8_u8 ._stk_8_0 ._stk_8_1
     equals__u8_u8 .c ._stk_8_0
 
-    # outfile.writeln("a b + b + a - = {}", c);
+    # outfile.writeln("a b + b + a - = {}", c)?
     setout__file .outfile
     print__str8 "a b + b + a - = "
     print__u8 .c
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -135,36 +135,36 @@ fn main
     minus_equals__u8_u8 ._stk_8_0 ._stk_8_1
     equals__u8_u8 .c ._stk_8_0
 
-    # outfile.writeln("a b b + + a - = {}", c);
+    # outfile.writeln("a b b + + a - = {}", c)?
     setout__file .outfile
     print__str8 "a b b + + a - = "
     print__u8 .c
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("RPN math using u16 values");
+    # outfile.writeln("RPN math using u16 values")?
     setout__file .outfile
     print__str8 "RPN math using u16 values"
     print__endl
     setout__default
 
-    # outfile.writeln("-------------------------");
+    # outfile.writeln("-------------------------")?
     setout__file .outfile
     print__str8 "-------------------------"
     print__endl
     setout__default
 
-    # outfile.writeln("d = {}, e = {}", d, e);
+    # outfile.writeln("d = {}, e = {}", d, e)?
     setout__file .outfile
     print__str8 "d = "
     print__u16 .d
@@ -173,7 +173,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -184,14 +184,14 @@ fn main
     plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
     equals__u16_u16 .f ._stk_16_0
 
-    # outfile.writeln("d e + = {}", f);
+    # outfile.writeln("d e + = {}", f)?
     setout__file .outfile
     print__str8 "d e + = "
     print__u16 .f
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -204,36 +204,36 @@ fn main
     plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
     equals__u16_u16 .f ._stk_16_0
 
-    # outfile.writeln("d d e + + = {}", f);
+    # outfile.writeln("d d e + + = {}", f)?
     setout__file .outfile
     print__str8 "d d e + + = "
     print__u16 .f
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("RPN math using u8/u16 values");
+    # outfile.writeln("RPN math using u8/u16 values")?
     setout__file .outfile
     print__str8 "RPN math using u8/u16 values"
     print__endl
     setout__default
 
-    # outfile.writeln("----------------------------");
+    # outfile.writeln("----------------------------")?
     setout__file .outfile
     print__str8 "----------------------------"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -246,14 +246,14 @@ fn main
     plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
     equals__u16_u16 .f ._stk_16_0
 
-    # outfile.writeln("d e a + + = {}", f);
+    # outfile.writeln("d e a + + = {}", f)?
     setout__file .outfile
     print__str8 "d e a + + = "
     print__u16 .f
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

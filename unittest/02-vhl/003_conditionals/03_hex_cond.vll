@@ -12,34 +12,34 @@ fn main
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # outfile.create("03_hex_cond.utest");
+    # outfile.create("03_hex_cond.utest")?
     setup__file .outfile 'w' "@:03_hex_cond.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------------#");
+    # outfile.writeln("#---------------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# TEST OUT CONDITIONALS (IF / ELSE IF / ELSE) #");
+    # outfile.writeln("# TEST OUT CONDITIONALS (IF / ELSE IF / ELSE) #")?
     setout__file .outfile
     print__str8 "# TEST OUT CONDITIONALS (IF / ELSE IF / ELSE) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------------#");
+    # outfile.writeln("#---------------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 0x5 (5) < 0x3 (3): ", endl=false);
+    # outfile.writeln("if 0x5 (5) < 0x3 (3): ", endl=false)?
     setout__file .outfile
     print__str8 "if 0x5 (5) < 0x3 (3): "
     setout__default
@@ -51,7 +51,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -59,7 +59,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -67,12 +67,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 0x14 (20) - 0xA (10) < 0xF (15): ", endl=false);
+    # outfile.writeln("if 0x14 (20) - 0xA (10) < 0xF (15): ", endl=false)?
     setout__file .outfile
     print__str8 "if 0x14 (20) - 0xA (10) < 0xF (15): "
     setout__default
@@ -86,7 +86,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -94,7 +94,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -102,29 +102,29 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if / elif / else:");
+    # outfile.writeln("if / elif / else:")?
     setout__file .outfile
     print__str8 "if / elif / else:"
     print__endl
     setout__default
 
-    # outfile.writeln("----------------");
+    # outfile.writeln("----------------")?
     setout__file .outfile
     print__str8 "----------------"
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 < 3; elif 3 < 5; else: ", endl=false);
+    # outfile.writeln("if 5 < 3; elif 3 < 5; else: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 < 3; elif 3 < 5; else: "
     setout__default
@@ -136,7 +136,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE (IF)");
+    # outfile.writeln("TRUE (IF)")?
     setout__file .outfile
     print__str8 "TRUE (IF)"
     print__endl
@@ -151,7 +151,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE (ELIF)");
+    # outfile.writeln("TRUE (ELIF)")?
     setout__file .outfile
     print__str8 "TRUE (ELIF)"
     print__endl
@@ -159,7 +159,7 @@ fn main
 
     else
     # } else {
-    # outfile.writeln("FALSE (ELSE)");
+    # outfile.writeln("FALSE (ELSE)")?
     setout__file .outfile
     print__str8 "FALSE (ELSE)"
     print__endl
@@ -167,12 +167,12 @@ fn main
 
     endif 2
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 3 < 5; elif 5 < 3; else: ", endl=false);
+    # outfile.writeln("if 3 < 5; elif 5 < 3; else: ", endl=false)?
     setout__file .outfile
     print__str8 "if 3 < 5; elif 5 < 3; else: "
     setout__default
@@ -184,7 +184,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE (IF)");
+    # outfile.writeln("TRUE (IF)")?
     setout__file .outfile
     print__str8 "TRUE (IF)"
     print__endl
@@ -199,7 +199,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE (ELIF)");
+    # outfile.writeln("TRUE (ELIF)")?
     setout__file .outfile
     print__str8 "TRUE (ELIF)"
     print__endl
@@ -207,7 +207,7 @@ fn main
 
     else
     # } else {
-    # outfile.writeln("FALSE (ELSE)");
+    # outfile.writeln("FALSE (ELSE)")?
     setout__file .outfile
     print__str8 "FALSE (ELSE)"
     print__endl
@@ -215,12 +215,12 @@ fn main
 
     endif 2
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 3 < 3; elif 3 < 3; else: ", endl=false);
+    # outfile.writeln("if 3 < 3; elif 3 < 3; else: ", endl=false)?
     setout__file .outfile
     print__str8 "if 3 < 3; elif 3 < 3; else: "
     setout__default
@@ -232,7 +232,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE (IF)");
+    # outfile.writeln("TRUE (IF)")?
     setout__file .outfile
     print__str8 "TRUE (IF)"
     print__endl
@@ -247,7 +247,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE (ELIF)");
+    # outfile.writeln("TRUE (ELIF)")?
     setout__file .outfile
     print__str8 "TRUE (ELIF)"
     print__endl
@@ -255,7 +255,7 @@ fn main
 
     else
     # } else {
-    # outfile.writeln("FALSE (ELSE)");
+    # outfile.writeln("FALSE (ELSE)")?
     setout__file .outfile
     print__str8 "FALSE (ELSE)"
     print__endl
@@ -263,29 +263,29 @@ fn main
 
     endif 2
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("other comparison types:");
+    # outfile.writeln("other comparison types:")?
     setout__file .outfile
     print__str8 "other comparison types:"
     print__endl
     setout__default
 
-    # outfile.writeln("-----------------------");
+    # outfile.writeln("-----------------------")?
     setout__file .outfile
     print__str8 "-----------------------"
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 > 3: ", endl=false);
+    # outfile.writeln("if 5 > 3: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 > 3: "
     setout__default
@@ -297,7 +297,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -305,7 +305,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -313,12 +313,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 3 > 5: ", endl=false);
+    # outfile.writeln("if 3 > 5: ", endl=false)?
     setout__file .outfile
     print__str8 "if 3 > 5: "
     setout__default
@@ -330,7 +330,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -338,7 +338,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -346,12 +346,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 == 5: ", endl=false);
+    # outfile.writeln("if 5 == 5: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 == 5: "
     setout__default
@@ -363,7 +363,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -371,7 +371,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -379,12 +379,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 == 3: ", endl=false);
+    # outfile.writeln("if 5 == 3: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 == 3: "
     setout__default
@@ -396,7 +396,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -404,7 +404,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -412,12 +412,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 != 5: ", endl=false);
+    # outfile.writeln("if 5 != 5: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 != 5: "
     setout__default
@@ -429,7 +429,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -437,7 +437,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -445,12 +445,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 != 3: ", endl=false);
+    # outfile.writeln("if 5 != 3: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 != 3: "
     setout__default
@@ -462,7 +462,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -470,7 +470,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -478,12 +478,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 >= 3: ", endl=false);
+    # outfile.writeln("if 5 >= 3: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 >= 3: "
     setout__default
@@ -495,7 +495,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -503,7 +503,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -511,12 +511,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 >= 5: ", endl=false);
+    # outfile.writeln("if 5 >= 5: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 >= 5: "
     setout__default
@@ -528,7 +528,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -536,7 +536,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -544,12 +544,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 3 >= 5: ", endl=false);
+    # outfile.writeln("if 3 >= 5: ", endl=false)?
     setout__file .outfile
     print__str8 "if 3 >= 5: "
     setout__default
@@ -561,7 +561,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -569,7 +569,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -577,7 +577,7 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

@@ -72,6 +72,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_showbindhistory(&self) -> bool {
+        if self.next == "showbindhistory" {
+            return true
+        }
+        return false
+    }
     pub fn is_endblk(&self) -> bool {
         if self.next == "}" {
             return true

@@ -1,5 +1,6 @@
 #![allow(non_snake_case)]
 pub mod array;
+pub mod binding;
 pub mod errmsg;
 pub mod fn_args;
 pub mod line_part;

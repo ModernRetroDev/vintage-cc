@@ -41,10 +41,64 @@ fn get_supplied_basetype(ln_no: u64, supplied: &str) -> Option<String> {
     return None;
 }
 
+fn check_variable(ln_no: u64, epart: &str) -> bool {
+    let varname: String;
+
+    if array::arg_is_array(epart) {
+        varname = match array::get_array_name(ln_no, epart) {
+            Some(vname) => vname,
+            None => {
+                errmsg(ln_no, &format!(
+                    "Unable to isolate array name from `{}`.", 
+                    epart));
+                return true;
+            }
+        }
+    } else if epart.contains("@:") {
+        return false;
+    } else {
+        match outputs::get_var_state(&epart) {
+            Some(var_state) => {
+                varname = epart.to_string();
+            },
+            None => {
+                return false;
+            },
+        }
+    }
+
+    outputs::push_var_bind_event(
+        &varname, 
+        ln_no,
+        "use",
+    );
+
+    match outputs::get_var_state(&varname) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    varname));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.",
+                    varname));
+                return true;
+            }
+        },
+        None => {},
+    }
+
+    return false;}
+
 fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
     let resolved_arg: String;
 
     if array::arg_is_array(&supplied) {
+        if check_variable(ln_no, &supplied) {
+            return None;
+        }
         match array::get_value(ln_no, &supplied) {
             Some(temp_var) => {
                 resolved_arg = format!(".{}", temp_var);
@@ -55,6 +109,9 @@ fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
         resolved_arg = format!(".{}",
             outputs::get_fn_arg_varname_in_active_fn(supplied));
     } else if outputs::get_vartype(supplied).is_some() {
+        if check_variable(ln_no, &supplied) {
+            return None;
+        }
         resolved_arg = format!(".{}", supplied);
     } else {
         resolved_arg = supplied.to_string();
@@ -596,11 +653,25 @@ pub fn as_fn_call_with_args(
                 return true;
             }
         };
+        let supplied_is_mut = match outputs::get_var_is_mut(arg) {
+            Some(is_mut) => is_mut,
+            None => false,
+        };
 
         let fn_argname: String = outputs::get_fn_arg_varname_by_pos(
             &fn_call_name, arg_ctr).unwrap();
         let next_argtype: String = outputs::get_fn_arg_type_by_pos(
             &fn_call_name, arg_ctr).unwrap();
+        let next_mutable: bool = outputs::get_fn_arg_mutable_by_pos(
+            &fn_call_name, arg_ctr).unwrap();
+
+        if next_mutable && !supplied_is_mut {
+            errmsg(ln_no, &format!(
+                "Arg #{} of fn `{}` requires a mutable variable; but an immutable was provided.", 
+                arg_ctr, fn_call_name));
+            return true;
+        }
+
         let resolved_arg: String = resolve_supplied_arg(ln_no, arg).unwrap();
 
         outputs::lines_main_push(&format!(

@@ -3,34 +3,77 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
+// use crate::vhl::methods::ProtoArg;
 use crate::vhl::process_println;
 
 
 pub fn init() {
     methods::declare_prototype("file", "close", "",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!(),
         // may_fail
         true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(),
     );
     methods::declare_prototype("file", "create", "",
-        // arg_names
-        vec!("filename".to_string()),
-        // arg_types
-        vec!("str8".to_string()),
-        // arg_is_opt
-        vec!(false),
-        // ret_types
-        vec!(),
         // may_fail
         true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(
+            methods::new_proto_arg("filename", "str8", false, false),
+        ),
+        // ret_vals
+        vec!(),
     );
+    methods::declare_prototype("file", "writeln", "",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(
+            methods::new_proto_arg("filename", "str8", false, true),
+            methods::new_proto_arg("filename", "**", false, true),
+        ),
+        // ret_vals
+        vec!(),
+    );
+}
+
+fn check_variable(ln_no: u64, epart: &str) -> bool {
+    match outputs::get_var_state(&epart) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    epart));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.", epart));
+                return true;
+            }
+            // else; everything is okay; mark as used...
+            outputs::push_var_bind_event(
+                epart, 
+                ln_no,
+                "use",
+            );
+        },
+        None => {},
+    }
+    return false;
 }
 
 fn get_string_arg(line: &str, _ln_no: u64, start: usize) -> Option<String> {
@@ -120,6 +163,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
             return true;
         }
     };
+
+    if check_variable(part.ln_no, &varname) {
+        return true;
+    }
 
     match &methname[..] {
         "close" => {

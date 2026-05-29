@@ -22,34 +22,34 @@ fn main
     ptr__char _uptr_char_2
     ptr__char _uptr_char_3
 
-    # outfile.create("05_for_loop_str.utest");
+    # outfile.create("05_for_loop_str.utest")?
     setup__file .outfile 'w' "@:05_for_loop_str.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN A STRING #");
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN A STRING #")?
     setout__file .outfile
     print__str8 "# PRINT ALL VALUES FROM WITHIN A STRING #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for next in str1 ...");
+    # outfile.writeln("# for next in str1 ...")?
     setout__file .outfile
     print__str8 "# for next in str1 ..."
     print__endl
@@ -72,7 +72,7 @@ fn main
         increment__ptr ._uptr_char_0
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = {}", ctr, next);
+    # outfile.writeln("str1[{}] = {}", ctr, next)?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -85,12 +85,12 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for _ in str1 ...");
+    # outfile.writeln("# for _ in str1 ...")?
     setout__file .outfile
     print__str8 "# for _ in str1 ..."
     print__endl
@@ -110,7 +110,7 @@ fn main
         endif
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = {}", ctr, str1[ctr]);
+    # outfile.writeln("str1[{}] = {}", ctr, str1[ctr])?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -125,12 +125,12 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for next in [all] str1");
+    # outfile.writeln("# for next in [all] str1")?
     setout__file .outfile
     print__str8 "# for next in [all] str1"
     print__endl
@@ -153,7 +153,7 @@ fn main
         increment__ptr ._uptr_char_1
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = {}", ctr, next);
+    # outfile.writeln("str1[{}] = {}", ctr, next)?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -166,12 +166,12 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for _ in [all] str1");
+    # outfile.writeln("# for _ in [all] str1")?
     setout__file .outfile
     print__str8 "# for _ in [all] str1"
     print__endl
@@ -191,7 +191,7 @@ fn main
         endif
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = {}", ctr, str1[ctr]);
+    # outfile.writeln("str1[{}] = {}", ctr, str1[ctr])?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -206,12 +206,12 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for ctr, next in [enumerate] str1");
+    # outfile.writeln("# for ctr, next in [enumerate] str1")?
     setout__file .outfile
     print__str8 "# for ctr, next in [enumerate] str1"
     print__endl
@@ -231,7 +231,7 @@ fn main
         equals__u8_u8 .ctr ._loop_ctr_u8_0
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = {}", ctr, next);
+    # outfile.writeln("str1[{}] = {}", ctr, next)?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -242,12 +242,12 @@ fn main
 
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for _, next in [enumerate] str1");
+    # outfile.writeln("# for _, next in [enumerate] str1")?
     setout__file .outfile
     print__str8 "# for _, next in [enumerate] str1"
     print__endl
@@ -266,7 +266,7 @@ fn main
         increment__ptr ._uptr_char_3
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[?] = {}", next);
+    # outfile.writeln("str1[?] = {}", next)?
     setout__file .outfile
     print__str8 "str1[?] = "
     print__char .next
@@ -275,12 +275,12 @@ fn main
 
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for ctr, _ in [enumerate] str1");
+    # outfile.writeln("# for ctr, _ in [enumerate] str1")?
     setout__file .outfile
     print__str8 "# for ctr, _ in [enumerate] str1"
     print__endl
@@ -297,7 +297,7 @@ fn main
         equals__u8_u8 .ctr ._loop_ctr_u8_0
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = ?", ctr);
+    # outfile.writeln("str1[{}] = ?", ctr)?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -307,12 +307,12 @@ fn main
 
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("# for ctr, _ in [enumerate,all] str1");
+    # outfile.writeln("# for ctr, _ in [enumerate,all] str1")?
     setout__file .outfile
     print__str8 "# for ctr, _ in [enumerate,all] str1"
     print__endl
@@ -329,7 +329,7 @@ fn main
         equals__u8_u8 .ctr ._loop_ctr_u8_0
         increment__u8 ._loop_ctr_u8_0
 
-    # outfile.writeln("str1[{}] = ?", ctr);
+    # outfile.writeln("str1[{}] = ?", ctr)?
     setout__file .outfile
     print__str8 "str1["
     print__u8 .ctr
@@ -339,7 +339,7 @@ fn main
 
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

@@ -7,12 +7,13 @@ use crate::vhl::line_part::LinePart;
 fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
     let mut fn_args: Vec<outputs::FnArg> = Vec::new();
 
-    let mut arg_ind:       u8     = 0;
-    let mut first:         bool   = true;
-    let mut next_arg_name: String = "".to_string();
-    let mut next_arg_type: String = "".to_string();
-    let mut capture:       String = "arg_name".to_string();
-    let mut skip:   bool   = true;
+    let mut arg_ind:          u8     = 0;
+    let mut first:            bool   = true;
+    let mut next_arg_name:    String = "".to_string();
+    let mut next_arg_type:    String = "".to_string();
+    let mut next_arg_mutable: bool   = false;
+    let mut capture:          String = "arg_name".to_string();
+    let mut skip:             bool   = true;
 
     let trimmed = line.trim();
 
@@ -47,6 +48,17 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 next_arg_name.push(c);
             }
         } else if capture == "arg_type" {
+            if c == ' ' {
+                if next_arg_type == "mut" {
+                    next_arg_mutable = true;
+                    next_arg_type = "".to_string();
+                    continue;
+                } else {
+                    errmsg(ln_no, &format!(
+                        "Unexpected space within function argument type."));
+                    return None;
+                }
+            }
             if c == ',' {
                 if next_arg_type == "" {
                     errmsg(ln_no, &format!(
@@ -55,11 +67,12 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 }
                 // else
                 fn_args.push(outputs::new_fn_arg(
-                    arg_ind, &next_arg_name, &next_arg_type));
+                    arg_ind, &next_arg_name, &next_arg_type, next_arg_mutable));
                 arg_ind += 1;
-                capture       = "arg_name".to_string();
-                next_arg_name = "".to_string();
-                first         = true;
+                capture          = "arg_name".to_string();
+                next_arg_name    = "".to_string();
+                first            = true;
+                next_arg_mutable = false;
             } else if c == ')' {
                 if next_arg_type == "" {
                     errmsg(ln_no, &format!(
@@ -68,7 +81,7 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 }
                 // else
                 fn_args.push(outputs::new_fn_arg(
-                    arg_ind, &next_arg_name, &next_arg_type));
+                    arg_ind, &next_arg_name, &next_arg_type, next_arg_mutable));
                 break;
             } else {
                 next_arg_type.push(c);
@@ -133,7 +146,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 } else if !multi {
                     // end of a single return type
                     fn_rets.push(outputs::new_fn_arg(
-                        arg_ind, &format!("_ret_{}", arg_ind), &next_arg_type));
+                        arg_ind, &format!("_ret_{}", arg_ind),
+                        &next_arg_type, true));
                     capture = "open_curly".to_string();
                     first   = true;
                     continue;
@@ -162,7 +176,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 } else {
                     // this should be a fine variable type
                     fn_rets.push(outputs::new_fn_arg(
-                        arg_ind, &format!("_ret_{}", arg_ind), &next_arg_type));
+                        arg_ind, &format!("_ret_{}", arg_ind),
+                        &next_arg_type, true));
                     arg_ind += 1;
                     next_arg_type = "".to_string();
                     first         = true;
@@ -179,7 +194,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 } else {
                     // the final type of a multi-return function
                     fn_rets.push(outputs::new_fn_arg(
-                        arg_ind, &format!("_ret_{}", arg_ind), &next_arg_type));
+                        arg_ind, &format!("_ret_{}", arg_ind),
+                        &next_arg_type, true));
                     capture = "open_curly".to_string();
                     first   = true;
                     continue;
@@ -198,6 +214,36 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
     }
 
     return Some(fn_rets);
+}
+
+fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
+    for fn_arg in fn_args {
+        let is_mut: bool = fn_arg.arg_mutable;
+
+        if is_mut {
+            match &fn_arg.arg_type[..] {
+                "bool" |
+                "u8"   |
+                "u16"  |
+                "u24" => { // these are pass by value; an error.
+                    errmsg(ln_no, &format!(
+                        "Fn args with pass-by-value types such as `{}`, cannot be mutable.", 
+                        fn_arg.arg_type));
+                    return true;            
+                }
+                "file" |
+                "str" => {}, // these are pass by reference; okay.
+                _ => {
+                    errmsg(ln_no, &format!(
+                        "Unhandled vartype `{}` provided as fn argument.", 
+                        fn_arg.arg_type));
+                    return true;            
+                }
+            }
+
+        }
+    }
+    return false;
 }
 
 pub fn now(part: LinePart, line: &str) -> bool {
@@ -226,6 +272,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     match get_fn_args(line, part.ln_no) {
         Some(fn_args) => {
+            if check_fn_args(part.ln_no, &fn_args) {
+                return true;
+            }
+
             for fn_arg in &fn_args {
                 // fn_arg.show();
                 match &fn_arg.arg_type[..] {

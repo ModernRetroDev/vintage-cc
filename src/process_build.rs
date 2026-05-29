@@ -1,3 +1,4 @@
+use colored::Colorize;
 use serde;
 use std::fs;
 use std::io;
@@ -180,7 +181,10 @@ impl BuildDesc {
             return true;
         }
 
-        println!("    Finished compilation, executable is: `{}`", self.executable);
+        println!("    {}{}",
+            format!("Finished").bold().truecolor(115, 196, 143),
+            format!(" compilation; executable is: `{}`", self.executable));
+
         return false;
     }
 }
@@ -222,7 +226,9 @@ pub fn process_build(cfg: &runconfig::RunCfg) -> bool {
         }
     };
 
-    println!("Compiling Project: `{}`...", bld_desc.project);
+    println!("{}{}",
+        format!("Compiling").bold().truecolor(115, 196, 143),
+        format!(": Project `{}`...", bld_desc.project));
 
     if bld_desc.compile() {
         return true;

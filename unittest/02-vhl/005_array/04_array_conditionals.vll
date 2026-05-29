@@ -15,34 +15,34 @@ fn main
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # outfile.create("04_array_conditionals.utest");
+    # outfile.create("04_array_conditionals.utest")?
     setup__file .outfile 'w' "@:04_array_conditionals.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# TEST OUT ARRAY VALUES IN CONDITIONALS #");
+    # outfile.writeln("# TEST OUT ARRAY VALUES IN CONDITIONALS #")?
     setout__file .outfile
     print__str8 "# TEST OUT ARRAY VALUES IN CONDITIONALS #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 5 < 3: ", endl=false);
+    # outfile.writeln("if 5 < 3: ", endl=false)?
     setout__file .outfile
     print__str8 "if 5 < 3: "
     setout__default
@@ -58,7 +58,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -66,7 +66,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -74,12 +74,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 20 - 10 < 15: ", endl=false);
+    # outfile.writeln("if 20 - 10 < 15: ", endl=false)?
     setout__file .outfile
     print__str8 "if 20 - 10 < 15: "
     setout__default
@@ -99,7 +99,7 @@ fn main
     equals__bool_bool ._cmpres ._stk_8_0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -107,7 +107,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -115,7 +115,7 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

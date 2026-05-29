@@ -9,34 +9,34 @@ endfn
 fn main
     var__file outfile
 
-    # outfile.create("01_writeln.utest");
+    # outfile.create("01_writeln.utest")?
     setup__file .outfile 'w' "@:01_writeln.utest"
     open__file .outfile
 
-    # outfile.writeln("#------------------------------------------------#");
+    # outfile.writeln("#------------------------------------------------#")?
     setout__file .outfile
     print__str8 "#------------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# TEST OUT WRITELN FUNCTION (I.E., FILE WRITING) #");
+    # outfile.writeln("# TEST OUT WRITELN FUNCTION (I.E., FILE WRITING) #")?
     setout__file .outfile
     print__str8 "# TEST OUT WRITELN FUNCTION (I.E., FILE WRITING) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#------------------------------------------------#");
+    # outfile.writeln("#------------------------------------------------#")?
     setout__file .outfile
     print__str8 "#------------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("Hello World!");
+    # outfile.writeln("Hello World!")?
     setout__file .outfile
     print__str8 "Hello World!"
     print__endl

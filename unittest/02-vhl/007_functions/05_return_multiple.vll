@@ -39,29 +39,29 @@ fn main
     var__u8 retvalB
     var__file outfile
 
-    # outfile.create("05_return_multiple.utest");
+    # outfile.create("05_return_multiple.utest")?
     setup__file .outfile 'w' "@:05_return_multiple.utest"
     open__file .outfile
 
-    # outfile.writeln("#----------------------------------------------#");
+    # outfile.writeln("#----------------------------------------------#")?
     setout__file .outfile
     print__str8 "#----------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #");
+    # outfile.writeln("# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #")?
     setout__file .outfile
     print__str8 "# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#----------------------------------------------#");
+    # outfile.writeln("#----------------------------------------------#")?
     setout__file .outfile
     print__str8 "#----------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -71,7 +71,7 @@ fn main
     equals__u8_u8 .retvalA .returns_fives._ret_0
     equals__u8_u8 .retvalB .returns_fives._ret_1
 
-    # outfile.writeln("returns_fives() -> ({}, {})", retvalA, retvalB);
+    # outfile.writeln("returns_fives() -> ({}, {})", retvalA, retvalB)?
     setout__file .outfile
     print__str8 "returns_fives() -> ("
     print__u8 .retvalA
@@ -81,7 +81,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -91,7 +91,7 @@ fn main
     equals__u8_u8 .retvalA .returns_tens._ret_0
     equals__u8_u8 .retvalB .returns_tens._ret_1
 
-    # outfile.writeln("returns_tens() -> ({}, {})", retvalA, retvalB);
+    # outfile.writeln("returns_tens() -> ({}, {})", retvalA, retvalB)?
     setout__file .outfile
     print__str8 "returns_tens() -> ("
     print__u8 .retvalA
@@ -101,7 +101,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

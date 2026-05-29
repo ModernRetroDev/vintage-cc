@@ -16,29 +16,29 @@ fn main
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # outfile.create("01_loop.utest");
+    # outfile.create("01_loop.utest")?
     setup__file .outfile 'w' "@:01_loop.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #");
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #")?
     setout__file .outfile
     print__str8 "# PRINT ALL VALUES FROM WITHIN AN ARRAY #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -62,7 +62,7 @@ fn main
 
     endif
 
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -77,7 +77,7 @@ fn main
     increment__u8 .ctr
     endloop
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

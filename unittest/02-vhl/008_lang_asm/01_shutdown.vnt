@@ -8,17 +8,17 @@ fn shutdown() {
 }
 
 fn main() {
-	let outfile: file;
+	let mut outfile: file;
 
-	outfile.create("01_shutdown.utest");
+	outfile.create("01_shutdown.utest")?
 
-	outfile.writeln("#-------------------------------------------------#");
-	outfile.writeln("# CALL A SIMPLE FUNCTION (NO ARGS, RETURN VALUES) #");
-	outfile.writeln("#-------------------------------------------------#");
-	outfile.writeln();
+	outfile.writeln("#-------------------------------------------------#")?
+	outfile.writeln("# CALL A SIMPLE FUNCTION (NO ARGS, RETURN VALUES) #")?
+	outfile.writeln("#-------------------------------------------------#")?
+	outfile.writeln()?
 
-	outfile.writeln("About to shut down the system!!!");
+	outfile.writeln("About to shut down the system!!!")?
 
-	outfile.close();
+	outfile.close()?
 	shutdown();
 }

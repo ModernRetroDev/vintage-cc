@@ -17,41 +17,41 @@ fn main
 
     equals__ptr_u16 .bnk_u8 0xA000
 
-    # outfile.create("03_reference_eval.utest");
+    # outfile.create("03_reference_eval.utest")?
     setup__file .outfile 'w' "@:03_reference_eval.utest"
     open__file .outfile
 
-    # outfile.writeln("#-----------------------------------------------#");
+    # outfile.writeln("#-----------------------------------------------#")?
     setout__file .outfile
     print__str8 "#-----------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# EVALUATION OF VALUES USING POINTER REFERENCES #");
+    # outfile.writeln("# EVALUATION OF VALUES USING POINTER REFERENCES #")?
     setout__file .outfile
     print__str8 "# EVALUATION OF VALUES USING POINTER REFERENCES #"
     print__endl
     setout__default
 
-    # outfile.writeln("#-----------------------------------------------#");
+    # outfile.writeln("#-----------------------------------------------#")?
     setout__file .outfile
     print__str8 "#-----------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("bnk_u8 address = @{}", @bnk_u8);
+    # outfile.writeln("bnk_u8 address = @{}", @bnk_u8)?
     setout__file .outfile
     print__str8 "bnk_u8 address = @"
     print__ptr .bnk_u8
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -60,7 +60,7 @@ fn main
     equals__u16_u16 ._stk_16_0 0xA100
     equals__ptr_u16 .bnk_u8 ._stk_16_0
 
-    # outfile.writeln("@bnk_u8 = 0xA100;  =>  @{}", @bnk_u8);
+    # outfile.writeln("@bnk_u8 = 0xA100;  =>  @{}", @bnk_u8)?
     setout__file .outfile
     print__str8 "@bnk_u8 = 0xA100;  =>  @"
     print__ptr .bnk_u8
@@ -73,19 +73,19 @@ fn main
     plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
     equals__ptr_u16 .bnk_u8 ._stk_16_0
 
-    # outfile.writeln("@bnk_u8 += 1;  =>  @{}", @bnk_u8);
+    # outfile.writeln("@bnk_u8 += 1;  =>  @{}", @bnk_u8)?
     setout__file .outfile
     print__str8 "@bnk_u8 += 1;  =>  @"
     print__ptr .bnk_u8
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if @bnk_u8 0xA500 > ;  =>  ", endl=false);
+    # outfile.writeln("if @bnk_u8 0xA500 > ;  =>  ", endl=false)?
     setout__file .outfile
     print__str8 "if @bnk_u8 0xA500 > ;  =>  "
     setout__default
@@ -98,7 +98,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -106,7 +106,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -114,7 +114,7 @@ fn main
 
     endif
 
-    # outfile.writeln("if @bnk_u8 0xA500 < ;  =>  ", endl=false);
+    # outfile.writeln("if @bnk_u8 0xA500 < ;  =>  ", endl=false)?
     setout__file .outfile
     print__str8 "if @bnk_u8 0xA500 < ;  =>  "
     setout__default
@@ -127,7 +127,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -135,7 +135,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -143,12 +143,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("while @bnk_u8 0xA10A < ; @bnk_u8 += 1; :");
+    # outfile.writeln("while @bnk_u8 0xA10A < ; @bnk_u8 += 1; :")?
     setout__file .outfile
     print__str8 "while @bnk_u8 0xA10A < ; @bnk_u8 += 1; :"
     print__endl
@@ -166,7 +166,7 @@ fn main
         break
     endif
 
-    # outfile.writeln(" * @bnk_u8 = @{}", @bnk_u8);
+    # outfile.writeln(" * @bnk_u8 = @{}", @bnk_u8)?
     setout__file .outfile
     print__str8 " * @bnk_u8 = @"
     print__ptr .bnk_u8

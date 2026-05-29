@@ -9,34 +9,34 @@ endfn
 fn main
     var__file outfile
 
-    # outfile.create("01_shutdown.utest");
+    # outfile.create("01_shutdown.utest")?
     setup__file .outfile 'w' "@:01_shutdown.utest"
     open__file .outfile
 
-    # outfile.writeln("#-------------------------------------------------#");
+    # outfile.writeln("#-------------------------------------------------#")?
     setout__file .outfile
     print__str8 "#-------------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# CALL A SIMPLE FUNCTION (NO ARGS, RETURN VALUES) #");
+    # outfile.writeln("# CALL A SIMPLE FUNCTION (NO ARGS, RETURN VALUES) #")?
     setout__file .outfile
     print__str8 "# CALL A SIMPLE FUNCTION (NO ARGS, RETURN VALUES) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#-------------------------------------------------#");
+    # outfile.writeln("#-------------------------------------------------#")?
     setout__file .outfile
     print__str8 "#-------------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("About to shut down the system!!!");
+    # outfile.writeln("About to shut down the system!!!")?
     setout__file .outfile
     print__str8 "About to shut down the system!!!"
     print__endl

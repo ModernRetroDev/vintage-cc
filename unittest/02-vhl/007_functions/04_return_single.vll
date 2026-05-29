@@ -52,29 +52,29 @@ fn main
     var__u8 retval
     var__file outfile
 
-    # outfile.create("04_return_single.utest");
+    # outfile.create("04_return_single.utest")?
     setup__file .outfile 'w' "@:04_return_single.utest"
     open__file .outfile
 
-    # outfile.writeln("#----------------------------------------------#");
+    # outfile.writeln("#----------------------------------------------#")?
     setout__file .outfile
     print__str8 "#----------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #");
+    # outfile.writeln("# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #")?
     setout__file .outfile
     print__str8 "# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#----------------------------------------------#");
+    # outfile.writeln("#----------------------------------------------#")?
     setout__file .outfile
     print__str8 "#----------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -83,14 +83,14 @@ fn main
     call returns_5_literal
     equals__u8_u8 .retval .returns_5_literal._ret_0
 
-    # outfile.writeln("returns_5_literal() -> {}", retval);
+    # outfile.writeln("returns_5_literal() -> {}", retval)?
     setout__file .outfile
     print__str8 "returns_5_literal() -> "
     print__u8 .retval
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -99,14 +99,14 @@ fn main
     call returns_5_var
     equals__u8_u8 .retval .returns_5_var._ret_0
 
-    # outfile.writeln("returns_5_var() -> {}", retval);
+    # outfile.writeln("returns_5_var() -> {}", retval)?
     setout__file .outfile
     print__str8 "returns_5_var() -> "
     print__u8 .retval
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -115,14 +115,14 @@ fn main
     call returns_10_literal
     equals__u8_u8 .retval .returns_10_literal._ret_0
 
-    # outfile.writeln("returns_10_literal() -> {}", retval);
+    # outfile.writeln("returns_10_literal() -> {}", retval)?
     setout__file .outfile
     print__str8 "returns_10_literal() -> "
     print__u8 .retval
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -131,14 +131,14 @@ fn main
     call returns_10_var
     equals__u8_u8 .retval .returns_10_var._ret_0
 
-    # outfile.writeln("returns_10_var() -> {}", retval);
+    # outfile.writeln("returns_10_var() -> {}", retval)?
     setout__file .outfile
     print__str8 "returns_10_var() -> "
     print__u8 .retval
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

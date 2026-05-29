@@ -9,18 +9,18 @@ fn shutdown() {
 
 fn main() {
 	// declarations
-	let outfile: file;
+	let mut outfile: file;
 
 	// open/create/append
-	outfile.create("01_writeln.utest");
+	outfile.create("01_writeln.utest")?
 
-	outfile.writeln("#------------------------------------------------#");
-	outfile.writeln("# TEST OUT WRITELN FUNCTION (I.E., FILE WRITING) #");
-	outfile.writeln("#------------------------------------------------#");
-	outfile.writeln();
+	outfile.writeln("#------------------------------------------------#")?
+	outfile.writeln("# TEST OUT WRITELN FUNCTION (I.E., FILE WRITING) #")?
+	outfile.writeln("#------------------------------------------------#")?
+	outfile.writeln()?
 
-	outfile.writeln("Hello World!");
+	outfile.writeln("Hello World!")?
 
-	outfile.close();
+	outfile.close()?
 	shutdown();
 }

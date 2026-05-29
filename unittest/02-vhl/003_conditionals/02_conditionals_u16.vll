@@ -21,34 +21,34 @@ fn main
     equals__u16_u16 .b 1000
     equals__u16_u16 .c 1500
 
-    # outfile.create("02_conditionals_u16.utest");
+    # outfile.create("02_conditionals_u16.utest")?
     setup__file .outfile 'w' "@:02_conditionals_u16.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------------#");
+    # outfile.writeln("#---------------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# TEST OUT CONDITIONALS (IF / ELSE IF / ELSE) #");
+    # outfile.writeln("# TEST OUT CONDITIONALS (IF / ELSE IF / ELSE) #")?
     setout__file .outfile
     print__str8 "# TEST OUT CONDITIONALS (IF / ELSE IF / ELSE) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------------#");
+    # outfile.writeln("#---------------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 < 300: ", endl=false);
+    # outfile.writeln("if 500 < 300: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 < 300: "
     setout__default
@@ -61,7 +61,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -69,7 +69,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -77,12 +77,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 2000 - 1000 < 1500: ", endl=false);
+    # outfile.writeln("if 2000 - 1000 < 1500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 2000 - 1000 < 1500: "
     setout__default
@@ -97,7 +97,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -105,7 +105,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -113,29 +113,29 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("As variables");
+    # outfile.writeln("As variables")?
     setout__file .outfile
     print__str8 "As variables"
     print__endl
     setout__default
 
-    # outfile.writeln("------------");
+    # outfile.writeln("------------")?
     setout__file .outfile
     print__str8 "------------"
     print__endl
     setout__default
 
-    # outfile.writeln("if 2000 - 1000 < 1500: ", endl=false);
+    # outfile.writeln("if 2000 - 1000 < 1500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 2000 - 1000 < 1500: "
     setout__default
@@ -150,7 +150,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -158,7 +158,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -166,29 +166,29 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if / elif / else:");
+    # outfile.writeln("if / elif / else:")?
     setout__file .outfile
     print__str8 "if / elif / else:"
     print__endl
     setout__default
 
-    # outfile.writeln("----------------");
+    # outfile.writeln("----------------")?
     setout__file .outfile
     print__str8 "----------------"
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 < 300; elif 300 < 500; else: ", endl=false);
+    # outfile.writeln("if 500 < 300; elif 300 < 500; else: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 < 300; elif 300 < 500; else: "
     setout__default
@@ -201,7 +201,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE (IF)");
+    # outfile.writeln("TRUE (IF)")?
     setout__file .outfile
     print__str8 "TRUE (IF)"
     print__endl
@@ -217,7 +217,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE (ELIF)");
+    # outfile.writeln("TRUE (ELIF)")?
     setout__file .outfile
     print__str8 "TRUE (ELIF)"
     print__endl
@@ -225,7 +225,7 @@ fn main
 
     else
     # } else {
-    # outfile.writeln("FALSE (ELSE)");
+    # outfile.writeln("FALSE (ELSE)")?
     setout__file .outfile
     print__str8 "FALSE (ELSE)"
     print__endl
@@ -233,12 +233,12 @@ fn main
 
     endif 2
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 300 < 500; elif 500 < 300; else: ", endl=false);
+    # outfile.writeln("if 300 < 500; elif 500 < 300; else: ", endl=false)?
     setout__file .outfile
     print__str8 "if 300 < 500; elif 500 < 300; else: "
     setout__default
@@ -251,7 +251,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE (IF)");
+    # outfile.writeln("TRUE (IF)")?
     setout__file .outfile
     print__str8 "TRUE (IF)"
     print__endl
@@ -267,7 +267,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE (ELIF)");
+    # outfile.writeln("TRUE (ELIF)")?
     setout__file .outfile
     print__str8 "TRUE (ELIF)"
     print__endl
@@ -275,7 +275,7 @@ fn main
 
     else
     # } else {
-    # outfile.writeln("FALSE (ELSE)");
+    # outfile.writeln("FALSE (ELSE)")?
     setout__file .outfile
     print__str8 "FALSE (ELSE)"
     print__endl
@@ -283,12 +283,12 @@ fn main
 
     endif 2
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 300 < 300; elif 300 < 300; else: ", endl=false);
+    # outfile.writeln("if 300 < 300; elif 300 < 300; else: ", endl=false)?
     setout__file .outfile
     print__str8 "if 300 < 300; elif 300 < 300; else: "
     setout__default
@@ -301,7 +301,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE (IF)");
+    # outfile.writeln("TRUE (IF)")?
     setout__file .outfile
     print__str8 "TRUE (IF)"
     print__endl
@@ -317,7 +317,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE (ELIF)");
+    # outfile.writeln("TRUE (ELIF)")?
     setout__file .outfile
     print__str8 "TRUE (ELIF)"
     print__endl
@@ -325,7 +325,7 @@ fn main
 
     else
     # } else {
-    # outfile.writeln("FALSE (ELSE)");
+    # outfile.writeln("FALSE (ELSE)")?
     setout__file .outfile
     print__str8 "FALSE (ELSE)"
     print__endl
@@ -333,29 +333,29 @@ fn main
 
     endif 2
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("other comparison types:");
+    # outfile.writeln("other comparison types:")?
     setout__file .outfile
     print__str8 "other comparison types:"
     print__endl
     setout__default
 
-    # outfile.writeln("-----------------------");
+    # outfile.writeln("-----------------------")?
     setout__file .outfile
     print__str8 "-----------------------"
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 > 300: ", endl=false);
+    # outfile.writeln("if 500 > 300: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 > 300: "
     setout__default
@@ -368,7 +368,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -376,7 +376,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -384,12 +384,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 300 > 500: ", endl=false);
+    # outfile.writeln("if 300 > 500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 300 > 500: "
     setout__default
@@ -402,7 +402,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -410,7 +410,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -418,12 +418,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 == 500: ", endl=false);
+    # outfile.writeln("if 500 == 500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 == 500: "
     setout__default
@@ -436,7 +436,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -444,7 +444,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -452,12 +452,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 == 300: ", endl=false);
+    # outfile.writeln("if 500 == 300: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 == 300: "
     setout__default
@@ -470,7 +470,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -478,7 +478,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -486,12 +486,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 != 500: ", endl=false);
+    # outfile.writeln("if 500 != 500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 != 500: "
     setout__default
@@ -504,7 +504,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -512,7 +512,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -520,12 +520,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 != 300: ", endl=false);
+    # outfile.writeln("if 500 != 300: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 != 300: "
     setout__default
@@ -538,7 +538,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -546,7 +546,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -554,12 +554,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 >= 300: ", endl=false);
+    # outfile.writeln("if 500 >= 300: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 >= 300: "
     setout__default
@@ -572,7 +572,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -580,7 +580,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -588,12 +588,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 500 >= 500: ", endl=false);
+    # outfile.writeln("if 500 >= 500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 500 >= 500: "
     setout__default
@@ -606,7 +606,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -614,7 +614,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -622,12 +622,12 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("if 300 >= 500: ", endl=false);
+    # outfile.writeln("if 300 >= 500: ", endl=false)?
     setout__file .outfile
     print__str8 "if 300 >= 500: "
     setout__default
@@ -640,7 +640,7 @@ fn main
     eval_neq__u16 ._cmpres ._stk_16_0  0
     if ._cmpres
 
-    # outfile.writeln("TRUE");
+    # outfile.writeln("TRUE")?
     setout__file .outfile
     print__str8 "TRUE"
     print__endl
@@ -648,7 +648,7 @@ fn main
 
     # } else {
     else
-    # outfile.writeln("FALSE");
+    # outfile.writeln("FALSE")?
     setout__file .outfile
     print__str8 "FALSE"
     print__endl
@@ -656,7 +656,7 @@ fn main
 
     endif
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

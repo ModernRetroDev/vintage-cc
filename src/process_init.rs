@@ -61,14 +61,15 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     file.write(       b"\n")?;
     file.write(       b"# NOTE: Order of source files is very important.\n")?;
     file.write(       b"sources = [\n")?;
-    file.write(       b"    \"main.vnt\",\n")?;
+    file.write(format!("    \"main_{}.vnt\",\n", project_name).as_bytes())?;
     file.write(       b"]\n")?;
 
     Ok(())
 }
 
 fn create_src_main(project_name: &str) -> core::result::Result<(), Error> {
-    let src_path: String = format!("{}/main.vnt", project_name);
+    let src_path: String = format!("{}/main_{}.vnt",
+        project_name, project_name);
     let mut file = fs::File::create(&src_path)?;
 
     file.write(format!("// Main source file for project: {}\n", project_name).as_bytes())?;

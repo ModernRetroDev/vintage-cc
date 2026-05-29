@@ -15,29 +15,29 @@ fn main
     var__u8 _temp_u8
     var__u8 _stk_8_0
 
-    # outfile.create("01_printall.utest");
+    # outfile.create("01_printall.utest")?
     setup__file .outfile 'w' "@:01_printall.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #");
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #")?
     setout__file .outfile
     print__str8 "# PRINT ALL VALUES FROM WITHIN AN ARRAY #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------#");
+    # outfile.writeln("#---------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -46,7 +46,7 @@ fn main
     equals__u8_u8 ._stk_8_0 0
     equals__u8_u8 .ctr ._stk_8_0
 
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -59,7 +59,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -72,7 +72,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -85,7 +85,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -98,7 +98,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -111,7 +111,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -124,7 +124,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -137,7 +137,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -150,7 +150,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -163,7 +163,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -174,7 +174,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -183,7 +183,7 @@ fn main
     equals__u8_u8 ._stk_8_0 9
     equals__u8_u8 .ctr ._stk_8_0
 
-    # outfile.writeln("array[{}] = {}", ctr, array[9]);
+    # outfile.writeln("array[{}] = {}", ctr, array[9])?
     setout__file .outfile
     print__str8 "array["
     print__u8 .ctr
@@ -194,7 +194,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
@@ -203,7 +203,7 @@ fn main
     equals__u8_u8 ._stk_8_0 0
     equals__u8_u8 .ctr ._stk_8_0
 
-    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
+    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
     print__u8 .ctr
@@ -216,7 +216,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
+    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
     print__u8 .ctr
@@ -229,7 +229,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
+    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
     print__u8 .ctr
@@ -242,7 +242,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
+    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
     print__u8 .ctr
@@ -255,7 +255,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
-    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr]);
+    # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
     print__u8 .ctr

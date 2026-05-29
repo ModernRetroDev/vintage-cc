@@ -22,7 +22,7 @@ fn print_sum
     plus_equals__u8_u8 ._stk_8_0 ._stk_8_1
     equals__u8_u8 .combined ._stk_8_0
 
-    # outfile.writeln("{} + {} = {}", a, b, combined);
+    # outfile.writeln("{} + {} = {}", a, b, combined)?
     setout__file ._arg_2__outfile
     print__u8 ._arg_0__a
     print__str8 " + "
@@ -42,64 +42,64 @@ fn main
     equals__u8_u8 .x 10
     equals__u8_u8 .y 20
 
-    # outfile.create("02_u8_args.utest");
+    # outfile.create("02_u8_args.utest")?
     setup__file .outfile 'w' "@:02_u8_args.utest"
     open__file .outfile
 
-    # outfile.writeln("#---------------------------------------------------#");
+    # outfile.writeln("#---------------------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# CALL A FUNCTION (WITH ARGS, BUT NO RETURN VALUES) #");
+    # outfile.writeln("# CALL A FUNCTION (WITH ARGS, BUT NO RETURN VALUES) #")?
     setout__file .outfile
     print__str8 "# CALL A FUNCTION (WITH ARGS, BUT NO RETURN VALUES) #"
     print__endl
     setout__default
 
-    # outfile.writeln("#---------------------------------------------------#");
+    # outfile.writeln("#---------------------------------------------------#")?
     setout__file .outfile
     print__str8 "#---------------------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("x = {}", x);
+    # outfile.writeln("x = {}", x)?
     setout__file .outfile
     print__str8 "x = "
     print__u8 .x
     print__endl
     setout__default
 
-    # outfile.writeln("y = {}", y);
+    # outfile.writeln("y = {}", y)?
     setout__file .outfile
     print__str8 "y = "
     print__u8 .y
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("print_sum(5, 3)");
+    # outfile.writeln("print_sum(5, 3)")?
     setout__file .outfile
     print__str8 "print_sum(5, 3)"
     print__endl
     setout__default
 
-    # outfile.writeln("---------------");
+    # outfile.writeln("---------------")?
     setout__file .outfile
     print__str8 "---------------"
     print__endl
@@ -111,23 +111,23 @@ fn main
     equals__file_file .print_sum._arg_2__outfile .outfile
     call print_sum
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("print_sum(x, y)");
+    # outfile.writeln("print_sum(x, y)")?
     setout__file .outfile
     print__str8 "print_sum(x, y)"
     print__endl
     setout__default
 
-    # outfile.writeln("---------------");
+    # outfile.writeln("---------------")?
     setout__file .outfile
     print__str8 "---------------"
     print__endl
@@ -139,23 +139,23 @@ fn main
     equals__file_file .print_sum._arg_2__outfile .outfile
     call print_sum
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("print_sum(5, x)");
+    # outfile.writeln("print_sum(5, x)")?
     setout__file .outfile
     print__str8 "print_sum(5, x)"
     print__endl
     setout__default
 
-    # outfile.writeln("---------------");
+    # outfile.writeln("---------------")?
     setout__file .outfile
     print__str8 "---------------"
     print__endl
@@ -167,12 +167,12 @@ fn main
     equals__file_file .print_sum._arg_2__outfile .outfile
     call print_sum
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default

@@ -4,6 +4,7 @@ use crate::vhl::methods;
 use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
+use crate::vhl::binding::BindingState;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
@@ -41,6 +42,51 @@ fn eval_part_is_method(part: &LinePart) -> bool {
 
 pub fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
+}
+
+pub fn check_evalpart(ln_no: u64, epart: &str) -> bool {
+    if array::arg_is_array(epart) {
+        varname = match array::get_array_name(ln_no, epart) {
+            Some(vname) => vname,
+            None => {
+                errmsg(ln_no, &format!(
+                    "Unable to isolate array name from `{}`.", 
+                    epart));
+                return true;
+            }
+        }
+    } else if epart.contains("@:") {
+        return false;
+    } else {
+        let varname: String;
+        if epart.starts_with("@") {
+            varname = epart[1..].to_string();
+        } else {
+            varname = epart.to_string();
+        }
+        match outputs::get_var_state(&varname) {
+            Some(var_state) => {
+                if var_state.maybe_def {
+                    errmsg(ln_no, &format!(
+                        "Cannot use value of possibly undefined variable `{}`.", 
+                        varname));
+                    return true;
+                } else if !var_state.defined {
+                    errmsg(ln_no, &format!(
+                        "Cannot use value of undefined variable `{}`.", varname));
+                    return true;
+                }
+                // else; everything is okay; mark as used...
+                outputs::push_var_bind_event(
+                    &varname, 
+                    ln_no,
+                    "use",
+                );
+            },
+            None => {},
+        }
+    }
+    return false;
 }
 
 pub fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
@@ -250,7 +296,8 @@ fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
 }
 
 fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
-    let mut next:          LinePart;
+    let mut next: LinePart;
+    let     ln_no: u64 = part.ln_no;
 
     let lhs_vars = match get_lhs_vars(line, part.ln_no) {
         Some(vars) => { vars },
@@ -352,12 +399,21 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                 return true;
             }
         };
+        let var_is_mut: bool = outputs::get_var_is_mut(&lhsvar_name).unwrap();
+        let var_state: BindingState = outputs::get_var_state(&lhsvar_name).unwrap();
+        if var_state.defined && !var_is_mut {
+            errmsg(part.ln_no, &format!(
+                "Cannot reassign the value of immutable variable `{}`.",
+                lhsvar_name));
+            return true;
+        }
+
+        outputs::push_var_bind_event(&lhsvar_name, ln_no, "def");
 
         // get the types of the return values from the function
         let ret_type = outputs::get_fn_ret_type_by_pos(
             &fn_name, retvar_pos).unwrap();
 
-        // let resolved_arg: String;
         if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
             // if ret_type == "u8:ptr" {
             //     resolved_arg = epart.clone();
@@ -463,8 +519,9 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
 }
 
 fn as_method_return(part: &LinePart, line: &str) -> bool {
-    let mut next: LinePart;
-    let method_part: LinePart;
+    let mut next:        LinePart;
+    let     method_part: LinePart;
+    let     ln_no:       u64 = part.ln_no;
 
     let lhs_vars = match get_lhs_vars(line, part.ln_no) {
         Some(vars) => { vars },
@@ -583,6 +640,17 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
             }
         }
 
+        let var_is_mut: bool = outputs::get_var_is_mut(&lhsvar_name).unwrap();
+        let var_state: BindingState = outputs::get_var_state(&lhsvar_name).unwrap();
+        if var_state.defined && !var_is_mut {
+            errmsg(part.ln_no, &format!(
+                "Cannot reassign the value of immutable variable `{}`.",
+                lhsvar_name));
+            return true;
+        }
+
+        outputs::push_var_bind_event(&lhsvar_name, ln_no, "def");
+
         // let resolved_arg: String;
         if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
             // if ret_type == "u8:ptr" {
@@ -689,6 +757,7 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
 }
 
 pub fn now(part: LinePart, line: &str) -> bool {
+    let     ln_no:         u64 = part.ln_no;
     let     varname:       String;
     let     varname0:      String; // may include leading `@`
     let     var_is_ref:    bool;
@@ -755,6 +824,11 @@ pub fn now(part: LinePart, line: &str) -> bool {
     // Check for faster implementations: increment, decrement, `+=`, or `-=`. //
     //------------------------------------------------------------------------//
     if eval_is_increment(part.clone()) {
+        if check_evalpart(part.ln_no, &varname) {
+            return true;
+        }
+        // mark_evalpart_var_used(part.ln_no, &varname);
+
         let epart_type: Option<String> = 
             get_evalpart_basetype(part.ln_no, &varname);
 
@@ -807,6 +881,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
         }
     }
     if eval_is_decrement(part.clone()) {
+        if check_evalpart(part.ln_no, &varname) {
+            return true;
+        }
+
         let epart_type: Option<String> = 
             get_evalpart_basetype(part.ln_no, &varname);
 
@@ -991,6 +1069,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
             continue;
         }
 
+        if check_evalpart(part.ln_no, &epart) {
+            return true;
+        }
+
         let epart_type: Option<String> = 
             get_evalpart_basetype(part.ln_no, &epart);
 
@@ -1022,7 +1104,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.",
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
                 }
@@ -1239,6 +1321,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
             true => { &epart0[1..] },
             false => { &epart0 },
         };
+
         let epart_type: Option<String> = 
             get_evalpart_basetype(part.ln_no, &epart);
         let epart_ptr_str = match is_direct_deref(&epart) {
@@ -1431,7 +1514,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.",
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
                 }
@@ -1502,9 +1585,25 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
         outputs::lines_main_push(
             &format!("    {} .{} .{}_0", deref_eq_fn, tempptr, stk_basename));
+    } else if outputs::varname_is_fn_arg_in_active_fn(&varname) {
+        let resolved_var = format!(".{}",
+            outputs::get_fn_arg_varname_in_active_fn(&varname));
+        outputs::lines_main_push(
+            &format!("    {} {} .{}_0", eq_fn, resolved_var, stk_basename));
     } else {
         outputs::lines_main_push(
             &format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
+        let var_is_mut: bool = outputs::get_var_is_mut(&varname).unwrap();
+        let var_state: BindingState = outputs::get_var_state(&varname).unwrap();
+        if var_state.defined && !var_is_mut {
+            errmsg(part.ln_no, &format!(
+                "Cannot reassign the value of immutable variable `{}`.",
+                varname));
+            return true;
+        }
+
+        outputs::push_var_bind_event(&varname, ln_no, "def");
+
     }
 
     outputs::lines_main_push("");

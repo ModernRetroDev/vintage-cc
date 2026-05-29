@@ -234,6 +234,56 @@ fn get_variable_name(part: &LinePart) -> Option<String> {
     return None;
 }
 
+fn check_supplied_arg(ln_no: u64, supplied: &str) -> bool {
+    let resolved_arg: String;
+    let varname: String;
+
+    if array::arg_is_array(&supplied) {
+        varname = match array::get_array_name(ln_no, &supplied) {
+            Some(vname) => vname,
+            None => {
+                errmsg(ln_no, &format!(
+                    "Unable to isolate array name from `{}`.", 
+                    supplied));
+                return true;
+            }
+        }
+    } else if type_strings::arg_is_strings_index(&supplied) {
+        return false;
+    } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+        return false;
+    } else if outputs::get_vartype(supplied).is_some() {
+        varname = supplied.to_string();
+    } else {
+        return false;
+    }
+
+    outputs::push_var_bind_event(
+        &varname, 
+        ln_no,
+        "use",
+    );
+
+    match outputs::get_var_state(&varname) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    varname));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.",
+                    varname));
+                return true;
+            }
+        },
+        None => {},
+    }
+
+    return false;
+}
+
 fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
     let resolved_arg: String;
 
@@ -349,6 +399,9 @@ fn load_print_groups(
     for c in fn_args.chars() {
         start_at += 1;
         if is_first {
+            if c == ')' {
+                break;
+            }
             if c != '"' {
                 errmsg(part.ln_no, &format!(
                     "First arg of println must be format string literal."));
@@ -461,9 +514,11 @@ fn load_follow_args(
                 continue;
             } else if c == ';' {
                 break;
+            } else if c == '?' {
+                break;
             } else {
                 errmsg(part.ln_no, &format!(
-                    "Function call is missing a trailing semicolon."));
+                    "Function call is missing a line termination."));
                 return true;
             }
         }
@@ -527,20 +582,6 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
     let mut vars_provided: usize;
     let mut resolved_arg: String;
 
-    // Check for a valid line terminator. `;/?`
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None    => {
-            errmsg(part.ln_no, &format!(
-                "Statements must end with a terminator; generally a `;`."));
-            return true;
-        }
-    };
-    if ln_term != ";" {
-        errmsg(part.ln_no, &format!(
-            "This statement can't fail; must use a `;` terminator."));
-        return true;
-    }
 
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 
@@ -570,7 +611,23 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                 outputs::lines_main_push(&format!("    setout__file .{}", varname_res));
             }
         },
-        None => {},
+        None => {
+            // Check for a valid line terminator. `;/?`
+            let ln_term: String = match line_part::get_line_terminator(line) {
+                Some(t) => t,
+                None    => {
+                    errmsg(part.ln_no, &format!(
+                        "Statements must end with a terminator; generally a `;`."));
+                    return true;
+                }
+            };
+
+            if ln_term != ";" {
+                errmsg(part.ln_no, &format!(
+                    "This statement can't fail; must use a `;` terminator."));
+                return true;
+            }
+        },
     }
 
     if load_print_groups(&mut fmt_grps, &mut resume, &part, line, &altmode) {
@@ -620,6 +677,10 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
 
             let mut single_arg: String = flw_args[flw_arg_ctr].clone();
             flw_arg_ctr += 1;
+
+            if check_supplied_arg(part.ln_no, &single_arg) {
+                return true;
+            }
 
             match resolve_supplied_arg(part.ln_no, &single_arg) {
                 Some(resolved) => {

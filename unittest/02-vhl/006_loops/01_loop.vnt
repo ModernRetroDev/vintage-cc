@@ -9,27 +9,27 @@ fn shutdown() {
 
 fn main() {
 	// declarations
-	let ctr: u8;
-	let array: [u8;10] = [2,4,6,8,10,12,14,16,18,20];
-	let outfile: file;
+	let     ctr: u8;
+	let     array: [u8;10] = [2,4,6,8,10,12,14,16,18,20];
+	let mut outfile: file;
 
-	outfile.create("01_loop.utest");
+	outfile.create("01_loop.utest")?
 
-	outfile.writeln("#---------------------------------------#");
-	outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #");
-	outfile.writeln("#---------------------------------------#");
-	outfile.writeln();
+	outfile.writeln("#---------------------------------------#")?
+	outfile.writeln("# PRINT ALL VALUES FROM WITHIN AN ARRAY #")?
+	outfile.writeln("#---------------------------------------#")?
+	outfile.writeln()?
 
 	ctr = 0;
 	loop {
 	 	if ctr 9 > {
 	 		break;
 	 	}
-		outfile.writeln("array[{}] = {}", ctr, array[ctr]);
+		outfile.writeln("array[{}] = {}", ctr, array[ctr])?
 		ctr = ctr 1 +;
 	}
-	outfile.writeln();
+	outfile.writeln()?
 
-	outfile.close();
+	outfile.close()?
 	shutdown();
 }

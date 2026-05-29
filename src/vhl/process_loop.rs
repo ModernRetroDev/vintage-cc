@@ -75,9 +75,11 @@ pub fn now(part: LinePart) -> bool {
     match loop_label {
         Some(label) => {
             outputs::blktypes_push(&format!("loop:{}", label));
+            outputs::push_bind_event(part.ln_no, &format!("loop:{}", label));
         },
         None => {
             outputs::blktypes_push("loop");
+            outputs::push_bind_event(part.ln_no, "loop");
         }
     }
 

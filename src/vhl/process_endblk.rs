@@ -46,12 +46,14 @@ pub fn now(part: LinePart) -> bool {
                             return true;
                         }
                     }
+                    outputs::push_bind_event(part.ln_no, "endfn");
                     outputs::set_active_fn("", 0, false);
                 },
                 "if" => {
                     if is_else {
                         // an if block is ending and an else block beginning
                         outputs::blktypes_push("else");
+                        outputs::push_bind_event(part.ln_no, "else");
 
                         outputs::lines_main_push("    # } else {");
                         outputs::lines_main_push("    else");
@@ -64,6 +66,7 @@ pub fn now(part: LinePart) -> bool {
                         return process_if_rpn::now(part);
                     } else {
                         // an if block is ending; no follow-up block
+                        outputs::push_bind_event(part.ln_no, "endif");
                         outputs::lines_main_push("    endif");
                         outputs::lines_main_push("");
                     }
@@ -72,6 +75,7 @@ pub fn now(part: LinePart) -> bool {
                     if is_else {
                         // an elif block is ending and an else block beginning
                         outputs::blktypes_push("else");
+                        outputs::push_bind_event(part.ln_no, "else");
 
                         outputs::lines_main_push("    else");
                         outputs::lines_main_push("    # } else {");
@@ -101,6 +105,7 @@ pub fn now(part: LinePart) -> bool {
                             }
                         }
 
+                        outputs::push_bind_event(part.ln_no, "endif");
                         outputs::lines_main_push(
                             &format!("    endif {}", endif_ctr));
                         outputs::lines_main_push("");
@@ -129,6 +134,7 @@ pub fn now(part: LinePart) -> bool {
                         }
                     }
 
+                    outputs::push_bind_event(part.ln_no, "endif");
                     if endif_ctr > 1 {
                         outputs::lines_main_push(
                             &format!("    endif {}", endif_ctr));
@@ -140,12 +146,14 @@ pub fn now(part: LinePart) -> bool {
                 },
                 "loop" => {
                     _ = outputs::loop_ctr_types_pop();
+                    outputs::push_bind_event(part.ln_no, "endloop");
                     outputs::lines_main_push("    endloop");
                     outputs::lines_main_push("");
                 },
                 _ => {
                     if blktype_str.starts_with("loop:") {
                         _ = outputs::loop_ctr_types_pop();
+                        outputs::push_bind_event(part.ln_no, "endloop");
                         outputs::lines_main_push(         "    endloop");
                         outputs::lines_main_push(&format!("    label loop_{}", &blktype_str[5..]));
                         outputs::lines_main_push("");

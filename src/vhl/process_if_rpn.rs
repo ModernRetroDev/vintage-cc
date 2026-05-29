@@ -30,6 +30,58 @@ fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
 }
 
+fn check_evalpart(ln_no: u64, epart: &str) -> bool {
+    let varname: String;
+
+    if array::arg_is_array(epart) {
+        varname = match array::get_array_name(ln_no, epart) {
+            Some(vname) => vname,
+            None => {
+                errmsg(ln_no, &format!(
+                    "Unable to isolate array name from `{}`.", 
+                    epart));
+                return true;
+            }
+        }
+    } else if epart.contains("@:") {
+        return false;
+    } else {
+        match outputs::get_var_state(&epart) {
+            Some(var_state) => {
+                varname = epart.to_string();
+            },
+            None => {
+                return false;
+            },
+        }
+    }
+
+    outputs::push_var_bind_event(
+        &varname, 
+        ln_no,
+        "use",
+    );
+
+    match outputs::get_var_state(&varname) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    varname));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.",
+                    varname));
+                return true;
+            }
+        },
+        None => {},
+    }
+
+    return false;
+}
+
 fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
     if array::arg_is_array(epart) {
         match array::get_arraytype_basetype(ln_no, epart) {
@@ -80,6 +132,12 @@ pub fn now(part: LinePart) -> bool {
         is_elif = true;
     }
 
+    if is_elif {
+        outputs::push_bind_event(part.ln_no, "elif");
+    } else {
+        outputs::push_bind_event(part.ln_no, "if");
+    }
+
     loop {
         next = next.get_next();
         if next.next == "" {
@@ -122,6 +180,9 @@ pub fn now(part: LinePart) -> bool {
         if eval_part_is_op(&epart) {
             continue;
         }
+        if check_evalpart(part.ln_no, &epart) {
+            return true;
+        }
 
         let epart_type: Option<String> = 
             get_evalpart_basetype(part.ln_no, &epart);
@@ -154,7 +215,8 @@ pub fn now(part: LinePart) -> bool {
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.", epart));
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
+                        epart));
                     return true;
                 }
             }

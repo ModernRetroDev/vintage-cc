@@ -19,25 +19,25 @@ fn shutdown() {
 }
 
 fn main() {
-	let outfile: file;
-	let five: u8 = #FIVE;
-	let ten:  u8 = #GROUP__TEN;
-	let sum:  u8;
+	let mut outfile: file;
+	let     five: u8 = #FIVE;
+	let     ten:  u8 = #GROUP__TEN;
+	let     sum:  u8;
 
-	outfile.create("01_preproc.utest");
+	outfile.create("01_preproc.utest")?
 
-	outfile.writeln("#----------------------------------------------#");
-	outfile.writeln("# DEFINE AND USE SOME PREPROCESSOR DEFINITIONS #");
-	outfile.writeln("#----------------------------------------------#");
-	outfile.writeln();
+	outfile.writeln("#----------------------------------------------#")?
+	outfile.writeln("# DEFINE AND USE SOME PREPROCESSOR DEFINITIONS #")?
+	outfile.writeln("#----------------------------------------------#")?
+	outfile.writeln()?
 
-	outfile.writeln("five (#FIVE)       = `{}`", five);
-	outfile.writeln("ten  (#GROUP__TEN) = `{}`", ten);
-	outfile.writeln();
+	outfile.writeln("five (#FIVE)       = `{}`", five)?
+	outfile.writeln("ten  (#GROUP__TEN) = `{}`", ten)?
+	outfile.writeln()?
 
 	sum = #FIVE #TEN +;
-	outfile.writeln("#FIVE + #TEN = {}", sum);
+	outfile.writeln("#FIVE + #TEN = {}", sum)?
 
-	outfile.close();
+	outfile.close()?
 	shutdown();
 }

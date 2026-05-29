@@ -13,116 +13,161 @@ use crate::vhl::methods;
 pub fn init() {
     // cap - get array capacity
     methods::declare_prototype("^array,8", "cap", "_array8__cap",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("u8".to_string()),
         // may_fail
         false,
+        // mut_req
+        false,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "u8", false, false),
+        ),
     );
     methods::declare_prototype("^array,16", "cap", "_array16__cap",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("u16".to_string()),
         // may_fail
         false,
+        // mut_req
+        false,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "u16", false, false),
+        ),
     );
 
     // len - get array length
     methods::declare_prototype("^array,8", "len", "_array8__len",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("u8".to_string()),
         // may_fail
         false,
+        // mut_req
+        false,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "u8", false, false),
+        ),
     );
     methods::declare_prototype("^array,16", "len", "_array16__len",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("u16".to_string()),
         // may_fail
         false,
+        // mut_req
+        false,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "u16", false, false),
+        ),
     );
 
     // pop - pop and return a value off the end of an array
     methods::declare_prototype("^array,8", "pop", "_array8__pop",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("*".to_string()),
         // may_fail
         true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "*", false, false),
+        ),
     );
     methods::declare_prototype("^array,16", "pop", "_array16__pop",
-        // arg_names
-        vec!(),
-        // arg_types
-        vec!(),
-        // arg_is_opt
-        vec!(),
-        // ret_types
-        vec!("*".to_string()),
         // may_fail
         true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "*", false, false),
+        ),
     );
 
     // push - push a value to the end of an array
     methods::declare_prototype("^array,8", "push", "_array8__push",
-        // arg_names
-        vec!("val".to_string()),
-        // arg_types
-        vec!("*".to_string()),
-        // arg_is_opt
-        vec!(false),
-        // ret_types
-        vec!(),
         // may_fail
         true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(
+            methods::new_proto_arg("", "*", false, false),
+        ),
+        // ret_vals
+        vec!(),
     );
     methods::declare_prototype("^array,16", "push", "_array16__push",
-        // arg_names
-        vec!("val".to_string()),
-        // arg_types
-        vec!("*".to_string()),
-        // arg_is_opt
-        vec!(false),
-        // ret_types
-        vec!(),
         // may_fail
         true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(
+            methods::new_proto_arg("", "*", false, false),
+        ),
+        // ret_vals
+        vec!(),
     );
+}
+
+fn check_variable(ln_no: u64, epart: &str) -> bool {
+    match outputs::get_var_state(&epart) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    epart));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.", epart));
+                return true;
+            }
+            // else; everything is okay; mark as used...
+            outputs::push_var_bind_event(
+                epart, 
+                ln_no,
+                "use",
+            );
+        },
+        None => {},
+    }
+    return false;
 }
 
 //----------------------------------------------------------------------------//
 // cap - get array capacity                                                   //
 //----------------------------------------------------------------------------//
 fn as_cap(
+    ln_no: u64,
     vtype: &str, 
     varname: &str) 
 -> bool {
+    if check_variable(ln_no, varname) {
+        return true;
+    }
     if vtype.starts_with("array,8,") {
         let retval: String = "_array8__cap__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
@@ -146,9 +191,13 @@ fn as_cap(
 // len - get array length                                                     //
 //----------------------------------------------------------------------------//
 fn as_len(
+    ln_no: u64,
     vtype: &str, 
     varname: &str) 
 -> bool {
+    if check_variable(ln_no, varname) {
+        return true;
+    }
     if vtype.starts_with("array,8,") {
         let retval: String = "_array8__len__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
@@ -172,12 +221,17 @@ fn as_len(
 // pop - pop and return a value off the end of an array                       //
 //----------------------------------------------------------------------------//
 fn as_pop(
+    ln_no: u64,
     part: &LinePart,
     line: &str,
     vtype: &str, 
     varname: &str) 
 -> bool {
     let meth_name: String;
+
+    if check_variable(ln_no, varname) {
+        return true;
+    }
 
     let basetype = match array::get_arraytype_basetype(part.ln_no, varname) {
         Some(bt) => bt,
@@ -351,12 +405,17 @@ fn as_pop(
 // push - push a value to the end of an array                                 //
 //----------------------------------------------------------------------------//
 fn as_push(
+    ln_no: u64,
     part: &LinePart,
     line: &str,
     vtype: &str, 
     methname: &str,
     varname: &str) 
 -> bool {
+    if check_variable(ln_no, varname) {
+        return true;
+    }
+
     let methargs: Vec<String> = match methods::get_method_args(&part) {
         Some(ma) => ma,
         None => {
@@ -425,6 +484,11 @@ fn as_push(
         true => { &metharg[1..] },
         false => { &metharg },
     };
+
+    if check_variable(ln_no, &metharg) {
+        return true;
+    }
+
     let metharg_type: Option<String> = 
         process_eval_eq_rpn::get_evalpart_basetype(part.ln_no, &metharg);
     let metharg_ptr_str = match is_direct_deref(&metharg) {
@@ -777,6 +841,8 @@ fn as_push(
 
 
 pub fn now(part: LinePart, line: &str) -> bool {
+    let ln_no: u64 = part.ln_no;
+
     let methname: String = match methods::get_method_name(&part) {
         Some(m) => m,
         None    => {
@@ -879,19 +945,19 @@ pub fn now(part: LinePart, line: &str) -> bool {
     let methname_str = &methname[..];
     match methname_str {
         "cap" => {
-            return as_cap(&vtype, &varname);
+            return as_cap(ln_no, &vtype, &varname);
         },
         "len" => {
-            return as_len(&vtype, &varname);
+            return as_len(ln_no, &vtype, &varname);
         },
         "pop" => {
-            return as_pop(&part, line, &vtype, &varname);
+            return as_pop(ln_no, &part, line, &vtype, &varname);
         },
         "push" => {
-            return as_push(&part, line, &vtype, &methname, &varname);
+            return as_push(ln_no, &part, line, &vtype, &methname, &varname);
         },
         _ => {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Unsupported method `{}` for type array.", methname_str));
             return true;
         }

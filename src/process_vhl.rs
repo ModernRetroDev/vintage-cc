@@ -191,6 +191,11 @@ fn process_source(
 
         next = line_get_first(ln_no, &res_line);
 
+        if next.is_showbindhistory() {
+            outputs::show_binding_histories();
+            continue;
+        }
+
         if next.is__asm() {
             if process__asm::now(next, &res_line) {
                 return true;

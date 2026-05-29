@@ -4,56 +4,76 @@ use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::errmsg_nofile;
+use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 use crate::vhl::process_methods_array;
 use crate::vhl::process_methods_file;
 
+#[derive(Clone)]
+pub struct ProtoArg {
+    ArgName:  String,
+    ArgType:  String,
+    ArgIsMut: bool,
+    ArgIsOpt: bool,
+}
+
+pub fn new_proto_arg(
+    aname: &str,
+    atype: &str,
+    is_mut: bool,
+    is_opt: bool
+) -> ProtoArg {
+    return ProtoArg {
+        ArgName:  aname.to_string(),
+        ArgType:  atype.to_string(),
+        ArgIsMut: is_mut,
+        ArgIsOpt: is_opt,
+    };
+}
 
 struct MethodProto {
-    datatype:   String,
-    meth_name:  String,
-    ret_base:   String,
-    req_args:   u8,
-    arg_names:  Vec<String>,
-    arg_types:  Vec<String>,
-    arg_is_opt: Vec<bool>,
-    ret_types:  Vec<String>,
-    ret_args:   u8,
-    may_fail:   bool,
+    datatype:   String, // datatype having the method
+    meth_name:  String, // name of the method
+    ret_base:   String, // basename for return value
+    may_fail:   bool, // method may fail?
+    mut_req:    bool, // method requires mutable datatype
+    //
+    req_args:   u8,     // number of required arguments
+    meth_args:  Vec<ProtoArg>, // method arguments
+    ret_vals:   Vec<ProtoArg>, // method return values
 }
 
 fn new_method_proto(
     datatype:   &str, 
     meth_name:  &str, 
     ret_base:   &str,
-    arg_names:  Vec<String>,
-    arg_types:  Vec<String>,
-    arg_is_opt: Vec<bool>,
-    ret_types:  Vec<String>,
     may_fail:   bool,
+    mut_req:    bool,
+    //
+    meth_args: Vec<ProtoArg>,
+    ret_vals:  Vec<ProtoArg>,
 ) -> MethodProto {
 
     let mut n_req_args: u8 = 0;
-    for is_opt in &arg_is_opt {
-        if !is_opt {
+    for meth_arg in &meth_args {
+        if !meth_arg.ArgIsOpt {
             n_req_args += 1;
         }
     }
 
-    let n_ret_args: u8 = ret_types.len().try_into().unwrap();
+    let n_ret_args: u8 = ret_vals.len().try_into().unwrap();
 
     return MethodProto{
         datatype   : datatype.to_string(),
         meth_name  : meth_name.to_string(),
         ret_base   : ret_base.to_string(),
-        req_args   : n_req_args,
-        arg_names  : arg_names.clone(),
-        arg_types  : arg_types.clone(),
-        arg_is_opt : arg_is_opt.clone(),
-        ret_types  : ret_types.clone(),
-        ret_args   : n_ret_args,
         may_fail   : may_fail,
+        mut_req    : mut_req,
+        //
+        req_args   : n_req_args,
+        meth_args  : meth_args.clone(),
+        ret_vals   : ret_vals.clone(),
     }
 }
 
@@ -86,35 +106,23 @@ pub fn declare_prototype(
     datatype:   &str, 
     meth_name:  &str, 
     ret_base:   &str,
-    arg_names:  Vec<String>,
-    arg_types:  Vec<String>,
-    arg_is_opt: Vec<bool>,
-    ret_types:  Vec<String>,
     may_fail:   bool,
+    mut_req:    bool,
+    //
+    meth_args: Vec<ProtoArg>,
+    ret_vals:  Vec<ProtoArg>,
 ) -> bool {
-
-    if arg_names.len() != arg_types.len() {
-        errmsg_nofile(&format!(
-            "declare_prototype: Mismatch between # of arg names and types for `{}.{}`.",
-            datatype, meth_name));
-        return true;
-    } else if arg_names.len() != arg_is_opt.len() {
-        errmsg_nofile(&format!(
-            "declare_prototype: Mismatch between # of arg names and optional for `{}.{}`.",
-            datatype, meth_name));
-        return true;
-    }
 
     unsafe {
         PROTOTYPES.push(new_method_proto(
             datatype, 
-            meth_name,
+            meth_name, 
             ret_base,
-            arg_names,
-            arg_types,
-            arg_is_opt,
-            ret_types,
-            may_fail));
+            may_fail,
+            mut_req,
+            //
+            meth_args,
+            ret_vals));
     }
     return false;
 }
@@ -186,6 +194,55 @@ pub fn get_method_may_fail(part: &LinePart) -> Option<bool> {
             }
 
             return Some(proto.may_fail);
+        }
+    }
+    return None;
+}
+
+pub fn get_method_mut_required(part: &LinePart) -> Option<bool> {
+    let method_name: String = match get_method_name(&part) {
+        Some(m) => m,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get method name from method call."));
+            return None;
+        }
+    };
+
+    let vname: String = match get_variable_name(&part) {
+        Some(v) => v,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable name from method call."));
+            return None;
+        }
+    };
+
+    let vtype: String = match outputs::get_vartype(&vname) {
+        Some(t) => t,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable type from method call."));
+            return None;
+        }
+    };
+
+    unsafe {
+        for proto in PROTOTYPES.iter() {
+            if proto.datatype.starts_with("^") {
+                let typestart: String = proto.datatype[1..].to_string();
+
+                if !vtype.starts_with(&typestart) {
+                    continue;
+                }
+            } else if proto.datatype != vtype {
+                continue;
+            }
+            if proto.meth_name != method_name {
+                continue;
+            }
+
+            return Some(proto.mut_req);
         }
     }
     return None;
@@ -293,7 +350,7 @@ pub fn get_required_rets_count(part: &LinePart) -> Option<u8> {
                 continue;
             }
 
-            return Some(proto.ret_args);
+            return Some(proto.ret_vals.len().try_into().unwrap());
         }
     }
     return None;
@@ -537,7 +594,7 @@ pub fn get_ret_type_by_pos(
                 continue;
             }
 
-            return Some(proto.ret_types[arg_pos].clone());
+            return Some(proto.ret_vals[arg_pos].ArgType.clone());
         }
     }
     return None;
@@ -592,6 +649,141 @@ pub fn get_ret_type_by_pos(
 //     return None;
 // }
 
+fn perform_checks(
+    part: &LinePart,
+    line: &str
+) -> bool {
+    let vname: String = match get_variable_name(&part) {
+        Some(v) => v,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to get variable name from method call."));
+            return true;
+        }
+    };
+
+    let meth_name: String = match get_method_name(part) {
+        Some(name) => name,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to determine method name for method call."));
+            return true;
+        }
+    };
+
+    //------------------------------------------------------------------------//
+    // Check if a mutable variable is required and subsequently provided.     //
+    //------------------------------------------------------------------------//
+    let var_is_mut: bool = match outputs::get_var_is_mut(&vname) {
+        Some(ismut) => ismut,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to determine if variable is mut for method call."));
+            return true;
+        }
+    };
+    let mut_req: bool = match get_method_mut_required(part) {
+        Some(req) => req,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to determine if mut required for method call."));
+            return true;
+        }
+    };
+    if mut_req {
+        if var_is_mut {
+            outputs::push_var_bind_event(&vname, part.ln_no, "def");
+        } else {
+            errmsg(part.ln_no, &format!(
+                "Method `{}` requires a mutable variable, but `{}` is not mutable.",
+                meth_name, vname));
+            return true;
+        } 
+    }
+
+    //------------------------------------------------------------------------//
+    // Check if this function is one that can fail and the line terminator.   //
+    //------------------------------------------------------------------------//
+    let active_fn: String = outputs::get_active_fn();
+
+    let meth_may_fail = match get_method_may_fail(part) {
+        Some(may_fail) => may_fail,
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to determine `may-fail` status of method `{}`.",
+                meth_name));
+            return true;
+        },
+    };
+
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None    => {
+            errmsg(part.ln_no, &format!(
+                "Statements must end with a terminator; generally a `;`."));
+            return true;
+        }
+    };
+    if meth_may_fail {
+        if !ln_term.starts_with("?") {
+            errmsg(part.ln_no, &format!(
+                "This statement may-fail; must use a `?-type` terminator."));
+            return true;
+        }
+        match &ln_term[..] {
+            "?" => {},
+            "?^" => {
+                if active_fn == "main" {
+                    errmsg(part.ln_no, &format!(
+                        "Throw-error terminator `?^` not allowed within main function."));
+                    return true;
+                }
+            },
+            "?!" | "?!,1" => {
+                outputs::set_on_fail_terminate(1);
+            },
+            "?!,2" => {
+                outputs::set_on_fail_terminate(2);
+            },
+            "?!,3" => {
+                outputs::set_on_fail_terminate(3);
+            },
+            "?!,4" => {
+                outputs::set_on_fail_terminate(4);
+            },
+            "?!,5" => {
+                outputs::set_on_fail_terminate(5);
+            },
+            "?!,6" => {
+                outputs::set_on_fail_terminate(6);
+            },
+            "?!,7" => {
+                outputs::set_on_fail_terminate(7);
+            },
+            "?!,8" => {
+                outputs::set_on_fail_terminate(8);
+            },
+            "?!,9" => {
+                outputs::set_on_fail_terminate(9);
+            },
+            _ => {
+                println!("ln:{}; Unhandled may-fail terminator `{}`",
+                    part.ln_no, ln_term);
+                return true;
+            }
+        }
+    } else {
+        if !ln_term.starts_with(";") {
+            errmsg(part.ln_no, &format!(
+                "This statement can't fail; must use a `;` terminator."));
+            return true;
+        }
+    }
+
+    return false;
+}
+
 pub fn process(
     part: &LinePart,
     line: &str
@@ -617,6 +809,13 @@ pub fn process(
         }
     };
 
+    if perform_checks(part, line) {
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Pass off method processing to the appropriate source module.           //
+    //------------------------------------------------------------------------//
     if vtype.starts_with("array,") {
         if process_methods_array::now(part.clone(), &line) {
             return true;

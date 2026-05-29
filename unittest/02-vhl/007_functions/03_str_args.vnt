@@ -7,36 +7,36 @@ fn shutdown() {
 	_asm("   jsr $FEC9");
 }
 
-fn print_string(s: str, outfile: file) {
-	outfile.writeln("`{}`", s);
+fn print_string(s: str, outfile: mut file) {
+	outfile.writeln("`{}`", s)?
 }
 
 fn main() {
-	let str1:    str = "Hello World!";
-	let str2:    str = "Something Else...";
-	let outfile: file;
+	let     str1:    str = "Hello World!";
+	let     str2:    str = "Something Else...";
+	let mut outfile: file;
 
-	outfile.create("03_str_args.utest");
+	outfile.create("03_str_args.utest")?
 
-	outfile.writeln("#------------------------------------#");
-	outfile.writeln("# CALL A FUNCTION (WITH STRING ARGS) #");
-	outfile.writeln("#------------------------------------#");
-	outfile.writeln();
-	outfile.writeln("str1 = `{}`", str1);
-	outfile.writeln("str2 = `{}`", str2);
-	outfile.writeln();
-	outfile.writeln();
+	outfile.writeln("#------------------------------------#")?
+	outfile.writeln("# CALL A FUNCTION (WITH STRING ARGS) #")?
+	outfile.writeln("#------------------------------------#")?
+	outfile.writeln()?
+	outfile.writeln("str1 = `{}`", str1)?
+	outfile.writeln("str2 = `{}`", str2)?
+	outfile.writeln()?
+	outfile.writeln()?
 
-	outfile.writeln("print_string(str1)");
-	outfile.writeln("------------------");
+	outfile.writeln("print_string(str1)")?
+	outfile.writeln("------------------")?
 	print_string(str1, outfile);
-	outfile.writeln();
+	outfile.writeln()?
 
-	outfile.writeln("print_string(str2)");
-	outfile.writeln("------------------");
+	outfile.writeln("print_string(str2)")?
+	outfile.writeln("------------------")?
 	print_string(str2, outfile);
-	outfile.writeln();
+	outfile.writeln()?
 
-	outfile.close();
+	outfile.close()?
 	shutdown();
 }

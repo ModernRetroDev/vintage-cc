@@ -450,6 +450,17 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
         }
     }
 
+    match loop_label {
+        Some(label) => {
+            outputs::blktypes_push(&format!("loop:{label}"));
+            outputs::push_bind_event(part.ln_no, &format!("forloop:{label}"));
+        },
+        None => {
+            outputs::blktypes_push("loop");
+            outputs::push_bind_event(part.ln_no, "forloop");
+        }
+    }
+
     //------------------------------------------------------------------------//
     // Make sure the loopable variable is actually loopable.                  //
     //------------------------------------------------------------------------//
@@ -478,10 +489,22 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
                 loopable_next, basetype_loopable, vtype_loopable_next));
             return true;
         }
+
+        let var_is_mut: bool = outputs::get_var_is_mut(&loopable_next).unwrap();
+        if !var_is_mut {
+            errmsg(part.ln_no, &format!(
+                "Cannot reassign the value of immutable variable `{}`.",
+                loopable_next));
+            return true;
+        }
+
+        outputs::push_var_bind_event(&loopable_next, part.ln_no, "def");
     }
     //------------------------------------------------------------------------//
     // If things are still okay at this point; we should be good to go.       //
     //------------------------------------------------------------------------//
+    outputs::push_var_bind_event(&loopable_varname, part.ln_no, "use");
+
     if loopable_is_str {
         let str_vtype: String = outputs::get_vartype(&loopable_varname).unwrap();
         if str_vtype.starts_with("str8;") {
@@ -564,15 +587,6 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     };
 
     let temp_loop_ctr_var: String = outputs::get_loop_ctr_tempvar().unwrap();
-
-    match loop_label {
-        Some(label) => {
-            outputs::blktypes_push(&format!("loop:{}", label));
-        },
-        None => {
-            outputs::blktypes_push("loop");
-        }
-    }
 
     outputs::lines_main_push(&format!("    {} .{} 0", eq_fn, temp_loop_ctr_var));
     //------------------------------------------------------------------------//
@@ -776,6 +790,17 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
         loopable_is_str = false;
     }
 
+    match loop_label {
+        Some(label) => {
+            outputs::blktypes_push(&format!("loop:{label}"));
+            outputs::push_bind_event(part.ln_no, &format!("forloop:{label}"));
+        },
+        None => {
+            outputs::blktypes_push("loop");
+            outputs::push_bind_event(part.ln_no, "forloop");
+        }
+    }
+
     //------------------------------------------------------------------------//
     // Make sure the loopable variable is actually loopable.                  //
     //------------------------------------------------------------------------//
@@ -805,6 +830,16 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                 loopable_next, basetype_loopable, vtype_loopable_next));
             return true;
         }
+
+        let var_is_mut: bool = outputs::get_var_is_mut(&loopable_next).unwrap();
+        if !var_is_mut {
+            errmsg(part.ln_no, &format!(
+                "Cannot reassign the value of immutable variable `{}`.",
+                loopable_next));
+            return true;
+        }
+
+        outputs::push_var_bind_event(&loopable_next, part.ln_no, "def");
     }
 
     //------------------------------------------------------------------------//
@@ -849,6 +884,16 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
                 loopable_index, index_type, vtype_loopable_index));
             return true;
         }
+
+        let var_is_mut: bool = outputs::get_var_is_mut(&loopable_index).unwrap();
+        if !var_is_mut {
+            errmsg(part.ln_no, &format!(
+                "Cannot reassign the value of immutable variable `{}`.",
+                loopable_index));
+            return true;
+        }
+
+        outputs::push_var_bind_event(&loopable_index, part.ln_no, "def");
     }
 
     let eq_fn:        String;
@@ -906,15 +951,6 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
     let temp_loop_ctr_var: String = outputs::get_loop_ctr_tempvar().unwrap();
 
-    match loop_label {
-        Some(label) => {
-            outputs::blktypes_push(&format!("loop:{}", label));
-        },
-        None => {
-            outputs::blktypes_push("loop");
-        }
-    }
-
     outputs::lines_main_push(&format!("    {} .{} 0", eq_fn, temp_loop_ctr_var));
     //------------------------------------------------------------------------//
     // now set the value of loopable_next (if desired)                        //
@@ -959,6 +995,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     if get_loopable_next {
         outputs::lines_main_push(&format!("        {} .{} .{}", 
             lpvar_eq_fn, loopable_next, resolved_arg));
+        outputs::push_var_bind_event(&loopable_next, part.ln_no, "def");
         match &basetype_loopable[..] {
             "char" => {
                 outputs::lines_main_push(
@@ -990,6 +1027,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     if get_loopable_index {
         outputs::lines_main_push(&format!("        {} .{} .{}", 
             eq_fn, loopable_index, temp_loop_ctr_var));
+        outputs::push_var_bind_event(&loopable_index, part.ln_no, "def");
     }
 
     outputs::lines_main_push(&format!("        {} .{}", increment_fn, temp_loop_ctr_var));

@@ -30,6 +30,58 @@ fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
 }
 
+fn check_evalpart(ln_no: u64, epart: &str) -> bool {
+    let varname: String;
+
+    if array::arg_is_array(epart) {
+        varname = match array::get_array_name(ln_no, epart) {
+            Some(vname) => vname,
+            None => {
+                errmsg(ln_no, &format!(
+                    "Unable to isolate array name from `{}`.", 
+                    epart));
+                return true;
+            }
+        }
+    } else if epart.contains("@:") {
+        return false;
+    } else {
+        match outputs::get_var_state(&epart) {
+            Some(var_state) => {
+                varname = epart.to_string();
+            },
+            None => {
+                return false;
+            },
+        }
+    }
+
+    outputs::push_var_bind_event(
+        &varname, 
+        ln_no,
+        "use",
+    );
+
+    match outputs::get_var_state(&varname) {
+        Some(var_state) => {
+            if var_state.maybe_def {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of possibly undefined variable `{}`.", 
+                    varname));
+                return true;
+            } else if !var_state.defined {
+                errmsg(ln_no, &format!(
+                    "Cannot use value of undefined variable `{}`.",
+                    varname));
+                return true;
+            }
+        },
+        None => {},
+    }
+
+    return false;
+}
+
 fn is_valid_loop_label(loop_lbl: &str) -> bool {
     if !loop_lbl.starts_with("@") {
         return false;
@@ -164,6 +216,9 @@ pub fn now(part: LinePart) -> bool {
         if eval_part_is_op(&epart) {
             continue;
         }
+        if check_evalpart(part.ln_no, &epart) {
+            return true;
+        }
 
         let epart_type: Option<String> = 
             get_evalpart_basetype(part.ln_no, &epart);
@@ -196,7 +251,8 @@ pub fn now(part: LinePart) -> bool {
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.", epart));
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
+                        epart));
                     return true;
                 }
             }
@@ -227,7 +283,7 @@ pub fn now(part: LinePart) -> bool {
     };
 
 
-    match loop_label {
+    match &loop_label {
         Some(label) => {
             outputs::blktypes_push(&format!("loop:{}", label));
         },
@@ -886,7 +942,7 @@ pub fn now(part: LinePart) -> bool {
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.", 
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
                 }
@@ -920,6 +976,15 @@ pub fn now(part: LinePart) -> bool {
     outputs::lines_main_push("        break");
     outputs::lines_main_push("    endif");
     outputs::lines_main_push("");
+
+    match loop_label {
+        Some(label) => {
+            outputs::push_bind_event(part.ln_no, &format!("loop:{}", label));
+        },
+        None => {
+            outputs::push_bind_event(part.ln_no, "loop");
+        }
+    }
 
     return false;
 }

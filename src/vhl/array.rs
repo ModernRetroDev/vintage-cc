@@ -188,7 +188,7 @@ pub fn get_array_index_size(ln_no: u64, arg: &str) -> Option<String> {
 
 }
 
-fn get_array_name(_ln_no: u64, arg: &str) -> Option<String> {
+pub fn get_array_name(_ln_no: u64, arg: &str) -> Option<String> {
     let mut part:           u8  = 0;
     let mut array_name:     String = "".to_string();
     let mut elem_index_str: String = "".to_string();
