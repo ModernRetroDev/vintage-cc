@@ -65,8 +65,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     // mark the function as one that can fail
     outputs::set_can_fail_in_active_fn();
-
-    outputs::mark_temptype_in_active_fn("var__bool _error");
+    outputs::set_error_in_active_fn();
 
     outputs::lines_main_push(         "    # throw");
     outputs::lines_main_push(&format!("    equals__bool_bool ._error true"));

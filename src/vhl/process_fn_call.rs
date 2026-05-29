@@ -362,7 +362,7 @@ pub fn as_simple_fn_call(
     // otherwise we should be good to go.
     outputs::lines_main_push(&format!("    call {}", fn_call_name));
     if fn_call_may_fail {
-        outputs::mark_temptype_in_active_fn("var__bool _error");
+        outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"));
         println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
@@ -407,7 +407,7 @@ pub fn as_simple_fn_call(
             outputs::set_can_term_in_active_fn();
         }
     } else if fn_call_may_term {
-        outputs::mark_temptype_in_active_fn("var__bool _error");
+        outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"));
 
@@ -683,7 +683,7 @@ pub fn as_fn_call_with_args(
     // otherwise we should be good to go.
     outputs::lines_main_push(&format!("    call {}", fn_call_name));
     if fn_call_may_fail {
-        outputs::mark_temptype_in_active_fn("var__bool _error");
+        outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"));
         println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
@@ -728,7 +728,7 @@ pub fn as_fn_call_with_args(
             outputs::set_can_term_in_active_fn();
         }
     } else if fn_call_may_term {
-        outputs::mark_temptype_in_active_fn("var__bool _error");
+        outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"));
 

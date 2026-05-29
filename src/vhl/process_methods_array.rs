@@ -265,8 +265,8 @@ fn as_pop(
     // Mark required local variables.                                     //
     //--------------------------------------------------------------------//
     outputs::set_cmpres_in_active_fn();
+    outputs::set_error_in_active_fn();
     outputs::set_array_ptr_in_active_fn();
-    outputs::mark_temptype_in_active_fn(&format!("var__bool _error"));
 
     if vtype.starts_with("array,8,") {
         meth_name = "array8__pop".to_string();
@@ -701,12 +701,12 @@ fn as_push(
         // Mark required local variables.                                     //
         //--------------------------------------------------------------------//
         outputs::set_cmpres_in_active_fn();
+        outputs::set_error_in_active_fn();
         outputs::set_array_ptr_in_active_fn();
         outputs::mark_temptype_in_active_fn(&format!(
             "var__u8 {}", cap_retval));
         outputs::mark_temptype_in_active_fn(&format!(
             "var__u8 {}", len_retval));
-        outputs::mark_temptype_in_active_fn("var__bool _error");
 
         //--------------------------------------------------------------------//
         // Check if current array length is less than allocated.              //
@@ -771,12 +771,12 @@ fn as_push(
         // Mark required local variables.                                     //
         //--------------------------------------------------------------------//
         outputs::set_cmpres_in_active_fn();
+        outputs::set_error_in_active_fn();
         outputs::set_array_ptr_in_active_fn();
         outputs::mark_temptype_in_active_fn(&format!(
             "var__u16 {}", cap_retval));
         outputs::mark_temptype_in_active_fn(&format!(
             "var__u16 {}", len_retval));
-        outputs::mark_temptype_in_active_fn(&format!("var__bool _error"));
 
         //--------------------------------------------------------------------//
         // Check if current array length is less than allocated.              //

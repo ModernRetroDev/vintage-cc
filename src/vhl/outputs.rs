@@ -76,6 +76,7 @@ struct FnBlock {
     fn_loop_ctr_len_u16: u8,
     //
     fn_has_cmpres:       bool,
+    fn_has_error:        bool,
     fn_has_array_ptr:    bool,
     fn_temp_types:       Vec<String>,
     //
@@ -116,6 +117,7 @@ fn new_fn_block(
         fn_loop_ctr_len_u16: 0,
         //
         fn_has_cmpres:    false,
+        fn_has_error:     false,
         fn_has_array_ptr: false,
         fn_temp_types:    Vec::new(),
         //
@@ -178,6 +180,10 @@ impl FnBlock {
 
     pub fn set_cmpres_in_fn(&mut self) {
         self.fn_has_cmpres = true;
+    }
+
+    pub fn set_error_in_fn(&mut self) {
+        self.fn_has_error = true;
     }
 
     pub fn set_array_ptr_in_fn(&mut self) {
@@ -609,24 +615,35 @@ impl FnBlock {
         }
 
         // Check if variable declaration lines need to be written
-        let write_vardel_lns: bool;
+        let write_vardecl_lns: bool;
 
         if self.lines_vardecls.len() > 0 {
-            write_vardel_lns = true;
+            write_vardecl_lns = true;
+        } else if self.fn_has_cmpres {
+            write_vardecl_lns = true;
+        } else if self.fn_has_error {
+            write_vardecl_lns = true;
+        } else if self.fn_has_array_ptr {
+            write_vardecl_lns = true;
         } else if self.fn_stk_size > 0 {
-            write_vardel_lns = true;
+            write_vardecl_lns = true;
         } else if self.fn_temp_types.len() > 0 {
-            write_vardel_lns = true;
+            write_vardecl_lns = true;
         } else {
-            write_vardel_lns = false;
+            write_vardecl_lns = false;
         }
 
-        if write_vardel_lns {
+        if write_vardecl_lns {
+            out_lines.push("    # vardecl lines".to_string());
+
             for ln in self.lines_vardecls.iter() {
                 out_lines.push(ln.to_string());
             }
             if self.fn_has_cmpres {
                 out_lines.push("    var__bool _cmpres".to_string());
+            }
+            if self.fn_has_error {
+                out_lines.push("    var__bool _error".to_string());
             }
             if self.fn_has_array_ptr {
                 out_lines.push("    var__ptr _temp_ptr".to_string());
@@ -709,7 +726,23 @@ impl FnBlock {
             out_lines.push("".to_string());
         }
 
-        if self.lines_vardefs.len() > 0 {
+        // Check if variable definition lines need to be written
+        let write_vardef_lns: bool;
+
+        if self.fn_has_error {
+            write_vardef_lns = true;
+        } else if self.lines_vardefs.len() > 0 {
+            write_vardef_lns = true;
+        } else {
+            write_vardef_lns = false;
+        }
+
+        if write_vardef_lns {
+            out_lines.push("    # vardef lines".to_string());
+            if self.fn_has_error {
+                out_lines.push("    equals__bool_bool ._error false".to_string());
+            }
+
             for ln in self.lines_vardefs.iter() {
                 out_lines.push(ln.to_string());
             }
@@ -1043,6 +1076,13 @@ pub fn set_cmpres_in_active_fn() {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         FN_BLOCKS[last_ind].set_cmpres_in_fn();
+    }
+}
+
+pub fn set_error_in_active_fn() {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].set_error_in_fn();
     }
 }
 
