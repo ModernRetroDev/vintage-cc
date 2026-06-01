@@ -7,6 +7,7 @@ fn shutdown
 endfn
 
 fn main
+    # vardecl lines
     var__file outfile
     ptr__u8 bnk_u8
     var__bool _cmpres
@@ -15,6 +16,7 @@ fn main
     var__u16 _stk_16_0
     var__u16 _stk_16_1
 
+    # vardef lines
     equals__ptr_u16 .bnk_u8 0xA000
 
     # outfile.create("03_reference_eval.utest")?

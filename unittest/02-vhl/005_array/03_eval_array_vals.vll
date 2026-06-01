@@ -7,7 +7,9 @@ fn shutdown
 endfn
 
 fn main
+    # vardecl lines
     var__u8 ctr
+    arr8__u8,5 _init_count = 1,2,3,4,5
     arr8__u8,5 count = 1,2,3,4,5
     var__u8 res
     var__file outfile
@@ -16,6 +18,9 @@ fn main
     var__u8 _stk_8_0
     var__u8 _stk_8_1
     var__u8 _stk_8_2
+
+    # vardef lines
+    clone__arr8 .count ._init_count
 
     # outfile.create("03_eval_array_vals.utest")?
     setup__file .outfile 'w' "@:03_eval_array_vals.utest"

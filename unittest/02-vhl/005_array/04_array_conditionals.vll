@@ -7,6 +7,8 @@ fn shutdown
 endfn
 
 fn main
+    # vardecl lines
+    arr8__u8,5 _init_a = 5,3,20,10,15
     arr8__u8,5 a = 5,3,20,10,15
     var__file outfile
     var__bool _cmpres
@@ -14,6 +16,9 @@ fn main
     var__u8 _temp_u8
     var__u8 _stk_8_0
     var__u8 _stk_8_1
+
+    # vardef lines
+    clone__arr8 .a ._init_a
 
     # outfile.create("04_array_conditionals.utest")?
     setup__file .outfile 'w' "@:04_array_conditionals.utest"

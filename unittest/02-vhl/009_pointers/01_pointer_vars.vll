@@ -7,12 +7,14 @@ fn shutdown
 endfn
 
 fn main
+    # vardecl lines
     var__file outfile
     ptr__u8 bnk_u8
     ptr__u16 bnk_u16
     var__u8 _stk_8_0
     var__u16 _stk_16_0
 
+    # vardef lines
     equals__ptr_u16 .bnk_u8 0xA000
     equals__ptr_u16 .bnk_u16 0xA001
 

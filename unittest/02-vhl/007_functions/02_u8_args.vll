@@ -7,6 +7,7 @@ fn shutdown
 endfn
 
 fn print_sum
+    # vardecl lines
     var__u8 _arg_0__a
     var__u8 _arg_1__b
     ptr__file _arg_2__outfile
@@ -14,6 +15,7 @@ fn print_sum
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
+    # vardef lines
     equals__u8_u8 .combined 0
 
     # combined = a b +;
@@ -35,10 +37,12 @@ fn print_sum
 endfn
 
 fn main
+    # vardecl lines
     var__u8 x
     var__u8 y
     var__file outfile
 
+    # vardef lines
     equals__u8_u8 .x 10
     equals__u8_u8 .y 20
 

@@ -7,7 +7,9 @@ fn shutdown
 endfn
 
 fn main
+    # vardecl lines
     var__u8 ctr
+    arr8__u8,10 _init_array = 2,4,6,8,10,12,14,16,18,20
     arr8__u8,10 array = 2,4,6,8,10,12,14,16,18,20
     var__u8 next
     var__file outfile
@@ -21,6 +23,9 @@ fn main
     ptr__u8 _uptr_u8_1
     ptr__u8 _uptr_u8_2
     ptr__u8 _uptr_u8_3
+
+    # vardef lines
+    clone__arr8 .array ._init_array
 
     # outfile.create("03_for_loop.utest")?
     setup__file .outfile 'w' "@:03_for_loop.utest"

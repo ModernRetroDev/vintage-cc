@@ -7,6 +7,7 @@ fn shutdown
 endfn
 
 fn main
+    # vardecl lines
     var__u8 a
     var__u8 b
     var__u8 c
@@ -21,6 +22,7 @@ fn main
     var__u16 _stk_16_1
     var__u16 _stk_16_2
 
+    # vardef lines
     equals__u8_u8 .a 5
     equals__u8_u8 .b 7
     equals__u8_u8 .c 0

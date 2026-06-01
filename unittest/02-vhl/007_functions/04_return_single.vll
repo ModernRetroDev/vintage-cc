@@ -7,6 +7,7 @@ fn shutdown
 endfn
 
 fn returns_5_literal
+    # vardecl lines
     var__u8 _ret_0
 
     # return 5;
@@ -16,9 +17,11 @@ fn returns_5_literal
 endfn
 
 fn returns_5_var
+    # vardecl lines
     var__u8 _ret_0
     var__u8 five
 
+    # vardef lines
     equals__u8_u8 .five 5
 
     # return five;
@@ -28,6 +31,7 @@ fn returns_5_var
 endfn
 
 fn returns_10_literal
+    # vardecl lines
     var__u8 _ret_0
 
     # return 10;
@@ -37,9 +41,11 @@ fn returns_10_literal
 endfn
 
 fn returns_10_var
+    # vardecl lines
     var__u8 _ret_0
     var__u8 ten
 
+    # vardef lines
     equals__u8_u8 .ten 10
 
     # return ten;
@@ -49,6 +55,7 @@ fn returns_10_var
 endfn
 
 fn main
+    # vardecl lines
     var__u8 retval
     var__file outfile
 
