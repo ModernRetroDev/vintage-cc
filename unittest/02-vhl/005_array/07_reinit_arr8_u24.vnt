@@ -1,0 +1,64 @@
+fn shutdown() {
+	// turn off the system now
+	_asm("   ; shut off the system immediately");
+	_asm("   ldx #$42");
+	_asm("   ldy #$01");
+	_asm("   lda #$00");
+	_asm("   jsr $FEC9");
+}
+
+fn arr_mod_fn(outfile: mut file) {
+    let mut array: [u24;5] = [2,4,6,8,10];
+    let mut ind:  u8;
+    let mut val1: u24;
+    let mut ign:  u24;
+    let mut alen: u8;
+
+
+    alen = array.len();
+    outfile.writeln("array.len = `{}`", alen)?
+
+    outfile.writeln("Initial Values:")?
+
+    for ind, val1 in [enumerate] array {
+        outfile.writeln(" * [{}] {:x}", ind, val1)?
+    }
+
+    outfile.writeln("Popping off two of the values")?
+    ign = array.pop()?
+    ign = array.pop()?
+
+    alen = array.len();
+    outfile.writeln("array.len = `{}`", alen)?
+
+    outfile.writeln("Final Values:")?
+
+    for ind, val1 in [enumerate] array {
+        outfile.writeln(" * [{}] {:x}", ind, val1)?
+    }
+
+    outfile.writeln()?
+}
+
+fn main() {
+	// declarations
+	let mut outfile: file;
+
+	outfile.create("07_reinit_arr8_u24.utest")?
+
+	outfile.writeln("#-------------------------------------#")?
+	outfile.writeln("# REINITILIZE AN ARR8 WITH U24 VALUES #")?
+	outfile.writeln("#-------------------------------------#")?
+	outfile.writeln()?
+
+	outfile.writeln("Running the function the first time:")?
+	outfile.writeln("------------------------------------")?
+	arr_mod_fn(outfile);
+
+	outfile.writeln("Running the function a second time:")?
+	outfile.writeln("-----------------------------------")?
+	arr_mod_fn(outfile);
+
+	outfile.close()?
+	shutdown();
+}

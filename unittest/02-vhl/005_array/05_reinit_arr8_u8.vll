@@ -1,0 +1,232 @@
+fn shutdown
+   lang_asm "   ; shut off the system immediately"
+   lang_asm "   ldx #$42"
+   lang_asm "   ldy #$01"
+   lang_asm "   lda #$00"
+   lang_asm "   jsr $FEC9"
+endfn
+
+fn arr_mod_fn
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    arr8__u8,5 _init_array = 2,4,6,8,10
+    arr8__u8,5 array = 2,4,6,8,10
+    var__u8 ind
+    var__u8 val1
+    var__u8 ign
+    var__u8 alen
+    var__bool _cmpres
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u8 _array8__len__ret_0
+    var__u8 _array8__pop__ret_0_u8
+    var__u8 _stk_8_0
+    var__u8 _loop_len_u8
+    var__u8 _loop_ctr_u8_0
+    ptr__u8 _uptr_u8_0
+    ptr__u8 _uptr_u8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
+    clone__arr8 .array ._init_array
+
+    # alen = array.len();
+    get_length__arr8 ._array8__len__ret_0 .array
+    equals__u8_u8 .alen ._array8__len__ret_0
+
+    # outfile.writeln("array.len = `{}`", alen)?
+    setout__file ._arg_0__outfile
+    print__str8 "array.len = `"
+    print__u8 .alen
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("Initial Values:")?
+    setout__file ._arg_0__outfile
+    print__str8 "Initial Values:"
+    print__endl
+    setout__default
+
+    # for ind, val1 in [enumerate] array {
+    equals__u8_u8 ._loop_ctr_u8_0 0
+    ref__arr8 ._uptr_u8_0 .array ._loop_ctr_u8_0
+    loop
+        get_length__arr8 ._loop_len_u8 .array
+        eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .val1 ._uptr_u8_0
+        increment__ptr ._uptr_u8_0
+        equals__u8_u8 .ind ._loop_ctr_u8_0
+        increment__u8 ._loop_ctr_u8_0
+
+    # outfile.writeln(" * [{}] {}", ind, val1)?
+    setout__file ._arg_0__outfile
+    print__str8 " * ["
+    print__u8 .ind
+    print__str8 "] "
+    print__u8 .val1
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln("Popping off two of the values")?
+    setout__file ._arg_0__outfile
+    print__str8 "Popping off two of the values"
+    print__endl
+    setout__default
+
+    # ign = array.pop()?
+    # ign = array.pop()?
+    get_length__arr8 ._array8__len__ret_0 .array
+    eval_gt__u8 ._cmpres ._array8__len__ret_0 0
+    if ._cmpres
+        decrement__u8 ._array8__len__ret_0
+        ref__arr8 ._temp_ptr .array ._array8__len__ret_0
+        equals__u8_u8ptr ._array8__pop__ret_0_u8 ._temp_ptr
+        set_length__arr8 .array ._array8__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+    equals__u8_u8 .ign ._array8__pop__ret_0_u8
+
+    # ign = array.pop()?
+    # ign = array.pop()?
+    get_length__arr8 ._array8__len__ret_0 .array
+    eval_gt__u8 ._cmpres ._array8__len__ret_0 0
+    if ._cmpres
+        decrement__u8 ._array8__len__ret_0
+        ref__arr8 ._temp_ptr .array ._array8__len__ret_0
+        equals__u8_u8ptr ._array8__pop__ret_0_u8 ._temp_ptr
+        set_length__arr8 .array ._array8__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+    equals__u8_u8 .ign ._array8__pop__ret_0_u8
+
+    # alen = array.len();
+    get_length__arr8 ._array8__len__ret_0 .array
+    equals__u8_u8 .alen ._array8__len__ret_0
+
+    # outfile.writeln("array.len = `{}`", alen)?
+    setout__file ._arg_0__outfile
+    print__str8 "array.len = `"
+    print__u8 .alen
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("Final Values:")?
+    setout__file ._arg_0__outfile
+    print__str8 "Final Values:"
+    print__endl
+    setout__default
+
+    # for ind, val1 in [enumerate] array {
+    equals__u8_u8 ._loop_ctr_u8_0 0
+    ref__arr8 ._uptr_u8_1 .array ._loop_ctr_u8_0
+    loop
+        get_length__arr8 ._loop_len_u8 .array
+        eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .val1 ._uptr_u8_1
+        increment__ptr ._uptr_u8_1
+        equals__u8_u8 .ind ._loop_ctr_u8_0
+        increment__u8 ._loop_ctr_u8_0
+
+    # outfile.writeln(" * [{}] {}", ind, val1)?
+    setout__file ._arg_0__outfile
+    print__str8 " * ["
+    print__u8 .ind
+    print__str8 "] "
+    print__u8 .val1
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+
+    # outfile.create("05_reinit_arr8_u8.utest")?
+    setup__file .outfile 'w' "@:05_reinit_arr8_u8.utest"
+    open__file .outfile
+
+    # outfile.writeln("#------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# REINITILIZE AN ARR8 WITH U8 VALUES #")?
+    setout__file .outfile
+    print__str8 "# REINITILIZE AN ARR8 WITH U8 VALUES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("Running the function the first time:")?
+    setout__file .outfile
+    print__str8 "Running the function the first time:"
+    print__endl
+    setout__default
+
+    # outfile.writeln("------------------------------------")?
+    setout__file .outfile
+    print__str8 "------------------------------------"
+    print__endl
+    setout__default
+
+    # arr_mod_fn(outfile);
+    equals__file_file .arr_mod_fn._arg_0__outfile .outfile
+    call arr_mod_fn
+
+    # outfile.writeln("Running the function a second time:")?
+    setout__file .outfile
+    print__str8 "Running the function a second time:"
+    print__endl
+    setout__default
+
+    # outfile.writeln("-----------------------------------")?
+    setout__file .outfile
+    print__str8 "-----------------------------------"
+    print__endl
+    setout__default
+
+    # arr_mod_fn(outfile);
+    equals__file_file .arr_mod_fn._arg_0__outfile .outfile
+    call arr_mod_fn
+
+    close__file .outfile
+    # shutdown();
+    call shutdown
+
+endfn
+
