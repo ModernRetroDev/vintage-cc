@@ -13,6 +13,7 @@ use crate::vll::process_bitwise_and;
 use crate::vll::process_bitwise_or;
 use crate::vll::process_break;
 use crate::vll::process_call;
+use crate::vll::process_clone;
 use crate::vll::process_close;
 use crate::vll::process_continue;
 use crate::vll::process_decrement;
@@ -181,6 +182,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_call() {
             if process_call::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_clone() {
+            if process_clone::now(next) {
                 return true;
             }
             continue;

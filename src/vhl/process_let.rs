@@ -2,6 +2,7 @@ use crate::vhl::outputs;
 use crate::vhl::fn_args;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 
@@ -92,13 +93,19 @@ fn as_type_array(
                     is_undef = true;
                     outputs::lines_vardecl_push(&format!("    arr8__{},{} {}", 
                         btype, alen, varname));
+                    outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", 
+                        varname));
                 } else {
                     let ival_ss = ival[1..ival.len()-1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
 
+                    outputs::lines_vardecl_push(&format!("    arr8__{},{} _init_{} = {}", 
+                        btype, alen, varname, ival_ss_trim));
                     outputs::lines_vardecl_push(&format!("    arr8__{},{} {} = {}", 
                         btype, alen, varname, ival_ss_trim));
+                    outputs::lines_vardef_push(&format!("    clone__arr8 .{} ._init_{}", 
+                        varname, varname));
                 }
                 assigned = true;
             },
@@ -106,23 +113,39 @@ fn as_type_array(
                 assigned = false;
                 outputs::lines_vardecl_push(&format!("    arr8__{},{} {}", 
                     btype, alen, varname));
+                // outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", 
+                //     varname));
             }
         }
     } else if uval <= 0xFFFF+1 {
         array_sz = 16;
         match init_val {
             Some(ival) => {
-                let ival_ss = ival[1..ival.len()-1].to_string();
-                // strip out any contained spaces within the array values
-                let ival_ss_trim = ival_ss.replace(" ", "");
-                outputs::lines_vardecl_push(&format!("    arr16__{},{} {} = {}", 
-                    btype, alen, varname, ival_ss_trim));
+                if ival == "undef" {
+                    is_undef = true;
+                    outputs::lines_vardecl_push(&format!("    arr16__{},{} {}", 
+                        btype, alen, varname));
+                    outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", 
+                        varname));
+                } else {
+                    let ival_ss = ival[1..ival.len()-1].to_string();
+                    // strip out any contained spaces within the array values
+                    let ival_ss_trim = ival_ss.replace(" ", "");
+                    outputs::lines_vardecl_push(&format!("    arr16__{},{} _init_{} = {}", 
+                        btype, alen, varname, ival_ss_trim));
+                    outputs::lines_vardecl_push(&format!("    arr16__{},{} {} = {}", 
+                        btype, alen, varname, ival_ss_trim));
+                    outputs::lines_vardef_push(&format!("    clone__arr16 .{} ._init_{}", 
+                        varname, varname));
+                }
                 assigned = true;
             },
             None => {
                 assigned = false;
                 outputs::lines_vardecl_push(&format!("    arr16__{},{} {}", 
                     btype, alen, varname));
+                // outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", 
+                //     varname));
             }
         }
     } else {
@@ -614,7 +637,7 @@ fn init_is_undef(init_part: &LinePart) -> bool {
 }
 
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart, line: &str) -> bool {
     //
     let     defined:     bool;
     let     varname:     String;
@@ -636,6 +659,21 @@ pub fn now(part: LinePart) -> bool {
     let value_raw: LinePart;
 
     let init_value: Option<String>;
+
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None    => {
+            errmsg(part.ln_no, &format!(
+                "Statements must end with a terminator; generally a `;`."));
+            return true;
+        }
+    };
+    if !ln_term.starts_with(";") {
+        errmsg(part.ln_no, &format!(
+            "This statement can't fail; must use a `;` terminator."));
+        return true;
+    }
 
     varname_raw = part.get_next();
 

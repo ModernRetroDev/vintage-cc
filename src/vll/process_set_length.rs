@@ -1,3 +1,4 @@
+use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -7,8 +8,10 @@ use crate::vll::line_part::LinePart;
 fn as_type_u8(part: LinePart) -> bool {
     let mut globname_arr: String;
     let     globname_arg: String;
-    let     array_name = part.get_next().next;
-    let     varname    = part.get_next().get_next().next;
+    let     array_name  = part.get_next().next;
+    let     newlen_part = part.get_next().get_next();
+    let     newlen      = part.get_next().get_next().next;
+    let     newlen_str: String;
 
     globname_arr = get::var_fullname(&array_name);
     match outputs::get_vartype(&globname_arr) {
@@ -27,7 +30,13 @@ fn as_type_u8(part: LinePart) -> bool {
         }
     }
 
-    globname_arg = get::var_fullname(&varname);
+    if !fn_args::is_type_u8(&newlen_part) {
+        return true;
+    }
+    match fn_args::get_u8_value_str(&newlen_part) {
+        Some(val_str) => { newlen_str = val_str; },
+        None => { return true; },
+    };
 
     outputs::mainfn_append(&format!("   ; set_length__arr8 {}", globname_arr));
     outputs::mainfn_append(&format!("   lda {}", globname_arr));
@@ -36,7 +45,7 @@ fn as_type_u8(part: LinePart) -> bool {
     outputs::mainfn_append(         "   sta ZP_PTR_1+1");
     //
     outputs::mainfn_append(         "   ldy #1");
-    outputs::mainfn_append(&format!("   lda {}", globname_arg));
+    outputs::mainfn_append(&format!("   lda {}", newlen_str));
     outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
 
     return false;
@@ -45,8 +54,10 @@ fn as_type_u8(part: LinePart) -> bool {
 fn as_type_u16(part: LinePart) -> bool {
     let mut globname_arr: String;
     let     globname_arg: String;
-    let     array_name = part.get_next().next;
-    let     varname    = part.get_next().get_next().next;
+    let     array_name  = part.get_next().next;
+    let     newlen_part = part.get_next().get_next();
+    let     newlen      = part.get_next().get_next().next;
+    let     newlen_str: String;
 
     globname_arr = get::var_fullname(&array_name);
     match outputs::get_vartype(&globname_arr) {
@@ -64,8 +75,14 @@ fn as_type_u16(part: LinePart) -> bool {
                 &array_name[1..]);
         }
     }
-// 
-    globname_arg = get::var_fullname(&varname);
+
+    if !fn_args::is_type_u16(&newlen_part) {
+        return true;
+    }
+    match fn_args::get_u16_value_str(&newlen_part) {
+        Some(val_str) => { newlen_str = val_str; },
+        None => { return true; },
+    };
 
     outputs::mainfn_append(&format!("   ; set_length__arr16 {}", globname_arr));
     outputs::mainfn_append(&format!("   lda {}", globname_arr));
@@ -73,12 +90,21 @@ fn as_type_u16(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   lda {}+1", globname_arr));
     outputs::mainfn_append(         "   sta ZP_PTR_1+1");
     //
-    outputs::mainfn_append(         "   ldy #1");
-    outputs::mainfn_append(&format!("   lda {}", globname_arg));
-    outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
-    outputs::mainfn_append(         "   iny");
-    outputs::mainfn_append(&format!("   lda {}+1", globname_arg));
-    outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
+    if newlen_str.starts_with("#") {
+        outputs::mainfn_append(         "   ldy #1");
+        outputs::mainfn_append(&format!("   lda #<{}", &newlen_str[1..]));
+        outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
+        outputs::mainfn_append(         "   iny");
+        outputs::mainfn_append(&format!("   lda #>{}", &newlen_str[1..]));
+        outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
+    } else {
+        outputs::mainfn_append(         "   ldy #1");
+        outputs::mainfn_append(&format!("   lda {}", newlen_str));
+        outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
+        outputs::mainfn_append(         "   iny");
+        outputs::mainfn_append(&format!("   lda {}+1", newlen_str));
+        outputs::mainfn_append(         "   sta (ZP_PTR_1),y");
+    }
 
     return false;
 }

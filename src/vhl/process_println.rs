@@ -668,7 +668,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
         } else if grp.starts_with("$") {
             // print out some sort of variable
             vars_expected += 1;
-            if flw_arg_ctr > flw_args.len() {
+            if flw_arg_ctr >= flw_args.len() {
                 errmsg(part.ln_no, &format!(
                     "Println expected more follow on arguments."));
                 return true;

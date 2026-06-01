@@ -235,7 +235,7 @@ fn process_source(
             continue;
         }
         if next.is_let() {
-            if process_let::now(next) {
+            if process_let::now(next, &res_line) {
                 return true;
             }
             continue;

@@ -240,6 +240,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_clone(&self) -> bool {
+        if self.next.starts_with("clone__") {
+            return true
+        }
+        return false
+    }
     pub fn is_close(&self) -> bool {
         if self.next.starts_with("close__") {
             return true

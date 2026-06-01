@@ -8,6 +8,7 @@ pub mod process_break;
 pub mod process_bitwise_and;
 pub mod process_bitwise_or;
 pub mod process_call;
+pub mod process_clone;
 pub mod process_close;
 pub mod process_continue;
 pub mod process_decrement;
