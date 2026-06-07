@@ -52,6 +52,49 @@ fn is_uint_literal(part: &LinePart) -> bool {
     }
     return is_uint_lit;
 }
+fn is_char_literal(part: &LinePart) -> bool {
+    let mut ctr:     usize = 0;
+    let mut escaped: bool  = false;
+
+    if !part.next.starts_with("'") {
+        return false;
+    }
+
+    for c in part.next[1..].chars() {
+        match ctr {
+            0 => {
+                if c == '\\' {
+                    escaped = true;
+                } else if c == '\'' {
+                    return false;
+                }
+            },
+            1 => {
+                if c == '\'' {
+                    if escaped {
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            },
+            2 => {
+                if c == '\'' {
+                    if escaped {
+                        return true;
+                    }
+                }
+            },
+            _ => {
+                return false;
+            }
+        }
+
+        ctr += 1;
+    }
+    
+    return false;
+}
 
 fn get_binary_literal_value(part: &LinePart) -> Option<u64> {
     let mut value:     u64 = 0;
@@ -113,6 +156,106 @@ fn get_uint_literal_value(part: &LinePart) -> Option<u64> {
         Ok(value) => { return Some(value); },
         Err(_) => { return None; }
     }
+}
+fn get_char_literal_value(part: &LinePart) -> Option<String> {
+    let mut ctr:     usize = 0;
+    let mut escaped: bool  = false;
+    let mut char_lit: String = "'".to_string();
+
+    for c in part.next[1..].chars() {
+        char_lit.push(c);
+
+        if ctr == 0 && c == '\\' {
+            escaped = true;
+            continue;
+        }
+        if escaped {
+            if ctr == 2 {
+                break;
+            }
+        } else if ctr == 1 {
+            break;
+        }
+
+        ctr += 1;
+    }
+    
+    return Some(char_lit);
+}
+
+pub fn is_type_char(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "u8" || vartype == "char" {
+            return true;
+        }
+        return false;
+    } else if is_char_literal(&part) {
+        return true;
+    } else if is_binary_literal(&part) {
+        let value = get_binary_literal_value(&part).unwrap();
+        if value <= 255 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(&part) {
+        let value = get_hex_literal_value(&part).unwrap();
+        if value <= 255 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_uint_literal(&part) {
+        let value = get_uint_literal_value(&part).unwrap();
+        if value <= 255 {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_char_value_str(part: &LinePart) -> Option<String> {
+    if !is_type_char(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
+    } else if is_char_literal(&part) {
+        match get_char_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_binary_literal(&part) {
+        match get_binary_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_hex_literal(&part) {
+        match get_hex_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_uint_literal(&part) {
+        match get_uint_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    }
+
+    return None;
 }
 
 pub fn is_type_u8ptr(part: &LinePart) -> bool {

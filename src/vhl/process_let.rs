@@ -351,10 +351,10 @@ fn as_type_char(
 
     match init_val {
         Some(ival) => {
-            match fn_args::get_u8_value_str(ln_no, &ival, false) {
-                Some(u8val) => {
+            match fn_args::get_char_value_str(ln_no, &ival, false) {
+                Some(cval) => {
                     outputs::lines_vardef_push(&format!(
-                        "    equals__u8_u8 .{} {}", varname, u8val));
+                        "    equals__char_char .{} {}", varname, cval));
                 },
                 None => {
                     if ival == "undef" {
@@ -364,7 +364,7 @@ fn as_type_char(
                             "Failed to get u8 value of `{}`.", ival));
                         return true;
                     }
-                }
+                },
             }
             assigned = true;
         },
@@ -572,8 +572,12 @@ fn as_type_str8(
         Some(ival) => {
             is_undef = false;
             str8len = ival.len();
+            outputs::lines_vardecl_push(&format!("    var__str8 _init_{} = {}", 
+                varname, ival));
             outputs::lines_vardecl_push(
                 &format!("    var__str8 {} = {}", varname, ival));
+            outputs::lines_vardef_push(&format!("    clone__arr8 .{} ._init_{}", 
+                varname, varname));
             assigned = true;
         },
         None => {

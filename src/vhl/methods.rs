@@ -8,6 +8,7 @@ use crate::vhl::line_part::LinePart;
 
 use crate::vhl::process_methods_array;
 use crate::vhl::process_methods_file;
+use crate::vhl::process_methods_string;
 
 #[derive(Clone)]
 pub struct ProtoArg {
@@ -815,6 +816,10 @@ pub fn process(
     //------------------------------------------------------------------------//
     if vtype.starts_with("array,") {
         if process_methods_array::now(part.clone(), &line) {
+            return true;
+        }
+    } else if vtype.starts_with("str8;") || vtype.starts_with("str16;") {
+        if process_methods_string::now(part.clone(), &line) {
             return true;
         }
     } else {

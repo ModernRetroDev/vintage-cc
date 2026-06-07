@@ -117,6 +117,49 @@ fn is_uint_literal(epart: &str) -> bool {
     }
     return is_uint_lit;
 }
+fn is_char_literal(epart: &str) -> bool {
+    let mut ctr:     usize = 0;
+    let mut escaped: bool  = false;
+
+    if !epart.starts_with("'") {
+        return false;
+    }
+
+    for c in epart[1..].chars() {
+        match ctr {
+            0 => {
+                if c == '\\' {
+                    escaped = true;
+                } else if c == '\'' {
+                    return false;
+                }
+            },
+            1 => {
+                if c == '\'' {
+                    if escaped {
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            },
+            2 => {
+                if c == '\'' {
+                    if escaped {
+                        return true;
+                    }
+                }
+            },
+            _ => {
+                return false;
+            }
+        }
+
+        ctr += 1;
+    }
+    
+    return false;
+}
 
 fn get_binary_literal_value(epart: &str) -> Option<u64> {
     let mut value:     u64 = 0;
@@ -177,6 +220,92 @@ fn get_uint_literal_value(epart: &str) -> Option<u64> {
     match epart.parse::<u64>() {
         Ok(value) => { return Some(value); },
         Err(_) => { return None; }
+    }
+}
+fn get_char_literal_value(epart: &str) -> String {
+    let mut ctr:     usize = 0;
+    let mut escaped: bool  = false;
+    let mut char_lit: String = "'".to_string();
+
+    for c in epart[1..].chars() {
+        char_lit.push(c);
+
+        if ctr == 0 && c == '\\' {
+            escaped = true;
+            continue;
+        }
+        if escaped {
+            if ctr == 2 {
+                break;
+            }
+        } else if ctr == 1 {
+            break;
+        }
+
+        ctr += 1;
+    }
+    
+    return char_lit;
+}
+
+pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+        Some(btype) => {
+            if btype == "u8" || btype == "u8:ptr" {
+                return true;
+            } else if btype == "char" || btype == "char:ptr" {
+                return true;
+            }
+            return false;
+        },
+        None => {},
+    }
+
+    if is_char_literal(epart) {
+        return true;
+    } else if is_binary_literal(epart) {
+        let value = get_binary_literal_value(epart).unwrap();
+        if value <= 255 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(epart) {
+        let value = get_hex_literal_value(epart).unwrap();
+        if value <= 255 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_uint_literal(epart) {
+        let value = get_uint_literal_value(epart).unwrap();
+        if value <= 255 {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+    if !is_type_char(ln_no, epart, deref_okay) {
+        return None
+    }
+
+    if is_char_literal(epart) {
+        return Some(get_char_literal_value(epart));
+    } else if is_binary_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_hex_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_uint_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_direct_deref(epart) {
+        return Some(get_direct_deref_str(epart));
+    } else {
+        return resolve_array_val(ln_no, epart);
     }
 }
 

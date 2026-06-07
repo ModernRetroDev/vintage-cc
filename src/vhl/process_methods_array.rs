@@ -250,7 +250,7 @@ fn as_pop(
         "ptr" => { 2 },
         _     => {
             errmsg(part.ln_no, &format!(
-                "Unsupported basetype `{}` for array.push() method.",
+                "Unsupported basetype `{}` for array.pop() method.",
                 basetype));
             return true;
         }
@@ -261,9 +261,9 @@ fn as_pop(
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
-    //--------------------------------------------------------------------//
-    // Mark required local variables.                                     //
-    //--------------------------------------------------------------------//
+    //------------------------------------------------------------------------//
+    // Mark required local variables.                                         //
+    //------------------------------------------------------------------------//
     outputs::set_cmpres_in_active_fn();
     outputs::set_error_in_active_fn();
     outputs::set_array_ptr_in_active_fn();

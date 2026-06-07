@@ -397,11 +397,12 @@ fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
 
         let req_elem_sz: u8 = match &lhsvar_type[..] {
-            "u8"  => { 1 },
-            "u16" => { 2 },
-            "u24" => { 3 },
-            "ptr" => { 2 },
-            _     => {
+            "char" => { 1 },
+            "u8"   => { 1 },
+            "u16"  => { 2 },
+            "u24"  => { 3 },
+            "ptr"  => { 2 },
+            _      => {
                 errmsg(part.ln_no, &format!(
                     "EVAL: Unsupported vartype `{}` in LHS of return.",
                     lhsvar_type));
@@ -617,11 +618,12 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
         let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
 
         let req_elem_sz: u8 = match &lhsvar_type[..] {
-            "u8"  => { 1 },
-            "u16" => { 2 },
-            "u24" => { 3 },
-            "ptr" => { 2 },
-            _     => {
+            "char" => { 1 },
+            "u8"   => { 1 },
+            "u16"  => { 2 },
+            "u24"  => { 3 },
+            "ptr"  => { 2 },
+            _      => {
                 errmsg(part.ln_no, &format!(
                     "EVAL: Unsupported vartype `{}` in LHS of return.",
                     lhsvar_type));
@@ -1061,11 +1063,12 @@ pub fn now(part: LinePart, line: &str) -> bool {
         retval_btype = retval_btype[..retval_btype.len()-4].to_string();
     }
     match &retval_btype[..] {
-        "u8"  => { req_elem_sz = 1; },
-        "u16" => { req_elem_sz = 2; },
-        "u24" => { req_elem_sz = 3; },
-        "ptr" => { req_elem_sz = 2; },
-        _     => {
+        "char" => { req_elem_sz = 1; },
+        "u8"   => { req_elem_sz = 1; },
+        "u16"  => { req_elem_sz = 2; },
+        "u24"  => { req_elem_sz = 3; },
+        "ptr"  => { req_elem_sz = 2; },
+        _      => {
             errmsg(part.ln_no, &format!(
                 "Unsupported vartype for `{}` in eval.",
                 varname));
@@ -1098,7 +1101,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 }
             },
             None => {
-                if fn_args::is_type_u8(part.ln_no, epart, true) {
+                if fn_args::is_type_char(part.ln_no, epart, true) {
+                } else if fn_args::is_type_u8(part.ln_no, epart, true) {
                 } else if fn_args::is_type_u16(part.ln_no, epart, true) {
                     if req_elem_sz < 2 {
                         req_elem_sz = 2;
@@ -1375,8 +1379,43 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             req_elem_sz));
                         return true;
                     }
+                } else if vtype == "char" {
+                    if vtype == "char:ptr" {
+                        resolved_arg = epart.to_string();
+                    } else {
+                        match fn_args::get_char_value_str(part.ln_no, epart, true) {
+                            Some(u8val) => {
+                                resolved_arg = u8val.clone();
+                            },
+                            None => {
+                                errmsg(part.ln_no, &format!(
+                                    "Failed to get char value of `{}`.",
+                                    epart));
+                                return true;
+                            }
+                        }
+                    }
 
-                } else if vtype == "u8" || vtype == "u8:ptr" || vtype == "char" {
+                    if req_elem_sz == 1 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u8_u8{} .{}_{} .{}", 
+                                epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                    } else if req_elem_sz == 2 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u16_u8{} .{}_{} .{}", 
+                                epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                    } else if req_elem_sz == 3 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u24_u8{} .{}_{} .{}", 
+                                epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                    } else {
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (2).",
+                            req_elem_sz));
+                        return true;
+                    }
+
+                } else if vtype == "u8" || vtype == "u8:ptr" {
                     if vtype == "u8:ptr" {
                         resolved_arg = epart.to_string();
                     } else {
@@ -1476,7 +1515,26 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 }
             },
             None => {
-                if fn_args::is_type_u8(part.ln_no, epart, true) {
+                if fn_args::is_type_char(part.ln_no, epart, true) {
+                    if req_elem_sz == 1 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u8_char .{}_{} {}", 
+                                stk_basename, cur_stk_sz, epart));
+                    } else if req_elem_sz == 2 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u16_char .{}_{} {}", 
+                                stk_basename, cur_stk_sz, epart));
+                    } else if req_elem_sz == 3 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u24_char .{}_{} {}", 
+                                stk_basename, cur_stk_sz, epart));
+                    } else {
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (4).",
+                            req_elem_sz));
+                        return true;
+                    }
+                } else if fn_args::is_type_u8(part.ln_no, epart, true) {
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(
                             &format!("    equals__u8_u8 .{}_{} {}", 

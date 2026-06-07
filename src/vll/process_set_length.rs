@@ -7,10 +7,8 @@ use crate::vll::line_part::LinePart;
 
 fn as_type_u8(part: LinePart) -> bool {
     let mut globname_arr: String;
-    let     globname_arg: String;
     let     array_name  = part.get_next().next;
     let     newlen_part = part.get_next().get_next();
-    let     newlen      = part.get_next().get_next().next;
     let     newlen_str: String;
 
     globname_arr = get::var_fullname(&array_name);
@@ -53,10 +51,8 @@ fn as_type_u8(part: LinePart) -> bool {
 
 fn as_type_u16(part: LinePart) -> bool {
     let mut globname_arr: String;
-    let     globname_arg: String;
     let     array_name  = part.get_next().next;
     let     newlen_part = part.get_next().get_next();
-    let     newlen      = part.get_next().get_next().next;
     let     newlen_str: String;
 
     globname_arr = get::var_fullname(&array_name);

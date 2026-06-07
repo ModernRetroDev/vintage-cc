@@ -28,6 +28,7 @@ pub mod process_while_rpn;
 
 pub mod process_methods_array;
 pub mod process_methods_file;
+pub mod process_methods_string;
 
 pub mod type_strings;
 
