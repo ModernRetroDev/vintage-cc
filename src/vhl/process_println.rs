@@ -207,6 +207,16 @@ fn as_type_str8(str8_arg: &str) -> bool {
     return false;
 }
 
+fn as_type_str16(str16_arg: &str) -> bool {
+    if str16_arg.starts_with("\"") {
+        outputs::lines_main_push(&format!("    print__str16 {}", str16_arg));
+    } else {
+        outputs::lines_main_push(&format!("    print__str16 {}", str16_arg));
+    }
+
+    return false;
+}
+
 fn wrapup_call(incl_endl: bool, altmode: &Option<String>) {
     if incl_endl {
         outputs::lines_main_push("    print__endl");
@@ -737,8 +747,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             } else {
                 match get_supplied_basetype(part.ln_no, &single_arg) {
                     Some(vartype) => {
-                        if vartype.starts_with("str8;") {
+                        if vartype.starts_with("str,8") {
                             if as_type_str8(&resolved_arg) {
+                                return true;
+                            }
+                        } else if vartype.starts_with("str,16") {
+                            if as_type_str16(&resolved_arg) {
                                 return true;
                             }
                         } else {

@@ -151,42 +151,137 @@ fn as_type_u24(part: LinePart) -> bool {
 
 fn as_type_str8(part: LinePart) -> bool {
     let     globname:    String;
+    let     len_sz: usize;
+    let     str8_decl  = part.next.clone();
     let     strval_part: Option<LinePart>;
     let     varname = part.get_next().next;
     let     subsequent = part.get_next().get_next();
+    let     init_len: u8;
     let mut str_bytes: Vec<u8> = Vec::new();
 
     globname = format!("var__{}__{}", 
         outputs::get_active_fn(), 
         varname);
 
-    if subsequent.next != "=" {
-        println!("ERROR: ln:{} var__str8 must be initialized with a value.",
-            part.ln_no );
+    // `var__str8,` <- clip off first 10 chars
+    let len_str = &str8_decl[10..];
+    match len_str.parse::<usize>() {
+        Ok(sz) => {
+            len_sz = sz; 
+        },
+        Err(_) => {
+            println!("ERROR: ln:{} var__str8 provided invalid length `{}`.",
+                part.ln_no, len_str);
+            return true;
+        },
+    }
+    if len_sz > 0xFF {
+        println!("ERROR: ln:{} var__str8 with excessive length (i.e., > 0xFF); got `{}`.",
+            part.ln_no, len_str);
         return true;
     }
 
-    strval_part = subsequent.get_next_str();
-    match strval_part {
-        Some(strval_part) => {
 
-            let stop = strval_part.next.len() - 1;
-            let str_data = &strval_part.next[1..stop];
-            for byte in str_data.bytes() {
-                str_bytes.push(byte);
+    if subsequent.next != "=" {
+        init_len = 0;
+        for _ in 0..len_sz {
+            str_bytes.push(0);
+        }
+    } else {
+        init_len = len_sz as u8;
+        strval_part = subsequent.get_next_str();
+        match strval_part {
+            Some(strval_part) => {
+
+                let stop = strval_part.next.len() - 1;
+                let str_data = &strval_part.next[1..stop];
+                for byte in str_data.bytes() {
+                    str_bytes.push(byte);
+                }
+            },
+            None => {
+                println!("ERROR: ln:{} Invalid initial string value supplied.",
+                    part.ln_no );
+                return true;
             }
-
-            outputs::set_var_index(&globname);
-            outputs::varnames_append(&globname);
-            outputs::vartypes_append("str8");
-            outputs::varvalues_append(str_bytes);
-        },
-        None => {
-            println!("ERROR: ln:{} Invalid initial string value supplied.",
-                part.ln_no );
-            return true;
         }
     }
+
+    outputs::set_str8_index(&globname);
+    outputs::str8names_append(&globname);
+    outputs::str8values_append(str_bytes);
+    outputs::str8len0_append(init_len);
+
+    return false;
+}
+
+fn as_type_str16(part: LinePart) -> bool {
+    let     globname:    String;
+    let     len_sz: usize;
+    let     str16_decl  = part.next.clone();
+    let     strval_part: Option<LinePart>;
+    let     varname = part.get_next().next;
+    let     subsequent = part.get_next().get_next();
+    let     init_len: u16;
+    let mut str_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        varname);
+
+    // `var__str16,` <- clip off first 11 chars
+    let len_str = &str16_decl[11..];
+    match len_str.parse::<usize>() {
+        Ok(sz) => {
+            len_sz = sz; 
+        },
+        Err(_) => {
+            println!("ERROR: ln:{} var__str8 provided invalid length `{}`.",
+                part.ln_no, len_str);
+            return true;
+        },
+    }
+    if len_sz > 0xFFFF {
+        println!("ERROR: ln:{} var__str16 with excessive length (i.e., > 0xFFFF); got `{}`.",
+            part.ln_no, len_str);
+        return true;
+    }
+
+    if subsequent.next != "=" {
+        init_len = 0;
+        for _ in 0..len_sz {
+            str_bytes.push(0);
+        }
+    } else {
+        strval_part = subsequent.get_next_str();
+        match strval_part {
+            Some(strval_part) => {
+
+                let stop = strval_part.next.len() - 1;
+                let str_data = &strval_part.next[1..stop];
+                for byte in str_data.bytes() {
+                    str_bytes.push(byte);
+                }
+                init_len = str_bytes.len() as u16;
+                println!("comparing {} to {}", str_bytes.len(), len_sz);
+
+                while str_bytes.len() < len_sz {
+                    str_bytes.push(0);
+                }
+                // init_len = len_sz as u16;
+            },
+            None => {
+                println!("ERROR: ln:{} Invalid initial string value supplied.",
+                    part.ln_no );
+                return true;
+            }
+        }
+    }
+
+    outputs::set_str16_index(&globname);
+    outputs::str16names_append(&globname);
+    outputs::str16values_append(str_bytes);
+    outputs::str16len0_append(init_len);
 
     return false;
 }
@@ -202,7 +297,13 @@ pub fn now(part: LinePart) -> bool {
         return true;
     }
 
-    if part.next == "var__bool" {
+    if part.next.starts_with("var__str8,") {
+        return as_type_str8(part);
+
+    } else if part.next.starts_with("var__str16,") {
+        return as_type_str16(part);
+
+    } else if part.next == "var__bool" {
         return as_type_bool(part);
 
     } else if part.next == "var__char" {
@@ -219,9 +320,6 @@ pub fn now(part: LinePart) -> bool {
 
     } else if part.next == "var__u24" {
         return as_type_u24(part);
-
-    } else if part.next == "var__str8" {
-        return as_type_str8(part);
 
     } else if part.next == "var__file" {
         return as_type_file(part);

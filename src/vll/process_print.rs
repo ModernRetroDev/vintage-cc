@@ -146,6 +146,56 @@ fn as_type_str8(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_str16(part: LinePart) -> bool {
+    let     value      = part.get_next().next;
+    let     value_part = part.get_next();
+    let     value_str: String;
+    let     resolved:  String;
+    let mut str_bytes: Vec<u8> = Vec::new();
+
+    builtins::mark_as_used(&part.next);
+
+    if value_part.is_varname() {
+        // we are referencing a variable... resolve name
+        value_str = part.get_next().next;
+        resolved = get::var_fullname(&value);
+    } else {
+        // else; we need to make and store this str8 data
+        match part.get_next_str() {
+            Some(next_part) => {
+                value_str = next_part.next;
+            },
+            None => {
+                println!("ERROR: malformed string on LN {}", part.ln_no);
+                return true;
+            }
+        }
+        resolved  = get::unique_str8_varname();
+
+        outputs::set_var_index(&resolved);
+        outputs::varnames_append(&resolved);
+        outputs::vartypes_append("str8");
+
+        let stop = value_str.len() - 1;
+        let str_data = &value_str[1..stop];
+        for byte in str_data.bytes() {
+            str_bytes.push(byte);
+        }
+
+        outputs::varvalues_append(str_bytes);
+    }
+
+    outputs::mainfn_append(&format!("   ; print__str16 {}", value_str));
+    outputs::mainfn_append(&format!("   lda #<{}", resolved));
+    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda #>{}", resolved));
+    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+    outputs::mainfn_append(         "   jsr _print__str16");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 fn as_type_u8(part: LinePart) -> bool {
     let value      = part.get_next().next;
     let value_part = part.get_next();
@@ -967,6 +1017,9 @@ pub fn now(part: LinePart) -> bool {
 
     } else if part.next == "print__str8" {
         return as_type_str8(part);
+
+    } else if part.next == "print__str16" {
+        return as_type_str16(part);
 
     } else if part.next == "print__u8" {
         return as_type_u8(part);

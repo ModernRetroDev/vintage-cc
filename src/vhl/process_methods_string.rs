@@ -11,7 +11,7 @@ use crate::vhl::methods;
 
 pub fn init() {
     // cap - get string capacity
-    methods::declare_prototype("^str8;", "cap", "_str8__cap",
+    methods::declare_prototype("^str,8", "cap", "_str8__cap",
         // may_fail
         false,
         // mut_req
@@ -25,7 +25,7 @@ pub fn init() {
             methods::new_proto_arg("", "u8", false, false),
         ),
     );
-    methods::declare_prototype("^str16;", "cap", "_str16__cap",
+    methods::declare_prototype("^str,16", "cap", "_str16__cap",
         // may_fail
         false,
         // mut_req
@@ -41,7 +41,7 @@ pub fn init() {
     );
 
     // len - get string length
-    methods::declare_prototype("^str8;", "len", "_str8__len",
+    methods::declare_prototype("^str,8", "len", "_str8__len",
         // may_fail
         false,
         // mut_req
@@ -55,7 +55,7 @@ pub fn init() {
             methods::new_proto_arg("", "u8", false, false),
         ),
     );
-    methods::declare_prototype("^str16;", "len", "_str16__len",
+    methods::declare_prototype("^str,16", "len", "_str16__len",
         // may_fail
         false,
         // mut_req
@@ -71,7 +71,7 @@ pub fn init() {
     );
 
     // pop - pop and return a char off the end of a string
-    methods::declare_prototype("^str8;", "pop", "_str8__pop",
+    methods::declare_prototype("^str,8", "pop", "_str8__pop",
         // may_fail
         true,
         // mut_req
@@ -85,7 +85,7 @@ pub fn init() {
             methods::new_proto_arg("", "char", false, false),
         ),
     );
-    methods::declare_prototype("^str16;", "pop", "_str16__pop",
+    methods::declare_prototype("^str,16", "pop", "_str16__pop",
         // may_fail
         true,
         // mut_req
@@ -101,7 +101,7 @@ pub fn init() {
     );
 
     // push - push a char to the end of a string
-    methods::declare_prototype("^str8;", "push", "_str8__push",
+    methods::declare_prototype("^str,8", "push", "_str8__push",
         // may_fail
         true,
         // mut_req
@@ -115,7 +115,7 @@ pub fn init() {
         // ret_vals
         vec!(),
     );
-    methods::declare_prototype("^str16;", "push", "_str16__push",
+    methods::declare_prototype("^str,16", "push", "_str16__push",
         // may_fail
         true,
         // mut_req
@@ -167,14 +167,14 @@ fn as_cap(
     if check_variable(ln_no, varname) {
         return true;
     }
-    if vtype.starts_with("str8;") {
+    if vtype.starts_with("str,8") {
         let retval: String = "_str8__cap__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u8 {}", retval));
         outputs::lines_main_push(
             &format!("    get_alloc__arr8 .{} .{}", retval, varname));
         //
-    } else if vtype.starts_with("str16;") {
+    } else if vtype.starts_with("str,16") {
         let retval: String = "_str16__cap__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u16 {}", retval));
@@ -197,19 +197,19 @@ fn as_len(
     if check_variable(ln_no, varname) {
         return true;
     }
-    if vtype.starts_with("str8;") {
+    if vtype.starts_with("str,8") {
         let retval: String = "_str8__len__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u8 {}", retval));
         outputs::lines_main_push(
-            &format!("    get_length__arr8 .{} .{}", retval, varname));
+            &format!("    get_length__str8 .{} .{}", retval, varname));
         //
-    } else if vtype.starts_with("str16;") {
+    } else if vtype.starts_with("str,16") {
         let retval: String = "_str16__len__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u16 {}", retval));
         outputs::lines_main_push(
-            &format!("    get_length__arr16 .{} .{}", retval, varname));
+            &format!("    get_length__str16 .{} .{}", retval, varname));
         //
     }
 
@@ -239,7 +239,7 @@ fn as_pop(
     outputs::set_error_in_active_fn();
     outputs::set_array_ptr_in_active_fn();
 
-    if vtype.starts_with("str8;") {
+    if vtype.starts_with("str,8") {
         meth_name = "str8__pop".to_string();
         let len_retval: String = "_str8__len__ret_0".to_string();
 
@@ -253,7 +253,7 @@ fn as_pop(
         // Check if current string length > 0.                                //
         //--------------------------------------------------------------------//
         outputs::lines_main_push(&format!(
-            "    get_length__arr8 .{len_retval} .{varname}"));
+            "    get_length__str8 .{len_retval} .{varname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_gt__u8 ._cmpres .{len_retval} 0"));
@@ -285,7 +285,7 @@ fn as_pop(
             "    endif");
         outputs::lines_main_push("");
         //
-    } else if vtype.starts_with("str16;") {
+    } else if vtype.starts_with("str,16") {
         meth_name = "str16__pop".to_string();
         let len_retval: String = "_str16__len__ret_0".to_string();
 
@@ -299,7 +299,7 @@ fn as_pop(
         // Check if current string length > 0.                                //
         //--------------------------------------------------------------------//
         outputs::lines_main_push(&format!(
-            "    get_length__arr16 .{len_retval} .{varname}"));
+            "    get_length__str16 .{len_retval} .{varname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_gt__u16 ._cmpres .{len_retval} 0"));
@@ -464,7 +464,7 @@ fn as_push(
         }
     }
 
-    if vtype.starts_with("str8;") {
+    if vtype.starts_with("str,8") {
         let cap_retval: String = "_str8__cap__ret_0".to_string();
         let len_retval: String = "_str8__len__ret_0".to_string();
 
@@ -485,7 +485,7 @@ fn as_push(
         outputs::lines_main_push(&format!(
             "    get_alloc__arr8 .{cap_retval} .{varname}"));
         outputs::lines_main_push(&format!(
-            "    get_length__arr8 .{len_retval} .{varname}"));
+            "    get_length__str8 .{len_retval} .{varname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_lt__u8 ._cmpres .{len_retval} .{cap_retval}"));
@@ -516,7 +516,7 @@ fn as_push(
             "    endif");
         outputs::lines_main_push("");
         //
-    } else if vtype.starts_with("str16;") {
+    } else if vtype.starts_with("str,16") {
         let cap_retval: String = "_str16__cap__ret_0".to_string();
         let len_retval: String = "_str16__len__ret_0".to_string();
 
@@ -537,7 +537,7 @@ fn as_push(
         outputs::lines_main_push(&format!(
             "    get_alloc__arr16 .{cap_retval} .{varname}"));
         outputs::lines_main_push(&format!(
-            "    get_length__arr16 .{len_retval} .{varname}"));
+            "    get_length__str16 .{len_retval} .{varname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_lt__u16 ._cmpres .{len_retval} .{cap_retval}"));

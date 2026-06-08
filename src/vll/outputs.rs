@@ -13,6 +13,8 @@ struct FnBlock {
     //
     arr8_indices:   LazyLock<Mutex<HashMap<String, usize>>>,
     arr16_indices:  LazyLock<Mutex<HashMap<String, usize>>>,
+    str8_indices:   LazyLock<Mutex<HashMap<String, usize>>>,
+    str16_indices:  LazyLock<Mutex<HashMap<String, usize>>>,
     var_indices:    LazyLock<Mutex<HashMap<String, usize>>>,
     ifblk_has_else: LazyLock<Mutex<HashMap<String, bool>>>,
     //
@@ -28,6 +30,14 @@ struct FnBlock {
     arr16_types:    Vec<String>,
     arr16_values:   Vec<Vec<u8>>,
     arr16_len0:     Vec<u16>,
+    //
+    str8_names:     Vec<String>,
+    str8_values:    Vec<Vec<u8>>,
+    str8_len0:      Vec<u8>,
+    //
+    str16_names:    Vec<String>,
+    str16_values:   Vec<Vec<u8>>,
+    str16_len0:     Vec<u16>,
     //
     var_names:      Vec<String>,
     var_types:      Vec<String>,
@@ -45,6 +55,8 @@ fn new_fn_block(fn_name: &str) -> FnBlock {
         //
         arr8_indices   : LazyLock::new(|| Mutex::new(HashMap::new())),
         arr16_indices  : LazyLock::new(|| Mutex::new(HashMap::new())),
+        str8_indices   : LazyLock::new(|| Mutex::new(HashMap::new())),
+        str16_indices  : LazyLock::new(|| Mutex::new(HashMap::new())),
         var_indices    : LazyLock::new(|| Mutex::new(HashMap::new())),
         ifblk_has_else : LazyLock::new(|| Mutex::new(HashMap::new())),
         //
@@ -60,6 +72,14 @@ fn new_fn_block(fn_name: &str) -> FnBlock {
         arr16_types    : Vec::new(),
         arr16_values   : Vec::new(),
         arr16_len0     : Vec::new(),
+        //
+        str8_names     : Vec::new(),
+        str8_values    : Vec::new(),
+        str8_len0      : Vec::new(),
+        //
+        str16_names    : Vec::new(),
+        str16_values   : Vec::new(),
+        str16_len0     : Vec::new(),
         //
         var_names      : Vec::new(),
         var_types      : Vec::new(),
@@ -120,6 +140,16 @@ impl FnBlock {
             ind += 1
         }
         return None;
+    }
+
+    pub fn set_str8_index(&mut self, str8name: &str) {
+        let len = self.str8_names.len();
+        self.str8_indices.lock().unwrap().insert(str8name.to_string(), len);
+    }
+
+    pub fn set_str16_index(&mut self, str16name: &str) {
+        let len = self.str16_names.len();
+        self.str16_indices.lock().unwrap().insert(str16name.to_string(), len);
     }
 
     pub fn set_var_index(&mut self, varname: &str) {
@@ -244,6 +274,30 @@ impl FnBlock {
         self.arr16_len0.push(value);
     }
 
+    pub fn str8names_append(&mut self, str8type: &str) {
+        self.str8_names.push(str8type.to_string());
+    }
+
+    pub fn str8values_append(&mut self, value: Vec<u8>) {
+        self.str8_values.push(value);
+    }
+
+    pub fn str8len0_append(&mut self, value: u8) {
+        self.str8_len0.push(value);
+    }
+
+    pub fn str16names_append(&mut self, str16type: &str) {
+        self.str16_names.push(str16type.to_string());
+    }
+
+    pub fn str16values_append(&mut self, value: Vec<u8>) {
+        self.str16_values.push(value);
+    }
+
+    pub fn str16len0_append(&mut self, value: u16) {
+        self.str16_len0.push(value);
+    }
+
     pub fn vartypes_append(&mut self, vartype: &str) {
         self.var_types.push(vartype.to_string());
     }
@@ -333,9 +387,11 @@ impl FnBlock {
     }
 
     pub fn process_vardefs(&mut self) -> bool {
-        let mut arr8ind: usize = 0;
+        let mut arr8ind:  usize = 0;
         let mut arr16ind: usize = 0;
-        let mut varind:  usize = 0;
+        let mut str8ind:  usize = 0;
+        let mut str16ind: usize = 0;
+        let mut varind:   usize = 0;
 
         for varname in self.var_names.iter() {
             let vartype = self.var_types[varind].to_string();
@@ -343,6 +399,9 @@ impl FnBlock {
             let varlen  = varvals.len();
 
             if vartype == "str8".to_string() {
+                //------------------------------------------------------------//
+                // These are used for string literals.                        //
+                //------------------------------------------------------------//
                 self.lines_vardefs.push(format!(
                     "{}: ; type: {}", varname, vartype));
                 self.lines_vardefs.push(format!(
@@ -736,6 +795,108 @@ impl FnBlock {
             arr16ind += 1;
         }
 
+        for str8name in self.str8_names.iter() {
+            let str8vals = &self.str8_values[str8ind];
+            let str8len  = self.str8_len0[str8ind];
+
+            self.lines_vardefs.push(format!(
+                "{}: ; type: str8", str8name));
+            self.lines_vardefs.push(format!(
+                "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                    str8name, str8name));
+            self.lines_vardefs.push(format!(
+                "   .byte $01 ; str_type (u8)"));
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X}, $00 ; length (u16)", str8len));
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X}, $00 ; alloc (u16)", str8vals.len()));
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X} ; element size (u8)", 1));
+            self.lines_vardefs.push(
+                "   ; data start".to_string());
+            //------------------------------------------------------------//
+            // Write out contents of the string ten bytes at a time.      //
+            //------------------------------------------------------------//
+            let mut bytectr: u8 = 0;
+            let mut dataln: String = format!("   .byte ");
+            for value in str8vals {
+                if bytectr > 9 {
+                    dataln = (dataln.trim_end_matches(",")).to_string();
+                    self.lines_vardefs.push(dataln);
+                    
+                    dataln = format!("   .byte ");
+                    bytectr = 0;
+                }
+                dataln = format!("{}${:02X},", dataln, value);
+                bytectr += 1
+            }
+            if dataln != "   .byte ".to_string() {
+                dataln = (dataln.trim_end_matches(",")).to_string();
+                self.lines_vardefs.push(dataln);
+            }
+
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X} ; null terminator (u8)", 0));
+            self.lines_vardefs.push("".to_string());
+
+            str8ind += 1;
+        }
+
+        for str16name in self.str16_names.iter() {
+            let str16vals = &self.str16_values[str16ind];
+            let str16len  = self.str16_len0[str16ind];
+
+            let str16len_lo = str16len & 0x00FF;
+            let str16len_hi = (str16len & 0xFF00) >> 8;
+            let str16alloc  = str16vals.len();
+            let str16alloc_lo = str16alloc & 0x00FF;
+            let str16alloc_hi = (str16alloc & 0xFF00) >> 8;
+
+            self.lines_vardefs.push(format!(
+                "{}: ; type: str16", str16name));
+            self.lines_vardefs.push(format!(
+                "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                    str16name, str16name));
+            self.lines_vardefs.push(format!(
+                "   .byte $02 ; str_type (u16)"));
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X},${:02X} ; length (u16)",
+                str16len_lo, str16len_hi));
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X},${:02X} ; alloc (u16)",
+                str16alloc_lo, str16alloc_hi));
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X} ; element size (u8)", 1));
+            self.lines_vardefs.push(
+                "   ; data start".to_string());
+            //------------------------------------------------------------//
+            // Write out contents of the string ten bytes at a time.      //
+            //------------------------------------------------------------//
+            let mut bytectr: u8 = 0;
+            let mut dataln: String = format!("   .byte ");
+            for value in str16vals {
+                if bytectr > 9 {
+                    dataln = (dataln.trim_end_matches(",")).to_string();
+                    self.lines_vardefs.push(dataln);
+                    
+                    dataln = format!("   .byte ");
+                    bytectr = 0;
+                }
+                dataln = format!("{}${:02X},", dataln, value);
+                bytectr += 1
+            }
+            if dataln != "   .byte ".to_string() {
+                dataln = (dataln.trim_end_matches(",")).to_string();
+                self.lines_vardefs.push(dataln);
+            }
+
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X} ; null terminator (u8)", 0));
+            self.lines_vardefs.push("".to_string());
+
+            str16ind += 1;
+        }
+
         return false;
     }
 }
@@ -934,6 +1095,20 @@ pub fn get_arr16type(arr16name: &str) -> Option<String> {
     }
 }
 
+pub fn set_str8_index(str8name: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].set_str8_index(str8name);
+    }
+}
+
+pub fn set_str16_index(str16name: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].set_str16_index(str16name);
+    }
+}
+
 pub fn set_var_index(varname: &str) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -949,6 +1124,28 @@ pub fn get_vartype(varname: &str) -> Option<String> {
                     return Some(vtype);
                 },
                 None => {},
+            }
+
+            for arr8name in &fn_blk.arr8_names {
+                if varname == arr8name {
+                    return Some("arr8".to_string());
+                }
+            }
+            for arr16name in &fn_blk.arr16_names {
+                if varname == arr16name {
+                    return Some("arr16".to_string());
+                }
+            }
+
+            for str8name in &fn_blk.str8_names {
+                if varname == str8name {
+                    return Some("str8".to_string());
+                }
+            }
+            for str16name in &fn_blk.str16_names {
+                if varname == str16name {
+                    return Some("str16".to_string());
+                }
             }
         }
         return None;
@@ -1071,6 +1268,48 @@ pub fn arr16len0_append(value: u16) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         FN_BLOCKS[last_ind].arr16len0_append(value);
+    }
+}
+
+pub fn str8names_append(str8name: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].str8names_append(str8name);
+    }
+}
+
+pub fn str8values_append(value: Vec<u8>) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].str8values_append(value);
+    }
+}
+
+pub fn str8len0_append(value: u8) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].str8len0_append(value);
+    }
+}
+
+pub fn str16names_append(str16name: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].str16names_append(str16name);
+    }
+}
+
+pub fn str16values_append(value: Vec<u8>) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].str16values_append(value);
+    }
+}
+
+pub fn str16len0_append(value: u16) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].str16len0_append(value);
     }
 }
 

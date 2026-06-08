@@ -9,34 +9,36 @@ use crate::vhl::line_part::LinePart;
 fn get_array_basetype(arrtype: &str) -> String {
     let     substr: String = arrtype[1..].to_string();
     let mut btype: String = "".to_string();
+    let mut collect: bool = false;
 
     for c in substr.chars() {
-        if c == ';' {
-            break;
+        if c == ']' {
+            collect = true;
+            continue;
         }
-        btype.push(c);
+        if collect {
+            btype.push(c);
+        }
     }
     return btype;
 }
 
 fn get_array_length(arrtype: &str) -> String {
     let     substr: String = arrtype[1..].to_string();
-    let mut capture: bool = false;
     let mut alen: String = "".to_string();
 
     for c in substr.chars() {
-        if c == ';' {
-            capture = true;
-            continue;
-        } else if c == ']' {
+        if c == ']' {
             break;
         }
 
-        if capture {
-            alen.push(c);
-        }
+        alen.push(c);
     }
     return alen;
+}
+
+fn count_array_init_len(ival: &str) -> usize {
+    return ival.chars().filter(|c| *c == 'z').count() + 1;
 }
 
 fn as_type_array(
@@ -48,9 +50,10 @@ fn as_type_array(
 ) -> bool {
     let     assigned: bool;
     let     btype: String;
-    let     alen: String;
+    let mut alen: String;
     let     array_sz: u8;
     let     is_uint: bool;
+    let mut len_specified: bool = false;
     let mut uval:     u64  = 0;
     let mut is_undef: bool = false;
 
@@ -58,19 +61,19 @@ fn as_type_array(
     alen = get_array_length(arrtype);
 
     // see if the length is a unit value
-    match alen.parse::<u64>() {
-        Ok(val) => {
-            uval = val;
-            is_uint = true;
-        },
-        Err(_) => {
-            is_uint = false;
+    if alen != "" {
+        match alen.parse::<u64>() {
+            Ok(val) => {
+                uval = val;
+                is_uint = true;
+                len_specified = true;
+            },
+            Err(_) => {
+                is_uint = false;
+            }
         }
-    }
-    if !is_uint {
-        errmsg(ln_no, &format!(
-            "Array of unsupported length `{}`.", alen));
-        return true;
+    } else {
+        is_uint = false;
     }
 
     let basetype_str = &btype[..];
@@ -99,6 +102,10 @@ fn as_type_array(
                     let ival_ss = ival[1..ival.len()-1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
+                    let ival_len = count_array_init_len(&ival_ss_trim);
+                    if !len_specified {
+                        alen = format!("{}", ival_len);
+                    }
 
                     outputs::lines_vardecl_push(&format!("    arr8__{},{} _init_{} = {}", 
                         btype, alen, varname, ival_ss_trim));
@@ -131,6 +138,11 @@ fn as_type_array(
                     let ival_ss = ival[1..ival.len()-1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
+                    let ival_len = count_array_init_len(&ival_ss_trim);
+                    if !len_specified {
+                        alen = format!("{}", ival_len);
+                    }
+
                     outputs::lines_vardecl_push(&format!("    arr16__{},{} _init_{} = {}", 
                         btype, alen, varname, ival_ss_trim));
                     outputs::lines_vardecl_push(&format!("    arr16__{},{} {} = {}", 
@@ -154,9 +166,197 @@ fn as_type_array(
         return true;
     }
 
+    if is_undef {
+        // not actively initialized; must have an array size
+        if !len_specified {
+            errmsg(ln_no, &format!(
+                "Undefined arrays must have an array length specified"));
+            return true;
+        }
+    } else if !assigned {
+        // not actively initialized; must have an array size
+        if !is_uint {
+            errmsg(ln_no, &format!(
+                "Array of unsupported length `{}`.", alen));
+            return true;
+        }
+        if !len_specified {
+            errmsg(ln_no, &format!(
+                "Array length is required if not assigning value(s)."));
+            return true;            
+        }
+    }
+
     outputs::push_binding(
         varname, 
         &format!("array,{},{},{}", array_sz, btype, alen), 
+        is_mutable,
+        is_undef,
+    );
+
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
+    };
+    outputs::push_var_bind_event(
+        varname, 
+        ln_no,
+        &evtype,
+    );
+
+    return false;
+}
+
+fn as_type_str(
+    ln_no:      u64,
+    varname:    &str,
+    strtype:    &str, 
+    init_val:   Option<String>,
+    is_mutable: bool,
+) -> bool {
+    let     assigned: bool;
+    let mut alen: String;
+    let     array_sz: u8;
+    let     is_uint: bool;
+    let mut len_specified: bool = false;
+    let mut uval:     usize  = 0;
+    let mut initlen: usize = 0;
+    let mut is_undef: bool = false;
+
+    alen = get_array_length(strtype);
+
+    // see if the length is a unit value
+    if alen != "" {
+        match alen.parse::<usize>() {
+            Ok(val) => {
+                uval = val;
+                is_uint = true;
+                len_specified = true;
+            },
+            Err(_) => {
+                is_uint = false;
+            }
+        }
+    } else {
+        is_uint = false;
+    }
+
+    if !len_specified {
+        match init_val {
+            Some(ref ival) => {
+                if ival == "undef" {
+                    errmsg(ln_no, &format!(
+                        "Undefined strings must have a length specified"));
+                    return true;
+                } else {
+                    initlen = ival.len()-2;
+                }
+            },
+            None => {
+                errmsg(ln_no, &format!(
+                    "Strings must have at least a length specified or initial value"));
+                return true;
+            }
+        }
+        uval = initlen;
+        alen = format!("{}", initlen);
+    } else {
+        match init_val {
+            Some(ref ival) => {
+                if ival != "undef" {
+                    initlen = ival.len()-2;
+                }
+            },
+            None => {},
+        }
+    }
+
+    if uval <= 0xFF+1 {
+        array_sz = 8;
+        match init_val {
+            Some(ival) => {
+                if ival == "undef" {
+                    is_undef = true;
+                    outputs::lines_vardecl_push(&format!("    var__str8,{} {}", 
+                        alen, varname));
+                    outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", 
+                        varname));
+                } else {
+                    outputs::lines_vardecl_push(&format!("    var__str8,{} _init_{} = {}", 
+                        initlen, varname, ival));
+                    outputs::lines_vardecl_push(&format!("    var__str8,{} {} = {}", 
+                        alen, varname, ival));
+                    outputs::lines_vardef_push(&format!("    clone__str8 .{} ._init_{}", 
+                        varname, varname));
+                }
+                assigned = true;
+            },
+            None => {
+                assigned = false;
+                outputs::lines_vardecl_push(&format!("    var__str8,{} {}", 
+                    alen, varname));
+                // outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", 
+                //     varname));
+            }
+        }
+    } else if uval <= 0xFFFF+1 {
+        array_sz = 16;
+        match init_val {
+            Some(ref ival) => {
+                if ival == "undef" {
+                    is_undef = true;
+                    outputs::lines_vardecl_push(&format!("    var__str16,{} {}", 
+                        alen, varname));
+                    outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", 
+                        varname));
+                } else {
+                    outputs::lines_vardecl_push(&format!("    var__str16,{} _init_{} = {}", 
+                        initlen, varname, ival));
+                    outputs::lines_vardecl_push(&format!("    var__str16,{} {} = {}", 
+                        alen, varname, ival));
+                    outputs::lines_vardef_push(&format!("    clone__str16 .{} ._init_{}", 
+                        varname, varname));
+                }
+                assigned = true;
+            },
+            None => {
+                assigned = false;
+                outputs::lines_vardecl_push(&format!("    var__str16,{} {}", 
+                    alen, varname));
+                // outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", 
+                //     varname));
+            }
+        }
+    } else {
+        errmsg(ln_no, &format!(
+            "String length `{}` beyond maximum supported value.", alen));
+        return true;
+    }
+
+    if is_undef {
+        // not actively initialized; must have an array size
+        if !len_specified {
+            errmsg(ln_no, &format!(
+                "Undefined strings must have a length specified"));
+            return true;
+        }
+    } else if !assigned {
+        // not actively initialized; must have an array size
+        if !is_uint {
+            errmsg(ln_no, &format!(
+                "String of unsupported length `{}`.", alen));
+            return true;
+        }
+        if !len_specified {
+            errmsg(ln_no, &format!(
+                "String length is required if not assigning value(s)."));
+            return true;            
+        }
+    }
+
+    outputs::push_binding(
+        varname, 
+        &format!("str,{},{}", array_sz, alen), 
         is_mutable,
         is_undef,
     );
@@ -558,66 +758,21 @@ fn as_type_u24(
     return false;
 }
 
-fn as_type_str8(
-    ln_no:      u64,
-    varname:    &str,
-    init_val:   Option<String>,
-    is_mutable: bool,
-) -> bool {
-    let assigned: bool;
-    let str8len:  usize;
-    let is_undef: bool;
-
-    match init_val {
-        Some(ival) => {
-            is_undef = false;
-            str8len = ival.len();
-            outputs::lines_vardecl_push(&format!("    var__str8 _init_{} = {}", 
-                varname, ival));
-            outputs::lines_vardecl_push(
-                &format!("    var__str8 {} = {}", varname, ival));
-            outputs::lines_vardef_push(&format!("    clone__arr8 .{} ._init_{}", 
-                varname, varname));
-            assigned = true;
-        },
-        None => {
-            // is_undef = true;
-            // assigned = false;
-            println!("TODO/ERROR: ln:{} Allocated strings without an init value",
-                ln_no);
-            return true;
-        },
+fn vartype_is_arr(vtype: &str) -> bool {
+    if vtype.starts_with("[") && 
+            vtype.contains("]") {
+        return true;
     }
-
-    outputs::push_binding(
-        varname, 
-        &format!("str8;{str8len}"), 
-        is_mutable,
-        is_undef,
-    );
-
-    let evtype: String = match assigned {
-        false => { "decl".to_string() },
-        true  => { "decl/def".to_string() },
-    };
-    outputs::push_var_bind_event(
-        varname, 
-        ln_no,
-        &evtype,
-    );
-
     return false;
 }
 
-fn vartype_is_arr(vtype: &str) -> bool {
-    // println!("vartype_is_arr(`{}`)?", vtype);
+fn vartype_is_str(vtype: &str) -> bool {
     if vtype.starts_with("[") && 
-            vtype.contains(";") && 
-            vtype.ends_with("]") {
-        // println!("vartype_is_arr(`{}`) YES!", vtype);
+            vtype.ends_with("]str") {
         return true;
+    } else if vtype == "str" {
+        return true
     }
-    // println!("vartype_is_arr(`{}`) NO!", vtype);
     return false;
 }
 
@@ -737,7 +892,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
         if init_is_undef(&equals_raw) {
             init_value = Some("undef".to_string());
-        } else if vartype == "str" {
+        } else if vartype == "str" || vartype.ends_with("]str") {
             //----------------------------------------------------------------//
             // Walk through the line finding the start and end quote location //
             //----------------------------------------------------------------//
@@ -891,38 +1046,13 @@ pub fn now(part: LinePart, line: &str) -> bool {
     }
 
     let vartype_str = &vartype[..];
-    if vartype_is_arr(&vartype) {
+    if vartype_is_str(&vartype) {
+        return as_type_str(
+            part.ln_no, &varname, &vartype, init_value, is_mutable);
+    } else if vartype_is_arr(&vartype) {
         // this is an array declaration/definition
-
-        //--------------------------------------------------------------------//
-        // Walk through the line finding the open and close brackets.         //
-        //--------------------------------------------------------------------//
-        let mut end_copy:   bool = false;
-        let mut start_copy: bool = true;
-        let mut copy_chars: bool = false;
-
-        for c in part.rem.chars() {
-            if start_copy {
-                if c == '[' {
-                    copy_chars = true;
-                    start_copy = false;
-                }
-            } else {
-                if c == ']' {
-                    end_copy = true;
-                }
-            }
-
-            if copy_chars {
-                type_str.push(c)
-            }
-            if end_copy {
-                break;
-            }
-        }
-
         return as_type_array(
-            part.ln_no, &varname, &type_str, init_value, is_mutable);
+            part.ln_no, &varname, &vartype, init_value, is_mutable);
     }
 
     if vartype_str.ends_with("@") || vartype_str.ends_with("@;") {
@@ -948,9 +1078,6 @@ pub fn now(part: LinePart, line: &str) -> bool {
         },
         "u24" => {
             return as_type_u24(part.ln_no, &varname, init_value, is_mutable);
-        },
-        "str" => {
-            return as_type_str8(part.ln_no, &varname, init_value, is_mutable);
         },
         _ => {
             errmsg(part.ln_no, &format!(

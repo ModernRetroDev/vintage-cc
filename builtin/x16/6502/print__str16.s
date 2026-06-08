@@ -1,0 +1,121 @@
+;[BUILTIN-BLOCK-START]
+_print__str16:
+   ; print out a string of characters
+   ;-----------------------------------------------------;
+   ; ZP_PTR_1 = POINTS TO STRING POINTER.                ;
+   ;-----------------------------------------------------;
+   lda ZP_PTR_1
+   sta ZP_PTR_2
+   lda ZP_PTR_1+1
+   sta ZP_PTR_2+1
+
+   ldy #0
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_1
+   iny
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_1+1
+
+   ; zero out escape char indicator, X
+   ldx #0
+   ; point to the str8 length, Y
+   ldy #1
+   ; store str16 length to R1
+   lda (ZP_PTR_1),y
+   sta r1L
+   iny
+   lda (ZP_PTR_1),y
+   sta r1H
+   ; zero out iteration counter, R0
+   lda #0
+   sta r0L 
+   sta r0H
+   ; increment ZP_PTR_1 by 6 bytes
+   clc
+   lda ZP_PTR_1
+   adc #6
+   sta ZP_PTR_1
+   lda ZP_PTR_1+1
+   adc #0
+   sta ZP_PTR_1+1
+   ;-----------------------------------------------------;
+   ; R0 = Now contains the counter.                      ;
+   ; R1 = Now contains the str16 string length.          ;
+   ; ZP_PTR_1 = Now points to string data.               ;
+   ;-----------------------------------------------------;
+   ldy #0
+   bra _print__str16__check_ctr
+   ;
+_print__str16__loop_start:
+   iny
+   lda r0L
+   clc
+   adc #1
+   sta r0L
+   ;
+   lda r0H
+   adc #0
+   sta r0H
+
+   ; see if Y has rolled over to zero
+   cpy #0
+   bne _print__str16__check_ctr
+   ; ELSE; we have rolled over the y-ctr; increment ZP_PTR_1
+   clc
+   lda ZP_PTR_1+1
+   adc #1
+   sta ZP_PTR_1+1
+
+_print__str16__check_ctr:
+   ; compare low byte first
+   lda r0L
+   cmp r1L
+   beq _print__str16__check_ctr_byte_2
+   ; ELSE: low byte not equal; continue
+   bra _print__str16__print_char
+
+_print__str16__check_ctr_byte_2:
+   ; now compare high byte
+   lda r0H
+   cmp r1H
+   beq _print__str16__done
+   ; ELSE: high byte not equal; continue
+   bra _print__str16__print_char
+
+_print__str16__print_char:
+   cpx #1
+   bne _print__str16__unescaped
+   ;-----------------------------------------------------;
+   ; Has preceding escape char                           ;
+   ;-----------------------------------------------------;
+   lda (ZP_PTR_1),y
+   cmp #$6E ; `n` character
+   bne _print__str16__check_backslash
+   ; print an end of line character
+   lda #$0D
+   jsr CHROUT
+   ldx #0
+   bra _print__str16__loop_start
+_print__str16__check_backslash:
+   lda (ZP_PTR_1),y
+   cmp #$5C ; backslash char
+   bne _print__str16__check_unhandled
+   ; print out a backslash
+   jsr CHROUT
+   ldx #0
+   bra _print__str16__loop_start
+_print__str16__check_unhandled:
+   ldx #0
+   bra _print__str16__loop_start
+_print__str16__unescaped:
+   lda (ZP_PTR_1),y
+   cmp #$5C ; backslash char
+   bne _print__str16__unescaped_print
+   ; else: set escape flag and continue
+   ldx #1
+   bra _print__str16__loop_start
+_print__str16__unescaped_print:
+   jsr CHROUT
+   bra _print__str16__loop_start
+_print__str16__done:
+   rts
