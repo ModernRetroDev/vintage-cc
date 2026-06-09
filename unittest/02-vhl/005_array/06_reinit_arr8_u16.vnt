@@ -8,7 +8,7 @@ fn shutdown() {
 }
 
 fn arr_mod_fn(outfile: mut file) {
-    let mut array: [u16;5] = [2,4,6,8,10];
+    let mut array: []u16 = [2,4,6,8,10];
     let mut ind:  u8;
     let mut val1: u16;
     let mut ign:  u16;

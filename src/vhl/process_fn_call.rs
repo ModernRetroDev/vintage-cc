@@ -639,9 +639,9 @@ pub fn as_fn_call_with_args(
         // println!("ARG[?] = `{}`", arg);
         let supplied_type: String = match get_supplied_basetype(ln_no, arg) {
             Some(btype) => {
-                if btype.starts_with("str8;") {
+                if btype.starts_with("str,8") {
                     "str".to_string()
-                } else if btype.starts_with("str16;") {
+                } else if btype.starts_with("str,16") {
                     "str".to_string()
                 } else {
                     btype

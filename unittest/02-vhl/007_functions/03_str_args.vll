@@ -23,8 +23,8 @@ endfn
 
 fn main
     # vardecl lines
-    var__str8 str1 = "Hello World!"
-    var__str8 str2 = "Something Else..."
+    var__str8,12 str1 = "Hello World!"
+    var__str8,17 str2 = "Something Else..."
     var__file outfile
 
     # outfile.create("03_str_args.utest")?

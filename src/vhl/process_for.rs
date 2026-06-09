@@ -10,7 +10,7 @@ use crate::vhl::line_part::LinePart;
 fn is_str_var(varname: &str) -> bool {
     match outputs::get_vartype(varname) {
         Some(vtype) => {
-            if vtype.starts_with("str8;") || vtype.starts_with("str16;") {
+            if vtype.starts_with("str,8") || vtype.starts_with("str,16") {
                 return true;
             } else if vtype == "str" {
                 return true;
@@ -507,7 +507,7 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 
     if loopable_is_str {
         let str_vtype: String = outputs::get_vartype(&loopable_varname).unwrap();
-        if str_vtype.starts_with("str8;") {
+        if str_vtype.starts_with("str,8") {
             index_type = "u8".to_string();
         } else {
             index_type = "u16".to_string();
@@ -847,7 +847,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     if is_str_var(&loopable_varname) {
         let str_vtype: String = outputs::get_vartype(&loopable_varname).unwrap();
-        if str_vtype.starts_with("str8;") {
+        if str_vtype.starts_with("str,8") {
             index_type = "u8".to_string();
         } else {
             index_type = "u16".to_string();

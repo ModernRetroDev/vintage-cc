@@ -11,7 +11,7 @@ fn main() {
 	// declarations
 	let mut ctr:   u8;
 	let mut ctr2:  u8;
-	let     undef: [u8;20];
+	let     undef: [20]u8;
 	let mut outfile: file;
 
 	outfile.create("04_break.utest")?

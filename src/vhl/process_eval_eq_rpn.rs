@@ -1101,8 +1101,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 }
             },
             None => {
-                if fn_args::is_type_char(part.ln_no, epart, true) {
-                } else if fn_args::is_type_u8(part.ln_no, epart, true) {
+                if fn_args::is_type_u8(part.ln_no, epart, true) {
+                } else if fn_args::is_type_char(part.ln_no, epart, true) {
                 } else if fn_args::is_type_u16(part.ln_no, epart, true) {
                     if req_elem_sz < 2 {
                         req_elem_sz = 2;
@@ -1515,26 +1515,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 }
             },
             None => {
-                if fn_args::is_type_char(part.ln_no, epart, true) {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(
-                            &format!("    equals__u8_char .{}_{} {}", 
-                                stk_basename, cur_stk_sz, epart));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(
-                            &format!("    equals__u16_char .{}_{} {}", 
-                                stk_basename, cur_stk_sz, epart));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(
-                            &format!("    equals__u24_char .{}_{} {}", 
-                                stk_basename, cur_stk_sz, epart));
-                    } else {
-                        errmsg(part.ln_no, &format!(
-                            "Stack elements of size `{}` not currently supported (4).",
-                            req_elem_sz));
-                        return true;
-                    }
-                } else if fn_args::is_type_u8(part.ln_no, epart, true) {
+                if fn_args::is_type_u8(part.ln_no, epart, true) {
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(
                             &format!("    equals__u8_u8 .{}_{} {}", 
@@ -1546,6 +1527,25 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(
                             &format!("    equals__u24_u8 .{}_{} {}", 
+                                stk_basename, cur_stk_sz, epart));
+                    } else {
+                        errmsg(part.ln_no, &format!(
+                            "Stack elements of size `{}` not currently supported (4).",
+                            req_elem_sz));
+                        return true;
+                    }
+                } else if fn_args::is_type_char(part.ln_no, epart, true) {
+                    if req_elem_sz == 1 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u8_char .{}_{} {}", 
+                                stk_basename, cur_stk_sz, epart));
+                    } else if req_elem_sz == 2 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u16_char .{}_{} {}", 
+                                stk_basename, cur_stk_sz, epart));
+                    } else if req_elem_sz == 3 {
+                        outputs::lines_main_push(
+                            &format!("    equals__u24_char .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
                         errmsg(part.ln_no, &format!(

@@ -10,7 +10,7 @@ fn shutdown() {
 fn main() {
 	// declarations
 	let mut ctr: u8;
-	let     undef: [u8;5] = undef;
+	let     undef: [5]u8 = undef;
 	let mut outfile: file;
 
 	outfile.create("02_store_vals.utest")?

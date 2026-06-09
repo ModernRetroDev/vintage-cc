@@ -37,7 +37,7 @@ pub fn arg_is_strings_index(arg: &str) -> bool {
 
     match outputs::get_vartype(&arg) {
         Some(vtype) => {
-            if ! (vtype.starts_with("str8;") || vtype.starts_with("str16;")) {
+            if ! (vtype.starts_with("str,8") || vtype.starts_with("str,16")) {
                 return false;
             }
         },
@@ -74,21 +74,27 @@ fn get_stringtype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
     for c in vartype.chars() {
         match part {
             0 => {
-                if c == ';' {
+                if c == ',' {
+                    part += 1;
+                    continue;
+                }
+            },
+            1 => {
+                if c == ',' {
                     part += 1;
                     continue;
                 } else {
                     strtype_str.push(c);
                 }
             },
-            1 => {
+            2 => {
                 str_size_str.push(c);
             },
             _ => {},
         }
     }
 
-    if !(strtype_str == "str" || strtype_str == "str8" || strtype_str == "str16") {
+    if !(strtype_str == "8" || strtype_str == "16") {
         errmsg(ln_no, &format!(
             "Unsupported string type `{}`.", &strtype_str));
         return None;
@@ -98,7 +104,7 @@ fn get_stringtype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
         "size" => {
             if strtype_str == "str" {
                 return Some("0".to_string());
-            } else if strtype_str == "str8" {
+            } else if strtype_str == "8" {
                 return Some("8".to_string());
             } else {
                 return Some("16".to_string());

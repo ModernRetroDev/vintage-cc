@@ -263,12 +263,10 @@ fn as_type_str16(part: LinePart) -> bool {
                     str_bytes.push(byte);
                 }
                 init_len = str_bytes.len() as u16;
-                println!("comparing {} to {}", str_bytes.len(), len_sz);
 
                 while str_bytes.len() < len_sz {
                     str_bytes.push(0);
                 }
-                // init_len = len_sz as u16;
             },
             None => {
                 println!("ERROR: ln:{} Invalid initial string value supplied.",

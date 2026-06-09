@@ -38,8 +38,9 @@ fn get_array_length(arrtype: &str) -> String {
 }
 
 fn count_array_init_len(ival: &str) -> usize {
-    return ival.chars().filter(|c| *c == 'z').count() + 1;
+    return ival.chars().filter(|c| *c == ',').count() + 1;
 }
+
 
 fn as_type_array(
     ln_no:      u64, 
@@ -54,15 +55,23 @@ fn as_type_array(
     let     array_sz: u8;
     let     is_uint: bool;
     let mut len_specified: bool = false;
-    let mut uval:     u64  = 0;
+    let mut uval:    usize = 0;
+    let mut initlen: usize = 0;
     let mut is_undef: bool = false;
+    let     in_main_fn: bool;
+
+    if outputs::get_active_fn() == "main" {
+        in_main_fn = true;
+    } else {
+        in_main_fn = false;
+    }
 
     btype = get_array_basetype(arrtype);
     alen = get_array_length(arrtype);
 
     // see if the length is a unit value
     if alen != "" {
-        match alen.parse::<u64>() {
+        match alen.parse::<usize>() {
             Ok(val) => {
                 uval = val;
                 is_uint = true;
@@ -76,6 +85,41 @@ fn as_type_array(
         is_uint = false;
     }
 
+    if !len_specified {
+        match init_val {
+            Some(ref ival) => {
+                if ival == "undef" {
+                    errmsg(ln_no, &format!(
+                        "Undefined arrays must have a length specified"));
+                    return true;
+                } else {
+                    let ival_ss = ival[1..ival.len()-1].to_string();
+                    // strip out any contained spaces within the array values
+                    let ival_ss_trim = ival_ss.replace(" ", "");
+                    initlen = count_array_init_len(&ival_ss_trim);
+                }
+            },
+            None => {
+                errmsg(ln_no, &format!(
+                    "Arrays must have at least a length specified or initial value"));
+                return true;
+            }
+        }
+        uval = initlen;
+        alen = format!("{}", initlen);
+    } else {
+        match init_val {
+            Some(ref ival) => {
+                if ival != "undef" {
+                    let ival_ss = ival[1..ival.len()-1].to_string();
+                    // strip out any contained spaces within the array values
+                    let ival_ss_trim = ival_ss.replace(" ", "");
+                    initlen = count_array_init_len(&ival_ss_trim);
+                }
+            },
+            None => {},
+        }
+    }
     let basetype_str = &btype[..];
     match basetype_str {
         "u8" => {},
@@ -103,16 +147,15 @@ fn as_type_array(
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
                     let ival_len = count_array_init_len(&ival_ss_trim);
-                    if !len_specified {
-                        alen = format!("{}", ival_len);
-                    }
 
-                    outputs::lines_vardecl_push(&format!("    arr8__{},{} _init_{} = {}", 
-                        btype, alen, varname, ival_ss_trim));
+                    if !in_main_fn {
+                        outputs::lines_vardecl_push(&format!("    arr8__{},{} _init_{} = {}", 
+                            btype, initlen, varname, ival_ss_trim));
+                        outputs::lines_vardef_push(&format!("    clone__arr8 .{} ._init_{}", 
+                            varname, varname));
+                    }
                     outputs::lines_vardecl_push(&format!("    arr8__{},{} {} = {}", 
                         btype, alen, varname, ival_ss_trim));
-                    outputs::lines_vardef_push(&format!("    clone__arr8 .{} ._init_{}", 
-                        varname, varname));
                 }
                 assigned = true;
             },
@@ -139,16 +182,15 @@ fn as_type_array(
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
                     let ival_len = count_array_init_len(&ival_ss_trim);
-                    if !len_specified {
-                        alen = format!("{}", ival_len);
-                    }
 
-                    outputs::lines_vardecl_push(&format!("    arr16__{},{} _init_{} = {}", 
-                        btype, alen, varname, ival_ss_trim));
+                    if !in_main_fn {
+                        outputs::lines_vardecl_push(&format!("    arr16__{},{} _init_{} = {}", 
+                            btype, initlen, varname, ival_ss_trim));
+                        outputs::lines_vardef_push(&format!("    clone__arr16 .{} ._init_{}", 
+                            varname, varname));
+                    }
                     outputs::lines_vardecl_push(&format!("    arr16__{},{} {} = {}", 
                         btype, alen, varname, ival_ss_trim));
-                    outputs::lines_vardef_push(&format!("    clone__arr16 .{} ._init_{}", 
-                        varname, varname));
                 }
                 assigned = true;
             },
@@ -222,6 +264,13 @@ fn as_type_str(
     let mut uval:     usize  = 0;
     let mut initlen: usize = 0;
     let mut is_undef: bool = false;
+    let     in_main_fn: bool;
+
+    if outputs::get_active_fn() == "main" {
+        in_main_fn = true;
+    } else {
+        in_main_fn = false;
+    }
 
     alen = get_array_length(strtype);
 
@@ -282,12 +331,14 @@ fn as_type_str(
                     outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", 
                         varname));
                 } else {
-                    outputs::lines_vardecl_push(&format!("    var__str8,{} _init_{} = {}", 
-                        initlen, varname, ival));
+                    if !in_main_fn {
+                        outputs::lines_vardecl_push(&format!("    var__str8,{} _init_{} = {}", 
+                            initlen, varname, ival));
+                        outputs::lines_vardef_push(&format!("    clone__str8 .{} ._init_{}", 
+                            varname, varname));
+                    }
                     outputs::lines_vardecl_push(&format!("    var__str8,{} {} = {}", 
                         alen, varname, ival));
-                    outputs::lines_vardef_push(&format!("    clone__str8 .{} ._init_{}", 
-                        varname, varname));
                 }
                 assigned = true;
             },
@@ -310,12 +361,14 @@ fn as_type_str(
                     outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", 
                         varname));
                 } else {
-                    outputs::lines_vardecl_push(&format!("    var__str16,{} _init_{} = {}", 
-                        initlen, varname, ival));
+                    if !in_main_fn {
+                        outputs::lines_vardecl_push(&format!("    var__str16,{} _init_{} = {}", 
+                            initlen, varname, ival));
+                        outputs::lines_vardef_push(&format!("    clone__str16 .{} ._init_{}", 
+                            varname, varname));
+                    }
                     outputs::lines_vardecl_push(&format!("    var__str16,{} {} = {}", 
                         alen, varname, ival));
-                    outputs::lines_vardef_push(&format!("    clone__str16 .{} ._init_{}", 
-                        varname, varname));
                 }
                 assigned = true;
             },
@@ -953,29 +1006,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
             let mut start:      usize  = 0;
 
             // println!("vartype is array = `{}`", vartype);
+            // println!("part.rem         = `{}`", part.rem);
+            // println!("vartype_raw.rem  = `{}`", vartype_raw.rem);
 
-            for c in part.rem.chars() {
-                start += 1;
-                if start_copy {
-                    if c == '[' {
-                        copy_chars = true;
-                        start_copy = false;
-                    }
-                } else {
-                    if c == ']' {
-                        end_copy = true;
-                    }
-                }
-
-                if copy_chars {
-                    type_str.push(c)
-                }
-                if end_copy {
-                    break;
-                }
-            }
-
-            let final_part = part.rem[start..].to_string();
+            let final_part = vartype_raw.rem[start..].to_string();
             // println!("final_part = `{}`", final_part);
             let mut expect_equals = true;
             start_copy = true;

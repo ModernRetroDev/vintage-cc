@@ -9,7 +9,7 @@ fn shutdown() {
 
 fn main() {
 	// declarations
-	let     a: [u8;5] = [5, 3, 20, 10, 15]; 
+	let     a: []u8 = [5, 3, 20, 10, 15]; 
 	let mut outfile: file;
 
 	outfile.create("04_array_conditionals.utest")?

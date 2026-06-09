@@ -12,7 +12,7 @@ fn main
     var__bool bool_true
     var__u16 big_u
     var__u8 small_u
-    var__str8 test_str = "Hello World!"
+    var__str8,12 test_str = "Hello World!"
     var__file outfile
 
     # vardef lines

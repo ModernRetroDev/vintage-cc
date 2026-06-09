@@ -10,8 +10,8 @@ fn shutdown() {
 fn main() {
 	// declarations
 	let mut ctr: u8;
-	let     array: [u8;10] = [2,4,6,8,10,12,14,16,18,20];
-	let     undef: [u8;5]  = undef;
+	let     array: []u8  = [2,4,6,8,10,12,14,16,18,20];
+	let     undef: [5]u8 = undef;
 	let mut outfile: file;
 
 	outfile.create("01_printall.utest")?

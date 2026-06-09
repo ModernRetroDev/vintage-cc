@@ -18,6 +18,18 @@ pub fn arr16_fullname(v: &str) -> String {
         v.trim_start_matches("."));
 }
 
+pub fn str8_fullname(v: &str) -> String {
+    return format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        v.trim_start_matches("."));
+}
+
+pub fn str16_fullname(v: &str) -> String {
+    return format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        v.trim_start_matches("."));
+}
+
 pub fn var_fullname(v: &str) -> String {
     match v.matches(".").count() {
         1 => {

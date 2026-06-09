@@ -9,7 +9,7 @@ endfn
 fn main
     # vardecl lines
     var__u8 ctr
-    var__str8 str1 = "Hello World!"
+    var__str8,12 str1 = "Hello World!"
     var__char next
     var__file outfile
     var__bool _cmpres
