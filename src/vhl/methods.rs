@@ -818,7 +818,7 @@ pub fn process(
         if process_methods_array::now(part.clone(), &line) {
             return true;
         }
-    } else if vtype.starts_with("str,") {
+    } else if vtype.starts_with("str,") || vtype == "str" {
         if process_methods_string::now(part.clone(), &line) {
             return true;
         }

@@ -6,6 +6,102 @@ fn shutdown
    lang_asm "   jsr $FEC9"
 endfn
 
+fn check_string
+    # vardecl lines
+    ptr__str _arg_0__s
+    ptr__file _arg_1__outfile
+    var__u16 slen
+    var__u16 scap
+    var__u16 _str16__len__ret_0
+    var__u16 _str16__cap__ret_0
+
+    # slen = s.len();
+    get_length__str16 ._str16__len__ret_0 ._arg_0__s
+    equals__u16_u16 .slen ._str16__len__ret_0
+
+    # scap = s.cap();
+    get_alloc__str16 ._str16__cap__ret_0 ._arg_0__s
+    equals__u16_u16 .scap ._str16__cap__ret_0
+
+    # outfile.writeln("s = `{}`", s)?
+    setout__file ._arg_1__outfile
+    print__str8 "s = `"
+    print__str ._arg_0__s
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("s.len = `{}`", slen)?
+    setout__file ._arg_1__outfile
+    print__str8 "s.len = `"
+    print__u16 .slen
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("s.cap = `{}`", scap)?
+    setout__file ._arg_1__outfile
+    print__str8 "s.cap = `"
+    print__u16 .scap
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_1__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn switch_final_char
+    # vardecl lines
+    ptr__str _arg_0__s
+    var__char ign
+    var__bool _cmpres
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u16 _str16__len__ret_0
+    var__char _str16__pop__ret_0
+    var__u16 _str16__cap__ret_0
+    var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # ign = s.pop()?
+    get_length__str16 ._str16__len__ret_0 ._arg_0__s
+    eval_gt__u16 ._cmpres ._str16__len__ret_0 0
+    if ._cmpres
+        decrement__u16 ._str16__len__ret_0
+        ref__str16 ._temp_ptr ._arg_0__s ._str16__len__ret_0
+        equals__u8_u8ptr ._str16__pop__ret_0 ._temp_ptr
+        equals__u8ptr_u8 ._temp_ptr 0
+        set_length__arr16 ._arg_0__s ._str16__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+    equals__u8_u8 .ign ._str16__pop__ret_0
+
+    # s.push('?')?
+    get_alloc__str16 ._str16__cap__ret_0 ._arg_0__s
+    get_length__str16 ._str16__len__ret_0 ._arg_0__s
+    eval_lt__u16 ._cmpres ._str16__len__ret_0 ._str16__cap__ret_0
+    if ._cmpres
+        equals__char_char ._stk_8_0 '?'
+        ref__str16 ._temp_ptr ._arg_0__s ._str16__len__ret_0
+        equals__u8ptr_u8 ._temp_ptr ._stk_8_0
+        increment__u16 ._str16__len__ret_0
+        set_length__arr16 ._arg_0__s ._str16__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+endfn
+
 fn print_string
     # vardecl lines
     ptr__str _arg_0__s
@@ -121,6 +217,47 @@ fn main
 
     # outfile.writeln()?
     setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("check_string(str1)")?
+    setout__file .outfile
+    print__str8 "check_string(str1)"
+    print__endl
+    setout__default
+
+    # outfile.writeln("------------------")?
+    setout__file .outfile
+    print__str8 "------------------"
+    print__endl
+    setout__default
+
+    # check_string(str1, outfile);
+    equals__str_str .check_string._arg_0__s .str1
+    equals__file_file .check_string._arg_1__outfile .outfile
+    call check_string
+
+    # outfile.writeln("Switching final char of str1 to a `?`")?
+    setout__file .outfile
+    print__str8 "Switching final char of str1 to a `?`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("-------------------------------------")?
+    setout__file .outfile
+    print__str8 "-------------------------------------"
+    print__endl
+    setout__default
+
+    # switch_final_char(str1);
+    equals__str_str .switch_final_char._arg_0__s .str1
+    call switch_final_char
+
+    # outfile.writeln("str1 = `{}`", str1)?
+    setout__file .outfile
+    print__str8 "str1 = `"
+    print__str8 .str1
+    print__str8 "`"
     print__endl
     setout__default
 

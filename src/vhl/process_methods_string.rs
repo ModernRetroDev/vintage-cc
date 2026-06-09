@@ -1,5 +1,6 @@
 use crate::vhl::outputs;
 
+use crate::vhl::array;
 use crate::vhl::fn_args;
 use crate::vhl::process_eval_eq_rpn;
 use crate::vhl::process_eval_eq_rpn::is_direct_deref;
@@ -7,6 +8,7 @@ use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
+use crate::vhl::type_strings;
 
 
 pub fn init() {
@@ -26,6 +28,20 @@ pub fn init() {
         ),
     );
     methods::declare_prototype("^str,16", "cap", "_str16__cap",
+        // may_fail
+        false,
+        // mut_req
+        false,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "u16", false, false),
+        ),
+    );
+    methods::declare_prototype("str", "cap", "_str16__cap",
         // may_fail
         false,
         // mut_req
@@ -69,6 +85,20 @@ pub fn init() {
             methods::new_proto_arg("", "u16", false, false),
         ),
     );
+    methods::declare_prototype("str", "len", "_str16__len",
+        // may_fail
+        false,
+        // mut_req
+        false,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "u16", false, false),
+        ),
+    );
 
     // pop - pop and return a char off the end of a string
     methods::declare_prototype("^str,8", "pop", "_str8__pop",
@@ -86,6 +116,20 @@ pub fn init() {
         ),
     );
     methods::declare_prototype("^str,16", "pop", "_str16__pop",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(),
+        // ret_vals
+        vec!(
+            methods::new_proto_arg("", "char", false, false),
+        ),
+    );
+    methods::declare_prototype("str", "pop", "_str16__pop",
         // may_fail
         true,
         // mut_req
@@ -129,6 +173,20 @@ pub fn init() {
         // ret_vals
         vec!(),
     );
+    methods::declare_prototype("str", "push", "_str16__push",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec!(
+            methods::new_proto_arg("", "char", false, false),
+        ),
+        // ret_vals
+        vec!(),
+    );
 }
 
 fn check_variable(ln_no: u64, epart: &str) -> bool {
@@ -156,6 +214,35 @@ fn check_variable(ln_no: u64, epart: &str) -> bool {
     return false;
 }
 
+fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
+    let resolved_arg: String;
+
+    if array::arg_is_array(&supplied) {
+        match array::get_value(ln_no, &supplied) {
+            Some(temp_var) => {
+                resolved_arg = format!(".{}", temp_var);
+            },
+            None => { return None },
+        }
+    } else if type_strings::arg_is_strings_index(&supplied) {
+        match type_strings::get_value(ln_no, &supplied) {
+            Some(temp_var) => {
+                resolved_arg = format!(".{}", temp_var);
+            },
+            None => { return None },
+        }
+    } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+        resolved_arg = format!(".{}",
+            outputs::get_fn_arg_varname_in_active_fn(supplied));
+    } else if outputs::get_vartype(supplied).is_some() {
+        resolved_arg = format!(".{}", supplied);
+    } else {
+        resolved_arg = supplied.to_string();
+    }
+
+    return Some(resolved_arg);
+}
+
 //----------------------------------------------------------------------------//
 // cap - get string capacity                                                  //
 //----------------------------------------------------------------------------//
@@ -167,19 +254,28 @@ fn as_cap(
     if check_variable(ln_no, varname) {
         return true;
     }
+    let resolved_vname: String = match resolve_supplied_arg(ln_no, &varname) {
+        Some(resolved) => {resolved},
+        None => {
+            errmsg(ln_no, &format!(
+                "Println: Unable to resolve `{}`.", varname));
+            return true;
+        }
+    };
+
     if vtype.starts_with("str,8") {
         let retval: String = "_str8__cap__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u8 {}", retval));
         outputs::lines_main_push(
-            &format!("    get_alloc__arr8 .{} .{}", retval, varname));
+            &format!("    get_alloc__str8 .{retval} {resolved_vname}"));
         //
-    } else if vtype.starts_with("str,16") {
+    } else if vtype.starts_with("str,16") || vtype == "str" {
         let retval: String = "_str16__cap__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u16 {}", retval));
         outputs::lines_main_push(
-            &format!("    get_alloc__arr16 .{} .{}", retval, varname));
+            &format!("    get_alloc__str16 .{retval} {resolved_vname}"));
         //
     }
 
@@ -197,19 +293,28 @@ fn as_len(
     if check_variable(ln_no, varname) {
         return true;
     }
+    let resolved_vname: String = match resolve_supplied_arg(ln_no, &varname) {
+        Some(resolved) => {resolved},
+        None => {
+            errmsg(ln_no, &format!(
+                "Println: Unable to resolve `{}`.", varname));
+            return true;
+        }
+    };
+
     if vtype.starts_with("str,8") {
         let retval: String = "_str8__len__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u8 {}", retval));
         outputs::lines_main_push(
-            &format!("    get_length__str8 .{} .{}", retval, varname));
+            &format!("    get_length__str8 .{retval} {resolved_vname}"));
         //
-    } else if vtype.starts_with("str,16") {
+    } else if vtype.starts_with("str,16") || vtype == "str" {
         let retval: String = "_str16__len__ret_0".to_string();
         outputs::mark_temptype_in_active_fn(
             &format!("var__u16 {}", retval));
         outputs::lines_main_push(
-            &format!("    get_length__str16 .{} .{}", retval, varname));
+            &format!("    get_length__str16 .{retval} {resolved_vname}"));
         //
     }
 
@@ -229,6 +334,14 @@ fn as_pop(
     if check_variable(ln_no, varname) {
         return true;
     }
+    let resolved_vname: String = match resolve_supplied_arg(ln_no, &varname) {
+        Some(resolved) => {resolved},
+        None => {
+            errmsg(ln_no, &format!(
+                "Println: Unable to resolve `{}`.", varname));
+            return true;
+        }
+    };
 
     outputs::update_active_fn_stack(1, 1);
 
@@ -253,7 +366,7 @@ fn as_pop(
         // Check if current string length > 0.                                //
         //--------------------------------------------------------------------//
         outputs::lines_main_push(&format!(
-            "    get_length__str8 .{len_retval} .{varname}"));
+            "    get_length__str8 .{len_retval} {resolved_vname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_gt__u8 ._cmpres .{len_retval} 0"));
@@ -263,7 +376,7 @@ fn as_pop(
         outputs::lines_main_push(&format!(
             "        decrement__u8 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        ref__str8 ._temp_ptr .{varname} .{len_retval}"));
+            "        ref__str8 ._temp_ptr {resolved_vname} .{len_retval}"));
 
 
         let retval: String = format!("_{meth_name}__ret_0");
@@ -274,7 +387,7 @@ fn as_pop(
         outputs::lines_main_push(&format!(
             "        equals__u8ptr_u8 ._temp_ptr 0"));
         outputs::lines_main_push(&format!(
-            "        set_length__arr8 .{varname} .{len_retval}"));
+            "        set_length__arr8 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(
@@ -285,7 +398,7 @@ fn as_pop(
             "    endif");
         outputs::lines_main_push("");
         //
-    } else if vtype.starts_with("str,16") {
+    } else if vtype.starts_with("str,16") || vtype == "str" {
         meth_name = "str16__pop".to_string();
         let len_retval: String = "_str16__len__ret_0".to_string();
 
@@ -299,7 +412,7 @@ fn as_pop(
         // Check if current string length > 0.                                //
         //--------------------------------------------------------------------//
         outputs::lines_main_push(&format!(
-            "    get_length__str16 .{len_retval} .{varname}"));
+            "    get_length__str16 .{len_retval} {resolved_vname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_gt__u16 ._cmpres .{len_retval} 0"));
@@ -309,7 +422,7 @@ fn as_pop(
         outputs::lines_main_push(&format!(
             "        decrement__u16 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        ref__str16 ._temp_ptr .{varname} .{len_retval}"));
+            "        ref__str16 ._temp_ptr {resolved_vname} .{len_retval}"));
 
 
         let retval: String = format!("_{meth_name}__ret_0");
@@ -321,7 +434,7 @@ fn as_pop(
             "        equals__u8ptr_u8 ._temp_ptr 0"));
 
         outputs::lines_main_push(&format!(
-            "        set_length__arr16 .{varname} .{len_retval}"));
+            "        set_length__arr16 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(
@@ -351,6 +464,14 @@ fn as_push(
     if check_variable(ln_no, varname) {
         return true;
     }
+    let resolved_vname: String = match resolve_supplied_arg(part.ln_no, &varname) {
+        Some(resolved) => {resolved},
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Println: Unable to resolve `{}`.", varname));
+            return true;
+        }
+    };
 
     let methargs: Vec<String> = match methods::get_method_args(&part) {
         Some(ma) => ma,
@@ -483,9 +604,9 @@ fn as_push(
         // Check if current string length is less than allocated.             //
         //--------------------------------------------------------------------//
         outputs::lines_main_push(&format!(
-            "    get_alloc__arr8 .{cap_retval} .{varname}"));
+            "    get_alloc__str8 .{cap_retval} {resolved_vname}"));
         outputs::lines_main_push(&format!(
-            "    get_length__str8 .{len_retval} .{varname}"));
+            "    get_length__str8 .{len_retval} {resolved_vname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_lt__u8 ._cmpres .{len_retval} .{cap_retval}"));
@@ -497,7 +618,7 @@ fn as_push(
         }
 
         outputs::lines_main_push(&format!(
-            "        ref__str8 ._temp_ptr .{varname} .{len_retval}"));
+            "        ref__str8 ._temp_ptr {resolved_vname} .{len_retval}"));
 
         outputs::lines_main_push(&format!(
             "        equals__u8ptr_u8 ._temp_ptr .{stk_basename}_0"));
@@ -505,7 +626,7 @@ fn as_push(
         outputs::lines_main_push(&format!(
             "        increment__u8 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        set_length__arr8 .{varname} .{len_retval}"));
+            "        set_length__arr8 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(
@@ -516,7 +637,7 @@ fn as_push(
             "    endif");
         outputs::lines_main_push("");
         //
-    } else if vtype.starts_with("str,16") {
+    } else if vtype.starts_with("str,16") || vtype == "str" {
         let cap_retval: String = "_str16__cap__ret_0".to_string();
         let len_retval: String = "_str16__len__ret_0".to_string();
 
@@ -535,9 +656,9 @@ fn as_push(
         // Check if current string length is less than allocated.             //
         //--------------------------------------------------------------------//
         outputs::lines_main_push(&format!(
-            "    get_alloc__arr16 .{cap_retval} .{varname}"));
+            "    get_alloc__str16 .{cap_retval} {resolved_vname}"));
         outputs::lines_main_push(&format!(
-            "    get_length__str16 .{len_retval} .{varname}"));
+            "    get_length__str16 .{len_retval} {resolved_vname}"));
 
         outputs::lines_main_push(&format!(
             "    eval_lt__u16 ._cmpres .{len_retval} .{cap_retval}"));
@@ -549,7 +670,7 @@ fn as_push(
         }
 
         outputs::lines_main_push(&format!(
-            "        ref__str16 ._temp_ptr .{varname} .{len_retval}"));
+            "        ref__str16 ._temp_ptr {resolved_vname} .{len_retval}"));
 
         outputs::lines_main_push(&format!(
             "        equals__u8ptr_u8 ._temp_ptr .{stk_basename}_0"));
@@ -557,7 +678,7 @@ fn as_push(
         outputs::lines_main_push(&format!(
             "        increment__u16 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        set_length__arr16 .{varname} .{len_retval}"));
+            "        set_length__arr16 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(

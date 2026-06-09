@@ -131,7 +131,7 @@ fn as_type_str16(part: LinePart) -> bool {
     globname_str = get::var_fullname(&str_name);
     match outputs::get_vartype(&globname_str) {
         Some(vtype) => {
-            if ! (vtype == "str16" || vtype == "str16:ptr") {
+            if ! (vtype == "str16" || vtype == "str16:ptr" || vtype == "str:ptr") {
                 println!(
                     "ERROR: ln:{} unsupported type `{}` for get_length__str16.",
                     part.ln_no, vtype);

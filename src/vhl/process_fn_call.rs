@@ -673,6 +673,10 @@ pub fn as_fn_call_with_args(
         }
 
         let resolved_arg: String = resolve_supplied_arg(ln_no, arg).unwrap();
+        outputs::push_var_bind_event(arg, ln_no, "use");
+        if next_mutable {
+            outputs::push_var_bind_event(arg, ln_no, "def");
+        }
 
         outputs::lines_main_push(&format!(
             "    equals__{}_{} .{}.{} {}", 

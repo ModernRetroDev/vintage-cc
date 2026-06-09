@@ -77,6 +77,87 @@ fn as_type_u16(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_str8(part: LinePart) -> bool {
+    let globname_str: String;
+    let globname_rv:  String;
+    let varname  = part.get_next().next;
+    let str_name = part.get_next().get_next().next;
+
+    globname_str = get::var_fullname(&str_name);
+    match outputs::get_vartype(&globname_str) {
+        Some(vtype) => {
+            if ! (vtype == "str8" || vtype == "str8:ptr") {
+                println!(
+                    "ERROR: ln:{} unsupported type `{}` for get_alloc__str8.",
+                    part.ln_no, vtype);
+                return true;
+            }
+        },
+        None => {
+            println!(
+                "ERROR: ln:{} unable to determine vartype of `{}` for get_alloc__str8.",
+                part.ln_no, globname_str);
+            return true;
+        }
+    }
+
+    globname_rv = get::var_fullname(&varname);
+
+    outputs::mainfn_append(&format!("   ; get_alloc__str8 {}", globname_str));
+    outputs::mainfn_append(&format!("   lda {}", globname_str));
+    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda {}+1", globname_str));
+    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+    //
+    outputs::mainfn_append(         "   ldy #3");
+    outputs::mainfn_append(         "   lda (ZP_PTR_1),y");
+    outputs::mainfn_append(&format!("   sta {}", globname_rv));
+
+    return false;
+}
+
+fn as_type_str16(part: LinePart) -> bool {
+    let globname_str: String;
+    let globname_rv:  String;
+    let varname  = part.get_next().next;
+    let str_name = part.get_next().get_next().next;
+
+    globname_str = get::var_fullname(&str_name);
+    match outputs::get_vartype(&globname_str) {
+        Some(vtype) => {
+            if ! (vtype == "str16" || vtype == "str16:ptr" || vtype == "str:ptr") {
+                println!(
+                    "ERROR: ln:{} unsupported type `{}` for get_alloc__str16.",
+                    part.ln_no, vtype);
+                return true;
+            }
+        },
+        None => {
+            println!(
+                "ERROR: ln:{} unable to determine vartype of `{}` for get_alloc__str16.",
+                part.ln_no, globname_str);
+            return true;
+        }
+    }
+
+    globname_rv = get::var_fullname(&varname);
+
+    outputs::mainfn_append(&format!("   ; get_alloc__str16 {}", globname_str));
+    outputs::mainfn_append(&format!("   lda {}", globname_str));
+    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda {}+1", globname_str));
+    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+    //
+    outputs::mainfn_append(         "   ldy #3");
+    outputs::mainfn_append(         "   lda (ZP_PTR_1),y");
+    outputs::mainfn_append(&format!("   sta {}", globname_rv));
+    outputs::mainfn_append(         "   iny");
+    outputs::mainfn_append(         "   lda (ZP_PTR_1),y");
+    outputs::mainfn_append(&format!("   sta {}+1", globname_rv));
+
+    return false;
+}
+
 pub fn now(part: LinePart) -> bool {
     let active_fn: String;
 
@@ -90,6 +171,10 @@ pub fn now(part: LinePart) -> bool {
         return as_type_u8(part);
     } else if part.next.starts_with("get_alloc__arr16") {
         return as_type_u16(part);
+    } else if part.next.starts_with("get_alloc__str8") {
+        return as_type_str8(part);
+    } else if part.next.starts_with("get_alloc__str16") {
+        return as_type_str16(part);
     } else {
         println!(
             "ERROR: ln:{} GET_ALLOC: Unhandled builtin function variant `{}`.",
