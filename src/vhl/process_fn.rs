@@ -221,6 +221,11 @@ fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
         let is_mut: bool = fn_arg.arg_mutable;
 
         if is_mut {
+            if fn_arg.arg_type.starts_with("[]") {
+                // arrays are pass by reference; no issues with mutability
+                continue;
+            }
+            // else: we need to check for mutability issues
             match &fn_arg.arg_type[..] {
                 "bool" |
                 "u8"   |
@@ -231,7 +236,7 @@ fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
                         fn_arg.arg_type));
                     return true;            
                 }
-                "file" |
+                "file"   |
                 "str" => {}, // these are pass by reference; okay.
                 _ => {
                     errmsg(ln_no, &format!(
@@ -240,7 +245,6 @@ fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
                     return true;            
                 }
             }
-
         }
     }
     return false;
@@ -308,6 +312,21 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             "    ptr__str _arg_{}__{}",
                             fn_arg.arg_pos, fn_arg.arg_name));
                     },
+                    "[]u8" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    ptr__arr16__u8 _arg_{}__{}",
+                            fn_arg.arg_pos, fn_arg.arg_name));
+                    },
+                    "[]u16" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    ptr__arr16__u16 _arg_{}__{}",
+                            fn_arg.arg_pos, fn_arg.arg_name));
+                    },
+                    "[]u24" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    ptr__arr16__u24 _arg_{}__{}",
+                            fn_arg.arg_pos, fn_arg.arg_name));
+                    },
                     _ => {
                         errmsg(part.ln_no, &format!(
                             "FN: Unhandled vartype `{}` as fn argument.", 
@@ -325,7 +344,14 @@ pub fn now(part: LinePart, line: &str) -> bool {
     match get_fn_returns(line, part.ln_no) {
         Some(fn_returns) => {
             for ret_arg in &fn_returns {
-                // ret_arg.show();
+                if ret_arg.arg_type.starts_with("[]") {
+                    // arrays are pass by reference; not allowed as a return value
+                    errmsg(part.ln_no, &format!(
+                        "Fn args with pass-by-reference types such as `{}`, cannot be returned.", 
+                        ret_arg.arg_type));
+                    return true;            
+                }
+
                 match &ret_arg.arg_type[..] {
                     "bool" => {
                         outputs::lines_vardecl_push(&format!(
@@ -347,15 +373,12 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             "    var__u24 _ret_{}",
                             ret_arg.arg_pos));
                     },
-                    "file" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__file _ret_{}",
-                            ret_arg.arg_pos));
-                    },
+                    "file" | 
                     "str" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__str _ret_{}",
-                            ret_arg.arg_pos));
+                        errmsg(part.ln_no, &format!(
+                            "Fn args with pass-by-reference types such as `{}`, cannot be returned.", 
+                            ret_arg.arg_type));
+                        return true;            
                     },
                     _ => {
                         errmsg(part.ln_no, &format!(

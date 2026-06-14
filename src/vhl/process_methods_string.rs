@@ -387,7 +387,7 @@ fn as_pop(
         outputs::lines_main_push(&format!(
             "        equals__u8ptr_u8 ._temp_ptr 0"));
         outputs::lines_main_push(&format!(
-            "        set_length__arr8 {resolved_vname} .{len_retval}"));
+            "        set_length__str8 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(
@@ -434,7 +434,7 @@ fn as_pop(
             "        equals__u8ptr_u8 ._temp_ptr 0"));
 
         outputs::lines_main_push(&format!(
-            "        set_length__arr16 {resolved_vname} .{len_retval}"));
+            "        set_length__str16 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(
@@ -626,7 +626,7 @@ fn as_push(
         outputs::lines_main_push(&format!(
             "        increment__u8 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        set_length__arr8 {resolved_vname} .{len_retval}"));
+            "        set_length__str8 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(
@@ -678,7 +678,7 @@ fn as_push(
         outputs::lines_main_push(&format!(
             "        increment__u16 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        set_length__arr16 {resolved_vname} .{len_retval}"));
+            "        set_length__str16 {resolved_vname} .{len_retval}"));
         outputs::lines_main_push(&format!(
             "        equals__bool_bool ._error false"));
         outputs::lines_main_push(

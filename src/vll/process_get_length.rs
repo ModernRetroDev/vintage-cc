@@ -51,7 +51,7 @@ fn as_type_u16(part: LinePart) -> bool {
     globname_arr = get::var_fullname(&array_name);
     match outputs::get_vartype(&globname_arr) {
         Some(vtype) => {
-            if ! (vtype == "str" || vtype == "str:ptr" || vtype == "str8" || vtype == "str16") {
+            if ! (vtype.starts_with("array:") && vtype.ends_with(":ptr")) {
                 println!(
                     "ERROR: ln:{} unsupported type `{}` for get_length__arr16.",
                     part.ln_no, vtype);

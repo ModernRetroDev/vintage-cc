@@ -77,7 +77,7 @@ fn switch_final_char
         ref__str16 ._temp_ptr ._arg_0__s ._str16__len__ret_0
         equals__u8_u8ptr ._str16__pop__ret_0 ._temp_ptr
         equals__u8ptr_u8 ._temp_ptr 0
-        set_length__arr16 ._arg_0__s ._str16__len__ret_0
+        set_length__str16 ._arg_0__s ._str16__len__ret_0
         equals__bool_bool ._error false
     else
         equals__bool_bool ._error true
@@ -94,7 +94,7 @@ fn switch_final_char
         ref__str16 ._temp_ptr ._arg_0__s ._str16__len__ret_0
         equals__u8ptr_u8 ._temp_ptr ._stk_8_0
         increment__u16 ._str16__len__ret_0
-        set_length__arr16 ._arg_0__s ._str16__len__ret_0
+        set_length__str16 ._arg_0__s ._str16__len__ret_0
         equals__bool_bool ._error false
     else
         equals__bool_bool ._error true

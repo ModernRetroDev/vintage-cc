@@ -2,6 +2,21 @@ use crate::vhl::errmsg::errmsg;
 use crate::vhl::outputs;
 
 
+fn resolve_varname(supplied: &str) -> String {
+    let resolved_arg: String;
+
+    if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+        resolved_arg = format!(".{}",
+            outputs::get_fn_arg_varname_in_active_fn(supplied));
+    } else if outputs::get_vartype(supplied).is_some() {
+        resolved_arg = format!(".{}", supplied);
+    } else {
+        resolved_arg = supplied.to_string();
+    }
+
+    return resolved_arg;
+}
+
 pub fn arg_is_array(arg: &str) -> bool {
     let vartype: String;
 
@@ -101,6 +116,11 @@ fn get_arraytype_size(ln_no: u64, arg: &str) -> Option<u8> {
     let array_size:     u8;
     let array_size_str: String;
 
+    let vtype: String = outputs::get_vartype(arg).unwrap();
+    if vtype.starts_with("[]") {
+        return Some(16);
+    }
+
     match get_arraytype_part(ln_no, arg, "size") {
         Some(asize) => {
             array_size_str = asize.clone();
@@ -143,6 +163,11 @@ fn get_arraytype_n_elem(ln_no: u64, arg: &str) -> Option<u64> {
     let n_elem:     u64;
     let n_elem_str: String;
 
+    let vtype: String = outputs::get_vartype(arg).unwrap();
+    if vtype.starts_with("[]") {
+        return Some(0xFFFF);
+    }
+
     match get_arraytype_part(ln_no, arg, "n_elem") {
         Some(nelem) => {
             n_elem_str = nelem.clone();
@@ -158,7 +183,7 @@ fn get_arraytype_n_elem(ln_no: u64, arg: &str) -> Option<u64> {
         },
         Err(_) => {
             errmsg(ln_no, &format!(
-                "Invalid array size `{}`.", n_elem_str));
+                "Invalid number of array elements `{}`.", n_elem_str));
             return None;
         }
     }
@@ -169,6 +194,11 @@ fn get_arraytype_n_elem(ln_no: u64, arg: &str) -> Option<u64> {
 pub fn get_array_index_size(ln_no: u64, arg: &str) -> Option<String> {
     let n_elem:     u64;
 
+    let vtype: String = outputs::get_vartype(arg).unwrap();
+    if vtype.starts_with("[]") {
+        return Some("u16".to_string());
+    }
+
     match get_arraytype_n_elem(ln_no, arg) {
         Some(nelem) => {
             n_elem = nelem.clone();
@@ -176,7 +206,7 @@ pub fn get_array_index_size(ln_no: u64, arg: &str) -> Option<String> {
         None => {
             return None;
         }
-    }    
+    }
 
     if n_elem <= 0xFF {
         return Some("u8".to_string());
@@ -283,6 +313,8 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
         Some(aname) => { array_name = aname },
         None        => { return None },
     }
+    let arrayname_res: String = resolve_varname(&array_name);
+
     match get_array_index(ln_no, arg) {
         Some(index) => { elem_index_str = index },
         None        => { return None },
@@ -327,8 +359,8 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                         return None;
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__arr8 .{} .{} .{}", 
-                        ptr_varname, array_name, elem_index_str));
+                        "    ref__arr8 .{} {} .{}", 
+                        ptr_varname, arrayname_res, elem_index_str));
                 },
                 "u16" => {
                     if array_size != 16 {
@@ -338,8 +370,8 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                         return None;
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__arr16 .{} .{} .{}", 
-                        ptr_varname, array_name, elem_index_str));
+                        "    ref__arr16 .{} {} .{}", 
+                        ptr_varname, arrayname_res, elem_index_str));
                 },
                 _ => {
                     errmsg(ln_no, &format!(
@@ -367,8 +399,8 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
-                            "    ref__arr8 .{} .{} {}", 
-                            ptr_varname, array_name, elem_index));
+                            "    ref__arr8 .{} {} {}", 
+                            ptr_varname, arrayname_res, elem_index));
                     }
                 },
                 16 => {
@@ -384,8 +416,8 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
-                            "    ref__arr16 .{} .{} {}", 
-                            ptr_varname, array_name, elem_index));
+                            "    ref__arr16 .{} {} {}", 
+                            ptr_varname, arrayname_res, elem_index));
                     }
                 },
                 _ => {
@@ -402,9 +434,9 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
 }
 
 pub fn get_value_ptr(ln_no: u64, arg: &str) -> Option<String> {
-    let array_name:     String;
-    let base_type:      String;
-    let unique_val_ptr: String;
+    let     array_name:     String;
+    let mut base_type:      String;
+    let     unique_val_ptr: String;
 
     match get_array_name(ln_no, arg) {
         Some(aname) => { array_name = aname },
@@ -413,6 +445,11 @@ pub fn get_value_ptr(ln_no: u64, arg: &str) -> Option<String> {
     match get_arraytype_basetype(ln_no, arg) {
         Some(btype) => { base_type = btype.clone() },
         None        => { return None },
+    }
+
+    let vtype: String = outputs::get_vartype(&array_name).unwrap();
+    if vtype.starts_with("[]") {
+        base_type = vtype[2..].to_string();
     }
 
     match &base_type[..] {

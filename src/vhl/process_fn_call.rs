@@ -92,29 +92,45 @@ fn check_variable(ln_no: u64, epart: &str) -> bool {
 
     return false;}
 
-fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
+fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Option<String> {
     let resolved_arg: String;
 
-    if array::arg_is_array(&supplied) {
-        if check_variable(ln_no, &supplied) {
-            return None;
+    if no_deref {
+        if array::arg_is_array(&supplied) {
+            resolved_arg = format!(".{}", supplied);
+        } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+            resolved_arg = format!(".{}",
+                outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if outputs::get_vartype(supplied).is_some() {
+            if check_variable(ln_no, &supplied) {
+                return None;
+            }
+            resolved_arg = format!(".{}", supplied);
+        } else {
+            resolved_arg = supplied.to_string();
         }
-        match array::get_value(ln_no, &supplied) {
-            Some(temp_var) => {
-                resolved_arg = format!(".{}", temp_var);
-            },
-            None => { return None },
-        }
-    } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        resolved_arg = format!(".{}",
-            outputs::get_fn_arg_varname_in_active_fn(supplied));
-    } else if outputs::get_vartype(supplied).is_some() {
-        if check_variable(ln_no, &supplied) {
-            return None;
-        }
-        resolved_arg = format!(".{}", supplied);
     } else {
-        resolved_arg = supplied.to_string();
+        if array::arg_is_array(&supplied) {
+            if check_variable(ln_no, &supplied) {
+                return None;
+            }
+            match array::get_value(ln_no, &supplied) {
+                Some(temp_var) => {
+                    resolved_arg = format!(".{}", temp_var);
+                },
+                None => { return None },
+            }
+        } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+            resolved_arg = format!(".{}",
+                outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if outputs::get_vartype(supplied).is_some() {
+            if check_variable(ln_no, &supplied) {
+                return None;
+            }
+            resolved_arg = format!(".{}", supplied);
+        } else {
+            resolved_arg = supplied.to_string();
+        }
     }
 
     return Some(resolved_arg);
@@ -636,23 +652,57 @@ pub fn as_fn_call_with_args(
 
     let mut arg_ctr: usize = 0;
     for arg in &fn_args {
-        // println!("ARG[?] = `{}`", arg);
-        let supplied_type: String = match get_supplied_basetype(ln_no, arg) {
-            Some(btype) => {
-                if btype.starts_with("str,8") {
-                    "str".to_string()
-                } else if btype.starts_with("str,16") {
-                    "str".to_string()
-                } else {
-                    btype
+        let mut supplied_arr_type: String = "".to_string();
+        let     supplied_type: String;
+
+        if array::arg_is_array(arg) {
+            supplied_arr_type = match get_supplied_basetype(ln_no, arg) {
+                Some(btype) => { format!("[]{btype}") },
+                None => {
+                    errmsg(ln_no, &format!(
+                        "FN_CALL: Unable to determine type for `{}`.", arg));
+                    return true;
                 }
-            },
-            None => {
-                errmsg(ln_no, &format!(
-                    "FN_CALL: Unable to determine type for `{}`.", arg));
-                return true;
+            };
+
+            supplied_type = match array::get_array_index_size(ln_no, arg) {
+                Some(sz) => {
+                    if sz == "u8" {
+                        "arr8".to_string()
+                    } else if sz == "u16" {
+                        "arr16".to_string()
+                    } else {
+                        errmsg(ln_no, &format!(
+                            "Unsupported array size of `{}` for arg `{}`.",
+                            sz, arg));
+                        return true;
+                    }
+                },
+                None => {
+                    errmsg(ln_no, &format!(
+                        "Unable to determine array size of arg `{}`.",
+                        arg));
+                    return true;
+                }
             }
-        };
+        } else {
+            supplied_type = match get_supplied_basetype(ln_no, arg) {
+                Some(btype) => {
+                    if btype.starts_with("str,8") {
+                        "str".to_string()
+                    } else if btype.starts_with("str,16") {
+                        "str".to_string()
+                    } else {
+                        btype
+                    }
+                },
+                None => {
+                    errmsg(ln_no, &format!(
+                        "FN_CALL: Unable to determine type for `{}`.", arg));
+                    return true;
+                }
+            };
+        }
         let supplied_is_mut = match outputs::get_var_is_mut(arg) {
             Some(is_mut) => is_mut,
             None => false,
@@ -660,7 +710,7 @@ pub fn as_fn_call_with_args(
 
         let fn_argname: String = outputs::get_fn_arg_varname_by_pos(
             &fn_call_name, arg_ctr).unwrap();
-        let next_argtype: String = outputs::get_fn_arg_type_by_pos(
+        let mut next_argtype: String = outputs::get_fn_arg_type_by_pos(
             &fn_call_name, arg_ctr).unwrap();
         let next_mutable: bool = outputs::get_fn_arg_mutable_by_pos(
             &fn_call_name, arg_ctr).unwrap();
@@ -672,7 +722,20 @@ pub fn as_fn_call_with_args(
             return true;
         }
 
-        let resolved_arg: String = resolve_supplied_arg(ln_no, arg).unwrap();
+        let resolved_arg: String;
+        if next_argtype.starts_with("[]") {
+            if next_argtype != supplied_arr_type {
+                errmsg(ln_no, &format!(
+                    "Arg #{} of fn `{}` expected type `{}`; got `{}`.", 
+                    arg_ctr, fn_call_name, next_argtype, supplied_arr_type));
+                return true;
+            }
+
+            next_argtype = "ptr".to_string();
+            resolved_arg = resolve_supplied_arg(ln_no, arg, true).unwrap();
+        } else {
+            resolved_arg = resolve_supplied_arg(ln_no, arg, false).unwrap();
+        }
         outputs::push_var_bind_event(arg, ln_no, "use");
         if next_mutable {
             outputs::push_var_bind_event(arg, ln_no, "def");

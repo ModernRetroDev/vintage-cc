@@ -478,8 +478,13 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     } else if loopable_is_str {
         basetype_loopable = "char".to_string();
     } else {
-        basetype_loopable = outputs::get_vartype(
+        let vtype: String = outputs::get_vartype(
             &loopable_varname).unwrap();
+        if vtype.starts_with("[]") {
+            basetype_loopable = vtype[2..].to_string();
+        } else {
+            basetype_loopable = vtype.clone();
+        }
     }
 
     if get_loopable_next {

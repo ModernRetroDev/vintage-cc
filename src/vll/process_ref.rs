@@ -145,6 +145,7 @@ fn as_type_arr16(part: LinePart) -> bool {
     let     index_part   = array_part.get_next();
     let     ptrname_res: String;
     let     index_res:   String;
+    let     array_btype: String;
     let mut array_res:   String;
 
     builtins::mark_as_used("ref__arr16");
@@ -185,20 +186,37 @@ fn as_type_arr16(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     array_res = get::arr16_fullname(&array);
 
-    let array_btype: String = match outputs::get_arr16type(&array_res) {
-        Some(btype) => btype,
-        None => {
-            array_res = get::var_fullname(&array);
-            match outputs::get_arr16type(&array_res) {
-                Some(btype) => btype,
-                None => {
-                    println!("ERROR: ln:{} Expected an arr16 type; got `{}` instead",
-                        part.ln_no, array);
-                    return true;
+    if outputs::get_arr16type(&array_res).is_none() {
+        array_res = get::var_fullname(&array);
+
+        let vtype: String = match outputs::get_vartype(&array_res) {
+            Some(vt) => { vt },
+            None => {
+                println!("ERROR: ln:{} Expected an arr16 type; got `{}` instead",
+                    part.ln_no, array);
+                return true;
+            },
+        };
+        let vtype_stop = vtype.len() - 4;
+        array_btype = vtype[6..vtype_stop].to_string();
+    } else {
+        array_btype = match outputs::get_arr16type(&array_res) {
+            Some(btype) => btype,
+            None => {
+                array_res = get::var_fullname(&array);
+                match outputs::get_arr16type(&array_res) {
+                    Some(btype) => btype,
+                    None => {
+                        println!("ERROR: ln:{} Expected an arr16 type; got `{}` instead",
+                            part.ln_no, array);
+                        return true;
+                    }
                 }
             }
-        }
-    };
+        };
+    }
+
+
 
     let ref_fn_str: String = match &array_btype[..] {
         "u8"  => {

@@ -814,7 +814,7 @@ pub fn process(
     //------------------------------------------------------------------------//
     // Pass off method processing to the appropriate source module.           //
     //------------------------------------------------------------------------//
-    if vtype.starts_with("array,") {
+    if vtype.starts_with("array,") || vtype.starts_with("[]") {
         if process_methods_array::now(part.clone(), &line) {
             return true;
         }

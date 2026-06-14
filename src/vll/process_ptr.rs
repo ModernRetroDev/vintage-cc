@@ -163,6 +163,30 @@ fn as_type_str8(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_arr16(part: LinePart) -> bool {
+    let     basetype: String;
+    let     globname: String;
+    let     vartype: String;
+    let     varname = part.get_next().next;
+    let mut u16_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("ptr__{}__{}", 
+        outputs::get_active_fn(), 
+        varname);
+    basetype = part.next[12..].to_string();
+    vartype  = format!("array:{basetype}:ptr");
+
+    u16_bytes.push(0);
+    u16_bytes.push(0);
+
+    outputs::set_var_index(&globname);
+    outputs::varnames_append(&globname);
+    outputs::vartypes_append(&vartype);
+    outputs::varvalues_append(u16_bytes);
+
+    return false;
+}
+
 
 pub fn now(part: LinePart) -> bool {
     let active_fn: String;
@@ -174,7 +198,9 @@ pub fn now(part: LinePart) -> bool {
         return true;
     }
 
-    if part.next == "ptr__bool" {
+    if part.next.starts_with("ptr__arr16__") {
+        return as_type_arr16(part);
+    } else if part.next == "ptr__bool" {
         return as_type_bool(part);
     } else if part.next == "ptr__char" {
         return as_type_char(part);

@@ -1,0 +1,308 @@
+fn shutdown
+   lang_asm "   ; shut off the system immediately"
+   lang_asm "   ldx #$42"
+   lang_asm "   ldy #$01"
+   lang_asm "   lda #$00"
+   lang_asm "   jsr $FEC9"
+endfn
+
+fn check_array
+    # vardecl lines
+    ptr__arr16__u16 _arg_0__a
+    ptr__file _arg_1__outfile
+    var__u16 alen
+    var__u16 acap
+    var__u16 _array16__len__ret_0
+    var__u16 _array16__cap__ret_0
+
+    # alen = a.len();
+    get_length__arr16 ._array16__len__ret_0 ._arg_0__a
+    equals__u16_u16 .alen ._array16__len__ret_0
+
+    # acap = a.cap();
+    get_alloc__arr16 ._array16__cap__ret_0 ._arg_0__a
+    equals__u16_u16 .acap ._array16__cap__ret_0
+
+    # outfile.writeln("a.len = `{}`", alen)?
+    setout__file ._arg_1__outfile
+    print__str8 "a.len = `"
+    print__u16 .alen
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("a.cap = `{}`", acap)?
+    setout__file ._arg_1__outfile
+    print__str8 "a.cap = `"
+    print__u16 .acap
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_1__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn switch_final_value
+    # vardecl lines
+    ptr__arr16__u16 _arg_0__a
+    var__u16 ign
+    var__bool _cmpres
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u16 _array16__len__ret_0
+    var__u16 _array16__pop__ret_0_u16
+    var__u16 _array16__cap__ret_0
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # ign = a.pop()?
+    get_length__arr16 ._array16__len__ret_0 ._arg_0__a
+    eval_gt__u16 ._cmpres ._array16__len__ret_0 0
+    if ._cmpres
+        decrement__u16 ._array16__len__ret_0
+        ref__arr16 ._temp_ptr ._arg_0__a ._array16__len__ret_0
+        equals__u16_u16ptr ._array16__pop__ret_0_u16 ._temp_ptr
+        set_length__arr16 ._arg_0__a ._array16__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+    equals__u16_u16 .ign ._array16__pop__ret_0_u16
+
+    # a.push(9)?
+    get_alloc__arr16 ._array16__cap__ret_0 ._arg_0__a
+    get_length__arr16 ._array16__len__ret_0 ._arg_0__a
+    eval_lt__u16 ._cmpres ._array16__len__ret_0 ._array16__cap__ret_0
+    if ._cmpres
+        equals__u16_u8 ._stk_16_0 9
+        ref__arr16 ._temp_ptr ._arg_0__a ._array16__len__ret_0
+        equals__u16ptr_u16 ._temp_ptr ._stk_16_0
+        increment__u16 ._array16__len__ret_0
+        set_length__arr16 ._arg_0__a ._array16__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+endfn
+
+fn print_array
+    # vardecl lines
+    ptr__arr16__u16 _arg_0__a
+    ptr__file _arg_1__outfile
+    var__u16 val
+    var__u8 comma
+    var__u8 is_true
+    var__bool _cmpres
+    var__ptr _temp_ptr
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+    var__u16 _loop_len_u16
+    var__u16 _loop_ctr_u16_0
+    ptr__u16 _uptr_u16_0
+
+    # vardef lines
+    equals__u8_u8 .comma 0
+    equals__u8_u8 .is_true 1
+
+    # outfile.writeln("[", endl=false)?
+    setout__file ._arg_1__outfile
+    print__str8 "["
+    setout__default
+
+    # for val in a {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__arr16 ._uptr_u16_0 ._arg_0__a ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 ._arg_0__a
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u16_u16ptr .val ._uptr_u16_0
+        plus_equals__ptr_u8 ._uptr_u16_0 2
+        increment__u16 ._loop_ctr_u16_0
+
+    # if' comma is_true == {
+    equals__u8_u8 ._stk_8_0 .comma
+    equals__u8_u8 ._stk_8_1 .is_true
+    eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    equals__bool_bool ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # outfile.writeln(",", endl=false)?
+    setout__file ._arg_1__outfile
+    print__str8 ","
+    setout__default
+
+    endif
+
+    # outfile.writeln("{}", val, endl=false)?
+    setout__file ._arg_1__outfile
+    print__u16 .val
+    setout__default
+
+    # comma = 1;
+    equals__u8_u8 ._stk_8_0 1
+    equals__u8_u8 .comma ._stk_8_0
+
+    endloop
+
+    # outfile.writeln("]")?
+    setout__file ._arg_1__outfile
+    print__str8 "]"
+    print__endl
+    setout__default
+
+endfn
+
+fn main
+    # vardecl lines
+    arr8__u16,5 arr = 1,3,3,7,0
+    var__file outfile
+    var__u16 alen
+    var__u16 acap
+    var__u8 _array8__len__ret_0
+    var__u8 _array8__cap__ret_0
+
+    # alen = arr.len();
+    get_length__arr8 ._array8__len__ret_0 .arr
+    equals__u16_u8 .alen ._array8__len__ret_0
+
+    # acap = arr.cap();
+    get_alloc__arr8 ._array8__cap__ret_0 .arr
+    equals__u16_u8 .acap ._array8__cap__ret_0
+
+    # outfile.create("07_array_u16_args.utest")?
+    setup__file .outfile 'w' "@:07_array_u16_args.utest"
+    open__file .outfile
+
+    # outfile.writeln("#--------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#--------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# CALL A FUNCTION (WITH ARRAY U16 ARG) #")?
+    setout__file .outfile
+    print__str8 "# CALL A FUNCTION (WITH ARRAY U16 ARG) #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#--------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#--------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("arr: []u16 = [1,3,3,7,0]")?
+    setout__file .outfile
+    print__str8 "arr: []u16 = [1,3,3,7,0]"
+    print__endl
+    setout__default
+
+    # outfile.writeln("arr.len() = `{}`", alen)?
+    setout__file .outfile
+    print__str8 "arr.len() = `"
+    print__u16 .alen
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("arr.cap() = `{}`", acap)?
+    setout__file .outfile
+    print__str8 "arr.cap() = `"
+    print__u16 .acap
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("print_array(arr)")?
+    setout__file .outfile
+    print__str8 "print_array(arr)"
+    print__endl
+    setout__default
+
+    # outfile.writeln("------------------")?
+    setout__file .outfile
+    print__str8 "------------------"
+    print__endl
+    setout__default
+
+    # print_array(arr, outfile);
+    equals__ptr_arr8 .print_array._arg_0__a .arr
+    equals__file_file .print_array._arg_1__outfile .outfile
+    call print_array
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("check_array(arr)")?
+    setout__file .outfile
+    print__str8 "check_array(arr)"
+    print__endl
+    setout__default
+
+    # outfile.writeln("------------------")?
+    setout__file .outfile
+    print__str8 "------------------"
+    print__endl
+    setout__default
+
+    # check_array(arr, outfile);
+    equals__ptr_arr8 .check_array._arg_0__a .arr
+    equals__file_file .check_array._arg_1__outfile .outfile
+    call check_array
+
+    # outfile.writeln("Switching final value of arr to a `9`")?
+    setout__file .outfile
+    print__str8 "Switching final value of arr to a `9`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("-------------------------------------")?
+    setout__file .outfile
+    print__str8 "-------------------------------------"
+    print__endl
+    setout__default
+
+    # switch_final_value(arr);
+    equals__ptr_arr8 .switch_final_value._arg_0__a .arr
+    call switch_final_value
+
+    # print_array(arr, outfile);
+    equals__ptr_arr8 .print_array._arg_0__a .arr
+    equals__file_file .print_array._arg_1__outfile .outfile
+    call print_array
+
+    close__file .outfile
+    # shutdown();
+    call shutdown
+
+endfn
+

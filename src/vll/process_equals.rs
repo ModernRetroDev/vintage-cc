@@ -1623,6 +1623,144 @@ fn as_types_file_file(part: LinePart) -> bool {
     return false;
 }
 
+fn as_types_ptr_arr8(part: LinePart) -> bool {
+    let lhs      = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs      = lhs_part.get_next().next;
+    let lhs_res:  String;
+    let rhs_res:  String;
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`",
+            part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    // //------------------------------------------------------------------------//
+    // // Extract the variable name                                              //
+    // //------------------------------------------------------------------------//
+    // let vartype: String;
+    // match outputs::get_vartype(&lhs_res) {
+    //     Some(vtype) => { vartype = vtype; },
+    //     None => {
+    //         println!("ERROR: ln:{} Undeclared variable `{}`.",
+    //             part.ln_no, lhs);
+    //         return true;
+    //     },
+    // }
+    // if vartype != "file" && vartype != "file:ptr" {
+    //     println!(
+    //         "WARNING: ln:{} EQUALS: LHS Expected a file type; got `{}`, which is type `{}`",
+    //         part.ln_no, lhs, vartype)
+    // }
+
+    rhs_res = get::arr8_fullname(&rhs);
+
+    let vartype_rhs: String;
+    match outputs::get_vartype(&rhs_res) {
+        Some(vtype) => { vartype_rhs = vtype; },
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.",
+                part.ln_no, rhs);
+            return true;
+        },
+    }
+    // if vartype_rhs != "file" && vartype_rhs != "file:ptr" {
+    //     println!(
+    //         "WARNING: ln:{} EQUALS: RHS Expected a file type; got `{}`, which is type `{}`",
+    //         part.ln_no, rhs, vartype_rhs)
+    // }
+
+    outputs::mainfn_append(&format!("   ; equals__ptr_arr8 {} {}",
+        lhs, rhs));
+
+    if rhs_res.starts_with("#") {
+        outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+        outputs::mainfn_append(&format!("   lda #>{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+    } else {
+        outputs::mainfn_append(&format!("   lda {rhs_res}"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+        outputs::mainfn_append(&format!("   lda {rhs_res}+1"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+    }
+
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_types_ptr_arr16(part: LinePart) -> bool {
+    let lhs      = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs      = lhs_part.get_next().next;
+    let lhs_res:  String;
+    let rhs_res:  String;
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`",
+            part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    // //------------------------------------------------------------------------//
+    // // Extract the variable name                                              //
+    // //------------------------------------------------------------------------//
+    // let vartype: String;
+    // match outputs::get_vartype(&lhs_res) {
+    //     Some(vtype) => { vartype = vtype; },
+    //     None => {
+    //         println!("ERROR: ln:{} Undeclared variable `{}`.",
+    //             part.ln_no, lhs);
+    //         return true;
+    //     },
+    // }
+    // if vartype != "file" && vartype != "file:ptr" {
+    //     println!(
+    //         "WARNING: ln:{} EQUALS: LHS Expected a file type; got `{}`, which is type `{}`",
+    //         part.ln_no, lhs, vartype)
+    // }
+
+    rhs_res = get::arr16_fullname(&rhs);
+
+    let vartype_rhs: String;
+    match outputs::get_vartype(&rhs_res) {
+        Some(vtype) => { vartype_rhs = vtype; },
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.",
+                part.ln_no, rhs);
+            return true;
+        },
+    }
+    // if vartype_rhs != "file" && vartype_rhs != "file:ptr" {
+    //     println!(
+    //         "WARNING: ln:{} EQUALS: RHS Expected a file type; got `{}`, which is type `{}`",
+    //         part.ln_no, rhs, vartype_rhs)
+    // }
+
+    outputs::mainfn_append(&format!("   ; equals__ptr_arr16 {} {}",
+        lhs, rhs));
+
+    if rhs_res.starts_with("#") {
+        outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+        outputs::mainfn_append(&format!("   lda #>{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+    } else {
+        outputs::mainfn_append(&format!("   lda {rhs_res}"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+        outputs::mainfn_append(&format!("   lda {rhs_res}+1"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+    }
+
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 fn as_types_str_str(part: LinePart) -> bool {
     let lhs      = part.get_next().next;
     let lhs_part = part.get_next();
@@ -1702,6 +1840,12 @@ pub fn now(part: LinePart) -> bool {
 
     } else if part.next == "equals__file_file" {
         return as_types_file_file(part);
+
+    } else if part.next == "equals__ptr_arr8" {
+        return as_types_ptr_arr8(part);
+
+    } else if part.next == "equals__ptr_arr16" {
+        return as_types_ptr_arr16(part);
 
     } else if part.next == "equals__str_str" {
         return as_types_str_str(part);
