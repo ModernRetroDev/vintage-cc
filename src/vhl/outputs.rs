@@ -1348,12 +1348,48 @@ pub fn lines_main_push(ln: &str) {
     }
 }
 
+fn check_binding(bname: &str, ln_no: u64) -> bool {
+    unsafe {
+        let esrcfile: String = SRC_FILENAME.clone();
+        let last_ind = FN_BLOCKS.len() - 1;
+        let fn_def_ln = FN_BLOCKS[last_ind].fn_def_ln_no;
+
+        //--------------------------------------------------------------------//
+        // Check if the binding is for a reserved word.                       //
+        //--------------------------------------------------------------------//
+        if binding::bind_name_is_reserved(&bname) {
+            errmsg(ln_no, &format!(
+                "Reserved word `{}` cannot have a value bound to it.",
+                bname));
+            return true;
+        }
+
+        //--------------------------------------------------------------------//
+        // Check if the binding was already defined.                          //
+        //--------------------------------------------------------------------//
+        for bind in &FN_BLOCKS[last_ind].bindings {
+            if bname == &bind.GetName() {
+                errmsg(ln_no, &format!(
+                    "Binding `{}` previously declared on ln {}; cannot be redeclared.",
+                    bname, &bind.GetDeclLn().unwrap()));
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 pub fn push_binding(
     bname:  &str, 
+    ln_no:  u64, 
     btype:  &str, 
     bmut:   bool,
     bundef: bool,
-) {
+) -> bool {
+    if check_binding(bname, ln_no) {
+        return true;
+    }
+
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
         let last_ind = FN_BLOCKS.len() - 1;
@@ -1374,6 +1410,7 @@ pub fn push_binding(
             "fn"
         );
     }
+    return false;
 }
 
 pub fn push_var_bind_event(

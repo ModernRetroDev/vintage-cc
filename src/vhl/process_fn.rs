@@ -335,12 +335,15 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     }
                 }
 
-                outputs::push_binding(
+                if outputs::push_binding(
                     &fn_arg.arg_name, 
+                    part.ln_no,
                     &fn_arg.arg_type[..], 
                     fn_arg.arg_mutable,
                     false,
-                );
+                ) {
+                    return true;
+                }
                 outputs::push_var_bind_event(
                     &fn_arg.arg_name, 
                     part.ln_no,

@@ -229,12 +229,15 @@ fn as_type_array(
         }
     }
 
-    outputs::push_binding(
-        varname, 
+    if outputs::push_binding(
+        varname,
+        ln_no,
         &format!("array,{},{},{}", array_sz, btype, alen), 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -407,12 +410,15 @@ fn as_type_str(
         }
     }
 
-    outputs::push_binding(
-        varname, 
+    if outputs::push_binding(
+        varname,
+        ln_no,
         &format!("str,{},{}", array_sz, alen), 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -466,12 +472,15 @@ fn as_type_bool(
         },
     }
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         "bool", 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -496,12 +505,15 @@ fn as_type_file(
 
     outputs::lines_vardecl_push(&format!("    var__file {}", varname));
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         "file", 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = "decl/def".to_string();
 
@@ -571,12 +583,15 @@ fn as_type_ptr(
 
     outputs::lines_vardecl_push(&format!("    ptr__{} {}", &ptrtype, varname));
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         &format!("{}:ptr", &ptrtype), 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -626,12 +641,15 @@ fn as_type_char(
         },
     }
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         "char", 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -681,12 +699,15 @@ fn as_type_u8(
         },
     }
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         "u8", 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -736,12 +757,15 @@ fn as_type_u16(
         },
     }
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         "u16", 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },
@@ -791,12 +815,15 @@ fn as_type_u24(
         },
     }
 
-    outputs::push_binding(
+    if outputs::push_binding(
         varname, 
+        ln_no,
         "u24", 
         is_mutable,
         is_undef,
-    );
+    ) {
+        return true;
+    }
 
     let evtype: String = match assigned {
         false => { "decl".to_string() },

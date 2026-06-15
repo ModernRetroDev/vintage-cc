@@ -982,3 +982,24 @@ impl Binding {
 
     }
 }
+
+pub fn bind_name_is_reserved(bname: &str) -> bool {
+    return match bname {
+        "break"    |
+        "continue" |
+        "def"      |
+        "else"     |
+        "false"    |
+        "fn"       |
+        "for"      |
+        "if"       |
+        "let"      |
+        "loop"     |
+        "mut"      |
+        "return"   |  
+        "throw"    |
+        "true"     |
+        "while" => { true },
+        _ => { false },
+    }
+}
