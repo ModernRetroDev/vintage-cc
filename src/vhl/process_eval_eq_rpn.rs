@@ -570,7 +570,8 @@ fn as_method_return(part: &LinePart, line: &str) -> bool {
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
     method_part = next.get_next();
-    if methods::process(&method_part, line) {
+    let suppress_echo: bool = true;
+    if methods::process(&method_part, line, suppress_echo) {
         return true;
     }
 

@@ -784,7 +784,8 @@ fn perform_checks(
 
 pub fn process(
     part: &LinePart,
-    line: &str
+    line: &str,
+    suppress_echo: bool,
 ) -> bool {
     // Make sure variable-type returns are unset before processing methods.
     clear_star_types();
@@ -815,7 +816,7 @@ pub fn process(
     // Pass off method processing to the appropriate source module.           //
     //------------------------------------------------------------------------//
     if vtype.starts_with("array,") || vtype.starts_with("[]") {
-        if process_methods_array::now(part.clone(), &line) {
+        if process_methods_array::now(part.clone(), &line, suppress_echo) {
             return true;
         }
     } else if vtype.starts_with("str,") || vtype == "str" {

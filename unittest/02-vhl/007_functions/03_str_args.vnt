@@ -21,8 +21,7 @@ fn check_string(s: str, outfile: mut file) {
 }
 
 fn switch_final_char(s: mut str) {
-	let ign: char;
-	ign = s.pop()?
+	s.pop()?
 	s.push('?')?
 }
 

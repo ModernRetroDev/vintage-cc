@@ -13,7 +13,6 @@ fn arr_mod_fn
     arr8__u16,5 array = 2,4,6,8,10
     var__u8 ind
     var__u16 val1
-    var__u16 ign
     var__u8 alen
     var__bool _cmpres
     var__bool _error
@@ -80,8 +79,7 @@ fn arr_mod_fn
     print__endl
     setout__default
 
-    # ign = array.pop()?
-    # ign = array.pop()?
+    # array.pop()?
     get_length__arr8 ._array8__len__ret_0 .array
     eval_gt__u8 ._cmpres ._array8__len__ret_0 0
     if ._cmpres
@@ -94,10 +92,7 @@ fn arr_mod_fn
         equals__bool_bool ._error true
     endif
 
-    equals__u16_u16 .ign ._array8__pop__ret_0_u16
-
-    # ign = array.pop()?
-    # ign = array.pop()?
+    # array.pop()?
     get_length__arr8 ._array8__len__ret_0 .array
     eval_gt__u8 ._cmpres ._array8__len__ret_0 0
     if ._cmpres
@@ -109,8 +104,6 @@ fn arr_mod_fn
     else
         equals__bool_bool ._error true
     endif
-
-    equals__u16_u16 .ign ._array8__pop__ret_0_u16
 
     # alen = array.len();
     get_length__arr8 ._array8__len__ret_0 .array

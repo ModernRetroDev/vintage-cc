@@ -20,8 +20,7 @@ fn check_array(a: []u24, outfile: mut file) {
 }
 
 fn switch_final_value(a: mut []u24) {
-	let ign: u24;
-	ign = a.pop()?
+	a.pop()?
 	a.push(9)?
 }
 

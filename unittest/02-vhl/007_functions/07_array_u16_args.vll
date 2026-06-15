@@ -49,7 +49,6 @@ endfn
 fn switch_final_value
     # vardecl lines
     ptr__arr16__u16 _arg_0__a
-    var__u16 ign
     var__bool _cmpres
     var__bool _error
     var__ptr _temp_ptr
@@ -62,7 +61,7 @@ fn switch_final_value
     # vardef lines
     equals__bool_bool ._error false
 
-    # ign = a.pop()?
+    # a.pop()?
     get_length__arr16 ._array16__len__ret_0 ._arg_0__a
     eval_gt__u16 ._cmpres ._array16__len__ret_0 0
     if ._cmpres
@@ -74,8 +73,6 @@ fn switch_final_value
     else
         equals__bool_bool ._error true
     endif
-
-    equals__u16_u16 .ign ._array16__pop__ret_0_u16
 
     # a.push(9)?
     get_alloc__arr16 ._array16__cap__ret_0 ._arg_0__a

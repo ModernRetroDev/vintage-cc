@@ -299,7 +299,8 @@ fn process_source(
             continue;
         }
         if next.is_method() {
-            if methods::process(&next, &res_line) {
+            let suppress_echo: bool = false;
+            if methods::process(&next, &res_line, suppress_echo) {
                 return true;
             }
             continue;

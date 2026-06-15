@@ -300,7 +300,8 @@ fn as_pop(
     part: &LinePart,
     line: &str,
     vtype: &str, 
-    varname: &str) 
+    varname: &str,
+    suppress_echo: bool) 
 -> bool {
     let     meth_name: String;
     let mut basetype: String;
@@ -340,7 +341,10 @@ fn as_pop(
 
     outputs::update_active_fn_stack(1, req_elem_sz);
 
-    let trimmed: String = line.trim().to_string();
+    if !suppress_echo {
+        let trimmed: String = line.trim().to_string();
+        outputs::lines_main_push(&format!("    # {}", trimmed));
+    }
 
     //------------------------------------------------------------------------//
     // Mark required local variables.                                         //
@@ -928,7 +932,7 @@ fn as_push(
 
 
 
-pub fn now(part: LinePart, line: &str) -> bool {
+pub fn now(part: LinePart, line: &str, suppress_echo: bool) -> bool {
     let ln_no: u64 = part.ln_no;
 
     let methname: String = match methods::get_method_name(&part) {
@@ -1039,7 +1043,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
             return as_len(ln_no, &vtype, &varname);
         },
         "pop" => {
-            return as_pop(ln_no, &part, line, &vtype, &varname);
+            return as_pop(ln_no, &part, line, &vtype, &varname, suppress_echo);
         },
         "push" => {
             return as_push(ln_no, &part, line, &vtype, &methname, &varname);

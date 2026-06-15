@@ -57,7 +57,6 @@ endfn
 fn switch_final_char
     # vardecl lines
     ptr__str _arg_0__s
-    var__char ign
     var__bool _cmpres
     var__bool _error
     var__ptr _temp_ptr
@@ -69,7 +68,6 @@ fn switch_final_char
     # vardef lines
     equals__bool_bool ._error false
 
-    # ign = s.pop()?
     get_length__str16 ._str16__len__ret_0 ._arg_0__s
     eval_gt__u16 ._cmpres ._str16__len__ret_0 0
     if ._cmpres
@@ -82,8 +80,6 @@ fn switch_final_char
     else
         equals__bool_bool ._error true
     endif
-
-    equals__u8_u8 .ign ._str16__pop__ret_0
 
     # s.push('?')?
     get_alloc__str16 ._str16__cap__ret_0 ._arg_0__s

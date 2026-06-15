@@ -11,7 +11,6 @@ fn arr_mod_fn(outfile: mut file) {
     let mut array: []u24 = [2,4,6,8,10];
     let mut ind:  u8;
     let mut val1: u24;
-    let mut ign:  u24;
     let mut alen: u8;
 
 
@@ -25,8 +24,8 @@ fn arr_mod_fn(outfile: mut file) {
     }
 
     outfile.writeln("Popping off two of the values")?
-    ign = array.pop()?
-    ign = array.pop()?
+    array.pop()?
+    array.pop()?
 
     alen = array.len();
     outfile.writeln("array.len = `{}`", alen)?
