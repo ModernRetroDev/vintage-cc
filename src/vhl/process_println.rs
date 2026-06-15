@@ -259,8 +259,6 @@ fn check_supplied_arg(ln_no: u64, supplied: &str) -> bool {
         }
     } else if type_strings::arg_is_strings_index(&supplied) {
         return false;
-    } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        return false;
     } else if outputs::get_vartype(supplied).is_some() {
         varname = supplied.to_string();
     } else {

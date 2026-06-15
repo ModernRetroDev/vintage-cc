@@ -386,10 +386,6 @@ impl FnBlock {
             vname = varname;
         }
 
-        if self.varname_is_fn_arg(vname) {
-            return None;
-        }
-
         for bind in &self.bindings {
             if vname == bind.GetName() {
                 return Some(bind.GetState(false));
@@ -442,10 +438,6 @@ impl FnBlock {
             vname = &varname[..stop];
         } else {
             vname = varname;
-        }
-
-        if self.varname_is_fn_arg(vname) {
-            return true;
         }
 
         for bind in &mut self.bindings {
@@ -555,13 +547,19 @@ impl FnBlock {
                 }
             };
 
+            
+            let bindtype = match self.varname_is_fn_arg(&varname) {
+                true  => { "Fn Arg".to_string() },
+                false => { "Variable".to_string() },
+            };
+
             //----------------------------------------------------------------//
             // Check for multiple assignments to immutable variables.         //
             //----------------------------------------------------------------//
             if state.multi_def && !var_is_mut {
                 errmsg(decl_ln, &format!(
-                    "Immutable variable `{}` has it's value reassigned.",
-                    varname));
+                    "Immutable {} `{}` has it's value reassigned.",
+                    bindtype, varname));
                 had_error = true;
             }
 
@@ -570,21 +568,28 @@ impl FnBlock {
                 // Check for multiple assignments to immutable variables.     //
                 //------------------------------------------------------------//
                 warnmsg(decl_ln, &format!(
-                    "Variable `{}` is unused.", varname));
+                    "{} `{}` is unused.", bindtype, varname));
                 //
             } else if var_is_mut && !state.defined {
                 //----------------------------------------------------------------//
                 // Check for mutable variables that are only assigned to once.    //
                 //----------------------------------------------------------------//
                 warnmsg(decl_ln, &format!(
-                    "Variable `{}` is mutable, but is never assigned to.",
-                    varname));
+                    "{} `{}` is mutable, but is never assigned to.",
+                    bindtype, varname));
                 //
             } else if var_is_mut && !state.multi_def {
-                warnmsg(decl_ln, &format!(
-                    "Variable `{}` is mutable, but is only assigned to once.",
-                    varname));
-                //
+                if bindtype == "Variable" {
+                    warnmsg(decl_ln, &format!(
+                        "{} `{}` is mutable, but is only assigned to once.",
+                        bindtype, varname));
+                    //
+                } else if bindtype == "Fn Arg" {
+                    warnmsg(decl_ln, &format!(
+                        "{} `{}` is mutable, but doesn't need to be.",
+                        bindtype, varname));
+                    //
+                }
             }
         }
 

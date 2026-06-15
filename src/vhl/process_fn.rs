@@ -334,6 +334,18 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         return true;            
                     }
                 }
+
+                outputs::push_binding(
+                    &fn_arg.arg_name, 
+                    &fn_arg.arg_type[..], 
+                    fn_arg.arg_mutable,
+                    false,
+                );
+                outputs::push_var_bind_event(
+                    &fn_arg.arg_name, 
+                    part.ln_no,
+                    "decl/def",
+                );
             }
 
             outputs::set_fn_args_in_active_fn(fn_args);
