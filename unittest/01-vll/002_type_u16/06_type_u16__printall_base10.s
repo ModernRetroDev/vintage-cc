@@ -351,7 +351,7 @@ _mul_by_10__u16:
    ; A = LOW BYTE NUMBER TO BE MULTIPLIED BY 10          ;
    ; X = HIGH BYTE NUMBER TO BE MULTIPLIED BY 10         ;
    ;-----------------------------------------------------;
-   ; Clobbers X, r0, r1, ZP_PTR_1                        ;
+   ; Clobbers X, r0, r1                                  ;
    ;-----------------------------------------------------;
    ; r0 = val_x8/res; working copy of V.                 ;
    ; r1 = val_x2; working copy of V.                     ;
@@ -360,12 +360,6 @@ _mul_by_10__u16:
    sta r0L ; val_L
    txa
    sta r0H ; val_H
-
-   ; set ZP_PTR_1 to r0 (val)
-   lda #<r0
-   sta ZP_PTR_1
-   lda #>r0
-   sta ZP_PTR_1+1
 
    ; multiply value r0 by 2
    lda r0L
