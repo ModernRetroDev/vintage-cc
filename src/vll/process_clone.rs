@@ -249,12 +249,12 @@ fn as_type_arr16(_part: LinePart) -> bool {
 }
 
 fn as_type_str8(part: LinePart) -> bool {
-    let     dst_str      = part.get_next().next;
-    let     dst_str_part = part.get_next();
-    let     src_str      = dst_str_part.get_next().next;
-    let     src_str_part = dst_str_part.get_next();
-    let mut dst_str_res:   String;
-    let mut src_str_res:   String;
+    let dst_str      = part.get_next().next;
+    let dst_str_part = part.get_next();
+    let src_str      = dst_str_part.get_next().next;
+    let src_str_part = dst_str_part.get_next();
+    let dst_str_res:   String;
+    let src_str_res:   String;
 
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
@@ -299,9 +299,55 @@ fn as_type_str8(part: LinePart) -> bool {
     return false;
 }
 
-fn as_type_str16(_part: LinePart) -> bool {
-    todo!();
-    // return false;
+fn as_type_str16(part: LinePart) -> bool {
+    let dst_str      = part.get_next().next;
+    let dst_str_part = part.get_next();
+    let src_str      = dst_str_part.get_next().next;
+    let src_str_part = dst_str_part.get_next();
+    let dst_str_res:   String;
+    let src_str_res:   String;
+
+    //------------------------------------------------------------------------//
+    // Check for input errors.                                                //
+    //------------------------------------------------------------------------//
+    if !dst_str_part.is_varname() {
+        println!("ERROR: ln:{} Invalid input. Expected str16 var; got `{}`",
+            part.ln_no, dst_str);
+        return true;
+    }
+
+    if !src_str_part.is_varname() {
+        println!("ERROR: ln:{} Invalid input. Expected str16 var; got `{}`",
+            part.ln_no, src_str);
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Extract the string names                                               //
+    //------------------------------------------------------------------------//
+    dst_str_res = get::str16_fullname(&dst_str);
+    src_str_res = get::str16_fullname(&src_str);
+
+    builtins::mark_as_used("clone__arr16");
+
+
+    outputs::mainfn_append(&format!("   ; clone__str16 {} {}",
+        dst_str, src_str));
+    //
+    outputs::mainfn_append(&format!("   lda #<{}", dst_str_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda #>{}", dst_str_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+    
+    outputs::mainfn_append(&format!("   lda #<{}", src_str_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_2");
+    outputs::mainfn_append(&format!("   lda #>{}", src_str_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_2+1");
+    //
+    outputs::mainfn_append(&format!("   jsr _clone__arr16"));
+    outputs::mainfn_append("");
+
+    return false;
 }
 
 

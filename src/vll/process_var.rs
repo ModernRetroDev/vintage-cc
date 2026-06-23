@@ -89,6 +89,66 @@ fn as_type_ptr(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_i8(part: LinePart) -> bool {
+    let     globname: String;
+    let     varname = part.get_next().next;
+    let mut i8_byte: Vec<u8> = Vec::new();
+
+    globname = format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        varname);
+
+    i8_byte.push(0);
+
+    outputs::set_var_index(&globname);
+    outputs::varnames_append(&globname);
+    outputs::vartypes_append("i8");
+    outputs::varvalues_append(i8_byte);
+
+    return false;
+}
+
+fn as_type_i16(part: LinePart) -> bool {
+    let     globname: String;
+    let     varname = part.get_next().next;
+    let mut i16_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        varname);
+
+    i16_bytes.push(0);
+    i16_bytes.push(0);
+
+    outputs::set_var_index(&globname);
+    outputs::varnames_append(&globname);
+    outputs::vartypes_append("i16");
+    outputs::varvalues_append(i16_bytes);
+
+    return false;
+}
+
+fn as_type_i24(part: LinePart) -> bool {
+    let     globname: String;
+    let     varname = part.get_next().next;
+    let mut i24_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        varname);
+
+    i24_bytes.push(0);
+    i24_bytes.push(0);
+    i24_bytes.push(0);
+
+    outputs::set_var_index(&globname);
+    outputs::varnames_append(&globname);
+    outputs::vartypes_append("i24");
+    outputs::varvalues_append(i24_bytes);
+
+    return false;
+}
+
 fn as_type_u8(part: LinePart) -> bool {
     let     globname: String;
     let     varname = part.get_next().next;
@@ -309,6 +369,15 @@ pub fn now(part: LinePart) -> bool {
 
     } else if part.next == "var__ptr" {
         return as_type_ptr(part);
+
+    } else if part.next == "var__i8" {
+        return as_type_i8(part);
+
+    } else if part.next == "var__i16" {
+        return as_type_i16(part);
+
+    } else if part.next == "var__i24" {
+        return as_type_i24(part);
 
     } else if part.next == "var__u8" {
         return as_type_u8(part);

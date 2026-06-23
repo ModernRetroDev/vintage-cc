@@ -39,6 +39,27 @@ fn is_hex_literal(part: &LinePart) -> bool {
     }
     return is_hex_lit;
 }
+fn is_iint_literal(part: &LinePart) -> bool {
+    let mut is_iint_lit: bool = false;
+    let mut first: bool = true;
+
+    for c in part.next.chars() {
+        if first {
+            first = false;
+            if c == '-' {
+                is_iint_lit = true;
+                continue;
+            }
+        }
+        if c.is_digit(10) {
+            is_iint_lit = true;
+            continue;
+        } else {
+            return false;
+        }
+    }
+    return is_iint_lit;
+}
 fn is_uint_literal(part: &LinePart) -> bool {
     let mut is_uint_lit: bool = false;
 
@@ -151,6 +172,49 @@ fn get_hex_literal_value(part: &LinePart) -> Option<u64> {
     }
     return Some(value);
 }
+fn get_iint_literal_value(part: &LinePart) -> Option<i64> {
+    match part.next.parse::<i64>() {
+        Ok(value) => { return Some(value); },
+        Err(_) => { return None; }
+    }
+}
+fn get_iint_literal_value_as_str(part: &LinePart, itype: &str) -> Option<String> {
+    let ival: i64 = match part.next.parse::<i64>() {
+        Ok(value) => { value },
+        Err(_) => { return None; }
+    };
+    if ival >= 0 {
+        return Some(format!("{ival}"))
+    }
+
+    match itype {
+        "i8" => {
+            let mut vmod: i64 = -ival;
+            vmod -= 1;
+            let mut v8: u8 = vmod as u8;
+            v8 ^= 0xFF;
+            v8 |= 0b10000000;
+            return Some(format!("${:02X?}", v8))
+        },
+        "i16" => {
+            let mut vmod: i64 = -ival;
+            vmod -= 1;
+            let mut v16: u16 = vmod as u16;
+            v16 ^= 0xFFFF;
+            v16 |= 0b1000000000000000;
+            return Some(format!("${:04X?}", v16))
+        },
+        "i24" => {
+            let mut vmod: i64 = -ival;
+            vmod -= 1;
+            let mut v24: u32 = vmod as u32;
+            v24 ^= 0xFFFFFF;
+            v24 |= 0b100000000000000000000000;
+            return Some(format!("${:06X?}", v24))
+        },
+        _ => { return None },
+    }
+}
 fn get_uint_literal_value(part: &LinePart) -> Option<u64> {
     match part.next.parse::<u64>() {
         Ok(value) => { return Some(value); },
@@ -253,6 +317,309 @@ pub fn get_char_value_str(part: &LinePart) -> Option<String> {
             Some(value) => { return Some(format!("#{}", value)); }
             None =>        { return None; }
         };
+    }
+
+    return None;
+}
+
+pub fn is_type_i8ptr(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "i8:ptr" {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i8ptr_str(part: &LinePart) -> Option<String> {
+    if !is_type_i8ptr(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
+    }
+
+    return None;
+}
+
+pub fn is_type_i8(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "i8" {
+            return true;
+        }
+        return false;
+    } else if is_binary_literal(&part) {
+        let value = get_binary_literal_value(&part).unwrap();
+        if value <= 127 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(&part) {
+        let value = get_hex_literal_value(&part).unwrap();
+        if value <= 127 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_iint_literal(&part) {
+        let value = get_iint_literal_value(&part).unwrap();
+        if value < -128 {
+            return false;
+        } else if value > 127 {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i8_value_str(part: &LinePart) -> Option<String> {
+    if !is_type_i8(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
+    } else if is_binary_literal(&part) {
+        match get_binary_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_hex_literal(&part) {
+        match get_hex_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_iint_literal(&part) {
+        match get_iint_literal_value_as_str(&part, "i8") {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    }
+
+    return None;
+}
+
+pub fn is_type_i16(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "i16" {
+            return true;
+        }
+        return false;
+    } else if is_binary_literal(&part) {
+        let value = get_binary_literal_value(&part).unwrap();
+        if value <= 32767 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(&part) {
+        let value = get_hex_literal_value(&part).unwrap();
+        if value <= 32767 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_iint_literal(&part) {
+        let value = get_iint_literal_value(&part).unwrap();
+        if value < -32768 {
+            return false;
+        } else if value > 32767 {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i16_value_str(part: &LinePart) -> Option<String> {
+    if !is_type_i16(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
+    } else if is_binary_literal(&part) {
+        match get_binary_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_hex_literal(&part) {
+        match get_hex_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_iint_literal(&part) {
+        match get_iint_literal_value_as_str(&part, "i16") {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    }
+
+    return None;
+}
+
+pub fn is_type_i16ptr(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "i16:ptr" {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i16ptr_str(part: &LinePart) -> Option<String> {
+    if !is_type_i16ptr(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
+    }
+
+    return None;
+}
+
+pub fn is_type_i24(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "i24" {
+            return true;
+        }
+        return false;
+    } else if is_binary_literal(&part) {
+        let value = get_binary_literal_value(&part).unwrap();
+        if value <= 8388607 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(&part) {
+        let value = get_hex_literal_value(&part).unwrap();
+        if value <= 8388607 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_iint_literal(&part) {
+        let value = get_iint_literal_value(&part).unwrap();
+        if value < -8388608 {
+            return false;
+        } else if value > 8388607 {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i24_value_str(part: &LinePart) -> Option<String> {
+    if !is_type_i24(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
+    } else if is_binary_literal(&part) {
+        match get_binary_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_hex_literal(&part) {
+        match get_hex_literal_value(&part) {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    } else if is_iint_literal(&part) {
+        match get_iint_literal_value_as_str(&part, "i24") {
+            Some(value) => { return Some(format!("#{}", value)); }
+            None =>        { return None; }
+        };
+    }
+
+    return None;
+}
+
+pub fn is_type_i24ptr(part: &LinePart) -> bool {
+    if part.is_varname() {
+        let part_res = get::var_fullname(&part.next);
+        //--------------------------------------------------------------------//
+        // Extract the variable name                                          //
+        //--------------------------------------------------------------------//
+        let vartype: String;
+        match outputs::get_vartype(&part_res) {
+            Some(vtype) => { vartype = vtype; },
+            None => { return false; },
+        }
+        if vartype == "i24:ptr" {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i24ptr_str(part: &LinePart) -> Option<String> {
+    if !is_type_i24ptr(part) {
+        return None
+    }
+
+    if part.is_varname() {
+        return Some(get::var_fullname(&part.next));
     }
 
     return None;

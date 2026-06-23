@@ -104,6 +104,27 @@ fn is_hex_literal(epart: &str) -> bool {
     }
     return is_hex_lit;
 }
+fn is_iint_literal(epart: &str) -> bool {
+    let mut is_iint_lit: bool = false;
+    let mut first: bool = true;
+
+    for c in epart.chars() {
+        if first {
+            first = false;
+            if c == '-' {
+                is_iint_lit = true;
+                continue;
+            }
+        }
+        if c.is_digit(10) {
+            is_iint_lit = true;
+            continue;
+        } else {
+            return false;
+        }
+    }
+    return is_iint_lit;
+}
 fn is_uint_literal(epart: &str) -> bool {
     let mut is_uint_lit: bool = false;
 
@@ -222,6 +243,12 @@ fn get_uint_literal_value(epart: &str) -> Option<u64> {
         Err(_) => { return None; }
     }
 }
+fn get_iint_literal_value(epart: &str) -> Option<i64> {
+    match epart.parse::<i64>() {
+        Ok(value) => { return Some(value); },
+        Err(_) => { return None; }
+    }
+}
 fn get_char_literal_value(epart: &str) -> String {
     let mut ctr:     usize = 0;
     let mut escaped: bool  = false;
@@ -308,6 +335,180 @@ pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<S
         return resolve_array_val(ln_no, epart);
     }
 }
+
+
+
+pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+        Some(btype) => {
+            if btype == "i8" || btype == "i8:ptr" {
+                return true;
+            }
+            return false;
+        },
+        None => {},
+    }
+
+    if is_binary_literal(epart) {
+        let value = get_binary_literal_value(epart).unwrap();
+        if value <= 127 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(epart) {
+        let value = get_hex_literal_value(epart).unwrap();
+        if value <= 127 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_iint_literal(epart) {
+        let value = get_iint_literal_value(epart).unwrap();
+        if value < -128 {
+            return false;
+        } else if value > 127 {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+    if !is_type_i8(ln_no, epart, deref_okay) {
+        return None
+    }
+
+    if is_binary_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_hex_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_iint_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_direct_deref(epart) {
+        return Some(get_direct_deref_str(epart));
+    } else {
+        return resolve_array_val(ln_no, epart);
+    }
+}
+
+pub fn is_type_i16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+        Some(btype) => {
+            if btype == "i16" || btype == "i16:ptr" {
+                return true;
+            }
+            return false;
+        },
+        None => {},
+    }
+
+    if is_binary_literal(epart) {
+        let value = get_binary_literal_value(epart).unwrap();
+        if value <= 32767 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(epart) {
+        let value = get_hex_literal_value(epart).unwrap();
+        if value <= 32767 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_iint_literal(epart) {
+        let value = get_iint_literal_value(epart).unwrap();
+        if value < -32768 {
+            return false;
+        } else if value > 32767 {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+    if !is_type_i16(ln_no, epart, deref_okay) {
+        return None
+    }
+
+    if is_binary_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_hex_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_iint_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_direct_deref(epart) {
+        return Some(get_direct_deref_str(epart));
+    } else {
+        return resolve_array_val(ln_no, epart);
+    }
+}
+
+pub fn is_type_i24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+        Some(btype) => {
+            if btype == "i24" || btype == "i24:ptr" {
+                return true;
+            }
+            return false;
+        },
+        None => {},
+    }
+
+    if is_binary_literal(epart) {
+        let value = get_binary_literal_value(epart).unwrap();
+        if value <= 8388607 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_hex_literal(epart) {
+        let value = get_hex_literal_value(epart).unwrap();
+        if value <= 8388607 {
+            return true;
+        } else {
+            return false;
+        }
+    } else if is_iint_literal(epart) {
+        let value = get_iint_literal_value(epart).unwrap();
+        if value < -8388608 {
+            return false;
+        } else if value > 8388607 {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+    if !is_type_i24(ln_no, epart, deref_okay) {
+        return None
+    }
+
+    if is_binary_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_hex_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_iint_literal(epart) {
+        return Some(epart.to_string());
+    } else if is_direct_deref(epart) {
+        return Some(get_direct_deref_str(epart));
+    } else {
+        return resolve_array_val(ln_no, epart);
+    }
+}
+
 
 pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     match get_evalpart_basetype(ln_no, epart, deref_okay) {

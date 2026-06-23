@@ -459,6 +459,24 @@ impl FnBlock {
                 self.lines_vardefs.push(format!(
                     "   .byte ${:02X}", 0));
                 self.lines_vardefs.push("".to_string());
+            } else if vartype == "i8".to_string() {
+                self.lines_vardefs.push(format!(
+                    "{}: ; type: {}", varname, vartype));
+                self.lines_vardefs.push(format!(
+                    "   .byte ${:02X}", 0));
+                self.lines_vardefs.push("".to_string());
+            } else if vartype == "i16".to_string() {
+                self.lines_vardefs.push(format!(
+                    "{}: ; type: {}", varname, vartype));
+                self.lines_vardefs.push(format!(
+                    "   .byte $00, $00"));
+                self.lines_vardefs.push("".to_string());
+            } else if vartype == "i24".to_string() {
+                self.lines_vardefs.push(format!(
+                    "{}: ; type: {}", varname, vartype));
+                self.lines_vardefs.push(format!(
+                    "   .byte $00, $00, $00"));
+                self.lines_vardefs.push("".to_string());
             } else if vartype == "u8".to_string() {
                 self.lines_vardefs.push(format!(
                     "{}: ; type: {}", varname, vartype));

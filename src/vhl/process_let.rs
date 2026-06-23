@@ -146,7 +146,7 @@ fn as_type_array(
                     let ival_ss = ival[1..ival.len()-1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
-                    let ival_len = count_array_init_len(&ival_ss_trim);
+                    // let ival_len = count_array_init_len(&ival_ss_trim);
 
                     if !in_main_fn {
                         outputs::lines_vardecl_push(&format!("    arr8__{},{} _init_{} = {}", 
@@ -181,7 +181,7 @@ fn as_type_array(
                     let ival_ss = ival[1..ival.len()-1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
-                    let ival_len = count_array_init_len(&ival_ss_trim);
+                    // let ival_len = count_array_init_len(&ival_ss_trim);
 
                     if !in_main_fn {
                         outputs::lines_vardecl_push(&format!("    arr16__{},{} _init_{} = {}", 
@@ -664,6 +664,180 @@ fn as_type_char(
     return false;
 }
 
+fn as_type_i8(
+    ln_no:      u64,
+    varname:    &str,
+    init_val:   Option<String>,
+    is_mutable: bool,
+) -> bool {
+    let     assigned: bool;
+    let mut is_undef: bool = false;
+
+    outputs::lines_vardecl_push(&format!("    var__i8 {}", varname));
+
+    match init_val {
+        Some(ival) => {
+            match fn_args::get_i8_value_str(ln_no, &ival, false) {
+                Some(i8val) => {
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__i8_i8 .{} {}", varname, i8val));
+                },
+                None => {
+                    if ival == "undef" {
+                        is_undef = true;
+                    } else {
+                        errmsg(ln_no, &format!(
+                            "Failed to get i8 value of `{}`.", ival));
+                        return true;
+                    }
+                }
+            }
+            assigned = true;
+        },
+        None => {
+            assigned = false;
+        },
+    }
+
+    if outputs::push_binding(
+        varname, 
+        ln_no,
+        "i8", 
+        is_mutable,
+        is_undef,
+    ) {
+        return true;
+    }
+
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
+    };
+    outputs::push_var_bind_event(
+        varname, 
+        ln_no,
+        &evtype,
+    );
+
+    return false;
+}
+
+fn as_type_i16(
+    ln_no:      u64,
+    varname:    &str,
+    init_val:   Option<String>,
+    is_mutable: bool,
+) -> bool {
+    let     assigned: bool;
+    let mut is_undef: bool = false;
+
+    outputs::lines_vardecl_push(&format!("    var__i16 {}", varname));
+
+    match init_val {
+        Some(ival) => {
+            match fn_args::get_i16_value_str(ln_no, &ival, false) {
+                Some(u16val) => {
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__i16_i16 .{} {}", varname, u16val));
+                },
+                None => {
+                    if ival == "undef" {
+                        is_undef = true;
+                    } else {
+                        errmsg(ln_no, &format!(
+                            "Failed to get i16 value of `{}`.", ival));
+                        return true;
+                    }
+                }
+            }
+            assigned = true;
+        },
+        None => {
+            assigned = false;
+        },
+    }
+
+    if outputs::push_binding(
+        varname, 
+        ln_no,
+        "i16", 
+        is_mutable,
+        is_undef,
+    ) {
+        return true;
+    }
+
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
+    };
+    outputs::push_var_bind_event(
+        varname, 
+        ln_no,
+        &evtype,
+    );
+
+    return false;
+}
+
+fn as_type_i24(
+    ln_no:      u64,
+    varname:    &str,
+    init_val:   Option<String>,
+    is_mutable: bool,
+) -> bool {
+    let     assigned: bool;
+    let mut is_undef: bool = false;
+
+    outputs::lines_vardecl_push(&format!("    var__i24 {}", varname));
+
+    match init_val {
+        Some(ival) => {
+            match fn_args::get_i24_value_str(ln_no, &ival, false) {
+                Some(i24val) => {
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__i24_i24 .{} {}", varname, i24val));
+                },
+                None => {
+                    if ival == "undef" {
+                        is_undef = true;
+                    } else {
+                        errmsg(ln_no, &format!(
+                            "Failed to get i24 value of `{}`.", ival));
+                        return true;
+                    }
+                }
+            }
+            assigned = true;
+        },
+        None => {
+            assigned = false;
+        },
+    }
+
+    if outputs::push_binding(
+        varname, 
+        ln_no,
+        "i24", 
+        is_mutable,
+        is_undef,
+    ) {
+        return true;
+    }
+
+    let evtype: String = match assigned {
+        false => { "decl".to_string() },
+        true  => { "decl/def".to_string() },
+    };
+    outputs::push_var_bind_event(
+        varname, 
+        ln_no,
+        &evtype,
+    );
+
+    return false;
+}
+
 fn as_type_u8(
     ln_no:      u64,
     varname:    &str,
@@ -891,7 +1065,6 @@ pub fn now(part: LinePart, line: &str) -> bool {
     let mut vartype:     String;
     let     vartype_len: usize;
     let     vartype_raw: LinePart;
-    let mut type_str:   String = "".to_string();
 
     let value:     String;
     let value_len: usize;
@@ -1026,17 +1199,17 @@ pub fn now(part: LinePart, line: &str) -> bool {
             //----------------------------------------------------------------//
             // Walk through the line finding the open and close brackets.     //
             //----------------------------------------------------------------//
-            let mut end_copy:   bool = false;
-            let mut start_copy: bool = true;
-            let mut copy_chars: bool = false;
+            let mut end_copy:   bool;
+            let mut start_copy: bool;
+            let mut copy_chars: bool;
             let mut value_str:  String = "".to_string();
-            let mut start:      usize  = 0;
 
             // println!("vartype is array = `{}`", vartype);
             // println!("part.rem         = `{}`", part.rem);
             // println!("vartype_raw.rem  = `{}`", vartype_raw.rem);
 
-            let final_part = vartype_raw.rem[start..].to_string();
+            // let final_part = vartype_raw.rem[start..].to_string();
+            let final_part = vartype_raw.rem[0..].to_string();
             // println!("final_part = `{}`", final_part);
             let mut expect_equals = true;
             start_copy = true;
@@ -1130,6 +1303,15 @@ pub fn now(part: LinePart, line: &str) -> bool {
         },
         "file" => {
             return as_type_file(part.ln_no, &varname, init_value, is_mutable);
+        },
+        "i8" => {
+            return as_type_i8(part.ln_no, &varname, init_value, is_mutable);
+        },
+        "i16" => {
+            return as_type_i16(part.ln_no, &varname, init_value, is_mutable);
+        },
+        "i24" => {
+            return as_type_i24(part.ln_no, &varname, init_value, is_mutable);
         },
         "u8" => {
             return as_type_u8(part.ln_no, &varname, init_value, is_mutable);

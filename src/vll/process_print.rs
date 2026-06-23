@@ -196,6 +196,429 @@ fn as_type_str16(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_i8(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used(&part.next);
+
+    if !fn_args::is_type_i8(&value_part) {
+        println!("ERROR: ln:{} Expected a i8 type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i8_value_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i8 {}", value));
+    outputs::mainfn_append(&format!("   lda {}", resolved));
+    outputs::mainfn_append(         "   jsr _print__i8");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i8_b(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__u8_b");
+
+    if !fn_args::is_type_i8(&value_part) {
+        println!("ERROR: ln:{} Expected a i8 type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i8_value_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i8_b {}", value));
+    outputs::mainfn_append(&format!("   lda {}", resolved));
+    outputs::mainfn_append(         "   jsr _print__u8_b");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i8ptr(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__i8");
+
+    if !fn_args::is_type_i8ptr(&value_part) {
+        println!("ERROR: ln:{} Expected a i8ptr type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i8ptr_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i8ptr {}", value));
+    outputs::mainfn_append(&format!("   lda {resolved}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(         "   jsr _print__i8");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i8ptr_b(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__u8_b");
+
+    if !fn_args::is_type_i8ptr(&value_part) {
+        println!("ERROR: ln:{} Expected a i8ptr type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i8ptr_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i8ptr_b {}", value));
+    outputs::mainfn_append(&format!("   lda {resolved}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(         "   jsr _print__u8_b");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i16(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used(&part.next);
+
+    if !fn_args::is_type_i16(&value_part) {
+        println!("ERROR: ln:{} Expected a i16 type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    if !value_part.is_varname() {
+        println!("ERROR/TODO: Non variable i16 print on LN {}", part.ln_no);
+        return true;
+    }
+    match fn_args::get_i16_value_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i16 {}", value));
+    outputs::mainfn_append(&format!("   ldx {resolved}"));
+    outputs::mainfn_append(&format!("   ldy {resolved}+1"));
+    outputs::mainfn_append(         "   jsr _print__i16");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i16_b(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__u16_b");
+
+    if value_part.is_varname() {
+        resolved = get::var_fullname(&value);
+    } else {
+        println!("ERROR/TODO: Non variable i16 print on LN {}", part.ln_no);
+        return true;
+    }
+
+    outputs::mainfn_append(&format!("   ; print__i16_b {}", value));
+    outputs::mainfn_append(&format!("   ldx {resolved}"));
+    outputs::mainfn_append(&format!("   ldy {resolved}+1"));
+    outputs::mainfn_append(         "   jsr _print__u16_b");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i16ptr(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__i16");
+
+    if !fn_args::is_type_i16ptr(&value_part) {
+        println!("ERROR: ln:{} Expected a i16ptr type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i16ptr_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i16ptr value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i16ptr {}", value));
+    outputs::mainfn_append(&format!("   lda {resolved}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   tax"));
+    outputs::mainfn_append(&format!("   iny"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   tay"));
+    outputs::mainfn_append(         "   jsr _print__i16");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i16ptr_b(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__u16_b");
+
+    if !fn_args::is_type_i16ptr(&value_part) {
+        println!("ERROR: ln:{} Expected a i16ptr type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i16ptr_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i16ptr value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i16ptr_b {}", value));
+    outputs::mainfn_append(&format!("   lda {resolved}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   tax"));
+    outputs::mainfn_append(&format!("   iny"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   tay"));
+    outputs::mainfn_append(         "   jsr _print__u16_b");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i24(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used(&part.next);
+
+    if !fn_args::is_type_i24(&value_part) {
+        println!("ERROR: ln:{} Expected a i24 type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    if !value_part.is_varname() {
+        println!("ERROR/TODO: Non variable i24 print on LN {}", part.ln_no);
+        return true;
+    }
+    match fn_args::get_i24_value_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i24 {}", value));
+    outputs::mainfn_append(&format!("   ldx {resolved}"));
+    outputs::mainfn_append(&format!("   ldy {resolved}+1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+2"));
+    outputs::mainfn_append(         "   jsr _print__i24");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i24_b(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__u24_b");
+
+    if !fn_args::is_type_i24(&value_part) {
+        println!("ERROR: ln:{} Expected a i24 type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    if !value_part.is_varname() {
+        println!("ERROR/TODO: Non variable i24 print on LN {}", part.ln_no);
+        return true;
+    }
+    match fn_args::get_i24_value_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i24_b {}", value));
+    outputs::mainfn_append(&format!("   ldx {resolved}"));
+    outputs::mainfn_append(&format!("   ldy {resolved}+1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+2"));
+    outputs::mainfn_append(         "   jsr _print__u24_b");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i24ptr(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__i24");
+
+    if !fn_args::is_type_i24ptr(&value_part) {
+        println!("ERROR: ln:{} Expected a i24ptr type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i24ptr_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i24ptr value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i24ptr {}", value));
+    outputs::mainfn_append(&format!("   lda {resolved}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta r0"));
+    outputs::mainfn_append(&format!("   iny"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta r0+1"));
+    outputs::mainfn_append(&format!("   iny"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta r0+2"));
+    //
+    outputs::mainfn_append(&format!("   ldx r0"));
+    outputs::mainfn_append(&format!("   ldy r0+1"));
+    outputs::mainfn_append(&format!("   lda r0+2"));
+    //
+    outputs::mainfn_append(         "   jsr _print__i24");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_type_i24ptr_b(part: LinePart) -> bool {
+    let value      = part.get_next().next;
+    let value_part = part.get_next();
+    let resolved: String;
+
+    builtins::mark_as_used("print__u24_b");
+
+    if !fn_args::is_type_i24ptr(&value_part) {
+        println!("ERROR: ln:{} Expected a i24ptr type; got `{}`",
+            part.ln_no, value_part.next);
+        return true;
+    }
+    match fn_args::get_i24ptr_str(&value_part) {
+        Some(val_str) => { resolved = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i24ptr value of `{}`",
+                part.ln_no, value_part.next);
+            return true;
+        },
+    };
+
+    outputs::mainfn_append(&format!("   ; print__i24ptr_b {}", value));
+    outputs::mainfn_append(&format!("   lda {resolved}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {resolved}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta r0"));
+    outputs::mainfn_append(&format!("   iny"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta r0+1"));
+    outputs::mainfn_append(&format!("   iny"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta r0+2"));
+    //
+    outputs::mainfn_append(&format!("   ldx r0"));
+    outputs::mainfn_append(&format!("   ldy r0+1"));
+    outputs::mainfn_append(&format!("   lda r0+2"));
+    //
+    outputs::mainfn_append(         "   jsr _print__u24_b");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+
+
 fn as_type_u8(part: LinePart) -> bool {
     let value      = part.get_next().next;
     let value_part = part.get_next();
@@ -1020,6 +1443,42 @@ pub fn now(part: LinePart) -> bool {
 
     } else if part.next == "print__str16" {
         return as_type_str16(part);
+
+    } else if part.next == "print__i8" {
+        return as_type_i8(part);
+
+    } else if part.next == "print__i8_b" {
+        return as_type_i8_b(part);
+
+    } else if part.next == "print__i8ptr" {
+        return as_type_i8ptr(part);
+
+    } else if part.next == "print__i8ptr_b" {
+        return as_type_i8ptr_b(part);
+
+    } else if part.next == "print__i16" {
+        return as_type_i16(part);
+
+    } else if part.next == "print__i16_b" {
+        return as_type_i16_b(part);
+
+    } else if part.next == "print__i16ptr" {
+        return as_type_i16ptr(part);
+
+    } else if part.next == "print__i16ptr_b" {
+        return as_type_i16ptr_b(part);
+
+    } else if part.next == "print__i24" {
+        return as_type_i24(part);
+
+    } else if part.next == "print__i24_b" {
+        return as_type_i24_b(part);
+
+    } else if part.next == "print__i24ptr" {
+        return as_type_i24ptr(part);
+
+    } else if part.next == "print__i24ptr_b" {
+        return as_type_i24ptr_b(part);
 
     } else if part.next == "print__u8" {
         return as_type_u8(part);

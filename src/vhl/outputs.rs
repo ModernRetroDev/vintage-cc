@@ -63,6 +63,8 @@ struct FnBlock {
     //
     bindings:       Vec<Binding>,
     //
+    fn_signed_stk_size:      u8,
+    fn_signed_stk_elem_size: u8,
     fn_stk_size:         u8,
     fn_stk_elem_size:    u8,
     fn_blktype_levels:   Vec<String>,
@@ -104,6 +106,8 @@ fn new_fn_block(
         //
         bindings       : Vec::new(),
         //
+        fn_signed_stk_size:      0,
+        fn_signed_stk_elem_size: 0,
         fn_stk_size:         0,
         fn_stk_elem_size:    0,
         fn_blktype_levels:   Vec::new(),
@@ -188,6 +192,15 @@ impl FnBlock {
 
     pub fn set_array_ptr_in_fn(&mut self) {
         self.fn_has_array_ptr = true;
+    }
+
+    pub fn update_fn_signed_stack(&mut self, stk_len: u8, elem_size: u8) {
+        if self.fn_signed_stk_size < stk_len {
+            self.fn_signed_stk_size = stk_len;
+        }
+        if self.fn_signed_stk_elem_size < elem_size {
+            self.fn_signed_stk_elem_size = elem_size;
+        }
     }
 
     pub fn update_fn_stack(&mut self, stk_len: u8, elem_size: u8) {
@@ -632,6 +645,8 @@ impl FnBlock {
             write_vardecl_lns = true;
         } else if self.fn_stk_size > 0 {
             write_vardecl_lns = true;
+        } else if self.fn_signed_stk_size > 0 {
+            write_vardecl_lns = true;
         } else if self.fn_temp_types.len() > 0 {
             write_vardecl_lns = true;
         } else {
@@ -687,6 +702,41 @@ impl FnBlock {
                             "    var__u24 _stk_24_{}", ind));
                         ind += 1;
                         if ind == self.fn_stk_size {
+                            break
+                        }
+                    }
+                }
+            }
+            if self.fn_signed_stk_size > 0 {
+                if self.fn_signed_stk_elem_size >= 1 {
+                    let mut ind: u8 = 0;
+                    loop {
+                        out_lines.push(format!(
+                            "    var__i8 _sstk_8_{}", ind));
+                        ind += 1;
+                        if ind == self.fn_signed_stk_size {
+                            break
+                        }
+                    }
+                }
+                if self.fn_signed_stk_elem_size >= 2 {
+                    let mut ind: u8 = 0;
+                    loop {
+                        out_lines.push(format!(
+                            "    var__i16 _sstk_16_{}", ind));
+                        ind += 1;
+                        if ind == self.fn_signed_stk_size {
+                            break
+                        }
+                    }
+                }
+                if self.fn_signed_stk_elem_size >= 3 {
+                    let mut ind: u8 = 0;
+                    loop {
+                        out_lines.push(format!(
+                            "    var__i24 _sstk_24_{}", ind));
+                        ind += 1;
+                        if ind == self.fn_signed_stk_size {
                             break
                         }
                     }
@@ -1126,6 +1176,13 @@ pub fn set_fn_returns_in_active_fn(fn_rets: Vec<FnArg>) {
     }
 }
 
+pub fn update_active_fn_signed_stack(stk_len: u8, elem_size: u8) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].update_fn_signed_stack(stk_len, elem_size);
+    }
+}
+
 pub fn update_active_fn_stack(stk_len: u8, elem_size: u8) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -1350,9 +1407,7 @@ pub fn lines_main_push(ln: &str) {
 
 fn check_binding(bname: &str, ln_no: u64) -> bool {
     unsafe {
-        let esrcfile: String = SRC_FILENAME.clone();
         let last_ind = FN_BLOCKS.len() - 1;
-        let fn_def_ln = FN_BLOCKS[last_ind].fn_def_ln_no;
 
         //--------------------------------------------------------------------//
         // Check if the binding is for a reserved word.                       //

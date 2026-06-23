@@ -53,6 +53,78 @@ fn as_type_str(str_arg: &str) -> bool {
     return false;
 }
 
+fn as_type_i8(i8_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i8 {}", i8_arg));
+
+    return false;
+}
+
+fn as_type_i8_b(i8_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i8_b {}", i8_arg));
+
+    return false;
+}
+
+fn as_type_i8ptr(i8_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i8ptr {}", i8_arg));
+
+    return false;
+}
+
+fn as_type_i8ptr_b(i8_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i8ptr_b {}", i8_arg));
+
+    return false;
+}
+
+fn as_type_i16(i16_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i16 {}", i16_arg));
+
+    return false;
+}
+
+fn as_type_i16_b(i16_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i16_b {}", i16_arg));
+
+    return false;
+}
+
+fn as_type_i16ptr(i16_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i16ptr {}", i16_arg));
+
+    return false;
+}
+
+fn as_type_i16ptr_b(i16_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i16ptr_b {}", i16_arg));
+
+    return false;
+}
+
+fn as_type_i24(i24_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i24 {}", i24_arg));
+
+    return false;
+}
+
+fn as_type_i24_b(i24_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i24_b {}", i24_arg));
+
+    return false;
+}
+
+fn as_type_i24ptr(i24_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i24ptr {}", i24_arg));
+
+    return false;
+}
+
+fn as_type_i24ptr_b(i24_arg: &str) -> bool {
+    outputs::lines_main_push(&format!("    print__i24ptr_b {}", i24_arg));
+
+    return false;
+}
+
 fn as_type_u8(u8_arg: &str) -> bool {
     outputs::lines_main_push(&format!("    print__u8 {}", u8_arg));
 
@@ -773,6 +845,126 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                                 "str" => {
                                     if as_type_str(&resolved_arg) {
                                         return true;
+                                    }
+                                },
+                                "i8" => {
+                                    match &grp[..] {
+                                        "$" => {
+                                            if as_type_i8(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        "$:b" => {
+                                            if as_type_i8_b(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        _ => {
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a i8 `{}`.",
+                                                &grp[1..], single_arg));
+                                            return true;
+                                        }
+                                    }
+                                },
+                                "i8:ptr" => {
+                                    match &grp[..] {
+                                        "$" => {
+                                            if as_type_i8ptr(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        "$:b" => {
+                                            if as_type_i8ptr_b(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        _ => {
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a i8ptr `{}`.",
+                                                &grp[1..], single_arg));
+                                            return true;
+                                        }
+                                    }
+                                },
+                                "i16" => {
+                                    match &grp[..] {
+                                        "$" => {
+                                            if as_type_i16(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        "$:b" => {
+                                            if as_type_i16_b(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        _ => {
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a i16 `{}`.",
+                                                &grp[1..], single_arg));
+                                            return true;
+                                        }
+                                    }
+                                },
+                                "i16:ptr" => {
+                                    match &grp[..] {
+                                        "$" => {
+                                            if as_type_i16ptr(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        "$:b" => {
+                                            if as_type_i16ptr_b(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        _ => {
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a i16ptr `{}`.",
+                                                &grp[1..], single_arg));
+                                            return true;
+                                        }
+                                    }
+                                },
+                                "i24" => {
+                                    match &grp[..] {
+                                        "$" => {
+                                            if as_type_i24(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        "$:b" => {
+                                            if as_type_i24_b(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        _ => {
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a i24 `{}`.",
+                                                &grp[1..], single_arg));
+                                            return true;
+                                        }
+                                    }
+                                },
+                                "i24:ptr" => {
+                                    match &grp[..] {
+                                        "$" => {
+                                            if as_type_i24ptr(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        "$:b" => {
+                                            if as_type_i24ptr_b(&resolved_arg) {
+                                                return true;
+                                            }
+                                        },
+                                        _ => {
+                                            errmsg(part.ln_no, &format!(
+                                                "Unsupported formatting `{}` provided for a i24ptr `{}`.",
+                                                &grp[1..], single_arg));
+                                            return true;
+                                        }
                                     }
                                 },
                                 "u8" => {
