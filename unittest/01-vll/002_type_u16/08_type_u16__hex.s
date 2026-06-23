@@ -620,6 +620,11 @@ str8_0x0032: ; type: str8
 ; BUILT-IN FUNCTIONS                                     ;
 ;--------------------------------------------------------;
 .global _close__file
+.global _div_by_10__u16
+.global _eval_gteq__u16
+.global _eval_lt__u16
+.global _minus_equals__u16_u16
+.global _mul_by_10__u16
 .global _open__file
 .global _print__endl
 .global _print__str8
@@ -650,6 +655,262 @@ _close__file:
    ldy #2
    lda (ZP_PTR_1),y
    jsr CLOSE
+   rts
+
+
+_div_by_10__u16:
+   ;-----------------------------------------------------;
+   ; A = LOW BYTE NUMBER TO BE DIVIDED BY 10             ;
+   ; X = HIGH BYTE NUMBER TO BE DIVIDED BY 10            ;
+   ;-----------------------------------------------------;
+   ; Clobbers X, Y, r0, r1, r2, ZP_PTR_1, ZP_PTR_2       ;
+   ;-----------------------------------------------------;
+   ; Y  = loop iteration counter.                        ;
+   ; r0 = tens; 10's multiple.                           ;
+   ; r1 = res; result of V/10.                           ;
+   ; r2 = val; working copy of V.                        ;
+   ;-----------------------------------------------------;
+   ; Result is stored within A and X as it came in.      ;
+   ;-----------------------------------------------------;
+   ; r2 = V_0
+   sta r2L ; val_L
+   txa
+   sta r2H ; val_H
+   ldy #0 ; Y = iteration ctr
+   ; r1 = result; starts as a zero
+   lda #0
+   sta r1L ; res_L
+   sta r1H ; res_H
+
+   ; load 10 << 4; store in r0H
+   lda #0
+   sta r0L ; tens_L
+   lda #160
+   sta r0H ; tens_H
+
+   ; set ZP_PTR_1 to r2 (val)
+   lda #<r2
+   sta ZP_PTR_1
+   lda #>r2
+   sta ZP_PTR_1+1
+
+   ; set ZP_PTR_2 to r0 (tens)
+   lda #<r0
+   sta ZP_PTR_2
+   lda #>r0
+   sta ZP_PTR_2+1
+
+_div_by_10__u16__loop__check:
+   ; check if iteration ctr is zero
+   tya
+   cmp #13
+   bne _div_by_10__u16__loop
+   ; else: the loop is now over
+   lda r1L ; res_L
+   ldx r1H ; res_H
+   rts
+
+_div_by_10__u16__loop:
+   ; shift result value
+   asl r1L ; res_L
+   rol r1H ; res_H
+
+   ; store Y into X before calling `eval_gteq` or `minus_equals`
+   tya
+   tax
+   ; check if value >= tens
+   jsr _eval_gteq__u16 ; compares ZP_PTR_1 to ZP_PTR_2; 0/1 in A
+   cmp #1
+
+   beq _div_by_10__u16__loop__gteq
+   bra _div_by_10__u16__loop__shift_inc
+
+_div_by_10__u16__loop__gteq:
+
+   ; subtract 10's multiple from remainder
+   jsr _minus_equals__u16_u16 ; subtracts ZP_PTR_2 from ZP_PTR_1; clobbers Y
+   ; add to the result
+   lda r1L ; res_L
+   ora #%00000001
+   sta r1L ; res_L
+
+_div_by_10__u16__loop__shift_inc:
+   ; shift tens value down
+   lda r0H
+   clc
+   ror
+   sta r0H
+   lda r0L
+   ror
+   sta r0L
+   ; restore Y from X
+   txa
+   tay
+   ;
+   iny
+   bra _div_by_10__u16__loop__check
+
+
+_eval_gteq__u16:
+   ;-----------------------------------------------------;
+   ; ZP_PTR_1 = POINTS TO VALUE ONE.                     ;
+   ; ZP_PTR_2 = POINTS TO VALUE TWO.                     ;
+   ;-----------------------------------------------------;
+   jsr _eval_lt__u16
+   ; flip the value returned by `<`
+   cmp #1
+   beq _eval_gteq__u16__false
+   lda #1
+   bra _eval_gteq__u16__out
+_eval_gteq__u16__false:
+   lda #0
+_eval_gteq__u16__out:
+   rts
+
+
+_eval_lt__u16:
+   ;-----------------------------------------------------;
+   ; ZP_PTR_1 = POINTS TO VALUE ONE.                     ;
+   ; ZP_PTR_2 = POINTS TO VALUE TWO.                     ;
+   ;-----------------------------------------------------;
+   ; compare high byte first
+   ldy #1
+   lda (ZP_PTR_1),y
+   cmp (ZP_PTR_2),y
+   bcc _eval_lt__u16__true   ; high-byte is less than; exit now
+   beq _eval_lt__u16__byte_2 ; high-byte is same.. check low-byte
+   ; high byte greater-than; exit now
+   lda #0
+   bra _eval_lt__u16__out
+
+_eval_lt__u16__byte_2:
+   ; now compare the low bytes
+   ldy #0
+   lda (ZP_PTR_1),y
+   cmp (ZP_PTR_2),y
+   bcc _eval_lt__u16__true
+   ; low byte not less-than; exit now
+   lda #0
+   bra _eval_lt__u16__out
+_eval_lt__u16__true:
+   lda #1
+_eval_lt__u16__out:
+   rts
+
+
+_minus_equals__u16_u16:
+   ;-----------------------------------------------------;
+   ; Subtracts a U16 in `ZP_PTR_2` from a U16.           ;
+   ;-----------------------------------------------------;
+   ; ZP_PTR_1 = POINTS TO U16 VALUE BEING REDUCED.       ;
+   ; ZP_PTR_2 = POINTS TO U16 VALUE BEING SUBTRACTED.    ;
+   ;-----------------------------------------------------;
+   ; subtract the low byte
+   ldy #0
+   lda (ZP_PTR_1),y
+   sec
+   sbc (ZP_PTR_2),y
+   sta (ZP_PTR_1),y
+   ; carry over to high byte
+   ldy #1
+   lda (ZP_PTR_1),y
+   sbc (ZP_PTR_2),y
+   sta (ZP_PTR_1),y
+   rts
+
+_minus_equals__u16_u16d:
+   ;-----------------------------------------------------;
+   ; Subtracts a U16 in registers `A,X` from a U16.      ;
+   ;-----------------------------------------------------;
+   ; ZP_PTR_1 = POINTS TO U16 VALUE BEING REDUCED.       ;
+   ; A = LOW BYTE OF U16 VALUE BEING SUBTRACTED          ;
+   ; X = HIGH BYTE OF U16 VALUE BEING SUBTRACTED         ;
+   ;-----------------------------------------------------;
+   ; Clobbers:                                           ;
+   ; ZP_PTR_2                                            ;
+   ;-----------------------------------------------------;
+   ; subtract the low byte
+   sta ZP_PTR_2
+   ldy #0
+   lda (ZP_PTR_1),y
+   sec
+   sbc ZP_PTR_2
+   sta (ZP_PTR_1),y
+   ; carry over to high byte
+   txa
+   sta ZP_PTR_2
+   ldy #1
+   lda (ZP_PTR_1),y
+   sbc ZP_PTR_2
+   sta (ZP_PTR_1),y
+   rts
+
+
+_mul_by_10__u16:
+   ;-----------------------------------------------------;
+   ; A = LOW BYTE NUMBER TO BE MULTIPLIED BY 10          ;
+   ; X = HIGH BYTE NUMBER TO BE MULTIPLIED BY 10         ;
+   ;-----------------------------------------------------;
+   ; Clobbers X, r0, r1, ZP_PTR_1                        ;
+   ;-----------------------------------------------------;
+   ; r0 = val_x8/res; working copy of V.                 ;
+   ; r1 = val_x2; working copy of V.                     ;
+   ;-----------------------------------------------------;
+   ; r0 = val
+   sta r0L ; val_L
+   txa
+   sta r0H ; val_H
+
+   ; set ZP_PTR_1 to r0 (val)
+   lda #<r0
+   sta ZP_PTR_1
+   lda #>r0
+   sta ZP_PTR_1+1
+
+   ; multiply value r0 by 2
+   lda r0L
+   asl
+   sta r0L
+   lda r0H
+   rol
+   sta r0H
+
+   ; copy shifted value to r1
+   lda r0L
+   sta r1L ; val_x2_L
+   lda r0H
+   sta r1H ; val_x2_H
+
+   ; multiply value in r0 by 4
+   lda r0L
+   asl
+   sta r0L
+   lda r0H
+   rol
+   sta r0H
+
+   lda r0L
+   asl
+   sta r0L
+   lda r0H
+   rol
+   sta r0H
+
+   ; now add r1 to r0
+   ; -- low byte
+   clc
+   lda r0L
+   adc r1L
+   sta r0L
+   ; -- high byte
+   lda r0H
+   adc r1H
+   sta r0H
+
+   lda r0L
+   ldx r0H
+
+   ; `A` and `X`; now store the low and high bytes, respectively
    rts
 
 
@@ -824,461 +1085,83 @@ _print__u16:
    ; X = LOW BYTE NUMBER TO BE PRINTED                   ;
    ; Y = HIGH BYTE NUMBER TO BE PRINTED                  ;
    ;-----------------------------------------------------;
-   txa
-   sta ZP_PTR_1 ; store the low byte of the number
-   tya
-   sta ZP_PTR_1+1 ; store the high byte of the number
-
+   ; r3 = v_0                                            ;
+   ; r4 = v_F                                            ;
+   ; r5 = v_trunc                                        ;
+   ; r6 = n_digits                                       ;
+   ; r7... = digits                                      ;
    ;-----------------------------------------------------;
-   ; We will store base ten values as bytes within the   ;
-   ; first three general purpose registers.              ;
-   ;-----------------------------------------------------;
-   ldx #0 ; tracks if all numbers should be printed
+   stx r3L ; v_0_L
+   sty r3H ; v_0_H
    lda #0
-   sta r0L ; b10 - byte 1
-   sta r0H ; b10 - byte 2
-   sta r1L ; b10 - byte 3
-   sta r1H ; b10 - byte 4
-   sta r2L ; b10 - byte 5
+   sta r6 ; n_digits
 
-   lda ZP_PTR_1
-   and #$01
-   cmp #$01
-   bne _print__u16__add_bit_2
-   ;
-   lda #$01
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_2:
-   lda ZP_PTR_1
-   and #$02
-   cmp #$02
-   bne _print__u16__add_bit_3
-   ;
-   lda #$02
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_3:
-   lda ZP_PTR_1
-   and #$04
-   cmp #$04
-   bne _print__u16__add_bit_4
-   ;
-   lda #$04
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_4:
-   lda ZP_PTR_1
-   and #$08
-   cmp #$08
-   bne _print__u16__add_bit_5
-   ;
-   lda #$08
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_5:
-   lda ZP_PTR_1
-   and #$10
-   cmp #$10
-   bne _print__u16__add_bit_6
-   ;
-   ; add 1 to tens place
-   lda #1
-   clc
-   adc r0H
-   sta r0H
-   ; add 6 to ones place
-   lda #6
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_6:
-   lda ZP_PTR_1
-   and #$20
-   cmp #$20
-   bne _print__u16__add_bit_7
-   ;
-   ; add 3 to tens place
-   lda #3
-   clc
-   adc r0H
-   sta r0H
-   ; add 2 to ones place
-   lda #2
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_7:
-   lda ZP_PTR_1
-   and #$40
-   cmp #$40
-   bne _print__u16__add_bit_8
-   ;
-   ; add 6 to tens place
-   lda #6
-   clc
-   adc r0H
-   sta r0H
-   ; add 4 to ones place
-   lda #4
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_8:
-   lda ZP_PTR_1
-   and #$80
-   cmp #$80
-   bne _print__u16__add_bit_9
-   ;
-   ; add 1 to hundreds place
-   lda #1
-   clc
-   adc r1L
-   sta r1L
-   ; add 2 to tens place
-   lda #2
-   clc
-   adc r0H
-   sta r0H
-   ; add 8 to ones place
-   lda #8
-   clc
-   adc r0L
-   sta r0L
-;---------------------------------------------------------
-_print__u16__add_bit_9:
-   lda ZP_PTR_1+1
-   and #$01
-   cmp #$01
-   bne _print__u16__add_bit_10
-   ;
-   ; add 2 to hundreds place
-   lda #2
-   clc
-   adc r1L
-   sta r1L
-   ; add 5 to tens place
-   lda #5
-   clc
-   adc r0H
-   sta r0H
-   ; add 6 to ones place
-   lda #6
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_10:
-   lda ZP_PTR_1+1
-   and #$02
-   cmp #$02
-   bne _print__u16__add_bit_11
-   ;
-   ; add 5 to hundreds place
-   lda #5
-   clc
-   adc r1L
-   sta r1L
-   ; add 1 to tens place
-   lda #1
-   clc
-   adc r0H
-   sta r0H
-   ; add 2 to ones place
-   lda #2
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_11:
-   lda ZP_PTR_1+1
-   and #$04
-   cmp #$04
-   bne _print__u16__add_bit_12
-   ;
-   ; add 1 to thousands place
-   lda #1
-   clc
-   adc r1H
-   sta r1H
-   ; add 2 to tens place
-   lda #2
-   clc
-   adc r0H
-   sta r0H
-   ; add 4 to ones place
-   lda #4
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_12:
-   lda ZP_PTR_1+1
-   and #$08
-   cmp #$08
-   bne _print__u16__add_bit_13
-   ;
-   ; add 2 to thousands place
-   lda #2
-   clc
-   adc r1H
-   sta r1H
-   ; add 4 to tens place
-   lda #4
-   clc
-   adc r0H
-   sta r0H
-   ; add 8 to ones place
-   lda #8
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_13:
-   lda ZP_PTR_1+1
-   and #$10
-   cmp #$10
-   bne _print__u16__add_bit_14
-   ;
-   ; add 4 to thousands place
-   lda #4
-   clc
-   adc r1H
-   sta r1H
-   ; add 9 to tens place
-   lda #9
-   clc
-   adc r0H
-   sta r0H
-   ; add 6 to ones place
-   lda #6
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_14:
-   lda ZP_PTR_1+1
-   and #$20
-   cmp #$20
-   bne _print__u16__add_bit_15
-   ;
-   ; add 8 to thousands place
-   lda #8
-   clc
-   adc r1H
-   sta r1H
-   ; add 1 to hundreds place
-   lda #1
-   clc
-   adc r1L
-   sta r1L
-   ; add 9 to tens place
-   lda #9
-   clc
-   adc r0H
-   sta r0H
-   ; add 2 to ones place
-   lda #2
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_15:
-   lda ZP_PTR_1+1
-   and #$40
-   cmp #$40
-   bne _print__u16__add_bit_16
-   ;
-   ; add 1 to ten-thousands place
-   lda #1
-   clc
-   adc r2L
-   sta r2L
-   ; add 6 to thousands place
-   lda #6
-   clc
-   adc r1H
-   sta r1H
-   ; add 3 to hundreds place
-   lda #3
-   clc
-   adc r1L
-   sta r1L
-   ; add 8 to tens place
-   lda #8
-   clc
-   adc r0H
-   sta r0H
-   ; add 4 to ones place
-   lda #4
-   clc
-   adc r0L
-   sta r0L
-_print__u16__add_bit_16:
-   lda ZP_PTR_1+1
-   and #$80
-   cmp #$80
-   bne _print__u16__carry_1s
-   ;
-   ; add 3 to ten-thousands place
-   lda #3
-   clc
-   adc r2L
-   sta r2L
-   ; add 2 to thousands place
-   lda #2
-   clc
-   adc r1H
-   sta r1H
-   ; add 7 to hundreds place
-   lda #7
-   clc
-   adc r1L
-   sta r1L
-   ; add 6 to tens place
-   lda #6
-   clc
-   adc r0H
-   sta r0H
-   ; add 8 to ones place
-   lda #8
-   clc
-   adc r0L
-   sta r0L
-
-
-_print__u16__carry_1s:
-   ; check byte 1 (1s place) for carries
-   lda r0L
-   sec
-   sbc #10
-   bmi _print__u16__carry_10s
-   ; else: carry a ten and try again
-   lda r0L
-   sec
-   sbc #10
-   sta r0L
-   lda r0H
-   clc
-   adc #1
-   sta r0H
-   jmp _print__u16__carry_1s
-
-_print__u16__carry_10s:
-   ; check byte 2 (10s place) for carries
-   lda r0H
-   sec
-   sbc #10
-   bmi _print__u16__carry_100s
-   ; else: carry over value and try again
-   lda r0H
-   sec
-   sbc #10
-   sta r0H
-   lda r1L
-   clc
-   adc #1
-   sta r1L
-   jmp _print__u16__carry_10s
-
-_print__u16__carry_100s:
-   ; check byte 3 (100s place) for carries
-   lda r1L
-   sec
-   sbc #10
-   bmi _print__u16__carry_1000s
-   ; else: carry over value and try again
-   lda r1L
-   sec
-   sbc #10
-   sta r1L
-   lda r1H
-   clc
-   adc #1
-   sta r1H
-   jmp _print__u16__carry_100s
-
-_print__u16__carry_1000s:
-   ; check byte 3 (1000s place) for carries
-   lda r1H
-   sec
-   sbc #10
-   bmi _print__u16__show_values
-   ; else: carry over value and try again
-   lda r1H
-   sec
-   sbc #10
-   sta r1H
-   lda r2L
-   clc
-   adc #1
-   sta r2L
-   jmp _print__u16__carry_1000s
-
-
-_print__u16__show_values:
-   ;-----------------------------------------------------;
-   ; Finally print out the calculated base 10 value.     ;
-   ;-----------------------------------------------------;
-   ; b10 byte 5
-   lda r2L
+_print__u16__build_loop_check:
+   lda r3H ; v_0_H
    cmp #0
-   beq _print__u16__show_byte_4
-   ;
-   lda r2L
-   clc
-   adc #$30 ; point to 0 + remainder
-   jsr CHROUT
-   ; set x to 1 to indicate that a char was printed
-   ldx #1
-
-_print__u16__show_byte_4:
-   ; b10 byte 4
-   cpx #1
-   beq _print__u16__show_byte_4_always
-   lda r1H
+   bne _print__u16__build_loop
+   lda r3L
    cmp #0
-   beq _print__u16__show_byte_3
-   ldx #1
-_print__u16__show_byte_4_always:
-   lda r1H
-   clc
-   adc #$30 ; point to 0 + remainder
-   jsr CHROUT
+   beq _print__u16__show
 
-_print__u16__show_byte_3:
-   ; b10 byte 3
-   cpx #1
-   beq _print__u16__show_byte_3_always
-   lda r1L
+_print__u16__build_loop:
+   ; load r3L,r3H into A and X, respectively
+   lda r3L ; v_0_L
+   ldx r3H ; v_0_H
+   jsr _div_by_10__u16
+
+   sta r4L ; v_F_L
+   stx r4H ; v_F_H
+
+   jsr _mul_by_10__u16
+   sta r5L ; v_trunc_L
+   stx r5H ; v_trunc_H
+
+   ; calculate: v_0 - v_trunc (low byte only)
+   sec
+   lda r3L ; v_0_L
+   sbc r5L ; v_trunc_L
+
+   ; A, now contains the remainder; store the digit; increment n_digits
+   ldx r6 ; n_digits
+   sta r7,X ; digits
+   inx
+   stx r6 ; n_digits
+
+   ; now set v_0 = v_F
+   lda r4L ; v_F_L
+   sta r3L ; v_0_L
+   lda r4H ; v_F_H
+   sta r3H ; v_0_H
+
+   bra _print__u16__build_loop_check
+
+_print__u16__show:
+   lda r6 ; n_digits
    cmp #0
-   beq _print__u16__show_byte_2
-   ldx #1
-_print__u16__show_byte_3_always:
-   lda r1L
-   clc
-   adc #$30 ; point to 0 + remainder
+   bne _print__u16__show_nonzero
+   ; else: value is zero
+   lda #$30 ; `0`
+   jsr CHROUT
+   rts
+
+_print__u16__show_nonzero:
+   ldx r6 ; n_digits
+   dex ; X -= 1
+
+   ; load the digit value (reverse order)
+   lda r7,X ; digits 
+
+   clc ; clear carry
+   adc #$30 ; point to 0 + value
    jsr CHROUT
 
-_print__u16__show_byte_2:
-   ; b10 byte 2
-   cpx #1
-   beq _print__u16__show_byte_2_always
-   lda r0H
+   ; check if X == 0
+   txa
+   sta r6 ; n_digits
    cmp #0
-   beq _print__u16__show_byte_1
-   ldx #1
-_print__u16__show_byte_2_always:
-   lda r0H
-   clc
-   adc #$30 ; point to 0 + remainder
-   jsr CHROUT
-
-_print__u16__show_byte_1:
-   ; b10 byte 1
-   lda r0L
-   clc
-   adc #$30 ; point to 0 + remainder
-   jsr CHROUT
-
+   bne _print__u16__show_nonzero
+   ; else: last digit printed
    rts
 
 

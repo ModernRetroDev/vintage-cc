@@ -125,109 +125,60 @@ _div_by_10__u8:
    ;-----------------------------------------------------;
    ; A = STARTS WITH NUMBER TO BE DIVIDED BY 10          ;
    ;-----------------------------------------------------;
-   ; X = STORES WORKING NUMBER                           ;
-   ; Y = RESULT REGISTER                                 ;
+   ; Clobbers X, Y, r0, r1                               ;
    ;-----------------------------------------------------;
-   tax ; copy A to X
-   lda #0 ; put 0 into A
-   tay ; store 0 in Y
-
+   ; X  = working copy of A.                             ;
+   ; Y  = loop iteration counter.                        ;
+   ; r0 = 10's multiple.                                 ;
+   ; r1 = result of A/10.                                ;
    ;-----------------------------------------------------;
-   ; Check if Number is greater than 160                 ;
-   ;-----------------------------------------------------;
-   txa ; copy working number back into A
-   cmp #160 ; compare A with 160
-   bcc _div_by_10__u8__ck80; branch if < 160
+   tax    ; X = backup A to X
+   ldy #0 ; Y = iteration ctr
+   lda #0
+   sta r1 ; r1 = result; starts as a zero
 
-   ; SUBTRACT 160 FROM WORKING NUMBER ;
-   sec ; set carry flag
-   sbc #160 ; subtract `160` from A
-   tax ; copy A to X
-   lda %00010000
-   tay
+   lda #160 ; load 10 << 4; store in r0
+   sta r0
 
-_div_by_10__u8__ck80:
-   ;-----------------------------------------------------;
-   ; Check if Number is greater than 80                  ;
-   ;-----------------------------------------------------;
-   txa ; copy working number back into A
-   cmp #80 ; compare A with 80
-   bcc _div_by_10__u8__ck40; branch if < 80
-
-   ; SUBTRACT 80 FROM WORKING NUMBER ;
-   sec ; set carry flag
-   sbc #80 ; subtract `80` from A
-   tax ; copy A to X
-
-   ; UPDATE RESULT REGISTER
-   tya ; copy Y to A
-   clc ; clear carry flag
-   adc #%00001000
-   tay
-
-_div_by_10__u8__ck40:
-   ;-----------------------------------------------------;
-   ; Check if Number is greater than 40                  ;
-   ;-----------------------------------------------------;
-   txa ; copy working number back into A
-   cmp #40 ; compare A with 40
-   bcc _div_by_10__u8__ck20; branch if < 40
-
-   ; SUBTRACT 40 FROM WORKING NUMBER ;
-   sec ; set carry flag
-   sbc #40 ; subtract `40` from A
-   tax ; copy A to X
-
-   ; UPDATE RESULT REGISTER
-   tya ; copy Y to A
-   clc ; clear carry flag
-   adc #%00000100
-   tay
-
-_div_by_10__u8__ck20:
-   ;-----------------------------------------------------;
-   ; Check if Number is greater than 20                  ;
-   ;-----------------------------------------------------;
-   txa ; copy working number back into A
-   cmp #20 ; compare A with 20
-   bcc _div_by_10__u8__ck10; branch if < 20
-
-   ; SUBTRACT 20 FROM WORKING NUMBER ;
-   sec ; set carry flag
-   sbc #20 ; subtract `20` from A
-   tax ; copy A to X
-
-   ; UPDATE RESULT REGISTER
-   tya ; copy Y to A
-   clc ; clear carry flag
-   adc #%00000010
-   tay
-
-_div_by_10__u8__ck10:
-   ;-----------------------------------------------------;
-   ; Check if Number is greater than 10                  ;
-   ;-----------------------------------------------------;
-   txa ; copy working number back into A
-   cmp #10 ; compare A with 10
-   bcc _div_by_10__u8__done; branch if < 10
-
-   ; SUBTRACT 10 FROM WORKING NUMBER ;
-   ; sec ; set carry flag
-   ; sbc #20 ; subtract `20` from A
-   ; tax ; copy A to X
-
-   ; UPDATE RESULT REGISTER
-   tya ; copy Y to A
-   clc ; clear carry flag
-   adc #%00000001
-   tay
-
-_div_by_10__u8__done:
-   ;-----------------------------------------------------;
-   ; FINAL RESULT IS STORED WITHIN Y; MOVE IT TO A       ;
-   ;-----------------------------------------------------;
+_div_by_10__u8__loop__check:
+   ; check if iteration ctr is zero
    tya
+   cmp #5
+   bne _div_by_10__u8__loop
+   ; else: the loop is now over
+   lda r1 ; r1 has the result
    rts
+
+_div_by_10__u8__loop:
+   ; shift result value
+   asl r1
+
+   txa
+   cmp r0
+   ; check if value >= r0
+   bcs _div_by_10__u8__loop__gteq
+   bra _div_by_10__u8__loop__shift_inc
+
+_div_by_10__u8__loop__gteq:
+   ; subtract 10's multiple from remainder
+   txa
+   sec
+   sbc r0
+   tax
+   ; add to the result
+   lda r1
+   ora #%00000001
+   sta r1
+
+_div_by_10__u8__loop__shift_inc:
+   ; shift 10 value down
+   lda r0
+   clc
+   ror
+   sta r0
+   ;
+   iny
+   bra _div_by_10__u8__loop__check
 
 
 _mul_by_10__u8:
@@ -418,58 +369,68 @@ _print__u8:
    ;-----------------------------------------------------;
    ; A = STARTS WITH NUMBER TO BE PRINTED                ;
    ;-----------------------------------------------------;
-   tax ; store A value within X
-   cmp #10 ; compare A with `10`
-   bcc _print__u8__ones; if A < 10 goto `ones`
+   ; r2 = v_0                                            ;
+   ; r3 = v_F                                            ;
+   ; r4 = v_trunc                                        ;
+   ; r5 = n_digits                                       ;
+   ; r6... = digits                                      ;
+   ;-----------------------------------------------------;
+   sta r2 ; v_0
+   lda #0
+   sta r5 ; n_digits
 
-   cmp #100 ; compare A with `100`
-   bcc _print__u8__tens; if A < 100 goto `tens`
+_print__u8__build_loop_check:
+   lda r2 ; v_0
+   cmp #0
+   beq _print__u8__show
 
-   cmp #200 ; compare A with `200`
-   bcc _print__u8__lt200; if A < 200 goto `lt200`
+_print__u8__build_loop:
+   ; A contains v_0
+   jsr _div_by_10__u8
+   sta r3 ; v_F
+   jsr _mul_by_10__u8
+   sta r4 ; v_trunc
+   lda r2 ; v_0
+   sec
+   sbc r4 ; v_0 - v_trunc
+   ; A, now contains the remainder; store the digit; increment n_digits
+   ldx r5 ; n_digits
+   sta r6,X ; digits
+   inx
+   stx r5 ; n_digits
 
-   ; ELSE: this is a 2XX number ;
-   lda #$32 ; `2`
+   ; now set v_0 = v_F
+   lda r3 ; v_F
+   sta r2 ; v_0
+
+   bra _print__u8__build_loop_check
+
+_print__u8__show:
+   lda r5 ; n_digits
+   cmp #0
+   bne _print__u8__show_nonzero
+   ; else: value is zero
+   lda #$30 ; `0`
    jsr CHROUT
-   ; SUBTRACT 200 FROM WORKING NUMBER ;
-   txa ; store X value within A
-   sec ; set carry flag
-   sbc #200 ; subtract `200` from A
-   jmp _print__u8__tens
+   rts
 
-_print__u8__lt200:
-   ; This is a 1XX number ;
-   lda #$31 ; `1`
-   jsr CHROUT
-   ; SUBTRACT 100 FROM WORKING NUMBER ;
-   txa ; store X value within A
-   sec ; set carry flag
-   sbc #100 ; subtract `100` from A
+_print__u8__show_nonzero:
+   ldx r5 ; n_digits
+   dex ; X -= 1
 
-_print__u8__tens:
-   sta ZP_PTR_1 ; store A value to ZERO PAGE
-   jsr _div_by_10__u8 ; divide by 10 to get tens place
-   tay ; save a copy of A within Y
+   ; load the digit value (reverse order)
+   lda r6,X ; digits 
 
    clc ; clear carry
-   adc #$30 ; point to 0 + remainder
+   adc #$30 ; point to 0 + value
    jsr CHROUT
 
-   ; setup the ones place value
-   tya ; restore A from Y
-   jsr _mul_by_10__u8 ; mulitply 10s place by 10
-
-   sta ZP_PTR_2 ; store value to sub wtihin ZP2
-   lda ZP_PTR_1 ; load stored A (with ones) once again
-
-   sec ; set carry flag
-   sbc ZP_PTR_2 ; subtract tens value from tens+ones
-
-_print__u8__ones:
-   clc ; clear carry
-   adc #$30 ; point to 0 + remainder
-   jsr CHROUT
-
+   ; check if X == 0
+   txa
+   sta r5 ; n_digits
+   cmp #0
+   bne _print__u8__show_nonzero
+   ; else: last digit printed
    rts
 
 
