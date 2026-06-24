@@ -13,7 +13,17 @@ pub mod process__asm;
 pub mod process_break;
 pub mod process_continue;
 pub mod process_endblk;
+
 pub mod process_eval_eq_rpn;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__int;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__uint;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__fn;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__method;
+
 pub mod process_def;
 pub mod process_fn;
 pub mod process_fn_call;
