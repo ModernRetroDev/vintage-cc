@@ -36,8 +36,8 @@ _print__u16__build_loop:
    stx r4H ; v_F_H
 
    jsr _mul_by_10__u16
+   ; `A,X` now contains the truncated value
    sta r5L ; v_trunc_L
-   stx r5H ; v_trunc_H
 
    ; calculate: v_0 - v_trunc (low byte only)
    sec

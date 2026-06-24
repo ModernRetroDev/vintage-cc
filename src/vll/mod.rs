@@ -15,7 +15,21 @@ pub mod process_decrement;
 pub mod process_else;
 pub mod process_endif;
 pub mod process_endloop;
+
 pub mod process_equals;
+#[allow(non_snake_case)]
+pub mod process_equals__i8;
+#[allow(non_snake_case)]
+pub mod process_equals__i16;
+#[allow(non_snake_case)]
+pub mod process_equals__i24;
+#[allow(non_snake_case)]
+pub mod process_equals__u8;
+#[allow(non_snake_case)]
+pub mod process_equals__u16;
+#[allow(non_snake_case)]
+pub mod process_equals__u24;
+
 pub mod process_equals_not;
 pub mod process_eval_eq;
 pub mod process_eval_neq;
