@@ -12,7 +12,6 @@ _print__i24:
    sta r0+2 ; val0_H
 
    ; check if the MSB is set
-   txa
    and #$80 ; and it against 0b10000000
    cmp #$80
    beq _print__i24__negative_value
