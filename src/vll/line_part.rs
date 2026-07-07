@@ -300,6 +300,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_eval_nzero(&self) -> bool {
+        if self.next.starts_with("eval_nzero__") {
+            return true
+        }
+        return false
+    }
     pub fn is_eval_logi_and(&self) -> bool {
         if self.next.starts_with("eval_logi_and__") {
             return true

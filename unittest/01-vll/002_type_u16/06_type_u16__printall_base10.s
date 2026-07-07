@@ -258,13 +258,7 @@ _eval_gteq__u16:
    ;-----------------------------------------------------;
    jsr _eval_lt__u16
    ; flip the value returned by `<`
-   cmp #1
-   beq _eval_gteq__u16__false
-   lda #1
-   bra _eval_gteq__u16__out
-_eval_gteq__u16__false:
-   lda #0
-_eval_gteq__u16__out:
+   eor #1
    rts
 
 
@@ -608,8 +602,8 @@ _print__u16__build_loop:
    stx r4H ; v_F_H
 
    jsr _mul_by_10__u16
+   ; `A,X` now contains the truncated value
    sta r5L ; v_trunc_L
-   stx r5H ; v_trunc_H
 
    ; calculate: v_0 - v_trunc (low byte only)
    sec

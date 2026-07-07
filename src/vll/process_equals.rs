@@ -333,11 +333,11 @@ pub fn now(part: LinePart) -> bool {
             return process_equals__i8::as_types_i8ptr_i24(part);
         },
         //--------------------------------------------------------------------//
-        "equals__i16_i8" => {
-            return process_equals__i16::as_types_i16_i8(part, false);
-        },
         "equals__i16_bool" => {
-            return process_equals__i16::as_types_i16_i8(part, true);
+            return process_equals__i16::as_types_i16_bool(part);
+        },
+        "equals__i16_i8" => {
+            return process_equals__i16::as_types_i16_i8(part);
         },
         "equals__i16_i16" => {
             return process_equals__i16::as_types_i16_i16(part);
@@ -349,8 +349,11 @@ pub fn now(part: LinePart) -> bool {
             return process_equals__i16::as_types_i16ptr_i16(part);
         },
         //--------------------------------------------------------------------//
+        "equals__i24_bool" => {
+            return process_equals__i24::as_types_i24_bool(part);
+        },
         "equals__i24_i8" => {
-            return process_equals__i24::as_types_i24_i8(part, false);
+            return process_equals__i24::as_types_i24_i8(part);
         },
         "equals__i24_i16" => {
             return process_equals__i24::as_types_i24_i16(part);
@@ -369,9 +372,6 @@ pub fn now(part: LinePart) -> bool {
         },
         "equals__i24ptr_i24" => {
             return process_equals__i24::as_types_i24ptr_i24(part);
-        },
-        "equals__i24_bool" => {
-            return process_equals__i24::as_types_i24_i8(part, true);
         },
         //--------------------------------------------------------------------//
         "equals__u16_char" => {

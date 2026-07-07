@@ -1,0 +1,1959 @@
+fn shutdown
+   lang_asm "   ; shut off the system immediately"
+   lang_asm "   ldx #$42"
+   lang_asm "   ldy #$01"
+   lang_asm "   lda #$00"
+   lang_asm "   jsr $FEC9"
+endfn
+
+fn test_if_eq_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__i8_i8 .b 10
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... == ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... == ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(10) == 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) == 5 ==> "
+    setout__default
+
+    # if' b 5 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) == 10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) == 10 ==> "
+    setout__default
+
+    # if' b 10 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 10
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) == 15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) == 15 ==> "
+    setout__default
+
+    # if' b 15 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 15
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(-10) == -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) == -5 ==> "
+    setout__default
+
+    # if' b -5 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) == -10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) == -10 ==> "
+    setout__default
+
+    # if' b -10 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -10
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) == -15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) == -15 ==> "
+    setout__default
+
+    # if' b -15 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -15
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i8_i8 ._sstk_8_0 0
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(0) == -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) == -5 ==> "
+    setout__default
+
+    # if' b -5 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) == 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) == 0 ==> "
+    setout__default
+
+    # if' b 0 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 0
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) == 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) == 5 ==> "
+    setout__default
+
+    # if' b 5 == {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_eq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_neq_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__i8_i8 .b 10
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... != ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... != ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(10) != 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) != 5 ==> "
+    setout__default
+
+    # if' b 5 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) != 10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) != 10 ==> "
+    setout__default
+
+    # if' b 10 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 10
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) != 15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) != 15 ==> "
+    setout__default
+
+    # if' b 15 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 15
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(-10) != -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) != -5 ==> "
+    setout__default
+
+    # if' b -5 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) != -10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) != -10 ==> "
+    setout__default
+
+    # if' b -10 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -10
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) != -15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) != -15 ==> "
+    setout__default
+
+    # if' b -15 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -15
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i8_i8 ._sstk_8_0 0
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(0) != -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) != -5 ==> "
+    setout__default
+
+    # if' b -5 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) != 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) != 0 ==> "
+    setout__default
+
+    # if' b 0 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 0
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) != 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) != 5 ==> "
+    setout__default
+
+    # if' b 5 != {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_neq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_gt_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__i8_i8 .b 10
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... > ...`                         #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... > ...`                         #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(10) > 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) > 5 ==> "
+    setout__default
+
+    # if' b 5 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) > 10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) > 10 ==> "
+    setout__default
+
+    # if' b 10 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 10
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) > 15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) > 15 ==> "
+    setout__default
+
+    # if' b 15 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 15
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(-10) > -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) > -5 ==> "
+    setout__default
+
+    # if' b -5 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) > -10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) > -10 ==> "
+    setout__default
+
+    # if' b -10 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -10
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) > -15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) > -15 ==> "
+    setout__default
+
+    # if' b -15 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -15
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i8_i8 ._sstk_8_0 0
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(0) > -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) > -5 ==> "
+    setout__default
+
+    # if' b -5 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) > 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) > 0 ==> "
+    setout__default
+
+    # if' b 0 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 0
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) > 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) > 5 ==> "
+    setout__default
+
+    # if' b 5 > {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_gt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_gteq_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__i8_i8 .b 10
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... >= ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... >= ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(10) >= 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) >= 5 ==> "
+    setout__default
+
+    # if' b 5 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) >= 10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) >= 10 ==> "
+    setout__default
+
+    # if' b 10 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 10
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) >= 15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) >= 15 ==> "
+    setout__default
+
+    # if' b 15 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 15
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(-10) >= -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) >= -5 ==> "
+    setout__default
+
+    # if' b -5 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) >= -10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) >= -10 ==> "
+    setout__default
+
+    # if' b -10 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -10
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) >= -15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) >= -15 ==> "
+    setout__default
+
+    # if' b -15 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -15
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i8_i8 ._sstk_8_0 0
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(0) >= -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) >= -5 ==> "
+    setout__default
+
+    # if' b -5 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) >= 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) >= 0 ==> "
+    setout__default
+
+    # if' b 0 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 0
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) >= 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) >= 5 ==> "
+    setout__default
+
+    # if' b 5 >= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_gteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_lt_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__i8_i8 .b 10
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... < ...`                         #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... < ...`                         #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(10) < 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) < 5 ==> "
+    setout__default
+
+    # if' b 5 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) < 10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) < 10 ==> "
+    setout__default
+
+    # if' b 10 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 10
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) < 15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) < 15 ==> "
+    setout__default
+
+    # if' b 15 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 15
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(-10) < -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) < -5 ==> "
+    setout__default
+
+    # if' b -5 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) < -10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) < -10 ==> "
+    setout__default
+
+    # if' b -10 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -10
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) < -15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) < -15 ==> "
+    setout__default
+
+    # if' b -15 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -15
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i8_i8 ._sstk_8_0 0
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(0) < -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) < -5 ==> "
+    setout__default
+
+    # if' b -5 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) < 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) < 0 ==> "
+    setout__default
+
+    # if' b 0 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 0
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) < 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) < 5 ==> "
+    setout__default
+
+    # if' b 5 < {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_lt__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_lteq_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__i8_i8 .b 10
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... <= ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... <= ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(10) <= 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) <= 5 ==> "
+    setout__default
+
+    # if' b 5 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) <= 10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) <= 10 ==> "
+    setout__default
+
+    # if' b 10 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 10
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(10) <= 15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(10) <= 15 ==> "
+    setout__default
+
+    # if' b 15 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 15
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(-10) <= -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) <= -5 ==> "
+    setout__default
+
+    # if' b -5 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) <= -10 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) <= -10 ==> "
+    setout__default
+
+    # if' b -10 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -10
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-10) <= -15 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-10) <= -15 ==> "
+    setout__default
+
+    # if' b -15 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -15
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i8_i8 ._sstk_8_0 0
+    equals__i8_i8 .b ._sstk_8_0
+
+    # outfile.writeln("(0) <= -5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) <= -5 ==> "
+    setout__default
+
+    # if' b -5 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 -5
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) <= 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) <= 0 ==> "
+    setout__default
+
+    # if' b 0 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 0
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) <= 5 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) <= 5 ==> "
+    setout__default
+
+    # if' b 5 <= {
+    equals__i8_i8 ._sstk_8_0 .b
+    equals__i8_i8 ._sstk_8_1 5
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+
+    # outfile.create("04_conditionals_i8.utest")?
+    setup__file .outfile 'w' "@:04_conditionals_i8.utest"
+    open__file .outfile
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST OUT I8 CONDITIONALS (IF/ELSE)          #")?
+    setout__file .outfile
+    print__str8 "# TEST OUT I8 CONDITIONALS (IF/ELSE)          #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # test_if_eq_i8(outfile);
+    equals__file_file .test_if_eq_i8._arg_0__outfile .outfile
+    call test_if_eq_i8
+
+    # test_if_neq_i8(outfile);
+    equals__file_file .test_if_neq_i8._arg_0__outfile .outfile
+    call test_if_neq_i8
+
+    # test_if_gt_i8(outfile);
+    equals__file_file .test_if_gt_i8._arg_0__outfile .outfile
+    call test_if_gt_i8
+
+    # test_if_gteq_i8(outfile);
+    equals__file_file .test_if_gteq_i8._arg_0__outfile .outfile
+    call test_if_gteq_i8
+
+    # test_if_lt_i8(outfile);
+    equals__file_file .test_if_lt_i8._arg_0__outfile .outfile
+    call test_if_lt_i8
+
+    # test_if_lteq_i8(outfile);
+    equals__file_file .test_if_lteq_i8._arg_0__outfile .outfile
+    call test_if_lteq_i8
+
+    close__file .outfile
+    # shutdown();
+    call shutdown
+
+endfn
+

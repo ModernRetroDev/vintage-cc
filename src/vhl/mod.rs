@@ -2,6 +2,7 @@
 pub mod array;
 pub mod binding;
 pub mod errmsg;
+pub mod evalpart;
 pub mod fn_args;
 pub mod line_part;
 pub mod methods;
@@ -30,7 +31,17 @@ pub mod process_fn_call;
 pub mod process_for;
 pub mod process_let;
 pub mod process_loop;
+
 pub mod process_if_rpn;
+#[allow(non_snake_case)]
+pub mod process_if_rpn__int;
+#[allow(non_snake_case)]
+pub mod process_if_rpn__uint;
+#[allow(non_snake_case)]
+pub mod process_if_rpn__fn;
+#[allow(non_snake_case)]
+pub mod process_if_rpn__method;
+
 pub mod process_println;
 pub mod process_return;
 pub mod process_throw;

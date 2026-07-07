@@ -56,7 +56,7 @@ fn main
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     equals__u8_u8 ._stk_8_1 ._temp_u8
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -97,7 +97,7 @@ fn main
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     equals__u8_u8 ._stk_8_1 ._temp_u8
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?

@@ -1,4 +1,5 @@
 use crate::vhl::array;
+use crate::vhl::evalpart;
 use crate::vhl::outputs;
 
 
@@ -18,37 +19,6 @@ fn get_direct_deref_str(epart: &str) -> String {
     outputs::lines_main_push(
         &format!("    equals__ptr_u16 .{} {}", tempname, address));
     return tempname;
-}
-
-fn get_evalpart_basetype(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
-    if array::arg_is_array(epart) {
-        match array::get_arraytype_basetype(ln_no, epart) {
-            Some(btype) => {
-                return Some(btype);
-            },
-            None => {
-                return None;
-            },
-        }
-    } else if deref_okay && epart.contains("@:") {
-        match epart.find("@:") {
-            Some(stop_ind) => {
-                return Some(epart[..stop_ind].to_string());
-            },
-            None => {
-                return None;
-            }
-        }
-    } else {
-        match outputs::get_vartype(epart) {
-            Some(vtype) => {
-                return Some(vtype);
-            },
-            None => {
-                return None;
-            },
-        }
-    }
 }
 
 fn resolve_array_val(ln_no: u64, epart: &str) -> Option<String>{
@@ -276,7 +246,7 @@ fn get_char_literal_value(epart: &str) -> String {
 }
 
 pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "u8" || btype == "u8:ptr" {
                 return true;
@@ -339,7 +309,7 @@ pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<S
 
 
 pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "i8" || btype == "i8:ptr" {
                 return true;
@@ -396,7 +366,7 @@ pub fn get_i8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<Str
 }
 
 pub fn is_type_i16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "i16" || btype == "i16:ptr" {
                 return true;
@@ -453,7 +423,7 @@ pub fn get_i16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
 }
 
 pub fn is_type_i24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "i24" || btype == "i24:ptr" {
                 return true;
@@ -511,7 +481,7 @@ pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
 
 
 pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "u8" || btype == "u8:ptr" {
                 return true;
@@ -568,7 +538,7 @@ pub fn get_u8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<Str
 }
 
 pub fn is_type_u16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "u16" || btype == "u16:ptr" {
                 return true;
@@ -623,7 +593,7 @@ pub fn get_u16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
 }
 
 pub fn is_type_u24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match get_evalpart_basetype(ln_no, epart, deref_okay) {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
             if btype == "u24" || btype == "u24:ptr" {
                 return true;

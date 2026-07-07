@@ -94,7 +94,7 @@ fn main
     equals__u8_u8 ._stk_8_2 3
     eval_eq__u8 ._stk_8_1 ._stk_8_1 ._stk_8_2
     eval_logi_and__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # break @outer;
@@ -184,7 +184,7 @@ fn main
     equals__u8_u8 ._stk_8_2 3
     eval_eq__u8 ._stk_8_1 ._stk_8_1 ._stk_8_2
     eval_logi_and__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # break @outer2;
@@ -270,7 +270,7 @@ fn main
     equals__u8_u8 ._stk_8_2 3
     eval_eq__u8 ._stk_8_1 ._stk_8_1 ._stk_8_2
     eval_logi_and__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # break @outer3;

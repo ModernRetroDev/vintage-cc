@@ -5,7 +5,67 @@ use crate::vll::outputs;
 use crate::vll::line_part::LinePart;
 
 
-pub fn as_types_i24_i8(part: LinePart, bool_as_i8: bool) -> bool {
+pub fn as_types_i24_bool(part: LinePart) -> bool {
+    // set an i24 value from a bool value
+    let lhs      = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs      = lhs_part.get_next().next;
+    let rhs_part = lhs_part.get_next();
+    let lhs_res:  String;
+    let rhs_res:  String;
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`",
+            part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => { vartype = vtype; },
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.",
+                part.ln_no, lhs);
+            return true;
+        },
+    }
+    if vartype != "i24" {
+        println!(
+            "WARNING: ln:{} EQUALS: Expected an i24 type; got `{}`, which is type `{}`",
+            part.ln_no, lhs, vartype)
+    }
+
+    if rhs_part.is_varname() {
+        rhs_res = get::var_fullname(&rhs);
+    } else {
+        if rhs == "false" {
+            rhs_res = format!("#0");
+        } else if rhs == "true" {
+            rhs_res = format!("#1");
+        } else {
+            println!("ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
+                part.ln_no, lhs);
+            return true;
+        }
+    }
+
+    outputs::mainfn_append(&format!("   ; equals__i24_bool {} {}",
+        lhs, rhs));
+    outputs::mainfn_append(&format!("   lda {}", rhs_res));
+    outputs::mainfn_append(&format!("   sta {}", lhs_res));
+    outputs::mainfn_append(         "   lda #0");
+    outputs::mainfn_append(&format!("   sta {}+1", lhs_res));
+    outputs::mainfn_append(&format!("   sta {}+2", lhs_res));
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+pub fn as_types_i24_i8(part: LinePart) -> bool {
     // set an i24 value from an i8 value
     let lhs      = part.get_next().next;
     let lhs_part = part.get_next();
@@ -39,31 +99,22 @@ pub fn as_types_i24_i8(part: LinePart, bool_as_i8: bool) -> bool {
             part.ln_no, lhs, vartype)
     }
 
-    if bool_as_i8 {
-        rhs_res = get::var_fullname(&rhs_part.next).clone();
-    } else {
-        if !fn_args::is_type_i8(&rhs_part) {
-            println!("ERROR: ln:{} Provided value `{}`, is not of i8 type.",
+    if !fn_args::is_type_i8(&rhs_part) {
+        println!("ERROR: ln:{} Provided value `{}`, is not of i8 type.",
+            part.ln_no, rhs_part.next);
+        return true;
+    }
+    match fn_args::get_i8_value_str(&rhs_part) {
+        Some(val_str) => { rhs_res = val_str; },
+        None => {
+            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
                 part.ln_no, rhs_part.next);
             return true;
-        }
-        match fn_args::get_i8_value_str(&rhs_part) {
-            Some(val_str) => { rhs_res = val_str; },
-            None => {
-                println!("ERROR: ln:{} Failed to get i8 value of `{}`",
-                    part.ln_no, rhs_part.next);
-                return true;
-            },
-        };
-    }
+        },
+    };
 
-    if bool_as_i8 {
-        outputs::mainfn_append(&format!("   ; equals__i24_bool {} {}",
-            lhs, rhs));
-    } else {
-        outputs::mainfn_append(&format!("   ; equals__i24_i8 {} {}",
-            lhs, rhs));
-    }
+    outputs::mainfn_append(&format!("   ; equals__i24_i8 {} {}",
+        lhs, rhs));
 
     outputs::mainfn_append(&format!("   lda {rhs_res}"));
     outputs::mainfn_append(&format!("   tax"));

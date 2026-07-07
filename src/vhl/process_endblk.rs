@@ -5,7 +5,7 @@ use crate::vhl::line_part::LinePart;
 use crate::vhl::process_if_rpn;
 
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart, line: &str) -> bool {
     let mut is_else: bool = false;
     let mut is_elif: bool = false;
     let mut next: LinePart;
@@ -63,7 +63,7 @@ pub fn now(part: LinePart) -> bool {
 
                         outputs::lines_main_push("    # } else if ... {");
                         outputs::lines_main_push("    else");
-                        return process_if_rpn::now(part);
+                        return process_if_rpn::now(part, line);
                     } else {
                         // an if block is ending; no follow-up block
                         outputs::push_bind_event(part.ln_no, "endif");
@@ -85,7 +85,7 @@ pub fn now(part: LinePart) -> bool {
 
                         outputs::lines_main_push("    # else if");
                         outputs::lines_main_push("    else");
-                        return process_if_rpn::now(part);
+                        return process_if_rpn::now(part, line);
                     } else {
                         // an if block is ending; no follow-up block
                         let mut endif_ctr: u8 = 1;

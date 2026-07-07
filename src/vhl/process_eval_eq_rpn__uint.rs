@@ -2,17 +2,11 @@ use crate::vhl::array;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
+use crate::vhl::evalpart;
 use crate::vhl::binding::BindingState;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
-
-use crate::vhl::process_eval_eq_rpn::is_direct_deref;
-use crate::vhl::process_eval_eq_rpn::check_evalpart;
-use crate::vhl::process_eval_eq_rpn::eval_is_decrement;
-use crate::vhl::process_eval_eq_rpn::eval_is_increment;
-use crate::vhl::process_eval_eq_rpn::eval_part_is_op;
-use crate::vhl::process_eval_eq_rpn::get_evalpart_basetype;
 
 
 pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
@@ -39,7 +33,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         varname = part.next.clone();
     }
 
-    if is_direct_deref(&varname) {
+    if evalpart::is_direct_deref(&varname) {
         var_is_deref = true;
     } else if outputs::get_vartype(&varname).is_none() {
         errmsg(part.ln_no, &format!(
@@ -80,14 +74,14 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     //------------------------------------------------------------------------//
     // Check for faster implementations: increment, decrement, `+=`, or `-=`. //
     //------------------------------------------------------------------------//
-    if eval_is_increment(part.clone()) {
-        if check_evalpart(part.ln_no, &varname) {
+    if evalpart::is_increment(part.clone()) {
+        if evalpart::check(part.ln_no, &varname) {
             return true;
         }
         // mark_evalpart_var_used(part.ln_no, &varname);
 
         let epart_type: Option<String> = 
-            get_evalpart_basetype(part.ln_no, &varname);
+            evalpart::get_basetype(part.ln_no, &varname, true);
 
         match epart_type {
             Some(vtype) => {
@@ -137,13 +131,13 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             None => {},
         }
     }
-    if eval_is_decrement(part.clone()) {
-        if check_evalpart(part.ln_no, &varname) {
+    if evalpart::is_decrement(part.clone()) {
+        if evalpart::check(part.ln_no, &varname) {
             return true;
         }
 
         let epart_type: Option<String> = 
-            get_evalpart_basetype(part.ln_no, &varname);
+            evalpart::get_basetype(part.ln_no, &varname, true);
 
         match epart_type {
             Some(vtype) => {
@@ -260,7 +254,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     //------------------------------------------------------------------------//
     for epart in &eval_parts {
         // println!("checking `{}`...", epart);
-        if eval_part_is_op(&epart) {
+        if evalpart::is_op(&epart) {
             // println!("   ^^^ is_op");
             if req_stk_sz == 0 {
                 errmsg(part.ln_no, &format!(
@@ -282,7 +276,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     //------------------------------------------------------------------------//
     let mut ptr_suffix: String = "".to_string();
     let mut retval_btype: String = 
-        get_evalpart_basetype(part.ln_no, &varname).unwrap();
+        evalpart::get_basetype(part.ln_no, &varname, true).unwrap();
 
     if var_is_deref {
         deref_btype = retval_btype.clone();
@@ -313,16 +307,16 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     }
 
     for epart in &eval_parts {
-        if eval_part_is_op(&epart) {
+        if evalpart::is_op(&epart) {
             continue;
         }
 
-        if check_evalpart(part.ln_no, &epart) {
+        if evalpart::check(part.ln_no, &epart) {
             return true;
         }
 
         let epart_type: Option<String> = 
-            get_evalpart_basetype(part.ln_no, &epart);
+            evalpart::get_basetype(part.ln_no, &epart, true);
 
         match epart_type {
             Some(vtype) => {
@@ -411,7 +405,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
     cur_stk_sz = 0;
     for epart0 in &eval_parts {
-        if eval_part_is_op(&epart0) {
+        if evalpart::is_op(&epart0) {
             if cur_stk_sz < 2 {
                 errmsg(part.ln_no, &format!(
                     "Operation `{}` not permitted on current stack of size`{}`.",
@@ -572,8 +566,8 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         };
 
         let epart_type: Option<String> = 
-            get_evalpart_basetype(part.ln_no, &epart);
-        let epart_ptr_str = match is_direct_deref(&epart) {
+            evalpart::get_basetype(part.ln_no, &epart, true);
+        let epart_ptr_str = match evalpart::is_direct_deref(&epart) {
             true  => { "ptr".to_string() },
             false => {
                 match epart_type {
@@ -650,7 +644,6 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             req_elem_sz));
                         return true;
                     }
-
                 } else if vtype == "u8" || vtype == "u8:ptr" {
                     if vtype == "u8:ptr" {
                         resolved_arg = epart.to_string();

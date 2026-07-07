@@ -29,6 +29,7 @@ use crate::vll::process_eval_lt;
 use crate::vll::process_eval_lteq;
 use crate::vll::process_eval_gt;
 use crate::vll::process_eval_gteq;
+use crate::vll::process_eval_nzero;
 use crate::vll::process_fn;
 use crate::vll::process_get_alloc;
 use crate::vll::process_get_length;
@@ -270,6 +271,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_eval_gt() {
             if process_eval_gt::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_eval_nzero() {
+            if process_eval_nzero::now(next) {
                 return true;
             }
             continue;

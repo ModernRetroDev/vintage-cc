@@ -167,7 +167,7 @@ fn process_source(
         if outputs::defblk_is_active() {
             next = line_get_first(ln_no, &line);
             if next.is_endblk() {
-                if process_endblk::now(next) {
+                if process_endblk::now(next, &line) {
                     return true;
                 }
                 continue;
@@ -229,7 +229,7 @@ fn process_source(
         }
 
         if next.is_endblk() {
-            if process_endblk::now(next) {
+            if process_endblk::now(next, &res_line) {
                 return true;
             }
             continue;
@@ -259,7 +259,7 @@ fn process_source(
             continue;
         }
         if next.is_if_rpn() {
-            if process_if_rpn::now(next) {
+            if process_if_rpn::now(next, &res_line) {
                 return true;
             }
             continue;

@@ -183,36 +183,52 @@ fn get_iint_literal_value_as_str(part: &LinePart, itype: &str) -> Option<String>
         Ok(value) => { value },
         Err(_) => { return None; }
     };
-    if ival >= 0 {
-        return Some(format!("{ival}"))
-    }
 
-    match itype {
-        "i8" => {
-            let mut vmod: i64 = -ival;
-            vmod -= 1;
-            let mut v8: u8 = vmod as u8;
-            v8 ^= 0xFF;
-            v8 |= 0b10000000;
-            return Some(format!("${:02X?}", v8))
-        },
-        "i16" => {
-            let mut vmod: i64 = -ival;
-            vmod -= 1;
-            let mut v16: u16 = vmod as u16;
-            v16 ^= 0xFFFF;
-            v16 |= 0b1000000000000000;
-            return Some(format!("${:04X?}", v16))
-        },
-        "i24" => {
-            let mut vmod: i64 = -ival;
-            vmod -= 1;
-            let mut v24: u32 = vmod as u32;
-            v24 ^= 0xFFFFFF;
-            v24 |= 0b100000000000000000000000;
-            return Some(format!("${:06X?}", v24))
-        },
-        _ => { return None },
+    if ival < 0 {
+        match itype {
+            "i8" => {
+                let mut vmod: i64 = -ival;
+                vmod -= 1;
+                let mut v8: u8 = vmod as u8;
+                v8 ^= 0xFF;
+                v8 |= 0b10000000;
+                return Some(format!("${:02X?}", v8))
+            },
+            "i16" => {
+                let mut vmod: i64 = -ival;
+                vmod -= 1;
+                let mut v16: u16 = vmod as u16;
+                v16 ^= 0xFFFF;
+                v16 |= 0b1000000000000000;
+                return Some(format!("${:04X?}", v16))
+            },
+            "i24" => {
+                let mut vmod: i64 = -ival;
+                vmod -= 1;
+                let mut v24: u32 = vmod as u32;
+                v24 ^= 0xFFFFFF;
+                v24 |= 0b100000000000000000000000;
+                return Some(format!("${:06X?}", v24))
+            },
+            _ => { return None },
+        }
+    } else {
+        // ival is positive
+        match itype {
+            "i8" => {
+                let v8: u8 = ival as u8;
+                return Some(format!("${:02X?}", v8))
+            },
+            "i16" => {
+                let v16: u16 = ival as u16;
+                return Some(format!("${:04X?}", v16))
+            },
+            "i24" => {
+                let v24: u32 = ival as u32;
+                return Some(format!("${:06X?}", v24))
+            },
+            _ => { return None },
+        }
     }
 }
 fn get_uint_literal_value(part: &LinePart) -> Option<u64> {

@@ -1,6 +1,5 @@
-use crate::vhl::array;
+use crate::vhl::evalpart;
 use crate::vhl::outputs;
-use crate::vhl::process_fn_call;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
@@ -10,207 +9,6 @@ use crate::vhl::process_eval_eq_rpn__uint::as_uint_eval_eq;
 use crate::vhl::process_eval_eq_rpn__fn::as_fn_call_return;
 use crate::vhl::process_eval_eq_rpn__method::as_method_return;
 
-
-pub fn eval_part_is_op(part: &str) -> bool {
-    match part {
-        "+"  => { return true },
-        "-"  => { return true },
-        "|"  => { return true },
-        "&"  => { return true },
-        "<<" => { return true },
-        ">>" => { return true },
-        _ => { return false }
-    }
-}
-
-fn eval_part_is_fn_call(part: &LinePart) -> bool {
-    if process_fn_call::is_simple_fn_call(part) {
-        return true;
-    } else if process_fn_call::is_fn_call_with_args(part) {
-        return true;
-    } else {
-        return false;
-    }
-}
-
-fn eval_part_is_method(part: &LinePart) -> bool {
-    if part.is_method() {
-        return true;
-    } else {
-        return false;
-    }
-}
-
-pub fn is_direct_deref(epart: &str) -> bool {
-    return epart.contains("@:");
-}
-
-pub fn check_evalpart(ln_no: u64, epart: &str) -> bool {
-    let varname: String; 
-
-    if array::arg_is_array(epart) {
-        varname = match array::get_array_name(ln_no, epart) {
-            Some(vname) => vname,
-            None => {
-                errmsg(ln_no, &format!(
-                    "Unable to isolate array name from `{}`.", 
-                    epart));
-                return true;
-            }
-        }
-    } else if epart.contains("@:") {
-        return false;
-    } else {
-        if epart.starts_with("@") {
-            varname = epart[1..].to_string();
-        } else {
-            varname = epart.to_string();
-        }
-    }
-
-    outputs::push_var_bind_event(
-        &varname, 
-        ln_no,
-        "use",
-    );
-
-    match outputs::get_var_state(&varname) {
-        Some(var_state) => {
-            if var_state.maybe_def {
-                errmsg(ln_no, &format!(
-                    "Cannot use value of possibly undefined variable `{}`.", 
-                    varname));
-                return true;
-            } else if !var_state.defined {
-                errmsg(ln_no, &format!(
-                    "Cannot use value of undefined variable `{}`.", varname));
-                return true;
-            }
-            // else; everything is okay; mark as used...
-            outputs::push_var_bind_event(
-                &varname, 
-                ln_no,
-                "use",
-            );
-        },
-        None => {},
-    }
-
-    return false;
-}
-
-pub fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
-    if array::arg_is_array(epart) {
-        match array::get_arraytype_basetype(ln_no, epart) {
-            Some(btype) => {
-                return Some(btype);
-            },
-            None => {
-                return None;
-            },
-        }
-    } else if epart.contains("@:") {
-        match epart.find("@:") {
-            Some(stop_ind) => {
-                return Some(epart[..stop_ind].to_string());
-            },
-            None => {
-                return None;
-            }
-        }
-    } else {
-        match outputs::get_vartype(epart) {
-            Some(vtype) => {
-                return Some(vtype);
-            },
-            None => {
-                return None;
-            },
-        }
-    }
-}
-
-pub fn eval_is_increment(part: LinePart) -> bool {
-    // Look for `1 +;` on the RHS of a `x =`
-    let     varname:          String;
-    let mut eval_parts:       Vec<String>  = Vec::new();
-    let mut next:             LinePart;
-
-    varname = part.next.clone();
-
-    next = part.get_next();
-
-    loop {
-        next = next.get_next();
-        if next.next == "" {
-            break;
-        }
-        let trimmed: String;
-        if next.next.ends_with(";") {
-            let stop_len = next.next.len() -1;
-            trimmed = next.next[..stop_len].to_string();
-        } else {
-            trimmed = next.next.clone();
-        }
-
-        eval_parts.push(trimmed.clone());
-    }
-
-    if eval_parts.len() == 3 {
-        if eval_parts[0] != varname {
-            return false;
-        }
-        if eval_parts[1] != "1"{
-            return false;
-        }
-        if eval_parts[2] != "+"{
-            return false;
-        }
-        return true;
-    }
-    return false;
-}
-
-pub fn eval_is_decrement(part: LinePart) -> bool {
-    // Look for `1 -;` on the RHS of a `x =`
-    let     varname:    String;
-    let mut eval_parts: Vec<String>  = Vec::new();
-    let mut next:       LinePart;
-
-    varname = part.next.clone();
-
-    next = part.get_next();
-
-    loop {
-        next = next.get_next();
-        if next.next == "" {
-            break;
-        }
-        let trimmed: String;
-        if next.next.ends_with(";") {
-            let stop_len = next.next.len() -1;
-            trimmed = next.next[..stop_len].to_string();
-        } else {
-            trimmed = next.next.clone();
-        }
-
-        eval_parts.push(trimmed.clone());
-    }
-
-    if eval_parts.len() == 3 {
-        if eval_parts[0] != varname {
-            return false;
-        }
-        if eval_parts[1] != "1"{
-            return false;
-        }
-        if eval_parts[2] != "-"{
-            return false;
-        }
-        return true;
-    }
-    return false;
-}
 
 pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
     let mut lhs_vars: Vec<String> = Vec::new();
@@ -319,7 +117,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         varname = part.next.clone();
     }
 
-    if is_direct_deref(&varname) {
+    if evalpart::is_direct_deref(&varname) {
         // var_is_deref = true;
     } else if varname.starts_with('(') {
         return Some("fn_call_return".to_string());
@@ -346,9 +144,9 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
     // Else: Operation is more complicated; a stack will be required.         //
     //------------------------------------------------------------------------//
     rhs0 = part.get_next().get_next();
-    if eval_part_is_fn_call(&rhs0) {
+    if evalpart::is_fn_call(&rhs0) {
         return Some("fn_call_return".to_string());
-    } else if eval_part_is_method(&rhs0) {
+    } else if evalpart::is_method(&rhs0) {
         return Some("method_return".to_string());
     }
 
@@ -357,7 +155,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
     //------------------------------------------------------------------------//
     // let mut ptr_suffix: String = "".to_string();
     let mut retval_btype: String = 
-        get_evalpart_basetype(part.ln_no, &varname).unwrap();
+        evalpart::get_basetype(part.ln_no, &varname, true).unwrap();
 
     if var_is_ref {
         if !retval_btype.ends_with(":ptr") {

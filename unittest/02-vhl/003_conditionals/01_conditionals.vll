@@ -57,7 +57,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -92,7 +92,7 @@ fn main
     minus_equals__u8_u8 ._stk_8_0 ._stk_8_1
     equals__u8_u8 ._stk_8_1 15
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -144,7 +144,7 @@ fn main
     minus_equals__u8_u8 ._stk_8_0 ._stk_8_1
     equals__u8_u8 ._stk_8_1 .c
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -194,7 +194,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE (IF)")?
@@ -209,7 +209,7 @@ fn main
     equals__u8_u8 ._stk_8_0 3
     equals__u8_u8 ._stk_8_1 5
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE (ELIF)")?
@@ -242,7 +242,7 @@ fn main
     equals__u8_u8 ._stk_8_0 3
     equals__u8_u8 ._stk_8_1 5
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE (IF)")?
@@ -257,7 +257,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE (ELIF)")?
@@ -290,7 +290,7 @@ fn main
     equals__u8_u8 ._stk_8_0 3
     equals__u8_u8 ._stk_8_1 3
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE (IF)")?
@@ -305,7 +305,7 @@ fn main
     equals__u8_u8 ._stk_8_0 3
     equals__u8_u8 ._stk_8_1 3
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE (ELIF)")?
@@ -355,7 +355,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -388,7 +388,7 @@ fn main
     equals__u8_u8 ._stk_8_0 3
     equals__u8_u8 ._stk_8_1 5
     eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -421,7 +421,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 5
     eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -454,7 +454,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -487,7 +487,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 5
     eval_neq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -520,7 +520,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_neq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -553,7 +553,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 3
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -586,7 +586,7 @@ fn main
     equals__u8_u8 ._stk_8_0 5
     equals__u8_u8 ._stk_8_1 5
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -619,7 +619,7 @@ fn main
     equals__u8_u8 ._stk_8_0 3
     equals__u8_u8 ._stk_8_1 5
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?

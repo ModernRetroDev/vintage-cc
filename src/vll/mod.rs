@@ -38,6 +38,8 @@ pub mod process_eval_lt;
 pub mod process_eval_lteq;
 pub mod process_eval_gt;
 pub mod process_eval_gteq;
+pub mod process_eval_nzero;
+
 pub mod process_fn;
 pub mod process_get_alloc;
 pub mod process_get_length;

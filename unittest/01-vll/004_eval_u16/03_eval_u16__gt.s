@@ -353,13 +353,7 @@ _eval_gt__u16:
    ;-----------------------------------------------------;
    jsr _eval_lteq__u16
    ; flip the value returned by `<=`
-   cmp #1
-   beq _eval_gt__u16__false
-   lda #1
-   bra _eval_gt__u16__out
-_eval_gt__u16__false:
-   lda #0
-_eval_gt__u16__out:
+   eor #1
    rts
 
 
@@ -370,13 +364,7 @@ _eval_gteq__u16:
    ;-----------------------------------------------------;
    jsr _eval_lt__u16
    ; flip the value returned by `<`
-   cmp #1
-   beq _eval_gteq__u16__false
-   lda #1
-   bra _eval_gteq__u16__out
-_eval_gteq__u16__false:
-   lda #0
-_eval_gteq__u16__out:
+   eor #1
    rts
 
 

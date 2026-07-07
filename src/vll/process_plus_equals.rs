@@ -338,9 +338,6 @@ fn as_types_i24_i24(part: LinePart) -> bool {
         None => {},
     }
 
-    outputs::mainfn_append(
-        &format!("   ; plus_equals__i24_i24 {varname} {adder}"));
-
     if !fn_args::is_type_i24(&adder_part) {
         println!(
             "ERROR: ln:{} EQUALS: Expected a i24 type; got `{}` instead.",
@@ -356,6 +353,14 @@ fn as_types_i24_i24(part: LinePart) -> bool {
         },
     };
 
+    outputs::mainfn_append(
+        &format!("   ; plus_equals__i24_i24 {varname} {adder}"));
+
+    outputs::mainfn_append(&format!("   lda #<{varname_res}"));
+    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda #>{varname_res}"));
+    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+
     if adder_res.starts_with("#") {
         builtins::mark_as_used("plus_equals__u24_u24d");
 
@@ -368,11 +373,6 @@ fn as_types_i24_i24(part: LinePart) -> bool {
         // b2 is the high byte
         let adder_hex_b2 = &adder_hexstr[0..2];
 
-        outputs::mainfn_append(&format!("   lda #<{varname_res}"));
-        outputs::mainfn_append(         "   sta ZP_PTR_1");
-        outputs::mainfn_append(&format!("   lda #>{varname_res}"));
-        outputs::mainfn_append(         "   sta ZP_PTR_1+1");
-        //
         outputs::mainfn_append(&format!("   lda #${adder_hex_b0}"));
         outputs::mainfn_append(         "   sta r0");
         outputs::mainfn_append(&format!("   lda #${adder_hex_b1}"));
@@ -384,11 +384,6 @@ fn as_types_i24_i24(part: LinePart) -> bool {
     } else {
         builtins::mark_as_used("plus_equals__u24_u24");
 
-        outputs::mainfn_append(&format!("   lda #<{varname_res}"));
-        outputs::mainfn_append(         "   sta ZP_PTR_1");
-        outputs::mainfn_append(&format!("   lda #>{varname_res}"));
-        outputs::mainfn_append(         "   sta ZP_PTR_1+1");
-        //
         outputs::mainfn_append(&format!("   lda #<{adder_res}"));
         outputs::mainfn_append(         "   sta ZP_PTR_2");
         outputs::mainfn_append(&format!("   lda #>{adder_res}"));

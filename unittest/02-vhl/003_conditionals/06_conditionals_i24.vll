@@ -1,0 +1,2037 @@
+fn shutdown
+   lang_asm "   ; shut off the system immediately"
+   lang_asm "   ldx #$42"
+   lang_asm "   ldy #$01"
+   lang_asm "   lda #$00"
+   lang_asm "   jsr $FEC9"
+endfn
+
+fn test_if_eq_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__i24_i24 .b 1000000
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... == ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... == ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 1000000;
+    equals__i24_i24 ._sstk_24_0 1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(1000000) == 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) == 500000 ==> "
+    setout__default
+
+    # if' b 500000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) == 1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) == 1000000 ==> "
+    setout__default
+
+    # if' b 1000000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1000000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) == 1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) == 1500000 ==> "
+    setout__default
+
+    # if' b 1500000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1500000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -1000000;
+    equals__i24_i24 ._sstk_24_0 -1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(-1000000) == -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) == -500000 ==> "
+    setout__default
+
+    # if' b -500000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) == -1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) == -1000000 ==> "
+    setout__default
+
+    # if' b -1000000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1000000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) == -1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) == -1500000 ==> "
+    setout__default
+
+    # if' b -1500000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1500000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i24_i8 ._sstk_24_0 0
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(0) == -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) == -500000 ==> "
+    setout__default
+
+    # if' b -500000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) == 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) == 0 ==> "
+    setout__default
+
+    # if' b 0 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i8 ._sstk_24_1 0
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) == 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) == 500000 ==> "
+    setout__default
+
+    # if' b 500000 == {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_neq_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__i24_i24 .b 1000000
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... != ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... != ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 1000000;
+    equals__i24_i24 ._sstk_24_0 1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(1000000) != 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) != 500000 ==> "
+    setout__default
+
+    # if' b 500000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) != 1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) != 1000000 ==> "
+    setout__default
+
+    # if' b 1000000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1000000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) != 1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) != 1500000 ==> "
+    setout__default
+
+    # if' b 1500000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1500000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -1000000;
+    equals__i24_i24 ._sstk_24_0 -1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(-1000000) != -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) != -500000 ==> "
+    setout__default
+
+    # if' b -500000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) != -1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) != -1000000 ==> "
+    setout__default
+
+    # if' b -1000000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1000000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) != -1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) != -1500000 ==> "
+    setout__default
+
+    # if' b -1500000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1500000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i24_i8 ._sstk_24_0 0
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(0) != -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) != -500000 ==> "
+    setout__default
+
+    # if' b -500000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) != 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) != 0 ==> "
+    setout__default
+
+    # if' b 0 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i8 ._sstk_24_1 0
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) != 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) != 500000 ==> "
+    setout__default
+
+    # if' b 500000 != {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_gt_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__i24_i24 .b 1000000
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... > ...`                         #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... > ...`                         #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 1000000;
+    equals__i24_i24 ._sstk_24_0 1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(1000000) > 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) > 500000 ==> "
+    setout__default
+
+    # if' b 500000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) > 1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) > 1000000 ==> "
+    setout__default
+
+    # if' b 1000000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1000000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) > 1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) > 1500000 ==> "
+    setout__default
+
+    # if' b 1500000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1500000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -1000000;
+    equals__i24_i24 ._sstk_24_0 -1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(-1000000) > -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) > -500000 ==> "
+    setout__default
+
+    # if' b -500000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) > -1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) > -1000000 ==> "
+    setout__default
+
+    # if' b -1000000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1000000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) > -1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) > -1500000 ==> "
+    setout__default
+
+    # if' b -1500000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1500000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i24_i8 ._sstk_24_0 0
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(0) > -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) > -500000 ==> "
+    setout__default
+
+    # if' b -500000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) > 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) > 0 ==> "
+    setout__default
+
+    # if' b 0 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i8 ._sstk_24_1 0
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) > 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) > 500000 ==> "
+    setout__default
+
+    # if' b 500000 > {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_gteq_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__i24_i24 .b 1000000
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... >= ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... >= ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 1000000;
+    equals__i24_i24 ._sstk_24_0 1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(1000000) >= 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) >= 500000 ==> "
+    setout__default
+
+    # if' b 500000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) >= 1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) >= 1000000 ==> "
+    setout__default
+
+    # if' b 1000000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1000000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) >= 1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) >= 1500000 ==> "
+    setout__default
+
+    # if' b 1500000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1500000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -1000000;
+    equals__i24_i24 ._sstk_24_0 -1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(-1000000) >= -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) >= -500000 ==> "
+    setout__default
+
+    # if' b -500000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) >= -1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) >= -1000000 ==> "
+    setout__default
+
+    # if' b -1000000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1000000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) >= -1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) >= -1500000 ==> "
+    setout__default
+
+    # if' b -1500000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1500000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i24_i8 ._sstk_24_0 0
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(0) >= -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) >= -500000 ==> "
+    setout__default
+
+    # if' b -500000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) >= 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) >= 0 ==> "
+    setout__default
+
+    # if' b 0 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i8 ._sstk_24_1 0
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) >= 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) >= 500000 ==> "
+    setout__default
+
+    # if' b 500000 >= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_lt_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__i24_i24 .b 1000000
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... < ...`                         #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... < ...`                         #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 1000000;
+    equals__i24_i24 ._sstk_24_0 1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(1000000) < 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) < 500000 ==> "
+    setout__default
+
+    # if' b 500000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) < 1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) < 1000000 ==> "
+    setout__default
+
+    # if' b 1000000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1000000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) < 1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) < 1500000 ==> "
+    setout__default
+
+    # if' b 1500000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1500000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -1000000;
+    equals__i24_i24 ._sstk_24_0 -1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(-1000000) < -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) < -500000 ==> "
+    setout__default
+
+    # if' b -500000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) < -1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) < -1000000 ==> "
+    setout__default
+
+    # if' b -1000000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1000000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) < -1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) < -1500000 ==> "
+    setout__default
+
+    # if' b -1500000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1500000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i24_i8 ._sstk_24_0 0
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(0) < -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) < -500000 ==> "
+    setout__default
+
+    # if' b -500000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) < 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) < 0 ==> "
+    setout__default
+
+    # if' b 0 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i8 ._sstk_24_1 0
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) < 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) < 500000 ==> "
+    setout__default
+
+    # if' b 500000 < {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_if_lteq_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 b
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__i24_i24 .b 1000000
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST `IF ... <= ...`                        #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# TEST `IF ... <= ...`                        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 1000000;
+    equals__i24_i24 ._sstk_24_0 1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(1000000) <= 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) <= 500000 ==> "
+    setout__default
+
+    # if' b 500000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) <= 1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) <= 1000000 ==> "
+    setout__default
+
+    # if' b 1000000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1000000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(1000000) <= 1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(1000000) <= 1500000 ==> "
+    setout__default
+
+    # if' b 1500000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 1500000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = -1000000;
+    equals__i24_i24 ._sstk_24_0 -1000000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(-1000000) <= -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) <= -500000 ==> "
+    setout__default
+
+    # if' b -500000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) <= -1000000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) <= -1000000 ==> "
+    setout__default
+
+    # if' b -1000000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1000000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(-1000000) <= -1500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(-1000000) <= -1500000 ==> "
+    setout__default
+
+    # if' b -1500000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -1500000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # b = 0;
+    equals__i24_i8 ._sstk_24_0 0
+    equals__i24_i24 .b ._sstk_24_0
+
+    # outfile.writeln("(0) <= -500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) <= -500000 ==> "
+    setout__default
+
+    # if' b -500000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 -500000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) <= 0 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) <= 0 ==> "
+    setout__default
+
+    # if' b 0 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i8 ._sstk_24_1 0
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("(0) <= 500000 ==> ", endl=false)?
+    setout__file ._arg_0__outfile
+    print__str8 "(0) <= 500000 ==> "
+    setout__default
+
+    # if' b 500000 <= {
+    equals__i24_i24 ._sstk_24_0 .b
+    equals__i24_i24 ._sstk_24_1 500000
+    eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
+    equals__i24_bool ._sstk_24_0 ._cmpres
+    eval_nzero__i24 ._cmpres ._sstk_24_0
+    if ._cmpres
+
+    # outfile.writeln("TRUE")?
+    setout__file ._arg_0__outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file ._arg_0__outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+
+    # outfile.create("06_conditionals_i24.utest")?
+    setup__file .outfile 'w' "@:06_conditionals_i24.utest"
+    open__file .outfile
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST OUT I24 CONDITIONALS (IF/ELSE)         #")?
+    setout__file .outfile
+    print__str8 "# TEST OUT I24 CONDITIONALS (IF/ELSE)         #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # test_if_eq_i24(outfile);
+    equals__file_file .test_if_eq_i24._arg_0__outfile .outfile
+    call test_if_eq_i24
+
+    # test_if_neq_i24(outfile);
+    equals__file_file .test_if_neq_i24._arg_0__outfile .outfile
+    call test_if_neq_i24
+
+    # test_if_gt_i24(outfile);
+    equals__file_file .test_if_gt_i24._arg_0__outfile .outfile
+    call test_if_gt_i24
+
+    # test_if_gteq_i24(outfile);
+    equals__file_file .test_if_gteq_i24._arg_0__outfile .outfile
+    call test_if_gteq_i24
+
+    # test_if_lt_i24(outfile);
+    equals__file_file .test_if_lt_i24._arg_0__outfile .outfile
+    call test_if_lt_i24
+
+    # test_if_lteq_i24(outfile);
+    equals__file_file .test_if_lteq_i24._arg_0__outfile .outfile
+    call test_if_lteq_i24
+
+    close__file .outfile
+    # shutdown();
+    call shutdown
+
+endfn
+

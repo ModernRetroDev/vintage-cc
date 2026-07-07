@@ -2,8 +2,7 @@ use crate::vhl::outputs;
 
 use crate::vhl::array;
 use crate::vhl::fn_args;
-use crate::vhl::process_eval_eq_rpn;
-use crate::vhl::process_eval_eq_rpn::is_direct_deref;
+use crate::vhl::evalpart;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
@@ -582,8 +581,8 @@ fn as_push(
     }
 
     let metharg_type: Option<String> = 
-        process_eval_eq_rpn::get_evalpart_basetype(part.ln_no, &metharg);
-    let metharg_ptr_str = match is_direct_deref(&metharg) {
+        evalpart::get_basetype(part.ln_no, &metharg, true);
+    let metharg_ptr_str = match evalpart::is_direct_deref(&metharg) {
         true  => { "ptr".to_string() },
         false => {
             match metharg_type {
