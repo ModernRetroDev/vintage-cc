@@ -45,7 +45,16 @@ pub mod process_if_rpn__method;
 pub mod process_println;
 pub mod process_return;
 pub mod process_throw;
+
 pub mod process_while_rpn;
+#[allow(non_snake_case)]
+pub mod process_while_rpn__int;
+#[allow(non_snake_case)]
+pub mod process_while_rpn__uint;
+#[allow(non_snake_case)]
+pub mod process_while_rpn__fn;
+#[allow(non_snake_case)]
+pub mod process_while_rpn__method;
 
 pub mod process_methods_array;
 pub mod process_methods_file;

@@ -380,7 +380,7 @@ fn main
     equals__ptr_u16 ._temp_ptr_u8 0xA000
     equals__u8_u8ptr ._stk_8_1 ._temp_ptr_u8
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     equals_not__bool_bool ._cmpres ._cmpres
     if ._cmpres
         break
@@ -434,7 +434,7 @@ fn main
     equals__u16_u16ptr ._stk_16_1 ._temp_ptr_u16
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
     equals__u16_bool ._stk_16_0 ._cmpres
-    eval_neq__u16 ._cmpres ._stk_16_0  0
+    eval_nzero__u16 ._cmpres ._stk_16_0
     equals_not__bool_bool ._cmpres ._cmpres
     if ._cmpres
         break

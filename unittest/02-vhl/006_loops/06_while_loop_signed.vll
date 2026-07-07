@@ -1,0 +1,81 @@
+fn shutdown
+   lang_asm "   ; shut off the system immediately"
+   lang_asm "   ldx #$42"
+   lang_asm "   ldy #$01"
+   lang_asm "   lda #$00"
+   lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__i8 ctr
+    var__file outfile
+    var__bool _cmpres
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # outfile.create("06_while_loop_signed.utest")?
+    setup__file .outfile 'w' "@:06_while_loop_signed.utest"
+    open__file .outfile
+
+    # outfile.writeln("#---------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# PRINT VALUES FROM -10 TO +10          #")?
+    setout__file .outfile
+    print__str8 "# PRINT VALUES FROM -10 TO +10          #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # ctr = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .ctr ._sstk_8_0
+
+    # while ctr 10 <= {
+    loop
+    equals__i8_i8 ._sstk_8_0 .ctr
+    equals__i8_i8 ._sstk_8_1 10
+    eval_lteq__i8 ._sstk_8_0 ._sstk_8_0 ._sstk_8_1
+    eval_nzero__i8 ._cmpres ._sstk_8_0
+    equals_not__bool_bool ._cmpres ._cmpres
+    if ._cmpres
+        break
+    endif
+
+    # outfile.writeln("ctr = {}", ctr)?
+    setout__file .outfile
+    print__str8 "ctr = "
+    print__i8 .ctr
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__i8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    close__file .outfile
+    # shutdown();
+    call shutdown
+
+endfn
+

@@ -1,4 +1,3 @@
-// use crate::vhl::array;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
@@ -160,60 +159,54 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
             let stk_cur:  u8 = cur_stk_sz -1;
             match &epart0[..] {
                 "+" => {
+                    let math_fn: String;
                     match req_elem_sz {
                         1 => {
-                            outputs::lines_main_push(
-                                &format!("    plus_equals__u8_u8 .{}_{} .{}_{}", 
-                                    stk_basename, stk_prev,
-                                    stk_basename, stk_cur));
+                            math_fn = "plus_equals__u8_u8".to_string();
                         },
                         2 => {
-                            outputs::lines_main_push(
-                                &format!("    plus_equals__u16_u16 .{}_{} .{}_{}", 
-                                    stk_basename, stk_prev,
-                                    stk_basename, stk_cur));
+                            math_fn = "plus_equals__u16_u16".to_string();
                         },
                         3 => {
-                            outputs::lines_main_push(
-                                &format!("    plus_equals__u24_u24 .{}_{} .{}_{}", 
-                                    stk_basename, stk_prev,
-                                    stk_basename, stk_cur));
+                            math_fn = "plus_equals__u24_u24".to_string();
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (2).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
+                    outputs::lines_main_push(
+                        &format!("    {} .{}_{} .{}_{}", 
+                            math_fn,
+                            stk_basename, stk_prev,
+                            stk_basename, stk_cur));
                 },
                 "-" => {
+                    let math_fn: String;
                     match req_elem_sz {
                         1 => {
-                            outputs::lines_main_push(
-                                &format!("    minus_equals__u8_u8 .{}_{} .{}_{}", 
-                                    stk_basename, stk_prev,
-                                    stk_basename, stk_cur));
+                            math_fn = "minus_equals__u8_u8".to_string();
                         },
                         2 => {
-                            outputs::lines_main_push(
-                                &format!("    minus_equals__u16_u16 .{}_{} .{}_{}", 
-                                    stk_basename, stk_prev,
-                                    stk_basename, stk_cur));
+                            math_fn = "minus_equals__u16_u16".to_string();
                         },
                         3 => {
-                            outputs::lines_main_push(
-                                &format!("    minus_equals__u24_u24 .{}_{} .{}_{}", 
-                                    stk_basename, stk_prev,
-                                    stk_basename, stk_cur));
+                            math_fn = "minus_equals__u24_u24".to_string();
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (3).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
+                    outputs::lines_main_push(
+                        &format!("    {} .{}_{} .{}_{}", 
+                            math_fn,
+                            stk_basename, stk_prev,
+                            stk_basename, stk_cur));
                 },
                 "|" => {
                     match req_elem_sz {
@@ -237,7 +230,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (4).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -265,7 +258,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (5).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -293,7 +286,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (6).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -321,7 +314,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (7).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -356,7 +349,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (8).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -391,7 +384,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (9).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -426,7 +419,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (10).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -461,7 +454,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (11).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -496,7 +489,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (12).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -531,7 +524,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (13).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -566,7 +559,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (14).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -628,7 +621,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                                 stk_basename, cur_stk_sz, resolved_arg));
                     } else {
                         errmsg(part.ln_no, &format!(
-                            "Stack elements of size `{}` not currently supported (3).", 
+                            "Stack elements of size `{}` not currently supported.", 
                             req_elem_sz));
                         return true;
                     }
@@ -636,39 +629,37 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                 } else if vtype == "u8" || vtype == "u8:ptr" || vtype == "char" {
                     match fn_args::get_u8_value_str(part.ln_no, epart, true) {
                         Some(u8val) => {
-                            resolved_arg = u8val.to_string();
+                            resolved_arg = u8val.clone();
                         },
                         None => {
                             errmsg(part.ln_no, &format!(
-                                "Failed to get u8 value of `{}`.", 
-                                epart));
+                                "Failed to get u8 value of `{epart}`."));
                             return true;
                         }
                     }
 
+                    let eq_fn: String;
                     match req_elem_sz {
                         1 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u8_u8{} .{}_{} .{}", 
-                                    epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                            eq_fn = format!("equals__u8_u8{epart_ptr_str}");
                         },
                         2 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u8{} .{}_{} .{}", 
-                                    epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                            eq_fn = format!("equals__u16_u8{epart_ptr_str}");
                         },
                         3 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u8{} .{}_{} .{}", 
-                                    epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                            eq_fn = format!("equals__u24_u8{epart_ptr_str}");
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (2).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
+                    outputs::lines_main_push(
+                        &format!("    {} .{}_{} .{}", 
+                            eq_fn, stk_basename, cur_stk_sz, resolved_arg));
+
                 } else if vtype == "u16" || vtype == "u16:ptr" {
                     match fn_args::get_u16_value_str(part.ln_no, epart, true) {
                         Some(u16val) => {
@@ -676,30 +667,30 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         None => {
                             errmsg(part.ln_no, &format!(
-                                "Failed to get u16 value of `{}`.", 
-                                epart));
+                                "Failed to get u16 value of `{epart}`."));
                             return true;
                         }
                     }
 
+                    let eq_fn: String;
                     match req_elem_sz {
                         2 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u16{} .{}_{} .{}", 
-                                    epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                            eq_fn = format!("equals__u16_u16{epart_ptr_str}");
                         },
                         3 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u16{} .{}_{} .{}", 
-                                    epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
+                            eq_fn = format!("equals__u24_u16{epart_ptr_str}");
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (15).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
+                    outputs::lines_main_push(
+                        &format!("    {} .{}_{} .{}", 
+                            eq_fn, stk_basename, cur_stk_sz, resolved_arg));
+
                 } else if vtype == "u24" || vtype == "u24:ptr"  {
                     match fn_args::get_u24_value_str(part.ln_no, epart, true) {
                         Some(u24val) => {
@@ -707,8 +698,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         None => {
                             errmsg(part.ln_no, &format!(
-                                "Failed to get u24 value of `{}`.", 
-                                epart));
+                                "Failed to get u24 value of `{epart}`."));
                             return true;
                         }
                     }
@@ -721,7 +711,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (16).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -735,48 +725,48 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
             },
             None => {
                 if fn_args::is_type_u8(part.ln_no, epart, true) {
+                    let eq_fn: String;
                     match req_elem_sz {
                         1 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u8_u8 .{}_{} {}", 
-                                    stk_basename, cur_stk_sz, epart));
+                            eq_fn = "equals__u8_u8".to_string();
                         },
                         2 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u8 .{}_{} {}", 
-                                    stk_basename, cur_stk_sz, epart));
+                            eq_fn = "equals__u16_u8".to_string();
                         },
                         3 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u8 .{}_{} {}", 
-                                    stk_basename, cur_stk_sz, epart));
+                            eq_fn = "equals__u24_u8".to_string();
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (17).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
+                    outputs::lines_main_push(
+                        &format!("    {} .{}_{} {}", 
+                            eq_fn, stk_basename, cur_stk_sz, epart));
+                    //
                 } else if fn_args::is_type_u16(part.ln_no, epart, true) {
+                    let eq_fn: String;
                     match req_elem_sz {
                         2 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u16 .{}_{} {}", 
-                                    stk_basename, cur_stk_sz, epart));
+                            eq_fn = "equals__u16_u16".to_string();
                         },
                         3 => {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u16 .{}_{} {}", 
-                                    stk_basename, cur_stk_sz, epart));
+                            eq_fn = "equals__u24_u16".to_string();
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (18).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
+                    outputs::lines_main_push(
+                        &format!("    {} .{}_{} {}", 
+                            eq_fn, stk_basename, cur_stk_sz, epart));
+                    //
                 } else if fn_args::is_type_u24(part.ln_no, epart, true) {
                     match req_elem_sz {
                         3 => {
@@ -786,14 +776,14 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (19).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.", 
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
                 }
@@ -817,7 +807,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
         },
         _ => {
             errmsg(part.ln_no, &format!(
-                "Stack elements of size `{}` not currently supported (20).", 
+                "Stack elements of size `{}` not currently supported.", 
                 req_elem_sz));
             return true;
         }

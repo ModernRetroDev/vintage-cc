@@ -53,7 +53,7 @@ fn main
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 10
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     equals_not__bool_bool ._cmpres ._cmpres
     if ._cmpres
         break
@@ -72,6 +72,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     endloop
 
     # outfile.writeln()?
@@ -94,7 +95,7 @@ fn main
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 0x14
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
-    equals__bool_bool ._cmpres ._stk_8_0
+    eval_nzero__u8 ._cmpres ._stk_8_0
     equals_not__bool_bool ._cmpres ._cmpres
     if ._cmpres
         break
@@ -102,6 +103,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     endloop
 
     # outfile.writeln("ctr = {}", ctr)?

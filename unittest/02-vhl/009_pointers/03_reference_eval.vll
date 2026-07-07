@@ -97,7 +97,7 @@ fn main
     equals__u16_u16 ._stk_16_1 0xA500
     eval_gt__u16 ._cmpres ._stk_16_0 ._stk_16_1
     equals__u16_bool ._stk_16_0 ._cmpres
-    eval_neq__u16 ._cmpres ._stk_16_0  0
+    eval_nzero__u16 ._cmpres ._stk_16_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -126,7 +126,7 @@ fn main
     equals__u16_u16 ._stk_16_1 0xA500
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
     equals__u16_bool ._stk_16_0 ._cmpres
-    eval_neq__u16 ._cmpres ._stk_16_0  0
+    eval_nzero__u16 ._cmpres ._stk_16_0
     if ._cmpres
 
     # outfile.writeln("TRUE")?
@@ -162,7 +162,7 @@ fn main
     equals__u16_u16 ._stk_16_1 0xA10A
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
     equals__u16_bool ._stk_16_0 ._cmpres
-    eval_neq__u16 ._cmpres ._stk_16_0  0
+    eval_nzero__u16 ._cmpres ._stk_16_0
     equals_not__bool_bool ._cmpres ._cmpres
     if ._cmpres
         break

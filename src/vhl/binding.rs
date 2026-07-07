@@ -144,6 +144,9 @@ fn get_level_event_indices(
                     if popped == "forloop" || popped.starts_with("forloop:") {
                         break;
                     }
+                    if popped == "whileloop" || popped.starts_with("whileloop:") {
+                        break;
+                    }
                 }
             }
             "endfn" => {
@@ -212,6 +215,9 @@ fn get_level_event_indices(
             "loop" => {
                 levels.push("loop".to_string());
             },
+            "whileloop" => {
+                levels.push("whileloop".to_string());
+            },
             _ => {
                 if !handled {
                     println!("Unhandled: {}", event.ev_type);
@@ -251,6 +257,12 @@ fn event_in_loop(levels: &Vec<String>) -> bool {
         } else if level.starts_with("forloop:") {
             return true
         }
+
+        if level == "whileloop" {
+            return true
+        } else if level.starts_with("whileloop:") {
+            return true
+        }
     }
     return false;
 }
@@ -277,6 +289,12 @@ fn get_final_loop_type(levels: &Vec<String>) -> String {
         if level == "forloop" {
             final_loop_type = level.clone();
         } else if level.starts_with("forloop:") {
+            final_loop_type = level.clone();
+        }
+
+        if level == "whileloop" {
+            final_loop_type = level.clone();
+        } else if level.starts_with("whileloop:") {
             final_loop_type = level.clone();
         }
     }
@@ -862,6 +880,53 @@ impl Binding {
                         }
                     }
                 },
+                "whileloop" => {
+                    let next_start: usize = step_start+1;
+                    let next_stop: usize;
+
+                    if next_start > step_stop {
+                        next_stop = next_start;
+                    } else {
+                        next_stop = step_stop;
+                    }
+
+                    let mut sublevels: Vec<String> = levels0.clone();
+                    sublevels.push("forloop".to_string());
+                    loopblk_state = self.eval_block_state(
+                        level+1, state, sublevels,
+                        next_start, next_stop, debug);
+
+                    if debug {
+                        println!("<R> LEVELS :: `{:?}`", levels0);
+                    }
+
+                    // println!("    loop.def = {}, loop.loop_def = {}, loop.mult = {}, loop.maybe = {}, loop.used = {}",
+                    //     loopblk_state.defined,
+                    //     loopblk_state.loop_def,
+                    //     loopblk_state.multi_def,
+                    //     loopblk_state.maybe_def,
+                    //     loopblk_state.is_used);
+
+                    if loopblk_state.loop_def {
+                        if state.defined {
+                            state.multi_def = true;
+                        } else {
+                            if loopblk_state.multi_def {
+                                state.multi_def = true;
+                            } else if loopblk_state.loop_multi {
+                                state.multi_def = true;
+                            }
+                            if loopblk_state.maybe_def {
+                                state.maybe_def = true;
+                            }
+                        }
+                        state.defined = true;
+                    }
+
+                    if loopblk_state.is_used {
+                        state.is_used = true;
+                    }
+                },
                 "break" => {
                     if get_final_level(&levels0) == "loop" ||
                        get_final_level(&levels0).starts_with("loop:") {
@@ -871,6 +936,12 @@ impl Binding {
 
                     } else if get_final_level(&levels0) == "forloop" ||
                        get_final_level(&levels0).starts_with("forloop:") {
+                        //
+                        state.loop_multi = false;
+                        break;
+
+                    } else if get_final_level(&levels0) == "whileloop" ||
+                       get_final_level(&levels0).starts_with("whileloop:") {
                         //
                         state.loop_multi = false;
                         break;

@@ -9,7 +9,7 @@ fn shutdown() {
 
 fn main() {
 	// declarations
-	let     ctr: u8;
+	let mut ctr: u8;
 	let     array: []u8 = [2,4,6,8,10,12,14,16,18,20];
 	let mut outfile: file;
 

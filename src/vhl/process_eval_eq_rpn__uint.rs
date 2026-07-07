@@ -9,6 +9,21 @@ use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 
+fn check_set_bind_def(varname: &str, ln_no: u64) -> bool {
+    let var_is_mut: bool = outputs::get_var_is_mut(&varname).unwrap();
+    let var_state: BindingState = outputs::get_var_state(&varname).unwrap();
+    if var_state.defined && !var_is_mut {
+        errmsg(ln_no, &format!(
+            "Cannot reassign the value of immutable variable `{}`.",
+            varname));
+        return true;
+    }
+
+    outputs::push_var_bind_event(&varname, ln_no, "def");
+    return false;
+}
+
+
 pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     let     ln_no:         u64 = part.ln_no;
     let     varname:       String;
@@ -36,7 +51,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     if evalpart::is_direct_deref(&varname) {
         var_is_deref = true;
     } else if outputs::get_vartype(&varname).is_none() {
-        errmsg(part.ln_no, &format!(
+        errmsg(ln_no, &format!(
             "EVAL: Unable to save evaluated value to undeclared variable `{}`.",
             varname));
         return true;
@@ -48,7 +63,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
         None    => {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Statements must end with a terminator; generally a `;`.[3]"));
             return true;
         }
@@ -64,7 +79,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         "<<=" => { sugar = Some("<<=".to_string()) },
         ">>=" => { sugar = Some(">>=".to_string()) },
         _    => {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Eval RPN must have `=` follow a variable name, not `{}`.",
                 next.next));
             return true;
@@ -75,13 +90,13 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     // Check for faster implementations: increment, decrement, `+=`, or `-=`. //
     //------------------------------------------------------------------------//
     if evalpart::is_increment(part.clone()) {
-        if evalpart::check(part.ln_no, &varname) {
+        if evalpart::check(ln_no, &varname) {
             return true;
         }
-        // mark_evalpart_var_used(part.ln_no, &varname);
+        // mark_evalpart_var_used(ln_no, &varname);
 
         let epart_type: Option<String> = 
-            evalpart::get_basetype(part.ln_no, &varname, true);
+            evalpart::get_basetype(ln_no, &varname, true);
 
         match epart_type {
             Some(vtype) => {
@@ -89,7 +104,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     if vtype.ends_with(":ptr") {
                         outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                         outputs::lines_main_push(&format!("    increment__ptr .{}", varname));
-                        return false;
+                        outputs::lines_main_push("");
+
+                        return check_set_bind_def(&varname, ln_no);
                     }
                 }
                 match &vtype[..] {
@@ -99,7 +116,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         } else {
                             outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                             outputs::lines_main_push(&format!("    increment__u8 .{}", varname));
-                            return false;
+                            outputs::lines_main_push("");
+
+                            return check_set_bind_def(&varname, ln_no);
                         }
                     },
                     "u16" => {
@@ -108,7 +127,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         } else {
                             outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                             outputs::lines_main_push(&format!("    increment__u16 .{}", varname));
-                            return false;
+                            outputs::lines_main_push("");
+
+                            return check_set_bind_def(&varname, ln_no);
                         }
                     },
                     "u24" => {
@@ -117,11 +138,13 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         } else {
                             outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                             outputs::lines_main_push(&format!("    increment__u24 .{}", varname));
-                            return false;
+                            outputs::lines_main_push("");
+
+                            return check_set_bind_def(&varname, ln_no);
                         }
                     },
                     _ => {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "EVAL: Increment not supported for type `{}`.",
                             vtype));
                         return true;
@@ -132,12 +155,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         }
     }
     if evalpart::is_decrement(part.clone()) {
-        if evalpart::check(part.ln_no, &varname) {
+        if evalpart::check(ln_no, &varname) {
             return true;
         }
 
         let epart_type: Option<String> = 
-            evalpart::get_basetype(part.ln_no, &varname, true);
+            evalpart::get_basetype(ln_no, &varname, true);
 
         match epart_type {
             Some(vtype) => {
@@ -145,7 +168,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     if vtype.ends_with(":ptr") {
                         outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                         outputs::lines_main_push(&format!("    decrement__ptr .{}", varname));
-                        return false;
+                        outputs::lines_main_push("");
+
+                        return check_set_bind_def(&varname, ln_no);
                     }
                 }
                 match &vtype[..] {
@@ -155,7 +180,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         } else {
                             outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                             outputs::lines_main_push(&format!("    decrement__u8 .{}", varname));
-                            return false;
+                            outputs::lines_main_push("");
+
+                            return check_set_bind_def(&varname, ln_no);
                         }
                     },
                     "u16" => {
@@ -164,7 +191,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         } else {
                             outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                             outputs::lines_main_push(&format!("    decrement__u16 .{}", varname));
-                            return false;
+                            outputs::lines_main_push("");
+
+                            return check_set_bind_def(&varname, ln_no);
                         }
                     },
                     "u24" => {
@@ -173,11 +202,13 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         } else {
                             outputs::lines_main_push(&format!("    # {} {}", varname0, part.rem));
                             outputs::lines_main_push(&format!("    decrement__u24 .{}", varname));
-                            return false;
+                            outputs::lines_main_push("");
+
+                            return check_set_bind_def(&varname, ln_no);
                         }
                     },
                     _ => {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "EVAL: Decrement not supported for type `{}`.",
                             vtype));
                         return true;
@@ -244,7 +275,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     }
 
     if ln_term != ";" {
-        errmsg(part.ln_no, 
+        errmsg(ln_no, 
             "Statements must end with a terminator; generally a `;`");
         return true;
     }
@@ -257,7 +288,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         if evalpart::is_op(&epart) {
             // println!("   ^^^ is_op");
             if req_stk_sz == 0 {
-                errmsg(part.ln_no, &format!(
+                errmsg(ln_no, &format!(
                     "EVAL: Operations can't be at start of RPN eval; got `{}`.",
                     epart));
                 return true;
@@ -276,13 +307,13 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     //------------------------------------------------------------------------//
     let mut ptr_suffix: String = "".to_string();
     let mut retval_btype: String = 
-        evalpart::get_basetype(part.ln_no, &varname, true).unwrap();
+        evalpart::get_basetype(ln_no, &varname, true).unwrap();
 
     if var_is_deref {
         deref_btype = retval_btype.clone();
     } else if var_is_ref {
         if !retval_btype.ends_with(":ptr") {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Reference addresses `@{}`may only be set for pointers.",
                 varname));
             return true;
@@ -299,7 +330,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         "u24"  => { req_elem_sz = 3; },
         "ptr"  => { req_elem_sz = 2; },
         _      => {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Unsupported vartype for `{}` in eval.",
                 varname));
             return true;
@@ -311,12 +342,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             continue;
         }
 
-        if evalpart::check(part.ln_no, &epart) {
+        if evalpart::check(ln_no, &epart) {
             return true;
         }
 
         let epart_type: Option<String> = 
-            evalpart::get_basetype(part.ln_no, &epart, true);
+            evalpart::get_basetype(ln_no, &epart, true);
 
         match epart_type {
             Some(vtype) => {
@@ -331,13 +362,13 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                 }
             },
             None => {
-                if fn_args::is_type_u8(part.ln_no, epart, true) {
-                } else if fn_args::is_type_char(part.ln_no, epart, true) {
-                } else if fn_args::is_type_u16(part.ln_no, epart, true) {
+                if fn_args::is_type_u8(ln_no, epart, true) {
+                } else if fn_args::is_type_char(ln_no, epart, true) {
+                } else if fn_args::is_type_u16(ln_no, epart, true) {
                     if req_elem_sz < 2 {
                         req_elem_sz = 2;
                     }
-                } else if fn_args::is_type_u24(part.ln_no, epart, true) {
+                } else if fn_args::is_type_u24(ln_no, epart, true) {
                     if req_elem_sz < 3 {
                         req_elem_sz = 3;
                     }
@@ -346,7 +377,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         req_elem_sz = 2;
                     }
                 } else {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
@@ -371,7 +402,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             "_stk_24".to_string()
         },
         _ => {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Stack elements of size `{}` not currently supported.",
                 req_elem_sz));
             return true;
@@ -394,7 +425,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             }
         },
         _ => {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Stack elements of size `{}` not currently supported (3).",
                 req_elem_sz));
             return true;
@@ -407,7 +438,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     for epart0 in &eval_parts {
         if evalpart::is_op(&epart0) {
             if cur_stk_sz < 2 {
-                errmsg(part.ln_no, &format!(
+                errmsg(ln_no, &format!(
                     "Operation `{}` not permitted on current stack of size`{}`.",
                     &epart0, cur_stk_sz));
                 return true;
@@ -433,7 +464,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2*).",
                             req_elem_sz));
                         return true;
@@ -456,7 +487,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2*).",
                             req_elem_sz));
                         return true;
@@ -479,7 +510,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2*).",
                             req_elem_sz));
                         return true;
@@ -502,7 +533,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2*).",
                             req_elem_sz));
                         return true;
@@ -525,7 +556,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2*).",
                             req_elem_sz));
                         return true;
@@ -543,14 +574,14 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                                 stk_basename, stk_prev,
                                 stk_basename, stk_cur));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2*).",
                             req_elem_sz));
                         return true;
                     }
                 },
                 _ => {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Unhandled operation type `{}`.", epart0));
                     return true;
                 }
@@ -566,7 +597,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         };
 
         let epart_type: Option<String> = 
-            evalpart::get_basetype(part.ln_no, &epart, true);
+            evalpart::get_basetype(ln_no, &epart, true);
         let epart_ptr_str = match evalpart::is_direct_deref(&epart) {
             true  => { "ptr".to_string() },
             false => {
@@ -589,7 +620,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                 if epart_is_ref {
                     // we are getting a pointer address instead of underlying value
                     if !vtype.ends_with(":ptr") {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Unsupported reference of `{}` in eval.", epart0));
                         return true;
                     }
@@ -604,7 +635,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_ptr .{}_{} .{}", 
                                 stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz));
                         return true;
@@ -613,12 +644,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     if vtype == "char:ptr" {
                         resolved_arg = epart.to_string();
                     } else {
-                        match fn_args::get_char_value_str(part.ln_no, epart, true) {
+                        match fn_args::get_char_value_str(ln_no, epart, true) {
                             Some(u8val) => {
                                 resolved_arg = u8val.clone();
                             },
                             None => {
-                                errmsg(part.ln_no, &format!(
+                                errmsg(ln_no, &format!(
                                     "Failed to get char value of `{}`.",
                                     epart));
                                 return true;
@@ -639,7 +670,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u8{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2).",
                             req_elem_sz));
                         return true;
@@ -648,12 +679,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     if vtype == "u8:ptr" {
                         resolved_arg = epart.to_string();
                     } else {
-                        match fn_args::get_u8_value_str(part.ln_no, epart, true) {
+                        match fn_args::get_u8_value_str(ln_no, epart, true) {
                             Some(u8val) => {
                                 resolved_arg = u8val.clone();
                             },
                             None => {
-                                errmsg(part.ln_no, &format!(
+                                errmsg(ln_no, &format!(
                                     "Failed to get u8 value of `{}`.",
                                     epart));
                                 return true;
@@ -674,7 +705,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u8{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (2).",
                             req_elem_sz));
                         return true;
@@ -683,12 +714,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     if vtype == "u16:ptr" {
                         resolved_arg = epart.to_string();
                     } else {
-                        match fn_args::get_u16_value_str(part.ln_no, epart, true) {
+                        match fn_args::get_u16_value_str(ln_no, epart, true) {
                             Some(u16val) => {
                                 resolved_arg = u16val.clone();
                             },
                             None => {
-                                errmsg(part.ln_no, &format!(
+                                errmsg(ln_no, &format!(
                                     "Failed to get u16 value of `{}`.",
                                     epart));
                                 return true;
@@ -705,7 +736,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u16{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz));
                         return true;
@@ -714,12 +745,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     if vtype == "u24:ptr" {
                         resolved_arg = epart.to_string();
                     } else {
-                        match fn_args::get_u24_value_str(part.ln_no, epart, true) {
+                        match fn_args::get_u24_value_str(ln_no, epart, true) {
                             Some(u24val) => {
                                 resolved_arg = u24val.clone();
                             },
                             None => {
-                                errmsg(part.ln_no, &format!(
+                                errmsg(ln_no, &format!(
                                     "Failed to get u24 value of `{}`.",
                                     epart));
                                 return true;
@@ -732,19 +763,19 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u24{} .{}_{} .{}", 
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz));
                         return true;
                     }
                 } else {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Unhandled vartype `{}` for `{}`.", vtype, &epart));
                     return true;
                 }
             },
             None => {
-                if fn_args::is_type_u8(part.ln_no, epart, true) {
+                if fn_args::is_type_u8(ln_no, epart, true) {
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(
                             &format!("    equals__u8_u8 .{}_{} {}", 
@@ -758,12 +789,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u8 .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (4).",
                             req_elem_sz));
                         return true;
                     }
-                } else if fn_args::is_type_char(part.ln_no, epart, true) {
+                } else if fn_args::is_type_char(ln_no, epart, true) {
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(
                             &format!("    equals__u8_char .{}_{} {}", 
@@ -777,12 +808,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_char .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (4).",
                             req_elem_sz));
                         return true;
                     }
-                } else if fn_args::is_type_u16(part.ln_no, epart, true) {
+                } else if fn_args::is_type_u16(ln_no, epart, true) {
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(
                             &format!("    equals__u16_u16 .{}_{} {}", 
@@ -792,24 +823,24 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                             &format!("    equals__u24_u16 .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz));
                         return true;
                     }
-                } else if fn_args::is_type_u24(part.ln_no, epart, true) {
+                } else if fn_args::is_type_u24(ln_no, epart, true) {
                     if req_elem_sz == 3 {
                         outputs::lines_main_push(
                             &format!("    equals__u24_u24 .{}_{} {}", 
                                 stk_basename, cur_stk_sz, epart));
                     } else {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz));
                         return true;
                     }
                 } else {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
@@ -821,7 +852,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);
-        if array::store_value(part.ln_no, &varname, &eval_final) {
+        if array::store_value(ln_no, &varname, &eval_final) {
             return true;
         }
     } else if var_is_deref {
@@ -832,7 +863,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             2 => { format!("u16") },
             3 => { format!("u24") },
             _ => {
-                errmsg(part.ln_no, &format!(
+                errmsg(ln_no, &format!(
                     "Stack elements of size `{}` not currently supported (3).",
                     req_elem_sz));
                 return true;
@@ -841,10 +872,10 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
         if deref_btype == "u8" {
             deref_eq_fn = format!("equals__u8ptr_{rhs_type}");
-            tempptr = match fn_args::get_u8_value_str(part.ln_no, &varname, true) {
+            tempptr = match fn_args::get_u8_value_str(ln_no, &varname, true) {
                 Some(tempstr) => { tempstr }
                 None => {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Failed to get u8 deref of `{}`.",
                         varname));
                     return true;
@@ -852,10 +883,10 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             }
         } else if deref_btype == "u16" {
             deref_eq_fn = format!("equals__u16ptr_{rhs_type}");
-            tempptr = match fn_args::get_u16_value_str(part.ln_no, &varname, true) {
+            tempptr = match fn_args::get_u16_value_str(ln_no, &varname, true) {
                 Some(tempstr) => { tempstr }
                 None => {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Failed to get u16 deref of `{}`.",
                         varname));
                     return true;
@@ -863,17 +894,17 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
             }
         } else if deref_btype == "u24" {
             deref_eq_fn = format!("equals__u24ptr_{rhs_type}");
-            tempptr = match fn_args::get_u24_value_str(part.ln_no, &varname, true) {
+            tempptr = match fn_args::get_u24_value_str(ln_no, &varname, true) {
                 Some(tempstr) => { tempstr }
                 None => {
-                    errmsg(part.ln_no, &format!(
+                    errmsg(ln_no, &format!(
                         "Failed to get u24 deref of `{}`.",
                         varname));
                     return true;
                 }
             }
         } else {
-            errmsg(part.ln_no, &format!(
+            errmsg(ln_no, &format!(
                 "Unsupported type for deref of `{}`, got {}.",
                 varname, deref_btype));
             return true;
@@ -889,17 +920,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
     } else {
         outputs::lines_main_push(
             &format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
-        let var_is_mut: bool = outputs::get_var_is_mut(&varname).unwrap();
-        let var_state: BindingState = outputs::get_var_state(&varname).unwrap();
-        if var_state.defined && !var_is_mut {
-            errmsg(part.ln_no, &format!(
-                "Cannot reassign the value of immutable variable `{}`.",
-                varname));
+        if check_set_bind_def(&varname, ln_no) {
             return true;
         }
-
-        outputs::push_var_bind_event(&varname, ln_no, "def");
-
     }
 
     outputs::lines_main_push("");

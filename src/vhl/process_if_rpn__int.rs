@@ -172,7 +172,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (2).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -197,7 +197,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (3).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -237,7 +237,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (8).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -272,7 +272,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (9).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -307,7 +307,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (10).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -342,7 +342,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (11).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -377,7 +377,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (12).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -412,7 +412,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (13).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -447,7 +447,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (14).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -509,7 +509,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                                 stk_basename, cur_stk_sz, resolved_arg));
                     } else {
                         errmsg(part.ln_no, &format!(
-                            "Stack elements of size `{}` not currently supported (3).", 
+                            "Stack elements of size `{}` not currently supported.", 
                             req_elem_sz));
                         return true;
                     }
@@ -521,8 +521,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         None => {
                             errmsg(part.ln_no, &format!(
-                                "Failed to get i8 value of `{}`.", 
-                                epart));
+                                "Failed to get i8 value of `{epart}`."));
                             return true;
                         }
                     }
@@ -540,7 +539,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (2).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -556,8 +555,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         None => {
                             errmsg(part.ln_no, &format!(
-                                "Failed to get i16 value of `{}`.", 
-                                epart));
+                                "Failed to get i16 value of `{epart}`."));
                             return true;
                         }
                     }
@@ -572,7 +570,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (15).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -588,8 +586,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         None => {
                             errmsg(part.ln_no, &format!(
-                                "Failed to get i24 value of `{}`.", 
-                                epart));
+                                "Failed to get i24 value of `{epart}`."));
                             return true;
                         }
                     }
@@ -602,7 +599,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (16).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -629,7 +626,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (17).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -649,7 +646,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (18).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
@@ -667,14 +664,14 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
                         },
                         _ => {
                             errmsg(part.ln_no, &format!(
-                                "Stack elements of size `{}` not currently supported (19).", 
+                                "Stack elements of size `{}` not currently supported.", 
                                 req_elem_sz));
                             return true;
                         },
                     }
                 } else {
                     errmsg(part.ln_no, &format!(
-                        "Unsupported variable/value `{}` in eval.", 
+                        "Undeclared-variable/Unsupported-value `{}` in eval.",
                         epart));
                     return true;
                 }
@@ -698,7 +695,7 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> bool {
         },
         _ => {
             errmsg(part.ln_no, &format!(
-                "Stack elements of size `{}` not currently supported (20).", 
+                "Stack elements of size `{}` not currently supported.", 
                 req_elem_sz));
             return true;
         }

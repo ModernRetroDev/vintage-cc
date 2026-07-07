@@ -63,6 +63,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -76,6 +77,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -89,6 +91,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -102,6 +105,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -115,6 +119,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -128,6 +133,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -141,6 +147,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -154,6 +161,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -167,6 +175,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
     setout__file .outfile
     print__str8 "array["
@@ -220,6 +229,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
@@ -233,6 +243,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
@@ -246,6 +257,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["
@@ -259,6 +271,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("undef[{}] = {}", ctr, undef[ctr])?
     setout__file .outfile
     print__str8 "undef["

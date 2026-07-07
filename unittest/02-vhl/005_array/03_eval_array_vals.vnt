@@ -9,7 +9,7 @@ fn shutdown() {
 
 fn main() {
 	// declarations
-	let     ctr: u8;
+	let mut ctr: u8;
 	let     count: []u8 = [1,2,3,4,5];
 	let     res: u8;
 	let mut outfile: file;

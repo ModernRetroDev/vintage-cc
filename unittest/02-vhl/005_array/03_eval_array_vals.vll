@@ -62,6 +62,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("count[{}] = {}", ctr, count[ctr])?
     setout__file .outfile
     print__str8 "count["
@@ -75,6 +76,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("count[{}] = {}", ctr, count[ctr])?
     setout__file .outfile
     print__str8 "count["
@@ -88,6 +90,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("count[{}] = {}", ctr, count[ctr])?
     setout__file .outfile
     print__str8 "count["
@@ -101,6 +104,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     # outfile.writeln("count[{}] = {}", ctr, count[ctr])?
     setout__file .outfile
     print__str8 "count["

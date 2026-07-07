@@ -76,6 +76,7 @@ fn main
 
     # ctr = ctr 1 +;
     increment__u8 .ctr
+
     endloop
 
     # outfile.writeln()?

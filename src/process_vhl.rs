@@ -283,7 +283,7 @@ fn process_source(
             continue;
         }
         if next.is_while() {
-            if process_while_rpn::now(next) {
+            if process_while_rpn::now(next, &res_line) {
                 return true;
             }
             continue;

@@ -79,6 +79,8 @@ pub fn get_basetype(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String>
                 return None;
             }
         }
+    } else if epart.starts_with("@") {
+        return Some("ptr".to_string());
     } else {
         match outputs::get_vartype(epart) {
             Some(vtype) => {
@@ -225,4 +227,32 @@ pub fn is_decrement(part: LinePart) -> bool {
         return true;
     }
     return false;
+}
+
+pub fn is_valid_loop_label(loop_lbl: &str) -> bool {
+    if !loop_lbl.starts_with("@") {
+        return false;
+    }
+    if loop_lbl.len() <= 1 {
+        return false;
+    }
+    if ! loop_lbl.chars().nth(1).unwrap().is_alphabetic() {
+        return false;
+    }
+
+    for next in loop_lbl[2..].chars() {
+        if next.is_alphabetic() {
+            continue;
+        }
+        if next.is_digit(10) {
+            continue;
+        }
+        if next == '_' {
+            continue;
+        }
+        // else; invalid character
+        return false;
+    }
+
+    return true;
 }
