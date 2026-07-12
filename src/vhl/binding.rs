@@ -1056,6 +1056,7 @@ impl Binding {
 
 pub fn bind_name_is_reserved(bname: &str) -> bool {
     return match bname {
+        "as"       |
         "break"    |
         "continue" |
         "def"      |

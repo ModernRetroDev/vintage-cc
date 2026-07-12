@@ -56,7 +56,7 @@ fn as_simple(line: &str, _ln_no: u64) -> bool {
 
     value_str = get_first_str_arg(line).unwrap();
 
-    outputs::lines_main_push(&format!("   lang_asm {}", value_str));
+    outputs::lines_main_push(&format!("    lang_asm {}", value_str));
 
     return false;
 }

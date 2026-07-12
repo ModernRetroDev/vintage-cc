@@ -1,5 +1,6 @@
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
+use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
@@ -10,6 +11,197 @@ use crate::vhl::process_if_rpn__fn::as_fn_call_return;
 use crate::vhl::process_if_rpn__method::as_method_return;
 
 
+pub fn as_quick_bool_eval_if(part: LinePart, _line: &str) -> bool {
+    let mut next:    LinePart;
+    let     epart:   LinePart;
+    let     if_part: LinePart;
+    let mut is_elif: bool = false;
+
+    next = part.clone();
+    if next.next == "if" {
+        if_part = part.clone();
+        outputs::blktypes_push("if");
+    } else {
+        next = next.get_next();
+        next = next.get_next();
+        if_part = next.clone();
+
+        outputs::blktypes_push("elif");
+        is_elif = true;
+    }
+
+    epart = if_part.get_next();
+
+    if is_elif {
+        outputs::push_bind_event(part.ln_no, "elif");
+    } else {
+        outputs::push_bind_event(part.ln_no, "if");
+    }
+
+    let epart0: String = epart.next.clone();
+
+    let epart_is_ref: bool = epart0.starts_with("@");
+    let epart = match epart_is_ref {
+        true => { &epart0[1..] },
+        false => { &epart0 },
+    };
+
+    if evalpart::check(part.ln_no, epart) {
+        return true;
+    }
+
+    let resolved = match fn_args::resolve_varname(part.ln_no, epart) {
+        Some(vname) => {
+            vname
+        },
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to resolve variable name for {}.", epart));
+            return true;
+        },
+    };
+
+    outputs::lines_main_push(&format!("    # if {}", part.rem));
+    outputs::lines_main_push(&format!("    if .{resolved}"));
+    outputs::lines_main_push("");
+
+    return false;
+}
+
+pub fn as_quick_bool_eval_ifnot(part: LinePart, _line: &str) -> bool {
+    let mut next:    LinePart;
+    let     epart:   LinePart;
+    let     if_part: LinePart;
+    let mut is_elif: bool = false;
+
+    next = part.clone();
+    if next.next == "if" {
+        if_part = part.clone();
+        outputs::blktypes_push("if");
+    } else {
+        next = next.get_next();
+        next = next.get_next();
+        if_part = next.clone();
+
+        outputs::blktypes_push("elif");
+        is_elif = true;
+    }
+
+    epart = if_part.get_next();
+
+    if is_elif {
+        outputs::push_bind_event(part.ln_no, "elif");
+    } else {
+        outputs::push_bind_event(part.ln_no, "if");
+    }
+
+    let epart0: String = epart.next.clone();
+
+    let epart_is_ref: bool = epart0.starts_with("@");
+    let epart = match epart_is_ref {
+        true => { &epart0[1..] },
+        false => { &epart0 },
+    };
+
+    if evalpart::check(part.ln_no, epart) {
+        return true;
+    }
+
+    let resolved = match fn_args::resolve_varname(part.ln_no, epart) {
+        Some(vname) => {
+            vname
+        },
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Unable to resolve variable name for {}.", epart));
+            return true;
+        },
+    };
+
+    outputs::lines_main_push(&format!("    # if {}", part.rem));
+    outputs::lines_main_push(&format!("    ifnot .{resolved}"));
+    outputs::lines_main_push("");
+
+    return false;
+}
+
+pub fn as_error_eval_if(part: LinePart, _line: &str) -> bool {
+    let mut next:    LinePart;
+    let mut is_elif: bool = false;
+
+    next = part.clone();
+    if next.next == "if" {
+        outputs::blktypes_push("if");
+    } else if next.next == "}" {
+        next = next.get_next();
+        _ = next.get_next();
+
+        outputs::blktypes_push("elif");
+        is_elif = true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Check if current function has an error var set?                        //
+    //------------------------------------------------------------------------//
+    if !outputs::get_error_in_active_fn() {
+        errmsg(part.ln_no, &format!(
+            "Cannot check for errors as there are no preceding may-fail statements."));
+        return true;
+    }
+
+    if is_elif {
+        errmsg(part.ln_no, &format!(
+            "Error handling (i.e. `if ? {{`) not allowed within an else if."));
+        return true;
+    } else {
+        outputs::push_bind_event(part.ln_no, "if");
+    }
+
+    outputs::lines_main_push(&format!("    # if {}", part.rem));
+    outputs::lines_main_push("    if ._error");
+    outputs::lines_main_push("");
+
+    return false;
+}
+
+pub fn as_error_eval_ifnot(part: LinePart, _line: &str) -> bool {
+    let mut next:    LinePart;
+    let mut is_elif: bool = false;
+
+    next = part.clone();
+    if next.next == "if" {
+        outputs::blktypes_push("if");
+    } else if next.next == "}" {
+        next = next.get_next();
+        _ = next.get_next();
+
+        outputs::blktypes_push("elif");
+        is_elif = true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Check if current function has an error var set?                        //
+    //------------------------------------------------------------------------//
+    if !outputs::get_error_in_active_fn() {
+        errmsg(part.ln_no, &format!(
+            "Cannot check for errors as there are no preceding may-fail statements."));
+        return true;
+    }
+
+    if is_elif {
+        errmsg(part.ln_no, &format!(
+            "Error handling (i.e. `if ? {{`) not allowed within an else if."));
+        return true;
+    } else {
+        outputs::push_bind_event(part.ln_no, "if");
+    }
+
+    outputs::lines_main_push(&format!("    # if {}", part.rem));
+    outputs::lines_main_push("    ifnot ._error");
+    outputs::lines_main_push("");
+
+    return false;
+}
 
 fn get_eval_type(part: &LinePart) -> Option<String> {
     let     first: LinePart;
@@ -38,6 +230,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         }
         if_part = next.clone();
     } else {
+
         errmsg(ln_no, &format!(
             "Unexpected input `{}` within eval.", part.next));
         return None;        
@@ -52,6 +245,54 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         return Some("fn_call_return".to_string());
     } else if evalpart::is_method(&first) {
         return Some("method_return".to_string());
+    } else if first.next == "?" {
+        let followup = first.get_next();
+        if followup.next == "!" {
+            let open_paren: &str = &followup.get_next().next;
+            if open_paren != "{" {
+                errmsg(ln_no, &format!(
+                    "Unexpected input `{}` following `? !`.", open_paren));
+                return None;        
+            }
+
+            return Some("error_eval_ifnot".to_string())
+        }
+        let open_paren: &str = &first.get_next().next;
+        if open_paren != "{" {
+            errmsg(ln_no, &format!(
+                "Unexpected input `{}` following `?`.", open_paren));
+            return None;        
+        }
+        return Some("error_eval_if".to_string())
+    } else {
+        //--------------------------------------------------------------------//
+        // Check if this is a direct bool evaluation                          //
+        //--------------------------------------------------------------------//
+        match evalpart::get_basetype(part.ln_no, &first.next, true) {
+            Some(etype) => {
+                if etype == "bool" {
+                    let followup = first.get_next();
+                    if followup.next == "!" {
+                        let open_paren: &str = &followup.get_next().next;
+                        if open_paren != "{" {
+                            errmsg(ln_no, &format!(
+                                "Unexpected input `{}` following `? !`.", open_paren));
+                            return None;        
+                        }
+
+                        return Some("quick_bool_eval_ifnot".to_string())
+                    }
+                    let open_paren: &str = &first.get_next().next;
+                    if open_paren != "{" {
+                        errmsg(ln_no, &format!(
+                            "Unexpected input `{}` following `?`.", open_paren));
+                        return None;        
+                    }
+                    return Some("quick_bool_eval_if".to_string())
+                }
+            },
+            None => {},
+        }
     }
 
     //------------------------------------------------------------------------//
@@ -146,6 +387,18 @@ pub fn now(part: LinePart, line: &str) -> bool {
     };
 
     match &eval_type[..] {
+        "quick_bool_eval_if" => {
+            return as_quick_bool_eval_if(part, line);
+        },
+        "quick_bool_eval_ifnot" => {
+            return as_quick_bool_eval_ifnot(part, line);
+        },
+        "error_eval_if" => {
+            return as_error_eval_if(part, line);
+        },
+        "error_eval_ifnot" => {
+            return as_error_eval_ifnot(part, line);
+        },
         "unsigned_eval_if" => {
             return as_uint_eval_if(part, line);
         },

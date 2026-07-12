@@ -1,0 +1,2084 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn log_fail
+    # vardecl lines
+    ptr__file _arg_0__outfile
+
+    # outfile.writeln(" ^^^ conversion failed!")?
+    setout__file ._arg_0__outfile
+    print__str8 " ^^^ conversion failed!"
+    print__endl
+    setout__default
+
+endfn
+
+fn log_success
+    # vardecl lines
+    ptr__file _arg_0__outfile
+
+    # outfile.writeln(" ^^^ conversion success!")?
+    setout__file ._arg_0__outfile
+    print__str8 " ^^^ conversion success!"
+    print__endl
+    setout__default
+
+endfn
+
+fn log_result
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__bool _arg_1__failed
+
+    # if failed {
+    if ._arg_1__failed
+
+    # log_fail(outfile);
+    equals__file_file .log_fail._arg_0__outfile ._arg_0__outfile
+    call log_fail
+
+    # } else {
+    else
+    # log_success(outfile);
+    equals__file_file .log_success._arg_0__outfile ._arg_0__outfile
+    call log_success
+
+    endif
+
+endfn
+
+fn test_u8_to_i8_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u8 u8_a
+    var__bool failed
+    var__i8 i8_res
+    var__bool _error
+    var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u8_u8 .u8_a 5
+
+    # outfile.writeln("#--------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#--------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u8 values into i8; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u8 values into i8; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#--------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#--------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_res = u8_a as i8?
+    typeconv__u8_i8 .i8_res .u8_a
+
+    # if ? ! {
+    ifnot ._error
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u8 val ({}) to an i8 val ({})", u8_a, i8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u8 val ("
+    print__u8 .u8_a
+    print__str8 ") to an i8 val ("
+    print__i8 .i8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u8_a = 0xFF;
+    equals__u8_u8 ._stk_8_0 0xFF
+    equals__u8_u8 .u8_a ._stk_8_0
+
+    # i8_res = u8_a as i8?
+    typeconv__u8_i8 .i8_res .u8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u8 val ({}) to an i8 val ({})", u8_a, i8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u8 val ("
+    print__u8 .u8_a
+    print__str8 ") to an i8 val ("
+    print__i8 .i8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i8_to_u8_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 i8_a
+    var__bool failed
+    var__u8 u8_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i8_i8 .i8_a 5
+
+    # outfile.writeln("#--------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#--------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i8 values into u8; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i8 values into u8; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#--------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#--------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_a = 15;
+    equals__i8_i8 ._sstk_8_0 15
+    equals__i8_i8 .i8_a ._sstk_8_0
+
+    # u8_res = i8_a as u8?
+    typeconv__i8_u8 .u8_res .i8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i8 val ({}) to an u8 val ({})", i8_a, u8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i8 val ("
+    print__i8 .i8_a
+    print__str8 ") to an u8 val ("
+    print__u8 .u8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_a = -12;
+    equals__i8_i8 ._sstk_8_0 -12
+    equals__i8_i8 .i8_a ._sstk_8_0
+
+    # u8_res = i8_a as u8?
+    typeconv__i8_u8 .u8_res .i8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i8 val ({}) to an u8 val ({})", i8_a, u8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i8 val ("
+    print__i8 .i8_a
+    print__str8 ") to an u8 val ("
+    print__u8 .u8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u8_to_i16_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u8 u8_a
+    var__bool failed
+    var__i16 i16_res
+    var__bool _error
+    var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u8_u8 .u8_a 5
+
+    # outfile.writeln("#-----------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#-----------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u8 values into i16; both should pass. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u8 values into i16; both should pass. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-----------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#-----------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_res = u8_a as i16?
+    typeconv__u8_i16 .i16_res .u8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u8 val ({}) to an i16 val ({})", u8_a, i16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u8 val ("
+    print__u8 .u8_a
+    print__str8 ") to an i16 val ("
+    print__i16 .i16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u8_a = 0xFF;
+    equals__u8_u8 ._stk_8_0 0xFF
+    equals__u8_u8 .u8_a ._stk_8_0
+
+    # i16_res = u8_a as i16?
+    typeconv__u8_i16 .i16_res .u8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u8 val ({}) to an i16 val ({})", u8_a, i16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u8 val ("
+    print__u8 .u8_a
+    print__str8 ") to an i16 val ("
+    print__i16 .i16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i8_to_u16_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 i8_a
+    var__bool failed
+    var__u16 u16_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i8_i8 .i8_a 5
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i8 values into u16; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i8 values into u16; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_a = 15;
+    equals__i8_i8 ._sstk_8_0 15
+    equals__i8_i8 .i8_a ._sstk_8_0
+
+    # u16_res = i8_a as u16?
+    typeconv__i8_u16 .u16_res .i8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i8 val ({}) to an u16 val ({})", i8_a, u16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i8 val ("
+    print__i8 .i8_a
+    print__str8 ") to an u16 val ("
+    print__u16 .u16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_a = -12;
+    equals__i8_i8 ._sstk_8_0 -12
+    equals__i8_i8 .i8_a ._sstk_8_0
+
+    # u16_res = i8_a as u16?
+    typeconv__i8_u16 .u16_res .i8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i8 val ({}) to an u16 val ({})", i8_a, u16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i8 val ("
+    print__i8 .i8_a
+    print__str8 ") to an u16 val ("
+    print__u16 .u16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u8_to_i24_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u8 u8_a
+    var__bool failed
+    var__i24 i24_res
+    var__bool _error
+    var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u8_u8 .u8_a 35
+
+    # outfile.writeln("#-----------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#-----------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u8 values into i24; both should pass. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u8 values into i24; both should pass. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-----------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#-----------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i24_res = u8_a as i24?
+    typeconv__u8_i24 .i24_res .u8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u8 val ({}) to an i24 val ({})", u8_a, i24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u8 val ("
+    print__u8 .u8_a
+    print__str8 ") to an i24 val ("
+    print__i24 .i24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u8_a = 0xFF;
+    equals__u8_u8 ._stk_8_0 0xFF
+    equals__u8_u8 .u8_a ._stk_8_0
+
+    # i24_res = u8_a as i24?
+    typeconv__u8_i24 .i24_res .u8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u8 val ({}) to an i24 val ({})", u8_a, i24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u8 val ("
+    print__u8 .u8_a
+    print__str8 ") to an i24 val ("
+    print__i24 .i24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i8_to_u24_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 i8_a
+    var__bool failed
+    var__u24 u24_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i8_i8 .i8_a 9
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i8 values into u24; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i8 values into u24; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_a = 15;
+    equals__i8_i8 ._sstk_8_0 15
+    equals__i8_i8 .i8_a ._sstk_8_0
+
+    # u24_res = i8_a as u24?
+    typeconv__i8_u24 .u24_res .i8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i8 val ({}) to an u24 val ({})", i8_a, u24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i8 val ("
+    print__i8 .i8_a
+    print__str8 ") to an u24 val ("
+    print__u24 .u24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_a = -12;
+    equals__i8_i8 ._sstk_8_0 -12
+    equals__i8_i8 .i8_a ._sstk_8_0
+
+    # u24_res = i8_a as u24?
+    typeconv__i8_u24 .u24_res .i8_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i8 val ({}) to an u24 val ({})", i8_a, u24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i8 val ("
+    print__i8 .i8_a
+    print__str8 ") to an u24 val ("
+    print__u24 .u24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u16_to_i8_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u16 u16_a
+    var__bool failed
+    var__i8 i8_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u16_u16 .u16_a 50
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u16 values into i8; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u16 values into i8; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_res = u16_a as i8?
+    typeconv__u16_i8 .i8_res .u16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u16 val ({}) to an i8 val ({})", u16_a, i8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u16 val ("
+    print__u16 .u16_a
+    print__str8 ") to an i8 val ("
+    print__i8 .i8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u16_a = 500;
+    equals__u16_u16 ._stk_16_0 500
+    equals__u16_u16 .u16_a ._stk_16_0
+
+    # i8_res = u16_a as i8?
+    typeconv__u16_i8 .i8_res .u16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u16 val ({}) to an i8 val ({})", u16_a, i8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u16 val ("
+    print__u16 .u16_a
+    print__str8 ") to an i8 val ("
+    print__i8 .i8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i16_to_u8_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i16 i16_a
+    var__bool failed
+    var__u8 u8_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+    var__i16 _sstk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i16_i16 .i16_a 5
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i16 values into u8; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i16 values into u8; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_a = 15;
+    equals__i16_i8 ._sstk_16_0 15
+    equals__i16_i16 .i16_a ._sstk_16_0
+
+    # u8_res = i16_a as u8?
+    typeconv__i16_u8 .u8_res .i16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i16 val ({}) to an u8 val ({})", i16_a, u8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i16 val ("
+    print__i16 .i16_a
+    print__str8 ") to an u8 val ("
+    print__u8 .u8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_a = -500;
+    equals__i16_i16 ._sstk_16_0 -500
+    equals__i16_i16 .i16_a ._sstk_16_0
+
+    # u8_res = i16_a as u8?
+    typeconv__i16_u8 .u8_res .i16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i16 val ({}) to an u8 val ({})", i16_a, u8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i16 val ("
+    print__i16 .i16_a
+    print__str8 ") to an u8 val ("
+    print__u8 .u8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u16_to_i16_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u16 u16_a
+    var__bool failed
+    var__i16 i16_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u16_u16 .u16_a 600
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u16 values into i16; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u16 values into i16; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_res = u16_a as i16?
+    typeconv__u16_i16 .i16_res .u16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u16 val ({}) to an i16 val ({})", u16_a, i16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u16 val ("
+    print__u16 .u16_a
+    print__str8 ") to an i16 val ("
+    print__i16 .i16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u16_a = 0xFFFF;
+    equals__u16_u16 ._stk_16_0 0xFFFF
+    equals__u16_u16 .u16_a ._stk_16_0
+
+    # i16_res = u16_a as i16?
+    typeconv__u16_i16 .i16_res .u16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u16 val ({}) to an i16 val ({})", u16_a, i16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u16 val ("
+    print__u16 .u16_a
+    print__str8 ") to an i16 val ("
+    print__i16 .i16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i16_to_u16_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i16 i16_a
+    var__bool failed
+    var__u16 u16_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+    var__i16 _sstk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i16_i16 .i16_a 600
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i16 values into u16; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i16 values into u16; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_a = 600;
+    equals__i16_i16 ._sstk_16_0 600
+    equals__i16_i16 .i16_a ._sstk_16_0
+
+    # u16_res = i16_a as u16?
+    typeconv__i16_u16 .u16_res .i16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i16 val ({}) to a u16 val ({})", i16_a, u16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i16 val ("
+    print__i16 .i16_a
+    print__str8 ") to a u16 val ("
+    print__u16 .u16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_a = -333;
+    equals__i16_i16 ._sstk_16_0 -333
+    equals__i16_i16 .i16_a ._sstk_16_0
+
+    # u16_res = i16_a as u16?
+    typeconv__i16_u16 .u16_res .i16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i16 val ({}) to a u16 val ({})", i16_a, u16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i16 val ("
+    print__i16 .i16_a
+    print__str8 ") to a u16 val ("
+    print__u16 .u16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u16_to_i24_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u16 u16_a
+    var__bool failed
+    var__i24 i24_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u16_u16 .u16_a 322
+
+    # outfile.writeln("#------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u16 values into i24; both should pass. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u16 values into i24; both should pass. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i24_res = u16_a as i24?
+    typeconv__u16_i24 .i24_res .u16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u16 val ({}) to an i24 val ({})", u16_a, i24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u16 val ("
+    print__u16 .u16_a
+    print__str8 ") to an i24 val ("
+    print__i24 .i24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u16_a = 0xFFFF;
+    equals__u16_u16 ._stk_16_0 0xFFFF
+    equals__u16_u16 .u16_a ._stk_16_0
+
+    # i24_res = u16_a as i24?
+    typeconv__u16_i24 .i24_res .u16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u16 val ({}) to an i24 val ({})", u16_a, i24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u16 val ("
+    print__u16 .u16_a
+    print__str8 ") to an i24 val ("
+    print__i24 .i24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i16_to_u24_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i16 i16_a
+    var__bool failed
+    var__u24 u24_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+    var__i16 _sstk_16_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i16_i16 .i16_a 900
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i16 values into u24; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i16 values into u24; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u24_res = i16_a as u24?
+    typeconv__i16_u24 .u24_res .i16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i16 val ({}) to an u24 val ({})", i16_a, u24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i16 val ("
+    print__i16 .i16_a
+    print__str8 ") to an u24 val ("
+    print__u24 .u24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_a = -777;
+    equals__i16_i16 ._sstk_16_0 -777
+    equals__i16_i16 .i16_a ._sstk_16_0
+
+    # u24_res = i16_a as u24?
+    typeconv__i16_u24 .u24_res .i16_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i16 val ({}) to an u24 val ({})", i16_a, u24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i16 val ("
+    print__i16 .i16_a
+    print__str8 ") to an u24 val ("
+    print__u24 .u24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u24_to_i8_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u24 u24_a
+    var__bool failed
+    var__i8 i8_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+    var__u24 _stk_24_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u24_u24 .u24_a 50
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u24 values into i8; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u24 values into i8; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i8_res = u24_a as i8?
+    typeconv__u24_i8 .i8_res .u24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u24 val ({}) to an i8 val ({})", u24_a, i8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u24 val ("
+    print__u24 .u24_a
+    print__str8 ") to an i8 val ("
+    print__i8 .i8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u24_a = 500000;
+    equals__u24_u24 ._stk_24_0 500000
+    equals__u24_u24 .u24_a ._stk_24_0
+
+    # i8_res = u24_a as i8?
+    typeconv__u24_i8 .i8_res .u24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u24 val ({}) to an i8 val ({})", u24_a, i8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u24 val ("
+    print__u24 .u24_a
+    print__str8 ") to an i8 val ("
+    print__i8 .i8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i24_to_u8_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 i24_a
+    var__bool failed
+    var__u8 u8_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+    var__i16 _sstk_16_0
+    var__i24 _sstk_24_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i24_i24 .i24_a 15
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i24 values into u8; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i24 values into u8; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#---------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u8_res = i24_a as u8?
+    typeconv__i24_u8 .u8_res .i24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i24 val ({}) to an u8 val ({})", i24_a, u8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i24 val ("
+    print__i24 .i24_a
+    print__str8 ") to an u8 val ("
+    print__u8 .u8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i24_a = -500000;
+    equals__i24_i24 ._sstk_24_0 -500000
+    equals__i24_i24 .i24_a ._sstk_24_0
+
+    # u8_res = i24_a as u8?
+    typeconv__i24_u8 .u8_res .i24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i24 val ({}) to an u8 val ({})", i24_a, u8_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i24 val ("
+    print__i24 .i24_a
+    print__str8 ") to an u8 val ("
+    print__u8 .u8_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u24_to_i16_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u24 u24_a
+    var__bool failed
+    var__i16 i16_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+    var__u24 _stk_24_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u24_u24 .u24_a 30000
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u24 values into i16; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u24 values into i16; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i16_res = u24_a as i16?
+    typeconv__u24_i16 .i16_res .u24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u24 val ({}) to an i16 val ({})", u24_a, i16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u24 val ("
+    print__u24 .u24_a
+    print__str8 ") to an i16 val ("
+    print__i16 .i16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u24_a = 0xFFFFFF;
+    equals__u24_u24 ._stk_24_0 0xFFFFFF
+    equals__u24_u24 .u24_a ._stk_24_0
+
+    # i16_res = u24_a as i16?
+    typeconv__u24_i16 .i16_res .u24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u24 val ({}) to an i16 val ({})", u24_a, i16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u24 val ("
+    print__u24 .u24_a
+    print__str8 ") to an i16 val ("
+    print__i16 .i16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i24_to_u16_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 i24_a
+    var__bool failed
+    var__u16 u16_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+    var__i16 _sstk_16_0
+    var__i24 _sstk_24_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i24_i24 .i24_a 30000
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i24 values into u16; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i24 values into u16; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u16_res = i24_a as u16?
+    typeconv__i24_u16 .u16_res .i24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i24 val ({}) to a u16 val ({})", i24_a, u16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i24 val ("
+    print__i24 .i24_a
+    print__str8 ") to a u16 val ("
+    print__u16 .u16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i24_a = -333;
+    equals__i24_i16 ._sstk_24_0 -333
+    equals__i24_i24 .i24_a ._sstk_24_0
+
+    # u16_res = i24_a as u16?
+    typeconv__i24_u16 .u16_res .i24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i24 val ({}) to a u16 val ({})", i24_a, u16_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i24 val ("
+    print__i24 .i24_a
+    print__str8 ") to a u16 val ("
+    print__u16 .u16_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_u24_to_i24_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u24 u24_a
+    var__bool failed
+    var__i24 i24_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u16 _stk_16_0
+    var__u24 _stk_24_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u24_u24 .u24_a 300000
+
+    # outfile.writeln("#------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert u24 values into i24; both should pass. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert u24 values into i24; both should pass. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i24_res = u24_a as i24?
+    typeconv__u24_i24 .i24_res .u24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u24 val ({}) to an i24 val ({})", u24_a, i24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u24 val ("
+    print__u24 .u24_a
+    print__str8 ") to an i24 val ("
+    print__i24 .i24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u24_a = 0xFFFFFF;
+    equals__u24_u24 ._stk_24_0 0xFFFFFF
+    equals__u24_u24 .u24_a ._stk_24_0
+
+    # i24_res = u24_a as i24?
+    typeconv__u24_i24 .i24_res .u24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted u24 val ({}) to an i24 val ({})", u24_a, i24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted u24 val ("
+    print__u24 .u24_a
+    print__str8 ") to an i24 val ("
+    print__i24 .i24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i24_to_u24_conversions
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 i24_a
+    var__bool failed
+    var__u24 u24_res
+    var__bool _error
+    var__u8 _stk_8_0
+    var__i8 _sstk_8_0
+    var__i16 _sstk_16_0
+    var__i24 _sstk_24_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__i24_i24 .i24_a 250000
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Convert i24 values into u24; one should pass, one should fail. #")?
+    setout__file ._arg_0__outfile
+    print__str8 "# Convert i24 values into u24; one should pass, one should fail. #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------------------------------------------#")?
+    setout__file ._arg_0__outfile
+    print__str8 "#----------------------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # u24_res = i24_a as u24?
+    typeconv__i24_u24 .u24_res .i24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i24 val ({}) to an u24 val ({})", i24_a, u24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i24 val ("
+    print__i24 .i24_a
+    print__str8 ") to an u24 val ("
+    print__u24 .u24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # failed = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .failed ._stk_8_0
+
+    # i24_a = -777;
+    equals__i24_i16 ._sstk_24_0 -777
+    equals__i24_i24 .i24_a ._sstk_24_0
+
+    # u24_res = i24_a as u24?
+    typeconv__i24_u24 .u24_res .i24_a
+
+    # if ? {
+    if ._error
+
+    # failed = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .failed ._stk_8_0
+
+    endif
+
+    # outfile.writeln("converted i24 val ({}) to an u24 val ({})", i24_a, u24_res)?
+    setout__file ._arg_0__outfile
+    print__str8 "converted i24 val ("
+    print__i24 .i24_a
+    print__str8 ") to an u24 val ("
+    print__u24 .u24_res
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # log_result(outfile, failed);
+    equals__file_file .log_result._arg_0__outfile ._arg_0__outfile
+    equals__bool_bool .log_result._arg_1__failed .failed
+    call log_result
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+
+    # outfile.create("06_type_conversion.utest")?
+    setup__file .outfile 'w' "@:06_type_conversion.utest"
+    open__file .outfile
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST OUT UINT/INT TYPE CONVERSION   #")?
+    setout__file .outfile
+    print__str8 "# TEST OUT UINT/INT TYPE CONVERSION   #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # test_u8_to_i8_conversions(outfile);
+    equals__file_file .test_u8_to_i8_conversions._arg_0__outfile .outfile
+    call test_u8_to_i8_conversions
+
+    # test_i8_to_u8_conversions(outfile);
+    equals__file_file .test_i8_to_u8_conversions._arg_0__outfile .outfile
+    call test_i8_to_u8_conversions
+
+    # test_u8_to_i16_conversions(outfile);
+    equals__file_file .test_u8_to_i16_conversions._arg_0__outfile .outfile
+    call test_u8_to_i16_conversions
+
+    # test_i8_to_u16_conversions(outfile);
+    equals__file_file .test_i8_to_u16_conversions._arg_0__outfile .outfile
+    call test_i8_to_u16_conversions
+
+    # test_u8_to_i24_conversions(outfile);
+    equals__file_file .test_u8_to_i24_conversions._arg_0__outfile .outfile
+    call test_u8_to_i24_conversions
+
+    # test_i8_to_u24_conversions(outfile);
+    equals__file_file .test_i8_to_u24_conversions._arg_0__outfile .outfile
+    call test_i8_to_u24_conversions
+
+    # test_u16_to_i8_conversions(outfile);
+    equals__file_file .test_u16_to_i8_conversions._arg_0__outfile .outfile
+    call test_u16_to_i8_conversions
+
+    # test_i16_to_u8_conversions(outfile);
+    equals__file_file .test_i16_to_u8_conversions._arg_0__outfile .outfile
+    call test_i16_to_u8_conversions
+
+    # test_u16_to_i16_conversions(outfile);
+    equals__file_file .test_u16_to_i16_conversions._arg_0__outfile .outfile
+    call test_u16_to_i16_conversions
+
+    # test_i16_to_u16_conversions(outfile);
+    equals__file_file .test_i16_to_u16_conversions._arg_0__outfile .outfile
+    call test_i16_to_u16_conversions
+
+    # test_u16_to_i24_conversions(outfile);
+    equals__file_file .test_u16_to_i24_conversions._arg_0__outfile .outfile
+    call test_u16_to_i24_conversions
+
+    # test_i16_to_u24_conversions(outfile);
+    equals__file_file .test_i16_to_u24_conversions._arg_0__outfile .outfile
+    call test_i16_to_u24_conversions
+
+    # test_u24_to_i8_conversions(outfile);
+    equals__file_file .test_u24_to_i8_conversions._arg_0__outfile .outfile
+    call test_u24_to_i8_conversions
+
+    # test_i24_to_u8_conversions(outfile);
+    equals__file_file .test_i24_to_u8_conversions._arg_0__outfile .outfile
+    call test_i24_to_u8_conversions
+
+    # test_u24_to_i16_conversions(outfile);
+    equals__file_file .test_u24_to_i16_conversions._arg_0__outfile .outfile
+    call test_u24_to_i16_conversions
+
+    # test_i24_to_u16_conversions(outfile);
+    equals__file_file .test_i24_to_u16_conversions._arg_0__outfile .outfile
+    call test_i24_to_u16_conversions
+
+    # test_u24_to_i24_conversions(outfile);
+    equals__file_file .test_u24_to_i24_conversions._arg_0__outfile .outfile
+    call test_u24_to_i24_conversions
+
+    # test_i24_to_u24_conversions(outfile);
+    equals__file_file .test_i24_to_u24_conversions._arg_0__outfile .outfile
+    call test_i24_to_u24_conversions
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

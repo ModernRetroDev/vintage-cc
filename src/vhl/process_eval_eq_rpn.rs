@@ -1,13 +1,14 @@
 use crate::vhl::evalpart;
-use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
+use crate::vhl::process_eval_eq_rpn__bool::as_bool_eval_eq;
 use crate::vhl::process_eval_eq_rpn__int::as_int_eval_eq;
 use crate::vhl::process_eval_eq_rpn__uint::as_uint_eval_eq;
 use crate::vhl::process_eval_eq_rpn__fn::as_fn_call_return;
 use crate::vhl::process_eval_eq_rpn__method::as_method_return;
+use crate::vhl::process_eval_eq_rpn__type_conv::as_type_conversion;
 
 
 pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
@@ -18,6 +19,7 @@ pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
     let mut first:    bool   = true;
     let mut next_var: String = "".to_string();
     let mut capture:  String = "var".to_string();
+    let mut eq_str:   String = "".to_string();
 
     let trimmed = line.trim();
 
@@ -90,24 +92,29 @@ pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                 next_var.push(c);
             }
         } else if capture == "equals" {
-            if c != '=' {
-                errmsg(ln_no, &format!(
-                    "EVAL: Expected `=`; got `{}`.", c));
-                return None;
+            if c == ' ' || c == '\t' {
+                if !eq_str.contains("=") {
+                    errmsg(ln_no, &format!(
+                        "Expected `=` or equivalent; got `{}`.", eq_str));
+                    return None;
+                }
+                // else; this looks good
+                break;
             }
-            break;
+            // else
+            eq_str.push(c);
         }
     }
 
     return Some(lhs_vars);
 }
 
-fn get_eval_type(part: &LinePart) -> Option<String> {
-    let ln_no:        u64 = part.ln_no;
-    let varname:      String;
-    let var_is_ref:   bool;
-    // let var_is_deref: bool;
-    let rhs0:         LinePart;
+fn get_eval_type(part: &LinePart, line: &str) -> Option<String> {
+    let     ln_no:      u64 = part.ln_no;
+    let     varname:    String;
+    let     var_is_ref: bool;
+    let     rhs0:       LinePart;
+    let mut next:       LinePart;
 
     if part.next.starts_with("@") {
         var_is_ref = true;
@@ -117,33 +124,43 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         varname = part.next.clone();
     }
 
-    if evalpart::is_direct_deref(&varname) {
-        // var_is_deref = true;
-    } else if varname.starts_with('(') {
-        return Some("fn_call_return".to_string());
-    } else if outputs::get_vartype(&varname).is_none() {
-        errmsg(ln_no, &format!(
-            "EVAL: Unable to save evaluated value to undeclared variable `{}`.",
-            varname));
+    next = part.clone();
+    loop {
+        if next.next.contains("=") {
+            rhs0 = next.get_next();
+            break;
+        } else if next.next == "" {
+            errmsg(ln_no, "EVAL: Unable to separate LHS/RHS values.");
+            return None;
+        }
+
+        next = next.get_next();
+    }
+
+    if rhs0.next == "" {
+        errmsg(ln_no, "EVAL: RHS of evaluation is missing.");
         return None;
-    } else {
-        // var_is_deref = false;
     }
 
     //------------------------------------------------------------------------//
-    // Check for faster implementations: increment, decrement, `+=`, or `-=`. //
+    // Check for a type conversion.                                           //
     //------------------------------------------------------------------------//
-    // if eval_is_increment(part.clone()) {
-    //     return Some("increment".to_string());
-    // }
-    // if eval_is_decrement(part.clone()) {
-    //     return Some("decrement".to_string());
-    // }
+    next = rhs0.clone();
+    loop {
+        match &next.next[..] {
+            "as" => {
+                return Some("type_conversion".to_string());
+            }
+            "" => { break; }
+            _ => {},
+        }
+
+        next = next.get_next();
+    }
 
     //------------------------------------------------------------------------//
-    // Else: Operation is more complicated; a stack will be required.         //
+    // Check for return values from functions or methods.                     //
     //------------------------------------------------------------------------//
-    rhs0 = part.get_next().get_next();
     if evalpart::is_fn_call(&rhs0) {
         return Some("fn_call_return".to_string());
     } else if evalpart::is_method(&rhs0) {
@@ -151,11 +168,38 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
     }
 
     //------------------------------------------------------------------------//
+    // If not a function return or method call; make there is only one var on //
+    // the left hand side.                                                    //
+    //------------------------------------------------------------------------//
+    let lhs_vars = match get_lhs_vars(line, part.ln_no) {
+        Some(vars) => { vars },
+        None => { 
+            errmsg(part.ln_no,
+                "Unable to isolate variables on LHS of evaluation.");
+            return None;
+        }
+    };
+    let req_rets = lhs_vars.len();
+    if req_rets > 1 {
+        errmsg(part.ln_no,
+            "Evaluations return only a single value; not multiple.");
+        return None;
+    }
+
+    //------------------------------------------------------------------------//
     // Determine the element size required to accomplish this calculation.    //
     //------------------------------------------------------------------------//
-    // let mut ptr_suffix: String = "".to_string();
-    let mut retval_btype: String = 
-        evalpart::get_basetype(part.ln_no, &varname, true).unwrap();
+    let mut retval_btype = match evalpart::get_basetype(
+            part.ln_no, &varname, true) {
+        Some(btype) => {
+            btype
+        },
+        None => {
+            errmsg(part.ln_no, &format!(
+                "Undeclared-variable/Unsupported-value `{}` in eval.", varname));
+            return None;
+        },
+    };
 
     if var_is_ref {
         if !retval_btype.ends_with(":ptr") {
@@ -169,6 +213,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         retval_btype = retval_btype[..retval_btype.len()-4].to_string();
     }
     match &retval_btype[..] {
+        "bool" => { return Some("bool_eval_eq".to_string()); },
         "char" |
         "u8"   |
         "u16"  |
@@ -189,7 +234,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
 pub fn now(part: LinePart, line: &str) -> bool {
     let ln_no: u64 = part.ln_no;
 
-    let eval_type = match get_eval_type(&part) {
+    let eval_type = match get_eval_type(&part, line) {
         Some(t) => { t },
         None => { return true; },
     };
@@ -198,6 +243,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
     // println!();
 
     match &eval_type[..] {
+        "bool_eval_eq" => {
+            return as_bool_eval_eq(part, line);
+        },
         "unsigned_eval_eq" => {
             return as_uint_eval_eq(part, line);
         },
@@ -209,6 +257,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
         },
         "method_return" => {
             return as_method_return(&part, line);
+        },
+        "type_conversion" => {
+            return as_type_conversion(&part, line);
         },
         _ => {
             errmsg(ln_no, &format!(

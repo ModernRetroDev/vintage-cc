@@ -1,0 +1,98 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+    var__u8 a
+    var__u8 b
+    var__u8 res
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # vardef lines
+    equals__u8_u8 .a 0b10101010
+    equals__u8_u8 .b 0b11110000
+
+    # outfile.create("05_syntactic_sugar.utest")?
+    setup__file .outfile 'w' "@:05_syntactic_sugar.utest"
+    open__file .outfile
+
+    # outfile.writeln("#------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST USAGE OF SOME SYNTACTIC SUGAR #")?
+    setout__file .outfile
+    print__str8 "# TEST USAGE OF SOME SYNTACTIC SUGAR #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("*** Test bitwise_and with u8 values ***")?
+    setout__file .outfile
+    print__str8 "*** Test bitwise_and with u8 values ***"
+    print__endl
+    setout__default
+
+    # outfile.writeln(" * a (0b10101010) = 0b{:b}", a)?
+    setout__file .outfile
+    print__str8 " * a (0b10101010) = 0b"
+    print__u8_b .a
+    print__endl
+    setout__default
+
+    # outfile.writeln(" * b (0b11110000) = 0b{:b}", b)?
+    setout__file .outfile
+    print__str8 " * b (0b11110000) = 0b"
+    print__u8_b .b
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # res = a;
+    equals__u8_u8 ._stk_8_0 .a
+    equals__u8_u8 .res ._stk_8_0
+
+    # res &= b;
+    equals__u8_u8 ._stk_8_0 .res
+    equals__u8_u8 ._stk_8_1 .b
+    bitwise_and__u8 ._stk_8_0 ._stk_8_1
+    equals__u8_u8 .res ._stk_8_0
+
+    # outfile.writeln(" * a b &; (0b10100000) = 0b{:b}", res)?
+    setout__file .outfile
+    print__str8 " * a b &; (0b10100000) = 0b"
+    print__u8_b .res
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

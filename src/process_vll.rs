@@ -35,6 +35,7 @@ use crate::vll::process_get_alloc;
 use crate::vll::process_get_length;
 use crate::vll::process_goto;
 use crate::vll::process_if;
+use crate::vll::process_ifnot;
 use crate::vll::process_increment;
 use crate::vll::process_label;
 use crate::vll::process_lang_asm;
@@ -52,6 +53,7 @@ use crate::vll::process_set_length;
 use crate::vll::process_setout;
 use crate::vll::process_setup;
 use crate::vll::process_shutdown;
+use crate::vll::process_typeconv;
 use crate::vll::process_var;
 use crate::vll::outputs;
 
@@ -323,6 +325,12 @@ fn process_source(s: String, is_final: bool) -> bool {
             }
             continue;
         }
+        if next.is_ifnot() {
+            if process_ifnot::now(next) {
+                return true;
+            }
+            continue;
+        }
         if next.is_increment() {
             if process_increment::now(next) {
                 return true;
@@ -421,6 +429,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_shutdown() {
             if process_shutdown::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_typeconv() {
+            if process_typeconv::now(next) {
                 return true;
             }
             continue;

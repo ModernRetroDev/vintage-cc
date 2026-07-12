@@ -150,6 +150,10 @@ impl FnBlock {
         return false;
     }
 
+    pub fn get_error_in_fn(&self) -> bool {
+        return self.fn_has_error;
+    }
+
     fn get_fn_arg_vartype(&self, vname: &str) -> String {
         let mut vtype: String = "".to_string();
 
@@ -993,6 +997,13 @@ pub fn varname_is_fn_arg_in_active_fn(arg_name: &str) -> bool {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         return FN_BLOCKS[last_ind].varname_is_fn_arg(arg_name);
+    }
+}
+
+pub fn get_error_in_active_fn() -> bool {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        return FN_BLOCKS[last_ind].get_error_in_fn();
     }
 }
 

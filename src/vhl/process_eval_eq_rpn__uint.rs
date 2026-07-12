@@ -64,7 +64,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         Some(t) => t,
         None    => {
             errmsg(ln_no, &format!(
-                "Statements must end with a terminator; generally a `;`.[3]"));
+                "Statements must end with a terminator; generally a `;`."));
             return true;
         }
     };

@@ -171,7 +171,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
     match &methname[..] {
         "close" => {
             outputs::lines_main_push(
+                &format!("    # {} {}", part.next, part.rem));
+            outputs::lines_main_push(
                 &format!("    close__file .{}", varname));
+            outputs::lines_main_push("");
         },
         "create" => {
             let all_text: String = format!("{}{}", part.next, part.rem);

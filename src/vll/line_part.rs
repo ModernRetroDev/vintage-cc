@@ -378,6 +378,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_ifnot(&self) -> bool {
+        if self.next == "ifnot" {
+            return true
+        }
+        return false
+    }
     pub fn is_increment(&self) -> bool {
         if self.next.starts_with("increment__") {
             return true
@@ -476,6 +482,12 @@ impl LinePart {
     }
     pub fn is_shutdown(&self) -> bool {
         if self.next == "shutdown" {
+            return true
+        }
+        return false
+    }
+    pub fn is_typeconv(&self) -> bool {
+        if self.next.starts_with("typeconv__") {
             return true
         }
         return false

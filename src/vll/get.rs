@@ -30,6 +30,13 @@ pub fn str16_fullname(v: &str) -> String {
         v.trim_start_matches("."));
 }
 
+pub fn errvar_fullname() -> String {
+    let active_fn = outputs::get_active_fn();
+    let varname: String = "_error".to_string();
+
+    return format!("var__{}__{}", active_fn, varname);
+}
+
 pub fn var_fullname(v: &str) -> String {
     match v.matches(".").count() {
         1 => {

@@ -17,6 +17,8 @@ pub mod process_endblk;
 
 pub mod process_eval_eq_rpn;
 #[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__bool;
+#[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__int;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__uint;
@@ -24,6 +26,8 @@ pub mod process_eval_eq_rpn__uint;
 pub mod process_eval_eq_rpn__fn;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__method;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__type_conv;
 
 pub mod process_def;
 pub mod process_fn;

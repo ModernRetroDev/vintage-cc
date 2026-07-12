@@ -32,7 +32,7 @@ pub fn as_types_bool_bool(part: LinePart) -> bool {
             return true;
         },
     }
-    if vartype != "bool" {
+    if !(vartype == "bool" || vartype == "u8") {
         println!(
             "WARNING: ln:{} EQUALS: Expected a bool type; got `{}`, which is type `{}`",
             part.ln_no, lhs, vartype)

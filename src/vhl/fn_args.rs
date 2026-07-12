@@ -480,6 +480,51 @@ pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
 }
 
 
+pub fn is_type_bool(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+    match evalpart::get_basetype(ln_no, epart, deref_okay) {
+        Some(btype) => {
+            if btype == "bool" || btype == "bool:ptr" {
+                return true;
+            }
+            return false;
+        },
+        None => {},
+    }
+
+    match epart {
+        "false"  |
+        "false;" |
+        "true"   |
+        "true;"  => {
+            return true;
+        },
+        _ => {},
+    }
+
+    return false;
+}
+
+pub fn get_bool_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+    if !is_type_bool(ln_no, epart, deref_okay) {
+        return None
+    }
+
+    match epart {
+        "false"  |
+        "false;" => {
+            return Some("false".to_string());
+        },
+        "true"   |
+        "true;"  => {
+            return Some("true".to_string());
+        },
+        _ => {},
+    }
+
+    return resolve_array_val(ln_no, epart);
+}
+
+
 pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {

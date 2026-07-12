@@ -75,16 +75,18 @@ fn check_variable(ln_no: u64, epart: &str) -> bool {
 
     match outputs::get_var_state(&varname) {
         Some(var_state) => {
-            if var_state.maybe_def {
-                errmsg(ln_no, &format!(
-                    "Cannot use value of possibly undefined variable `{}`.", 
-                    varname));
-                return true;
-            } else if !var_state.defined {
-                errmsg(ln_no, &format!(
-                    "Cannot use value of undefined variable `{}`.",
-                    varname));
-                return true;
+            if !var_state.defined {
+                if var_state.maybe_def {
+                    errmsg(ln_no, &format!(
+                        "Cannot use value of possibly undefined variable `{}`.", 
+                        varname));
+                    return true;
+                } else {
+                    errmsg(ln_no, &format!(
+                        "Cannot use value of undefined variable `{}`.",
+                        varname));
+                    return true;
+                }
             }
         },
         None => {},
