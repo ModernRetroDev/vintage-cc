@@ -1,9 +1,9 @@
 fn shutdown
-   lang_asm "   ; shut off the system immediately"
-   lang_asm "   ldx #$42"
-   lang_asm "   ldy #$01"
-   lang_asm "   lda #$00"
-   lang_asm "   jsr $FEC9"
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
 endfn
 
 fn print_sum
@@ -181,7 +181,9 @@ fn main
     print__endl
     setout__default
 
+    # outfile.close()? 
     close__file .outfile
+
     # shutdown();
     call shutdown
 

@@ -1,9 +1,9 @@
 fn shutdown
-   lang_asm "   ; shut off the system immediately"
-   lang_asm "   ldx #$42"
-   lang_asm "   ldy #$01"
-   lang_asm "   lda #$00"
-   lang_asm "   jsr $FEC9"
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
 endfn
 
 fn test_if_eq_i16
@@ -2017,7 +2017,9 @@ fn main
     equals__file_file .test_if_lteq_i16._arg_0__outfile .outfile
     call test_if_lteq_i16
 
+    # outfile.close()? 
     close__file .outfile
+
     # shutdown();
     call shutdown
 
