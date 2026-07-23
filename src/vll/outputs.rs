@@ -571,6 +571,9 @@ impl FnBlock {
                     "   .byte ${:02X}, $00 ; alloc (u16)", varlen));
                 self.lines_vardefs.push(format!(
                     "   .byte ${:02X} ; element size (u8)", 1));
+                self.lines_vardefs.push(format!(
+                    "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                        varname, varname));
                 self.lines_vardefs.push(
                     "   ; data start".to_string());
                 //------------------------------------------------------------//

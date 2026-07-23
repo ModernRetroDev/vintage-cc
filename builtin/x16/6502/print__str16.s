@@ -1,14 +1,22 @@
 ;[BUILTIN-BLOCK-START]
 _print__str16:
-   ; print out a string of characters
    ;-----------------------------------------------------;
-   ; ZP_PTR_1 = POINTS TO STRING POINTER.                ;
+   ; print out a string of characters                    ;
+   ;-----------------------------------------------------;
+   ; strptr (ZP_PTR_1) = Pointer to string/slice header. ;
+   ;-----------------------------------------------------;
+   ; work  (ZP_PTR_2) = Used for intermediate steps.     ;
+   ; data  (ZP_PTR_3) = ptr_to_data.                     ;
+   ;-----------------------------------------------------;
+   ; ctr   (r0)       = Iteration counter.               ;
+   ; len   (r1)       = Length of str16.                 ;
    ;-----------------------------------------------------;
    lda ZP_PTR_1
    sta ZP_PTR_2
    lda ZP_PTR_1+1
    sta ZP_PTR_2+1
 
+   ; load the pointer to array/slice header; stored in ZP_PTR_1
    ldy #0
    lda (ZP_PTR_2),y
    sta ZP_PTR_1
@@ -16,9 +24,26 @@ _print__str16:
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
 
+   ; increment ZP_PTR_1 by 6 bytes; ZP2 is addr of data_start_ptr
+   clc
+   lda ZP_PTR_1
+   adc #6
+   sta ZP_PTR_2
+   lda ZP_PTR_1+1
+   adc #0
+   sta ZP_PTR_2+1
+
+   ; load the pointer to array/slice data
+   ldy #0
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_3
+   iny
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_3+1
+
    ; zero out escape char indicator, X
    ldx #0
-   ; point to the str8 length, Y
+   ; point to the str16 length, Y
    ldy #1
    ; store str16 length to R1
    lda (ZP_PTR_1),y
