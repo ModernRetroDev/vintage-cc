@@ -37,6 +37,7 @@ str8_0x0000: ; type: str8
    .byte $20, $00 ; length (u16)
    .byte $20, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0000+10), >(str8_0x0000+10) ; ptr_to_data (u16)
    ; data start
    .byte $40,$3A,$30,$35,$5F,$74,$79,$70,$65,$5F
    .byte $75,$31,$36,$5F,$5F,$73,$75,$62,$74,$72
@@ -50,6 +51,7 @@ str8_0x0001: ; type: str8
    .byte $27, $00 ; length (u16)
    .byte $27, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0001+10), >(str8_0x0001+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
    .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
@@ -63,6 +65,7 @@ str8_0x0002: ; type: str8
    .byte $27, $00 ; length (u16)
    .byte $27, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0002+10), >(str8_0x0002+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$20,$75,$31,$36,$20,$73,$75,$62,$74
    .byte $72,$61,$63,$74,$69,$6F,$6E,$20,$28,$73
@@ -76,6 +79,7 @@ str8_0x0003: ; type: str8
    .byte $27, $00 ; length (u16)
    .byte $27, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0003+10), >(str8_0x0003+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
    .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
@@ -89,6 +93,7 @@ str8_0x0004: ; type: str8
    .byte $2A, $00 ; length (u16)
    .byte $2A, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0004+10), >(str8_0x0004+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$20,$74,$65,$73,$74,$20,$6F,$75,$74
    .byte $20,$73,$75,$62,$74,$72,$61,$63,$74,$69
@@ -103,6 +108,7 @@ str8_0x0005: ; type: str8
    .byte $26, $00 ; length (u16)
    .byte $26, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0005+10), >(str8_0x0005+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$75,$38,$2F,$75,$31,$36,$20
@@ -116,6 +122,7 @@ str8_0x0006: ; type: str8
    .byte $17, $00 ; length (u16)
    .byte $17, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0006+10), >(str8_0x0006+10) ; ptr_to_data (u16)
    ; data start
    .byte $32,$35,$20,$2D,$20,$31,$30,$20,$3D,$20
    .byte $31,$35,$20,$28,$24,$30,$30,$30,$66,$29
@@ -128,6 +135,7 @@ str8_0x0007: ; type: str8
    .byte $26, $00 ; length (u16)
    .byte $26, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0007+10), >(str8_0x0007+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$75,$38,$2F,$75,$31,$36,$20
@@ -141,6 +149,7 @@ str8_0x0008: ; type: str8
    .byte $19, $00 ; length (u16)
    .byte $19, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0008+10), >(str8_0x0008+10) ; ptr_to_data (u16)
    ; data start
    .byte $33,$30,$30,$20,$2D,$20,$32,$30,$20,$3D
    .byte $20,$32,$38,$30,$20,$28,$24,$30,$31,$31
@@ -153,6 +162,7 @@ str8_0x0009: ; type: str8
    .byte $25, $00 ; length (u16)
    .byte $25, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0009+10), >(str8_0x0009+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$75,$38,$2F,$75,$31,$36,$20
@@ -166,6 +176,7 @@ str8_0x000A: ; type: str8
    .byte $19, $00 ; length (u16)
    .byte $19, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x000A+10), >(str8_0x000A+10) ; ptr_to_data (u16)
    ; data start
    .byte $33,$30,$30,$20,$2D,$20,$32,$35,$30,$20
    .byte $3D,$20,$35,$30,$20,$28,$24,$30,$30,$33
@@ -178,6 +189,7 @@ str8_0x000B: ; type: str8
    .byte $2A, $00 ; length (u16)
    .byte $2A, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x000B+10), >(str8_0x000B+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$64,$69,$72,$65,$63,$74,$20
@@ -192,6 +204,7 @@ str8_0x000C: ; type: str8
    .byte $17, $00 ; length (u16)
    .byte $17, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x000C+10), >(str8_0x000C+10) ; ptr_to_data (u16)
    ; data start
    .byte $32,$35,$20,$2D,$20,$31,$30,$20,$3D,$20
    .byte $31,$35,$20,$28,$24,$30,$30,$30,$66,$29
@@ -204,6 +217,7 @@ str8_0x000D: ; type: str8
    .byte $2A, $00 ; length (u16)
    .byte $2A, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x000D+10), >(str8_0x000D+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$64,$69,$72,$65,$63,$74,$20
@@ -218,6 +232,7 @@ str8_0x000E: ; type: str8
    .byte $19, $00 ; length (u16)
    .byte $19, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x000E+10), >(str8_0x000E+10) ; ptr_to_data (u16)
    ; data start
    .byte $33,$30,$30,$20,$2D,$20,$32,$30,$20,$3D
    .byte $20,$32,$38,$30,$20,$28,$24,$30,$31,$31
@@ -230,6 +245,7 @@ str8_0x000F: ; type: str8
    .byte $29, $00 ; length (u16)
    .byte $29, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x000F+10), >(str8_0x000F+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$64,$69,$72,$65,$63,$74,$20
@@ -244,6 +260,7 @@ str8_0x0010: ; type: str8
    .byte $19, $00 ; length (u16)
    .byte $19, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0010+10), >(str8_0x0010+10) ; ptr_to_data (u16)
    ; data start
    .byte $33,$30,$30,$20,$2D,$20,$32,$35,$30,$20
    .byte $3D,$20,$35,$30,$20,$28,$24,$30,$30,$33
@@ -256,6 +273,7 @@ str8_0x0011: ; type: str8
    .byte $24, $00 ; length (u16)
    .byte $24, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0011+10), >(str8_0x0011+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$69,$6F,$6E,$20,$62,$65,$74,$77
@@ -269,6 +287,7 @@ str8_0x0012: ; type: str8
    .byte $19, $00 ; length (u16)
    .byte $19, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0012+10), >(str8_0x0012+10) ; ptr_to_data (u16)
    ; data start
    .byte $33,$30,$30,$20,$2D,$20,$32,$35,$30,$20
    .byte $3D,$20,$35,$30,$20,$28,$24,$30,$30,$33
@@ -281,6 +300,7 @@ str8_0x0013: ; type: str8
    .byte $27, $00 ; length (u16)
    .byte $27, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0013+10), >(str8_0x0013+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
    .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
@@ -294,6 +314,7 @@ str8_0x0014: ; type: str8
    .byte $27, $00 ; length (u16)
    .byte $27, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0014+10), >(str8_0x0014+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$20,$75,$31,$36,$20,$73,$75,$62,$74
    .byte $72,$61,$63,$74,$69,$6F,$6E,$20,$28,$6C
@@ -307,6 +328,7 @@ str8_0x0015: ; type: str8
    .byte $27, $00 ; length (u16)
    .byte $27, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0015+10), >(str8_0x0015+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
    .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
@@ -320,6 +342,7 @@ str8_0x0016: ; type: str8
    .byte $2A, $00 ; length (u16)
    .byte $2A, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0016+10), >(str8_0x0016+10) ; ptr_to_data (u16)
    ; data start
    .byte $23,$20,$74,$65,$73,$74,$20,$6F,$75,$74
    .byte $20,$73,$75,$62,$74,$72,$61,$63,$74,$69
@@ -334,6 +357,7 @@ str8_0x0017: ; type: str8
    .byte $24, $00 ; length (u16)
    .byte $24, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0017+10), >(str8_0x0017+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$69,$6F,$6E,$20,$62,$65,$74,$77
@@ -347,6 +371,7 @@ str8_0x0018: ; type: str8
    .byte $1C, $00 ; length (u16)
    .byte $1C, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0018+10), >(str8_0x0018+10) ; ptr_to_data (u16)
    ; data start
    .byte $35,$30,$30,$30,$20,$2D,$20,$34,$38,$30
    .byte $30,$20,$3D,$20,$32,$30,$30,$20,$28,$24
@@ -359,6 +384,7 @@ str8_0x0019: ; type: str8
    .byte $1D, $00 ; length (u16)
    .byte $1D, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x0019+10), >(str8_0x0019+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$73,$75,$62,$74,$72,$61
    .byte $63,$74,$20,$61,$20,$64,$69,$72,$65,$63
@@ -371,6 +397,7 @@ str8_0x001A: ; type: str8
    .byte $1C, $00 ; length (u16)
    .byte $1C, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(str8_0x001A+10), >(str8_0x001A+10) ; ptr_to_data (u16)
    ; data start
    .byte $35,$30,$30,$30,$20,$2D,$20,$34,$38,$30
    .byte $30,$20,$3D,$20,$32,$30,$30,$20,$28,$24
@@ -516,7 +543,7 @@ _open__file:
    ;-----------------------------------------------------;
    ; ZP_PTR_1 = POINTS TO FILE PTR TO BE OPENED.         ;
    ;-----------------------------------------------------;
-   ; CLOBBERS ZP_PTR_2 and ZP_PTR_3.                     ;
+   ; CLOBBERS ZP_PTR_2, ZP_PTR_3, and ZP_PTR_4.          ;
    ;-----------------------------------------------------;
    lda ZP_PTR_1
    sta ZP_PTR_2
@@ -530,7 +557,7 @@ _open__file:
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
 
-   ; set ZP_PTR_2 to point to the str8 filename
+   ; set ZP_PTR_2 to point to the header for the str8 filename
    ldy #04
    lda (ZP_PTR_1),y
    sta ZP_PTR_2
@@ -538,7 +565,7 @@ _open__file:
    lda (ZP_PTR_1),y
    sta ZP_PTR_2+1
 
-   ; ZP_PTR_2 now points to the str8 filename
+   ; ZP_PTR_2 now points to the str8 filename header
 
    ; save a copy of the str8 pointer in ZP_PTR_3
    clc
@@ -548,14 +575,23 @@ _open__file:
    lda ZP_PTR_2+1
    adc #0
    sta ZP_PTR_3+1
+   ; ZP_PTR_3; now stores the pointer to data start
+
+   ldy #0
+   lda (ZP_PTR_3),y
+   sta ZP_PTR_4
+   iny
+   lda (ZP_PTR_3),y
+   sta ZP_PTR_4+1
+   ; ZP_PTR_4
 
    ; load str8 length from ZP_PTR_2
    ldy #1
    lda (ZP_PTR_2),y
 
-   ; adjust ZP_PTR_3 to point at str8 data
-   ldx ZP_PTR_3
-   ldy ZP_PTR_3+1
+   ; adjust ZP_PTR_4 to point at str8 data
+   ldx ZP_PTR_4
+   ldy ZP_PTR_4+1
    
    ;-----------------------------------------------------;
    ; Set the name of the file to be opened               ;
@@ -599,15 +635,22 @@ _print__endl:
 
 
 _print__str8:
-   ; print out a string of characters
    ;-----------------------------------------------------;
-   ; ZP_PTR_1 = POINTS TO STRING POINTER.                ;
+   ; print out a string of characters                    ;
+   ;-----------------------------------------------------;
+   ; strptr (ZP_PTR_1) = Pointer to string/slice header. ;
+   ;-----------------------------------------------------;
+   ; work  (ZP_PTR_2) = Used for intermediate steps.     ;
+   ; data  (ZP_PTR_3) = ptr_to_data.                     ;
+   ;-----------------------------------------------------;
+   ; len   (r0)       = Length of str8.                  ;
    ;-----------------------------------------------------;
    lda ZP_PTR_1
    sta ZP_PTR_2
    lda ZP_PTR_1+1
    sta ZP_PTR_2+1
 
+   ; load the pointer to array/slice header; stored in ZP_PTR_1
    ldy #0
    lda (ZP_PTR_2),y
    sta ZP_PTR_1
@@ -615,32 +658,42 @@ _print__str8:
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
 
+   ; increment ZP_PTR_1 by 6 bytes; ZP2 is addr of data_start_ptr
+   clc
+   lda ZP_PTR_1
+   adc #6
+   sta ZP_PTR_2
+   lda ZP_PTR_1+1
+   adc #0
+   sta ZP_PTR_2+1
+
+   ; load the pointer to array/slice data
+   ldy #0
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_3
+   iny
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_3+1
+
    ; zero out escape char indicator, X
    ldx #0
    ; point to the str8 length, Y
    ldy #1
    ; store str8 length to ZP_PTR_2
    lda (ZP_PTR_1),y
-   sta ZP_PTR_2
+   sta r0 ; `len`
    ; zero out iteration counter, Y
    ldy #0
-   ; increment ZP_PTR_1 by 5 bytes
-   clc
-   lda ZP_PTR_1
-   adc #6
-   sta ZP_PTR_1
-   lda ZP_PTR_1+1
-   adc #0
-   sta ZP_PTR_1+1
+
 print__str8_loop:
-   cpy ZP_PTR_2
+   cpy r0 ; `len`
    beq print__str8_done
    cpx #1
    bne print__str8_unescaped
    ;-----------------------------------------------------;
    ; Has preceding escape char                           ;
    ;-----------------------------------------------------;
-   lda (ZP_PTR_1),y
+   lda (ZP_PTR_3),y
    cmp #$6E ; `n` character
    bne print__str8_check_backslash
    ; print an end of line character
@@ -650,7 +703,7 @@ print__str8_loop:
    iny
    bra print__str8_loop
 print__str8_check_backslash:
-   lda (ZP_PTR_1),y
+   lda (ZP_PTR_3),y
    cmp #$5C ; backslash char
    bne print__str8_check_unhandled
    ; print out a backslash
@@ -663,7 +716,7 @@ print__str8_check_unhandled:
    iny
    bra print__str8_loop
 print__str8_unescaped:
-   lda (ZP_PTR_1),y
+   lda (ZP_PTR_3),y
    cmp #$5C ; backslash char
    bne print__str8_unescaped_print
    ; else: set escape flag and continue
