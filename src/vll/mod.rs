@@ -63,6 +63,7 @@ pub mod process_set_length;
 pub mod process_setout;
 pub mod process_setup;
 pub mod process_shutdown;
+pub mod process_slice;
 pub mod process_typeconv;
 pub mod process_var;
 pub mod line_part;

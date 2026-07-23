@@ -6,17 +6,19 @@ use std::io::Write;
 use std::sync::{LazyLock, Mutex};
 
 use crate::vll::builtins;
+use crate::vll::get;
 
 struct FnBlock {
     fn_name:        String,
     module_name:    Option<String>,
     //
-    arr8_indices:   LazyLock<Mutex<HashMap<String, usize>>>,
-    arr16_indices:  LazyLock<Mutex<HashMap<String, usize>>>,
-    str8_indices:   LazyLock<Mutex<HashMap<String, usize>>>,
-    str16_indices:  LazyLock<Mutex<HashMap<String, usize>>>,
-    var_indices:    LazyLock<Mutex<HashMap<String, usize>>>,
-    ifblk_has_else: LazyLock<Mutex<HashMap<String, bool>>>,
+    arr8_indices:    LazyLock<Mutex<HashMap<String, usize>>>,
+    arr16_indices:   LazyLock<Mutex<HashMap<String, usize>>>,
+    str8_indices:    LazyLock<Mutex<HashMap<String, usize>>>,
+    str16_indices:   LazyLock<Mutex<HashMap<String, usize>>>,
+    slice16_indices: LazyLock<Mutex<HashMap<String, usize>>>,
+    var_indices:     LazyLock<Mutex<HashMap<String, usize>>>,
+    ifblk_has_else:  LazyLock<Mutex<HashMap<String, bool>>>,
     //
     ifblk_levels:   Vec<String>,
     loopblk_levels: Vec<String>,
@@ -39,6 +41,9 @@ struct FnBlock {
     str16_values:   Vec<Vec<u8>>,
     str16_len0:     Vec<u16>,
     //
+    slice16_names:  Vec<String>,
+    slice16_types:  Vec<String>,
+    //
     var_names:      Vec<String>,
     var_types:      Vec<String>,
     var_values:     Vec<Vec<u8>>,
@@ -53,12 +58,13 @@ fn new_fn_block(fn_name: &str) -> FnBlock {
         fn_name        : fn_name.to_string(),
         module_name    : None,
         //
-        arr8_indices   : LazyLock::new(|| Mutex::new(HashMap::new())),
-        arr16_indices  : LazyLock::new(|| Mutex::new(HashMap::new())),
-        str8_indices   : LazyLock::new(|| Mutex::new(HashMap::new())),
-        str16_indices  : LazyLock::new(|| Mutex::new(HashMap::new())),
-        var_indices    : LazyLock::new(|| Mutex::new(HashMap::new())),
-        ifblk_has_else : LazyLock::new(|| Mutex::new(HashMap::new())),
+        arr8_indices    : LazyLock::new(|| Mutex::new(HashMap::new())),
+        arr16_indices   : LazyLock::new(|| Mutex::new(HashMap::new())),
+        str8_indices    : LazyLock::new(|| Mutex::new(HashMap::new())),
+        str16_indices   : LazyLock::new(|| Mutex::new(HashMap::new())),
+        slice16_indices : LazyLock::new(|| Mutex::new(HashMap::new())),
+        var_indices     : LazyLock::new(|| Mutex::new(HashMap::new())),
+        ifblk_has_else  : LazyLock::new(|| Mutex::new(HashMap::new())),
         //
         ifblk_levels   : Vec::new(),
         loopblk_levels : Vec::new(),
@@ -80,6 +86,9 @@ fn new_fn_block(fn_name: &str) -> FnBlock {
         str16_names    : Vec::new(),
         str16_values   : Vec::new(),
         str16_len0     : Vec::new(),
+        //
+        slice16_names  : Vec::new(),
+        slice16_types  : Vec::new(),
         //
         var_names      : Vec::new(),
         var_types      : Vec::new(),
@@ -152,6 +161,11 @@ impl FnBlock {
         self.str16_indices.lock().unwrap().insert(str16name.to_string(), len);
     }
 
+    pub fn set_slice16_index(&mut self, slice_name: &str) {
+        let len = self.slice16_names.len();
+        self.slice16_indices.lock().unwrap().insert(slice_name.to_string(), len);
+    }
+
     pub fn set_var_index(&mut self, varname: &str) {
         let len = self.var_names.len();
         self.var_indices.lock().unwrap().insert(varname.to_string(), len);
@@ -159,12 +173,145 @@ impl FnBlock {
 
     pub fn get_vartype(&self, varname: &str) -> Option<String> {
         let mut ind: usize = 0;
+
         for globvar in self.var_names.clone() {
             if varname == &globvar {
                 return Some(self.var_types[ind].to_string());
             }
             ind += 1
         }
+
+        return None;
+    }
+
+    pub fn get_basetype_any(&self, unres_vname: &str) -> Option<String> {
+        let mut vname: String;
+
+        vname = get::var_fullname(unres_vname);
+        for (ind, globvar) in self.slice16_names.iter().enumerate() {
+            if vname == &globvar[..] {
+                return Some(self.slice16_types[ind].clone());
+            }
+        }
+
+        vname = get::arr8_fullname(unres_vname);
+        match self.get_arr8type(&vname) {
+            Some(atype) => return Some(atype),
+            None => {},
+        }
+
+        vname = get::arr16_fullname(unres_vname);
+        match self.get_arr16type(&vname) {
+            Some(atype) => return Some(atype),
+            None => {},
+        }
+
+        vname = get::str8_fullname(unres_vname);
+        for globvar in self.str8_names.clone() {
+            if vname == globvar {
+                return Some("char".to_string());
+            }
+        }
+
+        vname = get::str16_fullname(unres_vname);
+        for globvar in self.str16_names.clone() {
+            if vname == globvar {
+                return Some("char".to_string());
+            }
+        }
+
+        return None;
+    }
+
+    pub fn get_vartype_any(&self, unres_vname: &str) -> Option<String> {
+        let mut vname: String;
+
+        vname = get::var_fullname(unres_vname);
+        match self.get_vartype(&vname) {
+            Some(vtype) => {
+                return Some(vtype);
+            },
+            None => {},
+        }
+        for globvar in self.slice16_names.clone() {
+            if vname == globvar {
+                return Some("slice16".to_string());
+            }
+        }
+
+        vname = get::arr8_fullname(unres_vname);
+        match self.get_arr8type(&vname) {
+            Some(_) => {
+                return Some("arr8".to_string());
+            },
+            None => {},
+        }
+
+        vname = get::arr16_fullname(unres_vname);
+        match self.get_arr16type(&vname) {
+            Some(_) => {
+                return Some("arr16".to_string());
+            },
+            None => {},
+        }
+
+        vname = get::str8_fullname(unres_vname);
+        for globvar in self.str8_names.clone() {
+            if vname == globvar {
+                return Some("str8".to_string());
+            }
+        }
+
+        vname = get::str16_fullname(unres_vname);
+        for globvar in self.str16_names.clone() {
+            if vname == globvar {
+                return Some("str16".to_string());
+            }
+        }
+
+        return None;
+    }
+
+    pub fn get_fullname_any(&self, unres_vname: &str) -> Option<String> {
+        let mut vname: String;
+
+        vname = get::var_fullname(unres_vname);
+        match self.get_vartype(&vname) {
+            Some(_) => return Some(vname),
+            None => {},
+        }
+        for globvar in self.slice16_names.clone() {
+            if vname == globvar {
+                return Some(vname);
+            }
+        }
+
+        vname = get::arr8_fullname(unres_vname);
+        match self.get_arr8type(&vname) {
+            Some(_) => return Some(vname),
+            None => {},
+        }
+
+        vname = get::arr16_fullname(unres_vname);
+        match self.get_arr16type(&vname) {
+            Some(_) => return Some(vname),
+            None => {},
+        }
+
+        vname = get::str8_fullname(unres_vname);
+        for globvar in self.str8_names.clone() {
+            if vname == globvar {
+                return Some(vname);
+            }
+        }
+
+        vname = get::str16_fullname(unres_vname);
+        for globvar in self.str16_names.clone() {
+            if vname == globvar {
+                return Some(vname);
+            }
+        }
+
         return None;
     }
 
@@ -298,6 +445,14 @@ impl FnBlock {
         self.str16_len0.push(value);
     }
 
+    pub fn slice16names_append(&mut self, slice_name: &str) {
+        self.slice16_names.push(slice_name.to_string());
+    }
+
+    pub fn slice16types_append(&mut self, slice_type: &str) {
+        self.slice16_types.push(slice_type.to_string());
+    }
+
     pub fn vartypes_append(&mut self, vartype: &str) {
         self.var_types.push(vartype.to_string());
     }
@@ -387,11 +542,12 @@ impl FnBlock {
     }
 
     pub fn process_vardefs(&mut self) -> bool {
-        let mut arr8ind:  usize = 0;
-        let mut arr16ind: usize = 0;
-        let mut str8ind:  usize = 0;
-        let mut str16ind: usize = 0;
-        let mut varind:   usize = 0;
+        let mut arr8ind:    usize = 0;
+        let mut arr16ind:   usize = 0;
+        let mut slice16ind: usize = 0;
+        let mut str8ind:    usize = 0;
+        let mut str16ind:   usize = 0;
+        let mut varind:     usize = 0;
 
         for varname in self.var_names.iter() {
             let vartype = self.var_types[varind].to_string();
@@ -558,6 +714,9 @@ impl FnBlock {
                         "   .byte ${:02X}, $00 ; alloc (u16)", arr8vals.len()));
                     self.lines_vardefs.push(format!(
                         "   .byte ${:02X} ; element size (u8)", 1));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                            arr8name, arr8name));
                     self.lines_vardefs.push(
                         "   ; data start".to_string());
                     //--------------------------------------------------------//
@@ -596,6 +755,9 @@ impl FnBlock {
                         "   .byte ${:02X}, $00 ; alloc (u16)", arr8vals.len()/2));
                     self.lines_vardefs.push(format!(
                         "   .byte ${:02X} ; element size (u16)", 2));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                            arr8name, arr8name));
                     self.lines_vardefs.push(
                         "   ; data start".to_string());
                     //--------------------------------------------------------//
@@ -634,6 +796,9 @@ impl FnBlock {
                         "   .byte ${:02X}, $00 ; alloc (u16)", arr8vals.len()/3));
                     self.lines_vardefs.push(format!(
                         "   .byte ${:02X} ; element size (u24)", 3));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                            arr8name, arr8name));
                     self.lines_vardefs.push(
                         "   ; data start".to_string());
                     //--------------------------------------------------------//
@@ -694,6 +859,9 @@ impl FnBlock {
                         arr16alloc_lo, arr16alloc_hi));
                     self.lines_vardefs.push(format!(
                         "   .byte ${:02X} ; element size (u8)", 1));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                            arr16name, arr16name));
                     self.lines_vardefs.push(
                         "   ; data start".to_string());
                     //--------------------------------------------------------//
@@ -737,6 +905,9 @@ impl FnBlock {
                         arr16alloc_lo, arr16alloc_hi));
                     self.lines_vardefs.push(format!(
                         "   .byte ${:02X} ; element size (u16)", 2));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                            arr16name, arr16name));
                     self.lines_vardefs.push(
                         "   ; data start".to_string());
                     //--------------------------------------------------------//
@@ -780,6 +951,9 @@ impl FnBlock {
                         arr16alloc_lo, arr16alloc_hi));
                     self.lines_vardefs.push(format!(
                         "   .byte ${:02X} ; element size (u24)", 3));
+                    self.lines_vardefs.push(format!(
+                        "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                            arr16name, arr16name));
                     self.lines_vardefs.push(
                         "   ; data start".to_string());
                     //--------------------------------------------------------//
@@ -830,6 +1004,9 @@ impl FnBlock {
                 "   .byte ${:02X}, $00 ; alloc (u16)", str8vals.len()));
             self.lines_vardefs.push(format!(
                 "   .byte ${:02X} ; element size (u8)", 1));
+            self.lines_vardefs.push(format!(
+                "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                    str8name, str8name));
             self.lines_vardefs.push(
                 "   ; data start".to_string());
             //------------------------------------------------------------//
@@ -885,6 +1062,9 @@ impl FnBlock {
                 str16alloc_lo, str16alloc_hi));
             self.lines_vardefs.push(format!(
                 "   .byte ${:02X} ; element size (u8)", 1));
+            self.lines_vardefs.push(format!(
+                "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                    str16name, str16name));
             self.lines_vardefs.push(
                 "   ; data start".to_string());
             //------------------------------------------------------------//
@@ -913,6 +1093,39 @@ impl FnBlock {
             self.lines_vardefs.push("".to_string());
 
             str16ind += 1;
+        }
+
+        for slice16name in self.slice16_names.iter() {
+            let slice16type = self.slice16_types[slice16ind].to_string();
+
+            let elem_sz: u8 = match &slice16type[..] {
+                "u8" | "i8" | "char" | "bool" | "str" => { 1 },
+                "u16" | "i16"  => { 2 },
+                "u24" | "i24"  => { 3 },
+                _ => {
+                    println!("Unsupported basetype `{slice16type}` in slice16.");
+                    return true;
+                }
+            };
+
+            self.lines_vardefs.push(format!(
+                "{}: ; type: slice16__{}", slice16name, slice16type));
+            self.lines_vardefs.push(format!(
+                "   .byte <({}+2), >({}+2) ; ptr_to_hdr (u16)",
+                    slice16name, slice16name));
+            self.lines_vardefs.push(
+                "   .byte $02 ; array_type (u16)".to_string());
+            self.lines_vardefs.push(
+                "   .byte $00,$00 ; length (u16)".to_string());
+            self.lines_vardefs.push(
+                "   .byte $00,$00 ; alloc (u16)".to_string());
+            self.lines_vardefs.push(format!(
+                "   .byte ${:02X} ; element size (u8)", elem_sz));
+            self.lines_vardefs.push(
+                "   .byte $00,$00 ; ptr_to_data (u16)".to_string());
+            self.lines_vardefs.push("".to_string());
+
+            slice16ind += 1;
         }
 
         return false;
@@ -1127,6 +1340,13 @@ pub fn set_str16_index(str16name: &str) {
     }
 }
 
+pub fn set_slice16_index(slice_name: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].set_slice16_index(slice_name);
+    }
+}
+
 pub fn set_var_index(varname: &str) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -1164,6 +1384,53 @@ pub fn get_vartype(varname: &str) -> Option<String> {
                 if varname == str16name {
                     return Some("str16".to_string());
                 }
+            }
+
+            for slice16name in &fn_blk.slice16_names {
+                if varname == slice16name {
+                    return Some("slice16".to_string());
+                }
+            }
+        }
+        return None;
+    }
+}
+
+
+pub fn get_fullname_any(varname: &str) -> Option<String> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            match fn_blk.get_fullname_any(varname) {
+                Some(res) => return Some(res.to_string()),
+                None => {},
+            }
+        }
+        return None;
+    }
+}
+
+pub fn get_vartype_any(varname: &str) -> Option<String> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            match fn_blk.get_vartype_any(varname) {
+                Some(vtype) => {
+                    return Some(vtype);
+                },
+                None => {},
+            }
+        }
+        return None;
+    }
+}
+
+pub fn get_basetype_any(varname: &str) -> Option<String> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            match fn_blk.get_basetype_any(varname) {
+                Some(vtype) => {
+                    return Some(vtype);
+                },
+                None => {},
             }
         }
         return None;
@@ -1328,6 +1595,20 @@ pub fn str16len0_append(value: u16) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         FN_BLOCKS[last_ind].str16len0_append(value);
+    }
+}
+
+pub fn slice16names_append(slice_name: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].slice16names_append(slice_name);
+    }
+}
+
+pub fn slice16types_append(slice_type: &str) {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].slice16types_append(slice_type);
     }
 }
 

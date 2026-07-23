@@ -8,6 +8,7 @@ use crate::vhl::process_eval_eq_rpn__int::as_int_eval_eq;
 use crate::vhl::process_eval_eq_rpn__uint::as_uint_eval_eq;
 use crate::vhl::process_eval_eq_rpn__fn::as_fn_call_return;
 use crate::vhl::process_eval_eq_rpn__method::as_method_return;
+use crate::vhl::process_eval_eq_rpn__slice::as_slice;
 use crate::vhl::process_eval_eq_rpn__type_conv::as_type_conversion;
 
 
@@ -161,7 +162,9 @@ fn get_eval_type(part: &LinePart, line: &str) -> Option<String> {
     //------------------------------------------------------------------------//
     // Check for return values from functions or methods.                     //
     //------------------------------------------------------------------------//
-    if evalpart::is_fn_call(&rhs0) {
+    if evalpart::is_slice(&rhs0) {
+        return Some("slice".to_string());
+    } else if evalpart::is_fn_call(&rhs0) {
         return Some("fn_call_return".to_string());
     } else if evalpart::is_method(&rhs0) {
         return Some("method_return".to_string());
@@ -257,6 +260,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
         },
         "method_return" => {
             return as_method_return(&part, line);
+        },
+        "slice" => {
+            return as_slice(&part, line);
         },
         "type_conversion" => {
             return as_type_conversion(&part, line);

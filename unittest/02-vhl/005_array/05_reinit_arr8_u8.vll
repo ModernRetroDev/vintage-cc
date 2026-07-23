@@ -1,9 +1,9 @@
 fn shutdown
-   lang_asm "   ; shut off the system immediately"
-   lang_asm "   ldx #$42"
-   lang_asm "   ldy #$01"
-   lang_asm "   lda #$00"
-   lang_asm "   jsr $FEC9"
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
 endfn
 
 fn arr_mod_fn
@@ -217,7 +217,9 @@ fn main
     equals__file_file .arr_mod_fn._arg_0__outfile .outfile
     call arr_mod_fn
 
+    # outfile.close()? 
     close__file .outfile
+
     # shutdown();
     call shutdown
 

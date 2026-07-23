@@ -734,6 +734,9 @@ impl Binding {
                         }
                         state.loop_def  = true;
                     } else if some_def_break {
+                        if state.defined {
+                            state.multi_def = true;
+                        }
                         state.maybe_def = true;
                     } else if all_def {
                         if state.defined {
@@ -742,7 +745,9 @@ impl Binding {
                         state.defined  = true;
                         state.maybe_def = false;
                     } else if some_def {
-                        state.maybe_def = true;
+                        if !state.defined {
+                            state.maybe_def = true;
+                        }
                     }
 
                     if debug {

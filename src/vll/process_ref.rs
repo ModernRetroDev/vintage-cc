@@ -291,6 +291,162 @@ fn as_type_arr16(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_slice16(part: LinePart) -> bool {
+    let ptrname      = part.get_next().next;
+    let ptrname_part = part.get_next();
+    let slice        = ptrname_part.get_next().next;
+    let slice_part   = ptrname_part.get_next();
+    let index        = slice_part.get_next().next;
+    let index_part   = slice_part.get_next();
+    let ptrname_res: String;
+    let index_res:   String;
+    let slice_btype: String;
+    let slice_vtype: String;
+    let slice_res:   String;
+
+    builtins::mark_as_used("ref__arr16");
+
+    //------------------------------------------------------------------------//
+    // Check for input errors.                                                //
+    //------------------------------------------------------------------------//
+    if !ptrname_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`",
+            part.ln_no, ptrname);
+        return true;
+    }
+
+    if !slice_part.is_varname() {
+        println!("ERROR: ln:{} Invalid input. Expected slice16 var; got `{}`",
+            part.ln_no, slice);
+        return true;
+    }
+
+    slice_vtype = match outputs::get_vartype_any(&slice) {
+        Some(res) => res,
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.",
+                part.ln_no, slice);
+            return true;
+        }
+    };
+
+    if slice_vtype != "slice16" {
+        println!("ERROR: ln:{} Invalid input. Expected slice16 var; got `{}`",
+            part.ln_no, slice_vtype);
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    ptrname_res = get::var_fullname(&ptrname);
+    match outputs::get_vartype(&ptrname_res) {
+        Some(vtype) => {
+            if ! (vtype == "ptr" || vtype.ends_with(":ptr")) {
+                println!(
+                    "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
+                    part.ln_no, ptrname, vtype);
+                return true;
+            }
+        },
+        None => {},
+    }
+
+    //------------------------------------------------------------------------//
+    // Extract the slice name                                                 //
+    //------------------------------------------------------------------------//
+    slice_res = match outputs::get_fullname_any(&slice) {
+        Some(res) => res,
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.",
+                part.ln_no, slice);
+            return true;
+        }
+    };
+
+    slice_btype = match outputs::get_basetype_any(&slice) {
+        Some(res) => res,
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.",
+                part.ln_no, slice);
+            return true;
+        }
+    };
+
+
+    let ref_fn_str: String = match &slice_btype[..] {
+        "u8" | "i8" | "bool" | "char" => {
+            builtins::mark_as_used("ref__arr16");
+            "_ref__arr16".to_string()
+        },
+        "u16" => {
+            builtins::mark_as_used("ref__arr16_2b");
+            "_ref__arr16_2b".to_string()
+        },
+        "u24" => {
+            builtins::mark_as_used("ref__arr16_3b");
+            "_ref__arr16_3b".to_string()
+        },
+        _ => {
+            println!("ERROR: ln:{} Unhandled basetype `{}`, for reference.",
+                part.ln_no, slice_btype);
+            return true;
+        }
+    };
+
+    //------------------------------------------------------------------------//
+    // Extract the slice index                                                //
+    //------------------------------------------------------------------------//
+    if index_part.is_varname() {
+        index_res = get::var_fullname(&index);
+
+        match outputs::get_vartype(&index_res) {
+            Some(vtype) => {
+                if vtype != "u16" {
+                    println!(
+                        "ERROR: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
+                        part.ln_no, index, vtype)
+                }
+            },
+            None => {},
+        }
+
+    } else {
+        index_res = format!("#{}", index);
+    }
+
+
+    outputs::mainfn_append(&format!("   ; ref__slice16 {} {} {}",
+        ptrname, slice, index));
+    //
+    outputs::mainfn_append(&format!("   lda #<{}", ptrname_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda #>{}", ptrname_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+    
+    outputs::mainfn_append(&format!("   lda #<{}", slice_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_2");
+    outputs::mainfn_append(&format!("   lda #>{}", slice_res));
+    outputs::mainfn_append(         "   sta ZP_PTR_2+1");
+    //
+    if index_res.starts_with("#") {
+        outputs::mainfn_append(&format!("   lda #<{}", &index_res[1..]));
+        outputs::mainfn_append(         "   sta r0");
+        outputs::mainfn_append(&format!("   lda #>{}", &index_res[1..]));
+        outputs::mainfn_append(         "   sta r0+1");
+    } else {
+        outputs::mainfn_append(&format!("   lda {index_res}"));
+        outputs::mainfn_append(         "   sta r0");
+        outputs::mainfn_append(&format!("   lda {index_res}+1"));
+        outputs::mainfn_append(         "   sta r0+1");
+    }
+    //
+    outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 fn as_type_str8(part: LinePart) -> bool {
     let ptrname      = part.get_next().next;
     let ptrname_part = part.get_next();
@@ -493,22 +649,17 @@ fn as_type_str16(part: LinePart) -> bool {
 
 pub fn now(part: LinePart) -> bool {
 
-    if part.next == "ref__arr8" {
-        return as_type_arr8(part);
-
-    } else if part.next == "ref__arr16" {
-        return as_type_arr16(part);
-
-    } else if part.next == "ref__str8" {
-        return as_type_str8(part);
-
-    } else if part.next == "ref__str16" {
-        return as_type_str16(part);
-
-    } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next);
-        return true;
+    match &part.next[..] {
+        "ref__arr8"    => return as_type_arr8(part),
+        "ref__arr16"   => return as_type_arr16(part),
+        "ref__slice16" => return as_type_slice16(part),
+        "ref__str8"    => return as_type_str8(part),
+        "ref__str16"   => return as_type_str16(part),
+        _ => {
+            println!(
+                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
+                part.ln_no, part.next);
+            return true;
+        }
     }
 }

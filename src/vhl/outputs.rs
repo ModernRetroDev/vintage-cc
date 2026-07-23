@@ -613,10 +613,19 @@ impl FnBlock {
         return had_error;
     }
 
-    pub fn print_binding_histories(&self) {
+    pub fn print_binding_histories(&self, vars: Vec<String>) {
         println!("BINDING HISTORIES FOR `{}`", self.fn_name);
-        for bind in &self.bindings {
-            bind.PrintHistory();
+
+        if vars.len() == 0 {
+            for bind in &self.bindings {
+                bind.PrintHistory();
+            }
+        } else {
+            for bind in &self.bindings {
+                if vars.contains(&bind.GetName()) {
+                    bind.PrintHistory();
+                }
+            }
         }
     }
 
@@ -889,6 +898,7 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
     }
     lines_main_push("        return");
     lines_main_push("    endif");
+    lines_main_push("");
 }
 
 // pub fn show_active_fn_args() {
@@ -1505,10 +1515,19 @@ pub fn push_bind_event(
     }
 }
 
-pub fn show_binding_histories() {
+pub fn show_binding_histories(ln: &str) {
+    let mut vars: Vec<String> = vec!();
+
+    for (ind, field) in ln.split_whitespace().enumerate() {
+        match ind {
+            0 => {},
+            _ => vars.push(field.to_string()),
+        }
+    }
+
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
-        FN_BLOCKS[last_ind].print_binding_histories();
+        FN_BLOCKS[last_ind].print_binding_histories(vars);
     }
 }
 

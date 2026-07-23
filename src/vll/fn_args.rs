@@ -412,6 +412,22 @@ pub fn is_type_i8(part: &LinePart) -> bool {
     return false;
 }
 
+pub fn is_iint_value_negative(part: &LinePart) -> bool {
+    if !is_type_i24(part) {
+        return false;
+    }
+    let ival: i64 = match part.next.parse::<i64>() {
+        Ok(value) => value,
+        Err(_) => return false,
+    };
+
+    if ival < 0 {
+        return true;
+    } else {
+        return false;
+    }
+}
+
 pub fn get_i8_value_str(part: &LinePart) -> Option<String> {
     if !is_type_i8(part) {
         return None

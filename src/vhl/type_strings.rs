@@ -245,7 +245,7 @@ fn get_string_index(_ln_no: u64, arg: &str) -> Option<String> {
 
 // Returns name of ptr to use for referencing. If unique == false, `_temp_ptr`
 // will be used; otherwise a unique pointer name will be returned.
-fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
+pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
     let     string_elem:    u64;
     let     string_size:    u8;
     let     string_name:    String;
@@ -401,21 +401,6 @@ fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
     }
 
     return Some(ptr_varname);
-}
-
-pub fn get_value_ptr(ln_no: u64, arg: &str) -> Option<String> {
-    let unique_val_ptr: String;
-
-    match get_reference(ln_no, &arg, true) {
-        Some(uptr) => {
-            unique_val_ptr = uptr.clone();
-        },
-        None => {
-            return None;
-        }
-    }
-
-    return Some(unique_val_ptr);
 }
 
 pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {

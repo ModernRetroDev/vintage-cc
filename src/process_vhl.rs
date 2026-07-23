@@ -192,7 +192,7 @@ fn process_source(
         next = line_get_first(ln_no, &res_line);
 
         if next.is_showbindhistory() {
-            outputs::show_binding_histories();
+            outputs::show_binding_histories(&res_line);
             continue;
         }
 

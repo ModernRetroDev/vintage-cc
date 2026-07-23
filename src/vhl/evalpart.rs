@@ -229,6 +229,37 @@ pub fn is_decrement(part: LinePart) -> bool {
     return false;
 }
 
+pub fn is_slice(part: &LinePart) -> bool {
+    let mut varname: String = "".to_string();
+    let mut srange:  String = "".to_string();
+    let mut collect: bool = false;
+
+    for c in part.next.chars() {
+        if collect {
+            if c == ']' {
+                break;
+            }
+            srange.push(c);
+        } else {
+            if c == '[' {
+                collect = true;
+                continue;
+            } else {
+                varname.push(c)
+            }
+        }
+    }
+
+    if varname.len() == 0 {
+        return false;
+    }
+    if srange.contains("..") {
+        return true;
+    }
+
+    return false;
+}
+
 pub fn is_valid_loop_label(loop_lbl: &str) -> bool {
     if !loop_lbl.starts_with("@") {
         return false;

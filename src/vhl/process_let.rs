@@ -41,6 +41,10 @@ fn count_array_init_len(ival: &str) -> usize {
     return ival.chars().filter(|c| *c == ',').count() + 1;
 }
 
+fn get_slice_basetype(arrtype: &str) -> String {
+    return arrtype[1..].to_string();
+}
+
 
 fn as_type_array(
     ln_no:      u64, 
@@ -243,6 +247,59 @@ fn as_type_array(
         false => { "decl".to_string() },
         true  => { "decl/def".to_string() },
     };
+    outputs::push_var_bind_event(
+        varname, 
+        ln_no,
+        &evtype,
+    );
+
+    return false;
+}
+
+fn as_type_slice(
+    ln_no:      u64, 
+    varname:    &str, 
+    arrtype:    &str, 
+    _init_val:   Option<String>,
+    is_mutable: bool,
+) -> bool {
+    let     btype: String;
+    let     is_undef: bool = false;
+
+    btype = get_slice_basetype(arrtype);
+
+    let basetype_str = &btype[..];
+    match basetype_str {
+        "i8" => {},
+        "i16" => {},
+        "i24" => {},
+        //--------------------------------------------------------------------//
+        "bool" => {},
+        "u8" => {},
+        "u16" => {},
+        "u24" => {},
+        _ => {
+            errmsg(ln_no, &format!(
+                "Unsupported base type `{}` in array.", btype));
+            return true;
+        }
+    }
+
+    outputs::lines_vardecl_push(
+        &format!("    var__slice16__{} {}", basetype_str, varname));
+
+    if outputs::push_binding(
+        varname,
+        ln_no,
+        &format!("slice,{}", btype), 
+        is_mutable,
+        is_undef,
+    ) {
+        return true;
+    }
+
+    let evtype: String = "decl/def".to_string();
+
     outputs::push_var_bind_event(
         varname, 
         ln_no,
@@ -1020,6 +1077,13 @@ fn vartype_is_arr(vtype: &str) -> bool {
     return false;
 }
 
+fn vartype_is_slice(vtype: &str) -> bool {
+    if vtype.starts_with("~") {
+        return true;
+    }
+    return false;
+}
+
 fn vartype_is_str(vtype: &str) -> bool {
     if vtype.starts_with("[") && 
             vtype.ends_with("]str") {
@@ -1261,6 +1325,8 @@ pub fn now(part: LinePart, line: &str) -> bool {
             value = value_str.clone();
             init_value = Some(value);
             //
+        } else if vartype_is_slice(&vartype) {
+            init_value = None;
         } else if vartype == "file" {
             init_value = None;
         } else {
@@ -1282,6 +1348,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
     let vartype_str = &vartype[..];
     if vartype_is_str(&vartype) {
         return as_type_str(
+            part.ln_no, &varname, &vartype, init_value, is_mutable);
+    } else if vartype_is_slice(&vartype) {
+        // this is a slice declaration
+        return as_type_slice(
             part.ln_no, &varname, &vartype, init_value, is_mutable);
     } else if vartype_is_arr(&vartype) {
         // this is an array declaration/definition

@@ -51,7 +51,9 @@ fn as_type_u16(part: LinePart) -> bool {
     globname_arr = get::var_fullname(&array_name);
     match outputs::get_vartype(&globname_arr) {
         Some(vtype) => {
-            if ! (vtype.starts_with("array:") && vtype.ends_with(":ptr")) {
+            if vtype == "slice16" {
+                // this is okay
+            } else if ! (vtype.starts_with("array:") && vtype.ends_with(":ptr")) {
                 println!(
                     "ERROR: ln:{} unsupported type `{}` for get_length__arr16.",
                     part.ln_no, vtype);
@@ -173,18 +175,16 @@ pub fn now(part: LinePart) -> bool {
         return true;
     }
 
-    if part.next.starts_with("get_length__arr8") {
-        return as_type_u8(part);
-    } else if part.next.starts_with("get_length__arr16") {
-        return as_type_u16(part);
-    } else if part.next.starts_with("get_length__str8") {
-        return as_type_str8(part);
-    } else if part.next.starts_with("get_length__str16") {
-        return as_type_str16(part);
-    } else {
-        println!(
-            "ERROR: ln:{} GET_LENGTH: Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next);
-        return true;
+    match &part.next[..] {
+        "get_length__arr8"    => return as_type_u8(part),
+        "get_length__arr16"   => return as_type_u16(part),
+        "get_length__str8"    => return as_type_str8(part),
+        "get_length__str16"   => return as_type_str16(part),
+        _ => {
+            println!(
+                "ERROR: ln:{} GET_LENGTH: Unhandled builtin function variant `{}`.",
+                part.ln_no, part.next);
+            return true;
+        }
     }
 }

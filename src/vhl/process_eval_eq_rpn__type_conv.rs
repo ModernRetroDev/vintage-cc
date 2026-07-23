@@ -64,7 +64,7 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
             "=" => {},
             _   => {
                 errmsg(ln_no, &format!(
-                    "Eval RPN with fn returns only supports `=`, not `{}`.",
+                    "Type conversions can only be used with an `=`, not `{}`.",
                     next.next));
                 return true;
             }
@@ -79,7 +79,7 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
         Some(t) => t,
         None    => {
             errmsg(part.ln_no, &format!(
-                "Statements must end with a terminator; generally a `;`."));
+                "This statement may-fail; must end with a `?-type` terminator."));
             return true;
         }
     };

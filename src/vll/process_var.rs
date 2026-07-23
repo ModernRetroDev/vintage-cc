@@ -209,6 +209,40 @@ fn as_type_u24(part: LinePart) -> bool {
     return false;
 }
 
+fn as_type_slice16(part: LinePart) -> bool {
+    let globname:    String;
+    let varname = part.get_next().next;
+
+    globname = format!("var__{}__{}", 
+        outputs::get_active_fn(), 
+        varname);
+
+    let vardef: &str = &part.next;
+    let mut basetype: Option<String> = None;
+    for (partno, defpart) in vardef.split("__").enumerate() {
+        match partno {
+            0 | 1 => {},
+            2 => {
+                basetype = Some(defpart.to_string());
+                break;
+            },
+            _ => {},
+        }
+    }
+
+    if basetype.is_none() {
+        println!("ERROR: ln:{} malformed slice variable definition.",
+            part.ln_no);
+        return true;
+    }
+
+    outputs::set_slice16_index(&globname);
+    outputs::slice16names_append(&globname);
+    outputs::slice16types_append(&(basetype.unwrap()));
+
+    return false;
+}
+
 fn as_type_str8(part: LinePart) -> bool {
     let     globname:    String;
     let     len_sz: usize;
@@ -360,6 +394,9 @@ pub fn now(part: LinePart) -> bool {
 
     } else if part.next.starts_with("var__str16,") {
         return as_type_str16(part);
+
+    } else if part.next.starts_with("var__slice16__") {
+        return as_type_slice16(part);
 
     } else if part.next == "var__bool" {
         return as_type_bool(part);

@@ -4,6 +4,7 @@ pub mod binding;
 pub mod errmsg;
 pub mod evalpart;
 pub mod fn_args;
+pub mod get;
 pub mod line_part;
 pub mod methods;
 pub mod methods_init;
@@ -19,13 +20,15 @@ pub mod process_eval_eq_rpn;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__bool;
 #[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__fn;
+#[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__int;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__uint;
 #[allow(non_snake_case)]
-pub mod process_eval_eq_rpn__fn;
-#[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__method;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__slice;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__type_conv;
 

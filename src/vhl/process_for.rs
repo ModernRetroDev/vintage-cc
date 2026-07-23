@@ -1,7 +1,7 @@
 use crate::vhl::array;
 use crate::vhl::fn_args;
+use crate::vhl::get;
 use crate::vhl::outputs;
-use crate::vhl::type_strings;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
@@ -11,6 +11,20 @@ fn is_str_var(varname: &str) -> bool {
     match outputs::get_vartype(varname) {
         Some(vtype) => {
             if vtype.starts_with("str,8") || vtype.starts_with("str,16") {
+                return true;
+            } else if vtype == "str" {
+                return true;
+            }
+        },
+        None => {},
+    }
+    return false;
+}
+
+fn is_slice_var(varname: &str) -> bool {
+    match outputs::get_vartype(varname) {
+        Some(vtype) => {
+            if vtype.starts_with("slice,") {
                 return true;
             } else if vtype == "str" {
                 return true;
@@ -333,7 +347,6 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Option<bool> {
 
 fn as_for_loop(part: LinePart, all: bool) -> bool {
     let     get_loopable_next:   bool;
-    let     loopable_is_str:     bool;
     let     vtype_loopable_next: String;
     let     basetype_loopable:   String;
     let     loopable_next:       String;
@@ -432,12 +445,6 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
         loopable_varname = eval_parts[2].clone();
     }
 
-    if is_str_var(&loopable_varname) {
-        loopable_is_str = true;
-    } else {
-        loopable_is_str = false;
-    }
-
     let loopable_varname_res: String;
     match fn_args::resolve_varname(part.ln_no, &loopable_varname) {
         Some(res) => {
@@ -464,28 +471,11 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     // Make sure the loopable variable is actually loopable.                  //
     //------------------------------------------------------------------------//
-    if array::arg_is_array(&loopable_varname) {
-        match array::get_arraytype_basetype(part.ln_no, &loopable_varname) {
-            Some(btype) => {
-                basetype_loopable = btype.clone();
-            },
-            None => {
-                errmsg(part.ln_no, &format!(
-                    "FOR: Failed to get basetype for array `{}`.", loopable_varname));
-                return true;
-            }
-        }
-    } else if loopable_is_str {
-        basetype_loopable = "char".to_string();
-    } else {
-        let vtype: String = outputs::get_vartype(
-            &loopable_varname).unwrap();
-        if vtype.starts_with("[]") {
-            basetype_loopable = vtype[2..].to_string();
-        } else {
-            basetype_loopable = vtype.clone();
-        }
-    }
+    basetype_loopable = match get::indexable_base_type(
+            part.ln_no, &loopable_varname) {
+        Some(btype) => btype,
+        None => return true,
+    };
 
     if get_loopable_next {
         if vtype_loopable_next != basetype_loopable {
@@ -510,7 +500,7 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     outputs::push_var_bind_event(&loopable_varname, part.ln_no, "use");
 
-    if loopable_is_str {
+    if is_str_var(&loopable_varname) {
         let str_vtype: String = outputs::get_vartype(&loopable_varname).unwrap();
         if str_vtype.starts_with("str,8") {
             index_type = "u8".to_string();
@@ -518,6 +508,10 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
             index_type = "u16".to_string();
         }
         outputs::loop_ctr_types_push(&index_type);
+    } else if is_slice_var(&loopable_varname) {
+        // always u16
+        index_type = "u16".to_string();
+        outputs::loop_ctr_types_push("u16");
     } else {
         match array::get_array_index_size(part.ln_no, &loopable_varname) {
             Some(ind_size) => {
@@ -601,17 +595,11 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     if get_loopable_next {
         let indexed_var: String = format!("{}[{}]", 
             &loopable_varname, &temp_loop_ctr_var);
-        if loopable_is_str {
-            resolved_arg = match type_strings::get_value_ptr(part.ln_no, &indexed_var) {
-                Some(temp_var) => { temp_var.clone() },
-                None => { return true },
-            };
-        } else {
-            resolved_arg = match array::get_value_ptr(part.ln_no, &indexed_var) {
-                Some(temp_var) => { temp_var.clone() },
-                None => { return true },
-            };
-        }
+
+        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var) {
+            Some(temp_var) => temp_var,
+            None => return true,
+        };
     }
 
     if all {
@@ -668,7 +656,6 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     let     get_loopable_next:    bool;
     let     get_loopable_index:   bool;
-    let     loopable_is_str:      bool;
     let     vtype_loopable_index: String;
     let     vtype_loopable_next:  String;
     let     basetype_loopable:    String;
@@ -789,12 +776,6 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
     loopable_varname = eval_parts[4].clone();
 
-    if is_str_var(&loopable_varname) {
-        loopable_is_str = true;
-    } else {
-        loopable_is_str = false;
-    }
-
     match loop_label {
         Some(label) => {
             outputs::blktypes_push(&format!("loop:{label}"));
@@ -809,24 +790,11 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     // Make sure the loopable variable is actually loopable.                  //
     //------------------------------------------------------------------------//
-    if array::arg_is_array(&loopable_varname) {
-        match array::get_arraytype_basetype(part.ln_no, &loopable_varname) {
-            Some(btype) => {
-                basetype_loopable = btype.clone();
-            },
-            None => {
-                errmsg(part.ln_no, &format!(
-                    "FOR: Failed to get basetype for array `{}`.",
-                    loopable_varname));
-                return true;
-            }
-        }
-    } else if is_str_var(&loopable_varname) {
-        basetype_loopable = "char".to_string();
-    } else {
-        basetype_loopable = outputs::get_vartype(
-            &loopable_varname).unwrap();
-    }
+    basetype_loopable = match get::indexable_base_type(
+            part.ln_no, &loopable_varname) {
+        Some(btype) => btype,
+        None => return true,
+    };
 
     if get_loopable_next {
         if vtype_loopable_next != basetype_loopable {
@@ -850,6 +818,8 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     // If things are still okay at this point; we should be good to go.       //
     //------------------------------------------------------------------------//
+    outputs::push_var_bind_event(&loopable_varname, part.ln_no, "use");
+
     if is_str_var(&loopable_varname) {
         let str_vtype: String = outputs::get_vartype(&loopable_varname).unwrap();
         if str_vtype.starts_with("str,8") {
@@ -858,6 +828,10 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
             index_type = "u16".to_string();
         }
         outputs::loop_ctr_types_push(&index_type);
+    } else if is_slice_var(&loopable_varname) {
+        // always u16
+        index_type = "u16".to_string();
+        outputs::loop_ctr_types_push("u16");
     } else {
         match array::get_array_index_size(part.ln_no, &loopable_varname) {
             Some(ind_size) => {
@@ -965,17 +939,10 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
         let indexed_var: String = format!("{}[{}]", 
             &loopable_varname, &temp_loop_ctr_var);
 
-        if loopable_is_str {
-            resolved_arg = match type_strings::get_value_ptr(part.ln_no, &indexed_var) {
-                Some(temp_var) => { temp_var.clone() },
-                None => { return true },
-            };
-        } else {
-            resolved_arg = match array::get_value_ptr(part.ln_no, &indexed_var) {
-                Some(temp_var) => { temp_var.clone() },
-                None => { return true },
-            };
-        }
+        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var) {
+            Some(temp_var) => temp_var,
+            None => return true,
+        };
     }
 
     if all {

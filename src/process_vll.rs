@@ -53,6 +53,7 @@ use crate::vll::process_set_length;
 use crate::vll::process_setout;
 use crate::vll::process_setup;
 use crate::vll::process_shutdown;
+use crate::vll::process_slice;
 use crate::vll::process_typeconv;
 use crate::vll::process_var;
 use crate::vll::outputs;
@@ -429,6 +430,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_shutdown() {
             if process_shutdown::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_slice() {
+            if process_slice::now(next) {
                 return true;
             }
             continue;

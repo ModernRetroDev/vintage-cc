@@ -486,6 +486,12 @@ impl LinePart {
         }
         return false
     }
+    pub fn is_slice(&self) -> bool {
+        if self.next.starts_with("slice_") {
+            return true
+        }
+        return false
+    }
     pub fn is_typeconv(&self) -> bool {
         if self.next.starts_with("typeconv__") {
             return true

@@ -73,7 +73,7 @@ impl LinePart {
         return false
     }
     pub fn is_showbindhistory(&self) -> bool {
-        if self.next == "showbindhistory" {
+        if self.next.starts_with("showbindhistory") {
             return true
         }
         return false

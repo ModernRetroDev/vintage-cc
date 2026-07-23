@@ -11,6 +11,7 @@ _ref__arr16_3b:
    lda ZP_PTR_2+1
    sta ZP_PTR_3+1
 
+   ; load the pointer to array/slice header
    ldy #0
    lda (ZP_PTR_3),y
    sta ZP_PTR_2
@@ -18,16 +19,24 @@ _ref__arr16_3b:
    lda (ZP_PTR_3),y
    sta ZP_PTR_2+1
 
-   ; increment ZP_PTR_2 by 6 bytes
+   ; increment ZP_PTR_2 by 6 bytes; ZP2 pts to data_start
    clc
    lda ZP_PTR_2
    adc #6
-   sta ZP_PTR_2
+   sta ZP_PTR_3
    lda ZP_PTR_2+1
    adc #0
+   sta ZP_PTR_3+1
+
+   ; load the pointer to array/slice data
+   ldy #0
+   lda (ZP_PTR_3),y
+   sta ZP_PTR_2
+   iny
+   lda (ZP_PTR_3),y
    sta ZP_PTR_2+1
 
-   ; now add the u16 index position; store to ZP_PTR_1
+   ; add the u16 index position
    clc
    lda ZP_PTR_2
    adc r0
@@ -36,7 +45,7 @@ _ref__arr16_3b:
    adc r0+1
    sta ZP_PTR_2+1
 
-   ; now add the u16 index position; store to ZP_PTR_1
+   ; now add the u16 index a second time
    clc
    lda ZP_PTR_2
    adc r0
@@ -45,7 +54,7 @@ _ref__arr16_3b:
    adc r0+1
    sta ZP_PTR_2+1
 
-   ; now add the u16 index a final time
+   ; now add the u16 index a final time; store to ZP_PTR_1
    ldy #0
    clc
    lda ZP_PTR_2

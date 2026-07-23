@@ -107,6 +107,7 @@ arr16__main__array: ; type: arr16__u8
    .byte $00,$00 ; length (u16)
    .byte $00,$02 ; alloc (u16)
    .byte $01 ; element size (u8)
+   .byte <(arr16__main__array+10), >(arr16__main__array+10) ; ptr_to_data (u16)
    ; data start
    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -629,6 +630,7 @@ _ref__arr16:
    lda ZP_PTR_2+1
    sta ZP_PTR_3+1
 
+   ; load the pointer to array/slice header
    ldy #0
    lda (ZP_PTR_3),y
    sta ZP_PTR_2
@@ -636,13 +638,21 @@ _ref__arr16:
    lda (ZP_PTR_3),y
    sta ZP_PTR_2+1
 
-   ; increment ZP_PTR_2 by 6 bytes
+   ; increment ZP_PTR_2 by 6 bytes; ZP2 pts to data_start
    clc
    lda ZP_PTR_2
    adc #6
-   sta ZP_PTR_2
+   sta ZP_PTR_3
    lda ZP_PTR_2+1
    adc #0
+   sta ZP_PTR_3+1
+
+   ; load the pointer to array/slice data
+   ldy #0
+   lda (ZP_PTR_3),y
+   sta ZP_PTR_2
+   iny
+   lda (ZP_PTR_3),y
    sta ZP_PTR_2+1
 
    ; now add the u16 index position; store to ZP_PTR_1

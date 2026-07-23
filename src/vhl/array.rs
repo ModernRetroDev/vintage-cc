@@ -283,7 +283,7 @@ fn get_array_index(_ln_no: u64, arg: &str) -> Option<String> {
 }
 
 // this always sets `_temp_ptr` to point at the indexed value
-fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<String> {
+pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<String> {
     let     array_elem:     u64;
     let     array_size:     u8;
     let     array_name:     String;
@@ -431,49 +431,6 @@ fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<
     }
 
     return Some(ptr_varname);
-}
-
-pub fn get_value_ptr(ln_no: u64, arg: &str) -> Option<String> {
-    let     array_name:     String;
-    let mut base_type:      String;
-    let     unique_val_ptr: String;
-
-    match get_array_name(ln_no, arg) {
-        Some(aname) => { array_name = aname },
-        None        => { return None },
-    }
-    match get_arraytype_basetype(ln_no, arg) {
-        Some(btype) => { base_type = btype.clone() },
-        None        => { return None },
-    }
-
-    let vtype: String = outputs::get_vartype(&array_name).unwrap();
-    if vtype.starts_with("[]") {
-        base_type = vtype[2..].to_string();
-    }
-
-    match &base_type[..] {
-        "bool" => {},
-        "u8" => {},
-        "u16" => {},
-        "u24" => {},
-        _ => {
-            println!("[TODO] array::get_value_ptr: Unsupported base type `{}` for array `{}`", 
-                base_type, array_name);
-            return None
-        }
-    }
-
-    match get_reference(ln_no, &arg, &base_type, true) {
-        Some(uptr) => {
-            unique_val_ptr = uptr.clone();
-        },
-        None => {
-            return None;
-        }
-    }
-
-    return Some(unique_val_ptr);
 }
 
 pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
