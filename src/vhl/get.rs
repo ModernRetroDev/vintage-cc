@@ -4,13 +4,11 @@ use crate::vhl::type_strings;
 
 use crate::vhl::errmsg::errmsg;
 
-
 fn resolve_varname(supplied: &str) -> String {
     let resolved_arg: String;
 
     if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        resolved_arg = format!(".{}",
-            outputs::get_fn_arg_varname_in_active_fn(supplied));
+        resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
     } else if outputs::get_vartype(supplied).is_some() {
         resolved_arg = format!(".{}", supplied);
     } else {
@@ -38,7 +36,7 @@ pub fn get_indexed_name(arg: &str) -> String {
 }
 
 fn get_index_str(arg: &str) -> String {
-    let mut part:           u8  = 0;
+    let mut part: u8 = 0;
     let mut elem_index_str: String = "".to_string();
 
     //------------------------------------------------------------------------//
@@ -51,15 +49,15 @@ fn get_index_str(arg: &str) -> String {
                     part += 1;
                     continue;
                 }
-            },
+            }
             1 => {
                 if c == ']' {
                     break;
                 } else {
                     elem_index_str.push(c);
                 }
-            },
-            _ => {},
+            }
+            _ => {}
         }
     }
 
@@ -74,26 +72,30 @@ pub fn indexable_base_type(ln_no: u64, arg: &str) -> Option<String> {
         Some(itype) => itype,
         None => {
             println!("Unable to determine vartype of `{}`", indexed_name);
-            return None
+            return None;
         }
     };
 
     if indexed_type.starts_with("array,") {
         match array::get_arraytype_basetype(ln_no, arg) {
             Some(btype) => base_type = btype.clone(),
-            None        => {
+            None => {
                 println!("Unable to determine basetype of `{}`", indexed_name);
-                return None
-            },
+                return None;
+            }
         }
+    } else if indexed_type == "slice,str" {
+        base_type = "char".to_string();
     } else if indexed_type.starts_with("slice,") {
         base_type = indexed_type[6..].to_string();
     } else if indexed_type.starts_with("str,8") {
         base_type = "char".to_string();
     } else {
-        println!("Unhandled vartype `{}` for getting basetype of `{}`",
-            indexed_type, indexed_name);
-        return None
+        println!(
+            "Unhandled vartype `{}` for getting basetype of `{}`",
+            indexed_type, indexed_name
+        );
+        return None;
     }
 
     return Some(base_type);
@@ -119,12 +121,8 @@ pub fn get_slice_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) 
     };
 
     let ptr_varname: String = match unique {
-        true => {
-            outputs::get_unique_ptr_var(basetype).unwrap()
-        },
-        false => {
-            "_temp_ptr".to_string()
-        },
+        true => outputs::get_unique_ptr_var(basetype).unwrap(),
+        false => "_temp_ptr".to_string(),
     };
 
     match index_vartype {
@@ -135,32 +133,42 @@ pub fn get_slice_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) 
             match &vtype[..] {
                 "u16" => {
                     outputs::lines_main_push(&format!(
-                        "    ref__slice16 .{} {} .{}", 
-                        ptr_varname, slicename_res, elem_index_str));
-                },
+                        "    ref__slice16 .{} {} .{}",
+                        ptr_varname, slicename_res, elem_index_str
+                    ));
+                }
                 _ => {
-                    errmsg(ln_no, &format!(
-                        "Vartype `{}` can not be used to index into slice; must be `u16`.",
-                        vtype));
+                    errmsg(
+                        ln_no,
+                        &format!(
+                            "Vartype `{}` can not be used to index into slice; must be `u16`.",
+                            vtype
+                        ),
+                    );
                     return None;
                 }
             }
-        },
+        }
         None => {
             //----------------------------------------------------------------//
             // The slice is being indexed by a number literal.                //
             //----------------------------------------------------------------//
             if elem_index > 0xFFFF {
-                errmsg(ln_no, &format!(
-                    "Value `{}` exceeds maximum possible slice elements.",
-                    elem_index));
+                errmsg(
+                    ln_no,
+                    &format!(
+                        "Value `{}` exceeds maximum possible slice elements.",
+                        elem_index
+                    ),
+                );
                 return None;
             } else {
                 outputs::lines_main_push(&format!(
-                    "    ref__slice16 .{} {} {}", 
-                    ptr_varname, slicename_res, elem_index));
+                    "    ref__slice16 .{} {} {}",
+                    ptr_varname, slicename_res, elem_index
+                ));
             }
-        },
+        }
     }
 
     return Some(ptr_varname);
@@ -176,7 +184,7 @@ fn value_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
         Some(itype) => itype,
         None => {
             println!("Unable to determine vartype of `{}`", indexed_name);
-            return None
+            return None;
         }
     };
 
@@ -187,9 +195,11 @@ fn value_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
     } else if indexed_type.starts_with("str,") {
         return type_strings::get_reference(ln_no, arg, unique);
     } else {
-        println!("Unhandled vartype `{}` for reference of `{}`",
-            indexed_type, indexed_name);
-        return None
+        println!(
+            "Unhandled vartype `{}` for reference of `{}`",
+            indexed_type, indexed_name
+        );
+        return None;
     }
 }
 
@@ -202,18 +212,20 @@ pub fn value_ptr(ln_no: u64, arg: &str) -> Option<String> {
     };
 
     match &base_type[..] {
-        "bool" => {},
-        "char" => {},
-        "u8"   => {},
-        "u16"  => {},
-        "u24"  => {},
-        "i8"   => {},
-        "i16"  => {},
-        "i24"  => {},
+        "bool" => {}
+        "char" => {}
+        "u8" => {}
+        "u16" => {}
+        "u24" => {}
+        "i8" => {}
+        "i16" => {}
+        "i24" => {}
         _ => {
-            println!("Unable to get value pointer from `{}`; base type `{}` is unsupported.", 
-                indexed_name, base_type);
-            return None
+            println!(
+                "Unable to get value pointer from `{}`; base type `{}` is unsupported.",
+                indexed_name, base_type
+            );
+            return None;
         }
     }
 
