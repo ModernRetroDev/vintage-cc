@@ -1,9 +1,9 @@
 fn shutdown
-   lang_asm "   ; shut off the system immediately"
-   lang_asm "   ldx #$42"
-   lang_asm "   ldy #$01"
-   lang_asm "   lda #$00"
-   lang_asm "   jsr $FEC9"
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
 endfn
 
 fn check_array
@@ -298,7 +298,9 @@ fn main
     equals__file_file .print_array._arg_1__outfile .outfile
     call print_array
 
+    # outfile.close()? 
     close__file .outfile
+
     # shutdown();
     call shutdown
 

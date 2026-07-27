@@ -90,6 +90,8 @@ pub fn indexable_base_type(ln_no: u64, arg: &str) -> Option<String> {
         base_type = indexed_type[6..].to_string();
     } else if indexed_type.starts_with("str,8") {
         base_type = "char".to_string();
+    } else if indexed_type.starts_with("[]") {
+        base_type = indexed_type[2..].to_string();
     } else {
         println!(
             "Unhandled vartype `{}` for getting basetype of `{}`",
@@ -194,6 +196,8 @@ fn value_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
         return get_slice_reference(ln_no, arg, &base_type, unique);
     } else if indexed_type.starts_with("str,") {
         return type_strings::get_reference(ln_no, arg, unique);
+    } else if indexed_type.starts_with("[]") {
+        return array::get_reference(ln_no, arg, &base_type, unique);
     } else {
         println!(
             "Unhandled vartype `{}` for reference of `{}`",

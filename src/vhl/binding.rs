@@ -1,44 +1,47 @@
-
-#[derive(Copy, Clone)]
+#[derive(Clone)]
 pub struct BindingState {
-    pub defined:    bool,
-    pub loop_def:   bool,
+    pub defined: bool,
+    pub loop_def: bool,
+    pub loop_invalid: bool,
     pub loop_multi: bool, // identifies if loop runs define more than once
-    pub multi_def:  bool,
-    pub maybe_def:  bool,
-    pub is_used:    bool,
-    pub hit_break:  bool,
+    pub multi_def: bool,
+    pub maybe_def: bool,
+    pub valid: bool,
+    pub maybe_valid: bool,
+    pub is_used: bool,
+    pub hit_break: bool,
+    pub slice_of: String,
 }
 
 pub fn new_binding_state() -> BindingState {
-    return BindingState{
-        defined:    false, 
-        loop_def:   false, 
-        loop_multi: false, 
-        multi_def:  false, 
-        maybe_def:  false,
-        hit_break:  false,
-        is_used:    false}
+    return BindingState {
+        defined: false,
+        loop_def: false,
+        loop_invalid: false,
+        loop_multi: false,
+        multi_def: false,
+        maybe_def: false,
+        hit_break: false,
+        valid: false,
+        maybe_valid: false,
+        is_used: false,
+        slice_of: "".to_string(),
+    };
 }
-
 
 pub struct Event {
     srcfile: String,
-    ln_no:   u64,
+    ln_no: u64,
     ev_type: String,
 }
 
-pub fn new_event(
-    esrcfile: &str, 
-    eln_no:   u64, 
-    etype:    &str, 
-) -> Event {
+pub fn new_event(esrcfile: &str, eln_no: u64, etype: &str) -> Event {
     //
-    return Event{
+    return Event {
         srcfile: esrcfile.to_string(),
-        ln_no:   eln_no,
+        ln_no: eln_no,
         ev_type: etype.to_string(),
-    }
+    };
 }
 
 impl Event {
@@ -51,20 +54,22 @@ impl Event {
             indent_ctr += 1;
         }
 
-        println!("    * {}:{} -- {}{}",
-            self.srcfile, self.ln_no, indent, self.ev_type);
+        println!(
+            "    * {}:{} -- {}{}",
+            self.srcfile, self.ln_no, indent, self.ev_type
+        );
     }
 }
 
 fn get_level_event_indices(
-    hist:  &Vec<Event>,
+    hist: &Vec<Event>,
     start: usize,
-    stop:  usize,
+    stop: usize,
     debug: bool,
 ) -> Vec<usize> {
-    let mut ind:     usize = start;
-    let mut levels:  Vec<String> = vec!();
-    let mut indices: Vec<usize>  = vec!();
+    let mut ind: usize = start;
+    let mut levels: Vec<String> = vec![];
+    let mut indices: Vec<usize> = vec![];
     let mut final_type: String = "".to_string();
     let mut handled: bool;
     let mut breakout: bool;
@@ -79,9 +84,9 @@ fn get_level_event_indices(
         // First: check for events which can pop-off levels                   //
         //--------------------------------------------------------------------//
         breakout = false;
-        handled  = true;
+        handled = true;
         match &event.ev_type[..] {
-            "elif"  => {
+            "elif" => {
                 loop {
                     if levels.len() == 0 {
                         breakout = true;
@@ -93,12 +98,12 @@ fn get_level_event_indices(
                         "if" | "elif" => {
                             break;
                         }
-                        _ => {},
+                        _ => {}
                     }
-                };
+                }
                 // levels.push("elif".to_string());
             }
-            "else"  => {
+            "else" => {
                 loop {
                     if levels.len() == 0 {
                         breakout = true;
@@ -110,24 +115,22 @@ fn get_level_event_indices(
                         "if" | "elif" => {
                             break;
                         }
-                        _ => {},
+                        _ => {}
                     }
                 }
                 // levels.push("else".to_string());
             }
-            "endif" => {
-                loop {
-                    if levels.len() == 0 {
-                        breakout = true;
+            "endif" => loop {
+                if levels.len() == 0 {
+                    breakout = true;
+                    break;
+                }
+                let popped: String = levels.pop().expect("shouldwork");
+                match &popped[..] {
+                    "if" | "elif" | "else" => {
                         break;
                     }
-                    let popped: String = levels.pop().expect("shouldwork");
-                    match &popped[..] {
-                        "if" | "elif" | "else" => {
-                            break;
-                        }
-                        _ => {},
-                    }
+                    _ => {}
                 }
             },
             "endloop" => {
@@ -165,9 +168,8 @@ fn get_level_event_indices(
             }
             _ => {
                 handled = false;
-            },
+            }
         }
-
 
         if breakout {
             // if debug {
@@ -194,35 +196,38 @@ fn get_level_event_indices(
         // Finally: check for events which can push-on new levels             //
         //--------------------------------------------------------------------//
         match &event.ev_type[..] {
-            "decl" | "decl/def" | "def" => {},
-            "use" => {},
-            "break" => {},
+            "decl" | "decl/def" | "def" => {}
+            "invalid" => {}
+            "use" => {}
+            "break" => {}
             "fn" => {
                 levels.push("fn".to_string());
-            },
+            }
             "if" => {
                 levels.push("if".to_string());
-            },
+            }
             "elif" => {
                 levels.push("elif".to_string());
-            },
+            }
             "else" => {
                 levels.push("else".to_string());
-            },
+            }
             "forloop" => {
                 levels.push("forloop".to_string());
-            },
+            }
             "loop" => {
                 levels.push("loop".to_string());
-            },
+            }
             "whileloop" => {
                 levels.push("whileloop".to_string());
-            },
+            }
             _ => {
-                if !handled {
+                if event.ev_type.starts_with("sliceof ") {
+                    // sliceof sliceable
+                } else if !handled {
                     println!("Unhandled: {}", event.ev_type);
                 }
-            },
+            }
         }
 
         ind += 1;
@@ -232,8 +237,8 @@ fn get_level_event_indices(
         "if" | "elif" | "else" => {
             indices.pop();
             // println!("      ^^^ POPPING INDEX...");
-        },
-        _ => {},
+        }
+        _ => {}
     }
 
     if debug {
@@ -247,21 +252,21 @@ fn get_level_event_indices(
 fn event_in_loop(levels: &Vec<String>) -> bool {
     for level in levels {
         if level == "loop" {
-            return true
+            return true;
         } else if level.starts_with("loop:") {
-            return true
+            return true;
         }
 
         if level == "forloop" {
-            return true
+            return true;
         } else if level.starts_with("forloop:") {
-            return true
+            return true;
         }
 
         if level == "whileloop" {
-            return true
+            return true;
         } else if level.starts_with("whileloop:") {
-            return true
+            return true;
         }
     }
     return false;
@@ -270,7 +275,7 @@ fn event_in_loop(levels: &Vec<String>) -> bool {
 fn get_final_level(levels: &Vec<String>) -> String {
     let n_levels = levels.len();
     if n_levels > 0 {
-        return levels[n_levels-1].clone()
+        return levels[n_levels - 1].clone();
     }
 
     return "".to_string();
@@ -303,36 +308,34 @@ fn get_final_loop_type(levels: &Vec<String>) -> String {
 }
 
 pub struct Binding {
-    Name:    String,     // name of the binding
-    Type:    String,     // type of the underlying binding
+    Name: String,        // name of the binding
+    Type: String,        // type of the underlying binding
     Mutable: bool,       // binding declared as mutable?
-    _Undef:   bool,      // declared as undefined?
+    MutableElems: bool,  // does type support element (e.g. list) mutation?
+    _Undef: bool,        // declared as undefined?
     History: Vec<Event>, // Tracks changes to the binding
 }
 
 pub fn new_binding(
-    bname:  &str, 
-    btype:  &str, 
-    bmut:   bool,
+    bname: &str,
+    btype: &str,
+    bmut: bool,
+    bmut_elems: bool,
     bundef: bool,
 ) -> Binding {
     //
-    return Binding{
-        Name:    bname.to_string(),
-        Type:    btype.to_string(),
+    return Binding {
+        Name: bname.to_string(),
+        Type: btype.to_string(),
         Mutable: bmut,
-        _Undef:  bundef,
-        History: vec!(),
-    }
+        MutableElems: bmut_elems,
+        _Undef: bundef,
+        History: vec![],
+    };
 }
 
 impl Binding {
-    pub fn PushEvent(
-        &mut self,
-        esrcfile: &str, 
-        eln_no:   u64, 
-        etype:    &str, 
-    ) {
+    pub fn PushEvent(&mut self, esrcfile: &str, eln_no: u64, etype: &str) {
         let ev: Event = new_event(esrcfile, eln_no, etype);
         self.History.push(ev);
     }
@@ -342,8 +345,8 @@ impl Binding {
             match &event.ev_type[..] {
                 "decl" | "decl/def" | "decl/undef" => {
                     return Some(event.ln_no);
-                },
-                _ => {},
+                }
+                _ => {}
             }
         }
         return None;
@@ -361,26 +364,30 @@ impl Binding {
         return self.Mutable;
     }
 
+    pub fn GetMutableElems(&self) -> bool {
+        return self.MutableElems;
+    }
+
     fn eval_block_state(
         &self,
-        level0:  usize,
-        state0:  BindingState,
+        level0: usize,
+        state0: BindingState,
         levels0: Vec<String>,
-        start:   usize,
-        stop:    usize,
-        debug:   bool,
+        start: usize,
+        stop: usize,
+        debug: bool,
     ) -> BindingState {
-        let ind:     usize = start;
-        let level:   usize = level0;
+        let ind: usize = start;
+        let level: usize = level0;
         let eval_single: bool;
 
-        let mut fnblk_state:   BindingState;
-        let mut ifblk_state:   BindingState = new_binding_state();
-        let mut elifblk_state: Vec<BindingState> = vec!();
+        let mut fnblk_state: BindingState;
+        let mut ifblk_state: BindingState = new_binding_state();
+        let mut elifblk_state: Vec<BindingState> = vec![];
         let mut elseblk_state: Option<BindingState> = None;
         let mut loopblk_state: BindingState;
 
-        let mut state: BindingState = state0;
+        let mut state: BindingState = state0.clone();
 
         if debug {
             println!("<S> LEVELS :: `{:?}`", levels0);
@@ -395,8 +402,7 @@ impl Binding {
             // }
             println!("<> start, stop = ({}, {})", start, stop);
         }
-        let lvl_inds: Vec<usize> = get_level_event_indices(
-            &self.History, ind, stop, debug);
+        let lvl_inds: Vec<usize> = get_level_event_indices(&self.History, ind, stop, debug);
         if debug {
             println!("lvl_inds = {:?}", lvl_inds);
         }
@@ -415,24 +421,24 @@ impl Binding {
         let mut ind1: usize = 1;
         loop {
             let step_start: usize;
-            let step_stop:  usize;
+            let step_stop: usize;
 
             if eval_single {
                 step_start = lvl_inds[0];
-                step_stop  = lvl_inds[0];
+                step_stop = lvl_inds[0];
             } else if ind0 >= lvl_inds.len() {
-                break
+                break;
             } else if ind1 >= lvl_inds.len() {
                 step_start = lvl_inds[ind0];
-                step_stop  = lvl_inds[ind0];
+                step_stop = lvl_inds[ind0];
             } else {
                 step_start = lvl_inds[ind0];
-                step_stop  = lvl_inds[ind1];
+                step_stop = lvl_inds[ind1];
             }
 
             if step_start >= self.History.len() {
                 println!("SKIPPING A STEP!!!");
-                return state0;
+                return state0.clone();
             }
 
             let event: &Event = &self.History[step_start];
@@ -452,24 +458,27 @@ impl Binding {
             match ev_type {
                 "fn" => {
                     if debug {
-                        println!("<s> start, stop = ({}, {})",
-                            step_start+1, stop);
+                        println!("<s> start, stop = ({}, {})", step_start + 1, stop);
                     }
 
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("fn".to_string());
 
                     fnblk_state = self.eval_block_state(
-                        level+1, state, sublevels,
-                        step_start+1, stop, debug);
+                        level + 1,
+                        state,
+                        sublevels,
+                        step_start + 1,
+                        stop,
+                        debug,
+                    );
                     state = fnblk_state;
 
                     if debug {
                         println!("<R> LEVELS :: `{:?}`", levels0);
                     }
-
-                },
-                "decl" => {},
+                }
+                "decl" => {}
                 "decl/def" => {
                     if state.defined {
                         if debug {
@@ -481,9 +490,11 @@ impl Binding {
                             println!("!!!!!!!!!!!!!!!!!! DEFINED")
                         }
                     }
-                    state.defined   = true;
+                    state.defined = true;
                     state.maybe_def = false;
-                },
+                    state.valid = true;
+                    state.maybe_valid = false;
+                }
                 "def" => {
                     if event_in_loop(&levels0) {
                         if state.defined {
@@ -503,7 +514,9 @@ impl Binding {
                             state.loop_multi = true;
                             state.maybe_def = false;
                         }
-                        state.loop_def  = true;
+                        state.loop_def = true;
+                        state.valid = true;
+                        state.maybe_valid = false;
                     } else {
                         if state.defined {
                             if debug {
@@ -515,21 +528,49 @@ impl Binding {
                                 println!("!!!!!!!!!!!!!!!!!! DEFINED")
                             }
                         }
-                        state.defined   = true;
+                        state.defined = true;
                         state.maybe_def = false;
+                        state.valid = true;
+                        state.maybe_valid = false;
                     }
-                },
+                }
+                "invalid" => {
+                    if event_in_loop(&levels0) {
+                        if state.valid {
+                            if debug {
+                                println!("!!!!!!!!!!!!!!!!!! MULTI-INVALID [IN-LOOP]")
+                            }
+                        } else if state.loop_invalid {
+                            if debug {
+                                println!("!!!!!!!!!!!!!!!!!! MULTI-INVALID [IN-LOOP]")
+                            }
+                        } else {
+                            if debug {
+                                println!("!!!!!!!!!!!!!!!!!! LOOP INVALID (NON-MULTI)")
+                            }
+                        }
+                        state.loop_invalid = true;
+                    } else {
+                        state.valid = false;
+                        state.maybe_valid = false;
+                    }
+                }
                 "use" => {
                     state.is_used = true;
-                },
+                }
                 "if" => {
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("if".to_string());
 
                     ifblk_state = self.eval_block_state(
-                        level+1, state, sublevels,
-                        step_start+1, step_stop, debug);
-                    elifblk_state = vec!();
+                        level + 1,
+                        state.clone(),
+                        sublevels,
+                        step_start + 1,
+                        step_stop,
+                        debug,
+                    );
+                    elifblk_state = vec![];
                     elseblk_state = None;
 
                     if debug {
@@ -540,14 +581,19 @@ impl Binding {
                     //     ifblk_state.defined,
                     //     ifblk_state.multi_def,
                     //     ifblk_state.maybe_def);
-                },
-                "elif"  => {
+                }
+                "elif" => {
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("elif".to_string());
 
                     let elif_state: BindingState = self.eval_block_state(
-                        level+1, state, sublevels,
-                        step_start+1, step_stop, debug);
+                        level + 1,
+                        state.clone(),
+                        sublevels,
+                        step_start + 1,
+                        step_stop,
+                        debug,
+                    );
                     // println!("    elif.def = {}, elif.mult = {}, elif.maybe = {}",
                     //     elif_state.defined,
                     //     elif_state.multi_def,
@@ -558,14 +604,19 @@ impl Binding {
                     }
 
                     elifblk_state.push(elif_state);
-                },
-                "else"  => {
+                }
+                "else" => {
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("else".to_string());
 
                     let else_state: BindingState = self.eval_block_state(
-                        level+1, state, sublevels,
-                        step_start+1, step_stop, debug);
+                        level + 1,
+                        state.clone(),
+                        sublevels,
+                        step_start + 1,
+                        step_stop,
+                        debug,
+                    );
 
                     // println!("    else.def = {}, else.mult = {}, else.maybe = {}",
                     //     else_state.defined,
@@ -577,20 +628,24 @@ impl Binding {
                     }
 
                     elseblk_state = Some(else_state);
-                },
+                }
                 "endif" => {
-                    let mut all_def:        bool = true;
-                    let mut multi_def:      bool = false;
-                    let mut some_def:       bool = false;
-                    let mut is_used:        bool = false;
-                    let mut inf_loop:       bool = false;
+                    let mut all_def: bool = true;
+                    let mut multi_def: bool = false;
+                    let mut some_def: bool = false;
+                    let mut is_used: bool = false;
+                    let mut inf_loop: bool = false;
                     let mut some_def_break: bool = false;
-                    let mut all_def_break:  bool = false;
+                    let mut all_def_break: bool = false;
+                    //
+                    let mut all_invalid: bool = true;
+                    let mut some_invalid: bool = false;
+                    let mut some_invalid_break: bool = false;
+                    let mut all_invalid_break: bool = false;
 
                     if event_in_loop(&levels0) {
                         let final_loop_type: String = get_final_loop_type(&levels0);
-                        if final_loop_type == "loop" ||
-                            final_loop_type.starts_with("loop:") {
+                        if final_loop_type == "loop" || final_loop_type.starts_with("loop:") {
                             //
                             inf_loop = true;
                         }
@@ -599,11 +654,14 @@ impl Binding {
                         // println!(" * ifblk_state.loop_def  = `{}`", ifblk_state.loop_def);
                         // println!(" * ifblk_state.hit_break = `{}`", ifblk_state.hit_break);
 
+                        //----------------------------------------------------//
+                        // Update definitions within a LOOP                   //
+                        //----------------------------------------------------//
                         if ifblk_state.loop_def {
                             some_def = true;
                             if inf_loop && ifblk_state.hit_break {
                                 // println!("DEF BREAK = TRUE");
-                                all_def_break  = true;
+                                all_def_break = true;
                                 some_def_break = true;
                             }
                         } else {
@@ -625,7 +683,7 @@ impl Binding {
                                 if elifblk.loop_def {
                                     some_def_break = true;
                                 } else {
-                                    all_def_break   = false;
+                                    all_def_break = false;
                                 }
                             }
 
@@ -652,7 +710,7 @@ impl Binding {
                                     if elseblk.loop_def {
                                         some_def_break = true;
                                     } else {
-                                        all_def_break   = false;
+                                        all_def_break = false;
                                     }
                                 }
 
@@ -667,11 +725,71 @@ impl Binding {
                                 if elseblk.is_used {
                                     is_used = true;
                                 }
-                            },
+                            }
                             None => {
                                 all_def = false;
                             }
                         }
+
+                        //----------------------------------------------------//
+                        // Update invalidations within a LOOP                 //
+                        //----------------------------------------------------//
+                        if ifblk_state.loop_invalid {
+                            some_invalid = true;
+                            if inf_loop && ifblk_state.hit_break {
+                                // println!("DEF BREAK = TRUE");
+                                all_invalid_break = true;
+                                some_invalid_break = true;
+                            }
+                        } else {
+                            all_invalid = false;
+                        }
+
+                        // println!(" ~~~ POST_IF: all_def = `{}`", all_def);
+                        for elifblk in &elifblk_state {
+                            // println!(" * elifblk.loop_def  = `{}`", elifblk.loop_def);
+                            // println!(" * elifblk.hit_break = `{}`", elifblk.hit_break);
+
+                            if inf_loop && elifblk.hit_break {
+                                if elifblk.loop_invalid {
+                                    some_invalid_break = true;
+                                } else {
+                                    all_invalid_break = false;
+                                }
+                            }
+
+                            if elifblk.loop_invalid {
+                                some_invalid = true;
+                            } else {
+                                all_invalid = false;
+                            }
+                        }
+
+                        // println!(" ~~~ POST_ELIF: all_def = `{}`", all_def);
+                        match elseblk_state {
+                            Some(ref elseblk) => {
+                                // println!(" * elseblk.loop_def  = `{}`", elseblk.loop_def);
+                                // println!(" * elseblk.hit_break = `{}`", elseblk.hit_break);
+
+                                if inf_loop && elseblk.hit_break {
+                                    if elseblk.loop_invalid {
+                                        some_invalid_break = true;
+                                    } else {
+                                        all_invalid_break = false;
+                                    }
+                                }
+
+                                if elseblk.loop_invalid {
+                                    some_invalid = true;
+                                } else {
+                                    all_invalid = false;
+                                }
+                            }
+                            None => {
+                                all_invalid = false;
+                            }
+                        }
+
                         // println!(" ~~~ POST_ELSE: all_def        = `{}`", all_def);
                         // println!(" ~~~ POST_ELSE: some_def       = `{}`", some_def);
                         // println!(" ~~~ POST_ELSE: all_def_break  = `{}`", all_def_break);
@@ -679,6 +797,9 @@ impl Binding {
                     } else {
                         // println!(" --- EVALUATING ENDIF");
 
+                        //----------------------------------------------------//
+                        // Update definitions outside of a LOOP               //
+                        //----------------------------------------------------//
                         if ifblk_state.defined {
                             some_def = true;
                         } else {
@@ -720,19 +841,55 @@ impl Binding {
                                 if elseblk.is_used {
                                     is_used = true;
                                 }
-                            },
+                            }
                             None => {
                                 all_def = false;
                             }
                         }
+
+                        //----------------------------------------------------//
+                        // Update invalidations outside of a LOOP             //
+                        //----------------------------------------------------//
+                        if !ifblk_state.valid {
+                            some_invalid = true;
+                        } else {
+                            all_invalid = false;
+                        }
+
+                        // println!(" ~~~ POST_IF: all_def = `{}`", all_def);
+                        for elifblk in &elifblk_state {
+                            if !elifblk.valid {
+                                some_invalid = true;
+                            } else {
+                                all_invalid = false;
+                            }
+                        }
+
+                        // println!(" ~~~ POST_ELIF: all_def = `{}`", all_def);
+                        match elseblk_state {
+                            Some(ref elseblk) => {
+                                if !elseblk.valid {
+                                    some_invalid = true;
+                                } else {
+                                    all_invalid = false;
+                                }
+                            }
+                            None => {
+                                all_invalid = false;
+                            }
+                        }
+
                         // println!(" ~~~ POST_ELSE: all_def = `{}`", all_def);
                     }
 
+                    //--------------------------------------------------------//
+                    // Update general state information                       //
+                    //--------------------------------------------------------//
                     if all_def_break {
                         if state.defined {
                             state.multi_def = true;
                         }
-                        state.loop_def  = true;
+                        state.loop_def = true;
                     } else if some_def_break {
                         if state.defined {
                             state.multi_def = true;
@@ -742,7 +899,7 @@ impl Binding {
                         if state.defined {
                             state.multi_def = true;
                         }
-                        state.defined  = true;
+                        state.defined = true;
                         state.maybe_def = false;
                     } else if some_def {
                         if !state.defined {
@@ -759,13 +916,31 @@ impl Binding {
                     state.multi_def = multi_def;
                     state.is_used = is_used;
 
+                    //--------------------------------------------------------//
+                    // Update invalid state information                       //
+                    //--------------------------------------------------------//
+                    if all_invalid_break {
+                        state.valid = false;
+                        state.maybe_valid = false;
+                        state.loop_invalid = true;
+                    } else if some_invalid_break {
+                        state.maybe_valid = true;
+                    } else if all_invalid {
+                        state.valid = false;
+                        state.maybe_valid = false;
+                    } else if some_invalid {
+                        if state.valid {
+                            state.maybe_valid = true;
+                        }
+                    }
+
                     // println!(" ^^^ all_def   = {}", all_def);
                     // println!(" ^^^ multi_def = {}", multi_def);
                     // println!(" ^^^ some_def  = {}", some_def);
                     // println!(" ^^^ is_used   = {}", is_used);
-                },
+                }
                 "forloop" => {
-                    let next_start: usize = step_start+1;
+                    let next_start: usize = step_start + 1;
                     let next_stop: usize;
 
                     if next_start > step_stop {
@@ -777,8 +952,13 @@ impl Binding {
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("forloop".to_string());
                     loopblk_state = self.eval_block_state(
-                        level+1, state, sublevels,
-                        next_start, next_stop, debug);
+                        level + 1,
+                        state.clone(),
+                        sublevels,
+                        next_start,
+                        next_stop,
+                        debug,
+                    );
 
                     if debug {
                         println!("<R> LEVELS :: `{:?}`", levels0);
@@ -805,14 +985,16 @@ impl Binding {
                             }
                         }
                         state.defined = true;
+                        state.valid = true;
+                        state.maybe_valid = false;
                     }
 
                     if loopblk_state.is_used {
                         state.is_used = true;
                     }
-                },
+                }
                 "loop" => {
-                    let next_start: usize = step_start+1;
+                    let next_start: usize = step_start + 1;
                     let next_stop: usize;
 
                     if next_start > step_stop {
@@ -824,8 +1006,13 @@ impl Binding {
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("loop".to_string());
                     loopblk_state = self.eval_block_state(
-                        level+1, state, sublevels,
-                        next_start, next_stop, debug);
+                        level + 1,
+                        state.clone(),
+                        sublevels,
+                        next_start,
+                        next_stop,
+                        debug,
+                    );
 
                     // println!("    loop.def = {}, loop.loop_def = {}, loop.mult = {}, loop.maybe = {}, loop.used = {}",
                     //     loopblk_state.defined,
@@ -856,6 +1043,8 @@ impl Binding {
                                 }
                             }
                             state.defined = true;
+                            state.valid = true;
+                            state.maybe_valid = false;
                         }
                         if loopblk_state.maybe_def {
                             state.maybe_def = true;
@@ -869,8 +1058,12 @@ impl Binding {
                                 state.multi_def = true;
                             }
                             state.defined = true;
+                            state.valid = true;
+                            state.maybe_valid = false;
                         } else if loopblk_state.defined {
                             state.defined = true;
+                            state.valid = true;
+                            state.maybe_valid = false;
                         }
 
                         if loopblk_state.multi_def || loopblk_state.loop_multi {
@@ -884,9 +1077,9 @@ impl Binding {
                             state.is_used = true;
                         }
                     }
-                },
+                }
                 "whileloop" => {
-                    let next_start: usize = step_start+1;
+                    let next_start: usize = step_start + 1;
                     let next_stop: usize;
 
                     if next_start > step_stop {
@@ -898,8 +1091,13 @@ impl Binding {
                     let mut sublevels: Vec<String> = levels0.clone();
                     sublevels.push("forloop".to_string());
                     loopblk_state = self.eval_block_state(
-                        level+1, state, sublevels,
-                        next_start, next_stop, debug);
+                        level + 1,
+                        state.clone(),
+                        sublevels,
+                        next_start,
+                        next_stop,
+                        debug,
+                    );
 
                     if debug {
                         println!("<R> LEVELS :: `{:?}`", levels0);
@@ -926,27 +1124,30 @@ impl Binding {
                             }
                         }
                         state.defined = true;
+                        state.valid = true;
+                        state.maybe_valid = false;
                     }
 
                     if loopblk_state.is_used {
                         state.is_used = true;
                     }
-                },
+                }
                 "break" => {
-                    if get_final_level(&levels0) == "loop" ||
-                       get_final_level(&levels0).starts_with("loop:") {
+                    if get_final_level(&levels0) == "loop"
+                        || get_final_level(&levels0).starts_with("loop:")
+                    {
                         //
                         state.loop_multi = false;
                         break;
-
-                    } else if get_final_level(&levels0) == "forloop" ||
-                       get_final_level(&levels0).starts_with("forloop:") {
+                    } else if get_final_level(&levels0) == "forloop"
+                        || get_final_level(&levels0).starts_with("forloop:")
+                    {
                         //
                         state.loop_multi = false;
                         break;
-
-                    } else if get_final_level(&levels0) == "whileloop" ||
-                       get_final_level(&levels0).starts_with("whileloop:") {
+                    } else if get_final_level(&levels0) == "whileloop"
+                        || get_final_level(&levels0).starts_with("whileloop:")
+                    {
                         //
                         state.loop_multi = false;
                         break;
@@ -957,30 +1158,35 @@ impl Binding {
                             // println!("BREAK TYPE: IF!!!");
                             state.hit_break = true;
                             break;
-                        },
+                        }
                         "elif" => {
                             // println!("BREAK TYPE: IF!!!");
                             state.hit_break = true;
                             break;
-                        },
+                        }
                         "else" => {
                             // println!("BREAK TYPE: IF!!!");
                             state.hit_break = true;
                             break;
-                        },
+                        }
                         _ => {
-                            println!("UNHANDLED BREAK TYPE: `{}`",
-                                &get_final_level(&levels0)[..]);
-                        },
+                            println!("UNHANDLED BREAK TYPE: `{}`", &get_final_level(&levels0)[..]);
+                        }
                     }
-                },
-                "endloop" => {},
-                "endfn" => {},
+                }
+                "endloop" => {}
+                "endfn" => {}
 
                 &_ => {
-                    println!("UNHANDLED: `{}`", ev_type);
-                },
-            }        
+                    if ev_type.starts_with("sliceof ") {
+                        state.valid = true;
+                        state.maybe_valid = false;
+                        state.slice_of = ev_type[8..].to_string();
+                    } else {
+                        println!("UNHANDLED: `{}`", ev_type);
+                    }
+                }
+            }
 
             if eval_single {
                 break;
@@ -995,14 +1201,13 @@ impl Binding {
 
     pub fn GetState(&self, debug: bool) -> BindingState {
         let start: usize = 0;
-        let stop:  usize = self.History.len()-1;
+        let stop: usize = self.History.len() - 1;
         let level: usize = 0;
-        let levels0: Vec<String> = vec!();
+        let levels0: Vec<String> = vec![];
 
         let state0: BindingState = new_binding_state();
 
-        let state: BindingState = self.eval_block_state(level, state0,
-            levels0, start, stop, debug);
+        let state: BindingState = self.eval_block_state(level, state0, levels0, start, stop, debug);
 
         return state;
     }
@@ -1023,13 +1228,13 @@ impl Binding {
                     if ind_lvl > 0 {
                         ind_lvl -= 1;
                     }
-                },
+                }
                 "endif" | "endloop" => {
                     if ind_lvl > 0 {
                         ind_lvl -= 1;
                     }
-                },
-                _ => {},
+                }
+                _ => {}
             }
 
             event.PrintEvent(ind_lvl);
@@ -1037,11 +1242,11 @@ impl Binding {
             match &event.ev_type[..] {
                 "if" | "elif" | "else" | "loop" => {
                     ind_lvl += 1;
-                },
+                }
                 "endif" => {
                     // ind_lvl -= 1;
-                },
-                _ => {},
+                }
+                _ => {}
             }
         }
 
@@ -1053,30 +1258,26 @@ impl Binding {
         println!("    [DEFINED] ........................ {}", state.defined);
         println!("    [MULTI_DEF] ...................... {}", state.multi_def);
         println!("    [MAYBE_DEF] ...................... {}", state.maybe_def);
+        if state.slice_of.len() > 0 {
+            println!(
+                "    [SLICE_OF] ....................... `{}`",
+                state.slice_of
+            );
+        }
+        println!("    [VALID] .......................... {}", state.valid);
+        println!(
+            "    [MAYBE_VALID] .................... {}",
+            state.maybe_valid
+        );
         println!("    [IS_USED] ........................ {}", state.is_used);
         println!();
-
     }
 }
 
 pub fn bind_name_is_reserved(bname: &str) -> bool {
     return match bname {
-        "as"       |
-        "break"    |
-        "continue" |
-        "def"      |
-        "else"     |
-        "false"    |
-        "fn"       |
-        "for"      |
-        "if"       |
-        "let"      |
-        "loop"     |
-        "mut"      |
-        "return"   |  
-        "throw"    |
-        "true"     |
-        "while" => { true },
-        _ => { false },
-    }
+        "as" | "break" | "continue" | "def" | "else" | "false" | "fn" | "for" | "if" | "let"
+        | "loop" | "mut" | "return" | "throw" | "true" | "while" => true,
+        _ => false,
+    };
 }

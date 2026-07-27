@@ -11,35 +11,34 @@ use crate::vhl::binding;
 use crate::vhl::binding::Binding;
 use crate::vhl::binding::BindingState;
 
-
 pub struct FnArg {
-    pub arg_pos:     u8,
-    pub arg_name:    String,
-    pub arg_type:    String,
+    pub arg_pos: u8,
+    pub arg_name: String,
+    pub arg_type: String,
     pub arg_mutable: bool,
 }
 
 pub fn new_fn_arg(apos: u8, aname: &str, atype: &str, mutable: bool) -> FnArg {
-    return FnArg{
-        arg_pos:     apos,
-        arg_name:    aname.to_string(),
-        arg_type:    atype.to_string(),
+    return FnArg {
+        arg_pos: apos,
+        arg_name: aname.to_string(),
+        arg_type: atype.to_string(),
         arg_mutable: mutable,
-    }
+    };
 }
 
 struct DefBlock {
-    blk_name:   String,
-    def_names:  Vec<String>,
+    blk_name: String,
+    def_names: Vec<String>,
     def_values: Vec<String>,
 }
 
 fn new_def_block(defblk_name: &str) -> DefBlock {
-    return DefBlock{
-        blk_name   : defblk_name.to_string(),
-        def_names  : Vec::new(),
-        def_values : Vec::new(),
-    }
+    return DefBlock {
+        blk_name: defblk_name.to_string(),
+        def_names: Vec::new(),
+        def_values: Vec::new(),
+    };
 }
 
 impl DefBlock {
@@ -50,85 +49,81 @@ impl DefBlock {
 }
 
 struct FnBlock {
-    fn_def_ln_no:   u64,
-    fn_name:        String,
-    source_name:    String,
-    module_name:    Option<String>,
+    fn_def_ln_no: u64,
+    fn_name: String,
+    source_name: String,
+    module_name: Option<String>,
     //
-    fn_args:        Vec<FnArg>,
-    fn_rets:        Vec<FnArg>,
-    fn_may_fail:    bool, // fn marked as one which may fail: (i.e., `fn?`)
-    fn_can_fail:    bool, // fn contains a throw/fail-throw statement
-    fn_can_term:    bool, // fn can terminate code execution
+    fn_args: Vec<FnArg>,
+    fn_rets: Vec<FnArg>,
+    fn_may_fail: bool, // fn marked as one which may fail: (i.e., `fn?`)
+    fn_can_fail: bool, // fn contains a throw/fail-throw statement
+    fn_can_term: bool, // fn can terminate code execution
     //
-    bindings:       Vec<Binding>,
+    bindings: Vec<Binding>,
     //
-    fn_signed_stk_size:      u8,
+    fn_signed_stk_size: u8,
     fn_signed_stk_elem_size: u8,
-    fn_stk_size:         u8,
-    fn_stk_elem_size:    u8,
-    fn_blktype_levels:   Vec<String>,
+    fn_stk_size: u8,
+    fn_stk_elem_size: u8,
+    fn_blktype_levels: Vec<String>,
     //
-    fn_unique_ptrs:      Vec<String>,
-    fn_unique_ptrs_stk:  Vec<String>,
-    fn_unique_ptrs_len:  u8,
+    fn_unique_ptrs: Vec<String>,
+    fn_unique_ptrs_stk: Vec<String>,
+    fn_unique_ptrs_len: u8,
     //
-    fn_loop_ctr_types:   Vec<String>,
-    fn_loop_ctr_len_u8:  u8,
+    fn_loop_ctr_types: Vec<String>,
+    fn_loop_ctr_len_u8: u8,
     fn_loop_ctr_len_u16: u8,
     //
-    fn_has_cmpres:       bool,
-    fn_has_error:        bool,
-    fn_has_array_ptr:    bool,
-    fn_temp_types:       Vec<String>,
+    fn_has_cmpres: bool,
+    fn_has_error: bool,
+    fn_has_array_ptr: bool,
+    fn_temp_types: Vec<String>,
     //
     lines_vardecls: Vec<String>,
-    lines_vardefs:  Vec<String>,
-    lines_main:     Vec<String>,
+    lines_vardefs: Vec<String>,
+    lines_main: Vec<String>,
 }
 
-fn new_fn_block(
-    fn_name: &str, 
-    def_ln_no: u64, 
-    may_fail: bool
-) -> FnBlock {
-    return FnBlock{
-        fn_def_ln_no   : def_ln_no,
-        fn_name        : fn_name.to_string(),
-        source_name    : get_source_filename(),
-        module_name    : None,
+fn new_fn_block(fn_name: &str, def_ln_no: u64, may_fail: bool) -> FnBlock {
+    return FnBlock {
+        fn_def_ln_no: def_ln_no,
+        fn_name: fn_name.to_string(),
+        source_name: get_source_filename(),
+        module_name: None,
         //
-        fn_args        : Vec::new(),
-        fn_rets        : Vec::new(),
-        fn_may_fail    : may_fail,
-        fn_can_fail    : false,
-        fn_can_term    : false,
+        fn_args: Vec::new(),
+        fn_rets: Vec::new(),
+        fn_may_fail: may_fail,
+        fn_can_fail: false,
+        fn_can_term: false,
         //
-        bindings       : Vec::new(),
+        bindings: Vec::new(),
         //
-        fn_signed_stk_size:      0,
+        fn_signed_stk_size: 0,
         fn_signed_stk_elem_size: 0,
-        fn_stk_size:         0,
-        fn_stk_elem_size:    0,
-        fn_blktype_levels:   Vec::new(),
+        fn_stk_size: 0,
+        fn_stk_elem_size: 0,
+        fn_blktype_levels: Vec::new(),
         //
-        fn_unique_ptrs:      Vec::new(),
-        fn_unique_ptrs_stk:  Vec::new(),
-        fn_unique_ptrs_len:  0,
+        fn_unique_ptrs: Vec::new(),
+        fn_unique_ptrs_stk: Vec::new(),
+        fn_unique_ptrs_len: 0,
         //
-        fn_loop_ctr_types:   Vec::new(),
-        fn_loop_ctr_len_u8:  0,
+        fn_loop_ctr_types: Vec::new(),
+        fn_loop_ctr_len_u8: 0,
         fn_loop_ctr_len_u16: 0,
         //
-        fn_has_cmpres:    false,
-        fn_has_error:     false,
+        fn_has_cmpres: false,
+        fn_has_error: false,
         fn_has_array_ptr: false,
-        fn_temp_types:    Vec::new(),
+        fn_temp_types: Vec::new(),
         //
-        lines_vardecls : Vec::new(),
-        lines_vardefs  : Vec::new(),
-        lines_main     : Vec::new(),
-    }
+        lines_vardecls: Vec::new(),
+        lines_vardefs: Vec::new(),
+        lines_main: Vec::new(),
+    };
 }
 
 impl FnBlock {
@@ -186,6 +181,15 @@ impl FnBlock {
         return false;
     }
 
+    fn get_fn_arg_elems_are_mut(&self, vname: &str) -> bool {
+        for fn_arg in &self.fn_args {
+            if fn_arg.arg_name == vname {
+                return fn_arg.arg_mutable;
+            }
+        }
+        return false;
+    }
+
     pub fn set_cmpres_in_fn(&mut self) {
         self.fn_has_cmpres = true;
     }
@@ -217,7 +221,7 @@ impl FnBlock {
     }
 
     pub fn loop_ctr_types_push(&mut self, looptype: &str) -> bool {
-        let mut u8_count:  u8 = 0;
+        let mut u8_count: u8 = 0;
         let mut u16_count: u8 = 0;
 
         self.fn_loop_ctr_types.push(looptype.to_string());
@@ -226,14 +230,15 @@ impl FnBlock {
             match &ltype[..] {
                 "u8" => {
                     u8_count += 1;
-                },
+                }
                 "u16" => {
                     u16_count += 1;
-                },
+                }
                 _ => {
                     errmsg_nofile(&format!(
                         "loop_ctr_types_push(): unsupported type `{}`.",
-                        ltype));
+                        ltype
+                    ));
                     return true;
                 }
             }
@@ -249,7 +254,7 @@ impl FnBlock {
 
     pub fn loop_ctr_types_pop(&mut self) -> Option<String> {
         if self.fn_loop_ctr_types.len() == 0 {
-            return None
+            return None;
         }
         let lastblk = self.fn_loop_ctr_types.pop().unwrap();
 
@@ -260,21 +265,18 @@ impl FnBlock {
         let loop_type_len = self.fn_loop_ctr_types.len();
 
         if loop_type_len == 0 {
-            return None
+            return None;
         }
 
-        let final_loop_ctr_type =
-            self.fn_loop_ctr_types[loop_type_len-1].clone();
+        let final_loop_ctr_type = self.fn_loop_ctr_types[loop_type_len - 1].clone();
 
         match &final_loop_ctr_type[..] {
             "u8" => {
-                return Some(format!(
-                    "_loop_ctr_u8_{}", self.fn_loop_ctr_len_u8-1));
-            },
+                return Some(format!("_loop_ctr_u8_{}", self.fn_loop_ctr_len_u8 - 1));
+            }
             "u16" => {
-                return Some(format!(
-                    "_loop_ctr_u16_{}", self.fn_loop_ctr_len_u16-1));
-            },
+                return Some(format!("_loop_ctr_u16_{}", self.fn_loop_ctr_len_u16 - 1));
+            }
             _ => {
                 return None;
             }
@@ -288,37 +290,33 @@ impl FnBlock {
 
         match basetype {
             "char" => {
-                let uptr: String = format!(
-                    "_uptr_{}_{}", basetype, next_uptr_no);
+                let uptr: String = format!("_uptr_{}_{}", basetype, next_uptr_no);
                 self.fn_unique_ptrs_stk.push(uptr.clone());
-                self.fn_unique_ptrs.push(
-                    format!("ptr__{} {}", basetype, uptr));
+                self.fn_unique_ptrs
+                    .push(format!("ptr__{} {}", basetype, uptr));
                 return Some(uptr);
-            },
+            }
             "u8" => {
-                let uptr: String = format!(
-                    "_uptr_{}_{}", basetype, next_uptr_no);
+                let uptr: String = format!("_uptr_{}_{}", basetype, next_uptr_no);
                 self.fn_unique_ptrs_stk.push(uptr.clone());
-                self.fn_unique_ptrs.push(
-                    format!("ptr__{} {}", basetype, uptr));
+                self.fn_unique_ptrs
+                    .push(format!("ptr__{} {}", basetype, uptr));
                 return Some(uptr);
-            },
+            }
             "u16" => {
-                let uptr: String = format!(
-                    "_uptr_{}_{}",basetype, next_uptr_no);
+                let uptr: String = format!("_uptr_{}_{}", basetype, next_uptr_no);
                 self.fn_unique_ptrs_stk.push(uptr.clone());
-                self.fn_unique_ptrs.push(
-                    format!("ptr__{} {}", basetype, uptr));
+                self.fn_unique_ptrs
+                    .push(format!("ptr__{} {}", basetype, uptr));
                 return Some(uptr);
-            },
+            }
             "u24" => {
-                let uptr: String = format!(
-                    "_uptr_{}_{}",basetype, next_uptr_no);
+                let uptr: String = format!("_uptr_{}_{}", basetype, next_uptr_no);
                 self.fn_unique_ptrs_stk.push(uptr.clone());
-                self.fn_unique_ptrs.push(
-                    format!("ptr__{} {}", basetype, uptr));
+                self.fn_unique_ptrs
+                    .push(format!("ptr__{} {}", basetype, uptr));
                 return Some(uptr);
-            },
+            }
             _ => {
                 return None;
             }
@@ -363,6 +361,32 @@ impl FnBlock {
         return None;
     }
 
+    pub fn get_var_elems_are_mut(&self, varname: &str) -> Option<bool> {
+        let vname: &str;
+
+        if varname.starts_with("_temp_") {
+            return Some(false);
+        } else if varname.starts_with("_loop_ctr_") {
+            return Some(false);
+        } else if varname.contains("[") {
+            let stop = varname.find("[").unwrap();
+            vname = &varname[..stop];
+        } else {
+            vname = varname;
+        }
+
+        if self.varname_is_fn_arg(vname) {
+            return Some(self.get_fn_arg_elems_are_mut(vname));
+        }
+
+        for bind in &self.bindings {
+            if vname == bind.GetName() {
+                return Some(bind.GetMutableElems());
+            }
+        }
+        return None;
+    }
+
     pub fn get_var_is_mut(&self, varname: &str) -> Option<bool> {
         let vname: &str;
 
@@ -378,7 +402,7 @@ impl FnBlock {
         }
 
         if self.varname_is_fn_arg(vname) {
-            return Some(self.get_fn_arg_is_mut(vname))
+            return Some(self.get_fn_arg_is_mut(vname));
         }
 
         for bind in &self.bindings {
@@ -437,12 +461,35 @@ impl FnBlock {
     //     }
     // }
 
+    pub fn get_slices_of_var_bind(&mut self, varname: &str) -> Vec<String> {
+        let vname: &str;
+        let mut slices_of_var: Vec<String> = vec![];
+
+        if varname.starts_with("_temp_") {
+            return slices_of_var;
+        } else if varname.starts_with("_loop_ctr_") {
+            return slices_of_var;
+        } else if varname.contains("[") {
+            let stop = varname.find("[").unwrap();
+            vname = &varname[..stop];
+        } else {
+            vname = varname;
+        }
+
+        for bind in &mut self.bindings {
+            if vname == &bind.GetState(false).slice_of {
+                slices_of_var.push(bind.GetName());
+            }
+        }
+        return slices_of_var;
+    }
+
     pub fn push_var_bind_event(
-        &mut self, 
-        varname:  &str,
+        &mut self,
+        varname: &str,
         esrcfile: &str,
-        eln_no:   u64, 
-        etype:    &str,
+        eln_no: u64,
+        etype: &str,
     ) -> bool {
         let vname: &str;
 
@@ -466,12 +513,7 @@ impl FnBlock {
         return true;
     }
 
-    pub fn push_bind_event(
-        &mut self, 
-        esrcfile: &str,
-        eln_no:   u64, 
-        etype:    &str,
-    ) {
+    pub fn push_bind_event(&mut self, esrcfile: &str, eln_no: u64, etype: &str) {
         for bind in &mut self.bindings {
             bind.PushEvent(esrcfile, eln_no, etype);
         }
@@ -483,7 +525,7 @@ impl FnBlock {
 
     pub fn blktypes_peek(&mut self) -> Option<String> {
         if self.fn_blktype_levels.len() == 0 {
-            return None
+            return None;
         }
         let lastblk = self.fn_blktype_levels.pop().unwrap();
         self.fn_blktype_levels.push(lastblk.to_string());
@@ -493,7 +535,7 @@ impl FnBlock {
 
     pub fn blktypes_pop(&mut self) -> Option<String> {
         if self.fn_blktype_levels.len() == 0 {
-            return None
+            return None;
         }
         let lastblk = self.fn_blktype_levels.pop().unwrap();
 
@@ -502,11 +544,11 @@ impl FnBlock {
 
     pub fn blktypes_has_loop(&self) -> bool {
         if self.fn_blktype_levels.len() == 0 {
-            return false
+            return false;
         }
         for blktype in &self.fn_blktype_levels {
             if blktype == "loop" {
-                return true
+                return true;
             }
         }
         return false;
@@ -515,12 +557,11 @@ impl FnBlock {
     pub fn blktypes_has_named_loop(&self, loopname: &str) -> bool {
         let blksrc_name: String = format!("loop:{}", loopname);
         if self.fn_blktype_levels.len() == 0 {
-            return false
+            return false;
         }
         for blktype in &self.fn_blktype_levels {
-
             if blktype == &blksrc_name {
-                return true
+                return true;
             }
         }
         return false;
@@ -542,9 +583,13 @@ impl FnBlock {
         let mut had_error: bool = false;
 
         if self.fn_may_fail != self.fn_can_fail {
-            errmsg(self.fn_def_ln_no, &format!(
-                "Function `{}` can't fail; define using `fn` instead of `fn?`.",
-                self.fn_name));
+            errmsg(
+                self.fn_def_ln_no,
+                &format!(
+                    "Function `{}` can't fail; define using `fn` instead of `fn?`.",
+                    self.fn_name
+                ),
+            );
             had_error = true;
         }
 
@@ -557,26 +602,27 @@ impl FnBlock {
             let decl_ln: u64 = match bind.GetDeclLn() {
                 Some(ln_no) => ln_no,
                 None => {
-                    errmsg_nofile(&format!(
-                        "Unable to determine decl ln_no of `{}`.",
-                        varname));
+                    errmsg_nofile(&format!("Unable to determine decl ln_no of `{}`.", varname));
                     return true;
                 }
             };
 
-            
             let bindtype = match self.varname_is_fn_arg(&varname) {
-                true  => { "Fn Arg".to_string() },
-                false => { "Variable".to_string() },
+                true => "Fn Arg".to_string(),
+                false => "Variable".to_string(),
             };
 
             //----------------------------------------------------------------//
             // Check for multiple assignments to immutable variables.         //
             //----------------------------------------------------------------//
             if state.multi_def && !var_is_mut {
-                errmsg(decl_ln, &format!(
-                    "Immutable {} `{}` has it's value reassigned.",
-                    bindtype, varname));
+                errmsg(
+                    decl_ln,
+                    &format!(
+                        "Immutable {} `{}` has it's value reassigned.",
+                        bindtype, varname
+                    ),
+                );
                 had_error = true;
             }
 
@@ -584,27 +630,38 @@ impl FnBlock {
                 //------------------------------------------------------------//
                 // Check for multiple assignments to immutable variables.     //
                 //------------------------------------------------------------//
-                warnmsg(decl_ln, &format!(
-                    "{} `{}` is unused.", bindtype, varname));
+                warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
                 //
             } else if var_is_mut && !state.defined {
                 //----------------------------------------------------------------//
                 // Check for mutable variables that are only assigned to once.    //
                 //----------------------------------------------------------------//
-                warnmsg(decl_ln, &format!(
-                    "{} `{}` is mutable, but is never assigned to.",
-                    bindtype, varname));
+                warnmsg(
+                    decl_ln,
+                    &format!(
+                        "{} `{}` is mutable, but is never assigned to.",
+                        bindtype, varname
+                    ),
+                );
                 //
             } else if var_is_mut && !state.multi_def {
                 if bindtype == "Variable" {
-                    warnmsg(decl_ln, &format!(
-                        "{} `{}` is mutable, but is only assigned to once.",
-                        bindtype, varname));
+                    warnmsg(
+                        decl_ln,
+                        &format!(
+                            "{} `{}` is mutable, but is only assigned to once.",
+                            bindtype, varname
+                        ),
+                    );
                     //
                 } else if bindtype == "Fn Arg" {
-                    warnmsg(decl_ln, &format!(
-                        "{} `{}` is mutable, but doesn't need to be.",
-                        bindtype, varname));
+                    warnmsg(
+                        decl_ln,
+                        &format!(
+                            "{} `{}` is mutable, but doesn't need to be.",
+                            bindtype, varname
+                        ),
+                    );
                     //
                 }
             }
@@ -637,9 +694,8 @@ impl FnBlock {
 
         match &self.module_name {
             Some(mod_name) => {
-                out_lines.push(format!("fn _m_{}__{}", 
-                    mod_name, self.fn_name));
-            },
+                out_lines.push(format!("fn _m_{}__{}", mod_name, self.fn_name));
+            }
             None => {
                 out_lines.push(format!("fn {}", self.fn_name));
             }
@@ -682,40 +738,36 @@ impl FnBlock {
                 out_lines.push("    var__ptr _temp_ptr".to_string());
             }
             for temptype in self.fn_temp_types.clone() {
-                out_lines.push(format!(
-                    "    {}", temptype));
+                out_lines.push(format!("    {}", temptype));
             }
             if self.fn_stk_size > 0 {
                 if self.fn_stk_elem_size >= 1 {
                     let mut ind: u8 = 0;
                     loop {
-                        out_lines.push(format!(
-                            "    var__u8 _stk_8_{}", ind));
+                        out_lines.push(format!("    var__u8 _stk_8_{}", ind));
                         ind += 1;
                         if ind == self.fn_stk_size {
-                            break
+                            break;
                         }
                     }
                 }
                 if self.fn_stk_elem_size >= 2 {
                     let mut ind: u8 = 0;
                     loop {
-                        out_lines.push(format!(
-                            "    var__u16 _stk_16_{}", ind));
+                        out_lines.push(format!("    var__u16 _stk_16_{}", ind));
                         ind += 1;
                         if ind == self.fn_stk_size {
-                            break
+                            break;
                         }
                     }
                 }
                 if self.fn_stk_elem_size >= 3 {
                     let mut ind: u8 = 0;
                     loop {
-                        out_lines.push(format!(
-                            "    var__u24 _stk_24_{}", ind));
+                        out_lines.push(format!("    var__u24 _stk_24_{}", ind));
                         ind += 1;
                         if ind == self.fn_stk_size {
-                            break
+                            break;
                         }
                     }
                 }
@@ -724,33 +776,30 @@ impl FnBlock {
                 if self.fn_signed_stk_elem_size >= 1 {
                     let mut ind: u8 = 0;
                     loop {
-                        out_lines.push(format!(
-                            "    var__i8 _sstk_8_{}", ind));
+                        out_lines.push(format!("    var__i8 _sstk_8_{}", ind));
                         ind += 1;
                         if ind == self.fn_signed_stk_size {
-                            break
+                            break;
                         }
                     }
                 }
                 if self.fn_signed_stk_elem_size >= 2 {
                     let mut ind: u8 = 0;
                     loop {
-                        out_lines.push(format!(
-                            "    var__i16 _sstk_16_{}", ind));
+                        out_lines.push(format!("    var__i16 _sstk_16_{}", ind));
                         ind += 1;
                         if ind == self.fn_signed_stk_size {
-                            break
+                            break;
                         }
                     }
                 }
                 if self.fn_signed_stk_elem_size >= 3 {
                     let mut ind: u8 = 0;
                     loop {
-                        out_lines.push(format!(
-                            "    var__i24 _sstk_24_{}", ind));
+                        out_lines.push(format!("    var__i24 _sstk_24_{}", ind));
                         ind += 1;
                         if ind == self.fn_signed_stk_size {
-                            break
+                            break;
                         }
                     }
                 }
@@ -759,11 +808,10 @@ impl FnBlock {
                 out_lines.push("    var__u8 _loop_len_u8".to_string());
                 let mut ind: u8 = 0;
                 loop {
-                    out_lines.push(format!(
-                        "    var__u8 _loop_ctr_u8_{}", ind));
+                    out_lines.push(format!("    var__u8 _loop_ctr_u8_{}", ind));
                     ind += 1;
                     if ind == self.fn_loop_ctr_len_u8 {
-                        break
+                        break;
                     }
                 }
             }
@@ -771,22 +819,20 @@ impl FnBlock {
                 out_lines.push("    var__u16 _loop_len_u16".to_string());
                 let mut ind: u8 = 0;
                 loop {
-                    out_lines.push(format!(
-                        "    var__u16 _loop_ctr_u16_{}", ind));
+                    out_lines.push(format!("    var__u16 _loop_ctr_u16_{}", ind));
                     ind += 1;
                     if ind == self.fn_loop_ctr_len_u16 {
-                        break
+                        break;
                     }
                 }
             }
             if self.fn_unique_ptrs_len > 0 {
                 let mut ind: usize = 0;
                 loop {
-                    out_lines.push(format!(
-                        "    {}", self.fn_unique_ptrs[ind]));
+                    out_lines.push(format!("    {}", self.fn_unique_ptrs[ind]));
                     ind += 1;
                     if ind == self.fn_unique_ptrs_len.into() {
-                        break
+                        break;
                     }
                 }
             }
@@ -830,20 +876,20 @@ impl FnBlock {
     }
 }
 
-static mut ACTIVE_FN:       String = String::new();
-static mut ACTIVE_DEFBLK:   String = String::new();
-static mut PLATFORM:        String = String::new();
-static mut SRC_FILENAME:    String = String::new();
+static mut ACTIVE_FN: String = String::new();
+static mut ACTIVE_DEFBLK: String = String::new();
+static mut PLATFORM: String = String::new();
+static mut SRC_FILENAME: String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
-static mut DEF_BLOCKS:      Vec<DefBlock> = Vec::new();
-static mut FN_BLOCKS:       Vec<FnBlock> = Vec::new();
+static mut DEF_BLOCKS: Vec<DefBlock> = Vec::new();
+static mut FN_BLOCKS: Vec<FnBlock> = Vec::new();
 //
-static mut USING_ON_FAIL_TERMINATE: bool   = false;
-static mut ON_FAIL_TERMINATE:       bool   = false;
-static mut ON_FAIL_TERMINATE_SRC:   String = String::new();
-static mut ON_FAIL_TERMINATE_LN:    u64    = 0;
-static mut ON_FAIL_TERMINATE_LVL:   u8     = 1;
-static mut WARNING_COUNT:           u64    = 0;
+static mut USING_ON_FAIL_TERMINATE: bool = false;
+static mut ON_FAIL_TERMINATE: bool = false;
+static mut ON_FAIL_TERMINATE_SRC: String = String::new();
+static mut ON_FAIL_TERMINATE_LN: u64 = 0;
+static mut ON_FAIL_TERMINATE_LVL: u8 = 1;
+static mut WARNING_COUNT: u64 = 0;
 
 pub fn unset_on_fail_terminate() {
     unsafe {
@@ -867,14 +913,14 @@ pub fn set_on_fail_ln_no(ln_no: u64) {
 pub fn set_on_fail_terminate(level: u8) {
     unsafe {
         USING_ON_FAIL_TERMINATE = true;
-        ON_FAIL_TERMINATE       = true;
-        ON_FAIL_TERMINATE_LVL   = level;
+        ON_FAIL_TERMINATE = true;
+        ON_FAIL_TERMINATE_LVL = level;
     }
 }
 
 pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
-    let srcname:    String;
-    let ln_no:      String;
+    let srcname: String;
+    let ln_no: String;
     let onfail_lvl: u8;
 
     unsafe {
@@ -882,8 +928,8 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
             return;
         }
 
-        srcname    = ON_FAIL_TERMINATE_SRC.clone();
-        ln_no      = format!("{}", ON_FAIL_TERMINATE_LN);
+        srcname = ON_FAIL_TERMINATE_SRC.clone();
+        ln_no = format!("{}", ON_FAIL_TERMINATE_LN);
         onfail_lvl = ON_FAIL_TERMINATE_LVL;
     }
 
@@ -891,10 +937,12 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
     lines_main_push("    if ._error");
 
     if debug && onfail_lvl >= debug_lvl {
-        lines_main_push(         "        print__endl");
-        lines_main_push(&format!("        print__str8 \"== FATAL ERROR == on {srcname}:{ln_no}\""));
-        lines_main_push(         "        print__endl");
-        lines_main_push(         "        print__endl");
+        lines_main_push("        print__endl");
+        lines_main_push(&format!(
+            "        print__str8 \"== FATAL ERROR == on {srcname}:{ln_no}\""
+        ));
+        lines_main_push("        print__endl");
+        lines_main_push("        print__endl");
     }
     lines_main_push("        return");
     lines_main_push("    endif");
@@ -1137,7 +1185,7 @@ pub fn set_output_filename(outname: &str) {
 
 pub fn set_source_filename(srcname: &str) {
     unsafe {
-       SRC_FILENAME = srcname.to_string();
+        SRC_FILENAME = srcname.to_string();
     }
 }
 
@@ -1233,20 +1281,14 @@ pub fn get_source_filename() -> String {
 
 pub fn set_platform(platform: &str) {
     match &platform[..] {
-        "c64" => {
-            unsafe {
-                PLATFORM = platform.to_string();
-            }
+        "c64" => unsafe {
+            PLATFORM = platform.to_string();
         },
-        "f256k" => {
-            unsafe {
-                PLATFORM = platform.to_string();
-            }
+        "f256k" => unsafe {
+            PLATFORM = platform.to_string();
         },
-        "x16" => {
-            unsafe {
-                PLATFORM = platform.to_string();
-            }
+        "x16" => unsafe {
+            PLATFORM = platform.to_string();
         },
         _ => {
             println!("TODO: Unsupported platform `{}`.", &platform);
@@ -1256,7 +1298,7 @@ pub fn set_platform(platform: &str) {
 
 pub fn set_active_fn(fn_name: &str, def_ln_no: u64, may_fail: bool) {
     if fn_name == "" {
-        return
+        return;
     }
 
     unsafe {
@@ -1349,6 +1391,13 @@ pub fn get_vartype(varname: &str) -> Option<String> {
     }
 }
 
+pub fn get_var_elems_are_mut(varname: &str) -> Option<bool> {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        return FN_BLOCKS[last_ind].get_var_elems_are_mut(varname);
+    }
+}
+
 pub fn get_var_is_mut(varname: &str) -> Option<bool> {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -1434,9 +1483,10 @@ fn check_binding(bname: &str, ln_no: u64) -> bool {
         // Check if the binding is for a reserved word.                       //
         //--------------------------------------------------------------------//
         if binding::bind_name_is_reserved(&bname) {
-            errmsg(ln_no, &format!(
-                "Reserved word `{}` cannot have a value bound to it.",
-                bname));
+            errmsg(
+                ln_no,
+                &format!("Reserved word `{}` cannot have a value bound to it.", bname),
+            );
             return true;
         }
 
@@ -1445,9 +1495,14 @@ fn check_binding(bname: &str, ln_no: u64) -> bool {
         //--------------------------------------------------------------------//
         for bind in &FN_BLOCKS[last_ind].bindings {
             if bname == &bind.GetName() {
-                errmsg(ln_no, &format!(
-                    "Binding `{}` previously declared on ln {}; cannot be redeclared.",
-                    bname, &bind.GetDeclLn().unwrap()));
+                errmsg(
+                    ln_no,
+                    &format!(
+                        "Binding `{}` previously declared on ln {}; cannot be redeclared.",
+                        bname,
+                        &bind.GetDeclLn().unwrap()
+                    ),
+                );
                 return true;
             }
         }
@@ -1456,10 +1511,11 @@ fn check_binding(bname: &str, ln_no: u64) -> bool {
 }
 
 pub fn push_binding(
-    bname:  &str, 
-    ln_no:  u64, 
-    btype:  &str, 
-    bmut:   bool,
+    bname: &str,
+    ln_no: u64,
+    btype: &str,
+    bmut: bool,
+    bmut_elems: bool,
     bundef: bool,
 ) -> bool {
     if check_binding(bname, ln_no) {
@@ -1471,56 +1527,44 @@ pub fn push_binding(
         let last_ind = FN_BLOCKS.len() - 1;
         let fn_def_ln = FN_BLOCKS[last_ind].fn_def_ln_no;
 
-        FN_BLOCKS[last_ind].bindings.push(
-            binding::new_binding(
-                bname,
-                btype,
-                bmut,
-                bundef,
-            )
-        );
-        FN_BLOCKS[last_ind].push_var_bind_event(
-            bname,
-            &esrcfile,
-            fn_def_ln,
-            "fn"
-        );
+        FN_BLOCKS[last_ind]
+            .bindings
+            .push(binding::new_binding(bname, btype, bmut, bmut_elems, bundef));
+        FN_BLOCKS[last_ind].push_var_bind_event(bname, &esrcfile, fn_def_ln, "fn");
     }
     return false;
 }
 
-pub fn push_var_bind_event(
-    varname: &str, 
-    eln_no:  u64, 
-    etype:   &str,
-) {
+pub fn get_slices_of_var_bind(varname: &str) -> Vec<String> {
     unsafe {
-        let esrcfile: String = SRC_FILENAME.clone();
         let last_ind = FN_BLOCKS.len() - 1;
-        FN_BLOCKS[last_ind].push_var_bind_event(
-            varname, &esrcfile, eln_no, etype);
+        return FN_BLOCKS[last_ind].get_slices_of_var_bind(varname);
     }
 }
 
-pub fn push_bind_event(
-    eln_no:  u64, 
-    etype:   &str,
-) {
+pub fn push_var_bind_event(varname: &str, eln_no: u64, etype: &str) {
+    unsafe {
+        let esrcfile: String = SRC_FILENAME.clone();
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].push_var_bind_event(varname, &esrcfile, eln_no, etype);
+    }
+}
+
+pub fn push_bind_event(eln_no: u64, etype: &str) {
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
 
         let last_ind = FN_BLOCKS.len() - 1;
-        FN_BLOCKS[last_ind].push_bind_event(
-                &esrcfile, eln_no, etype);
+        FN_BLOCKS[last_ind].push_bind_event(&esrcfile, eln_no, etype);
     }
 }
 
 pub fn show_binding_histories(ln: &str) {
-    let mut vars: Vec<String> = vec!();
+    let mut vars: Vec<String> = vec![];
 
     for (ind, field) in ln.split_whitespace().enumerate() {
         match ind {
-            0 => {},
+            0 => {}
             _ => vars.push(field.to_string()),
         }
     }
@@ -1537,8 +1581,7 @@ pub fn write() -> bool {
         if OUTPUT_FILENAME.len() > 0 {
             outp_fname = OUTPUT_FILENAME.to_string();
         } else {
-            errmsg_nofile(&format!(
-                "OUTPUT_FILENAME not set before writing output."));
+            errmsg_nofile(&format!("OUTPUT_FILENAME not set before writing output."));
             return true;
         }
     }

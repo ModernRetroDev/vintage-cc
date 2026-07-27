@@ -60,6 +60,7 @@ fn as_type_array(
     let mut uval: usize = 0;
     let mut initlen: usize = 0;
     let mut is_undef: bool = false;
+    let mutable_elems: bool = true;
     let in_main_fn: bool;
 
     if outputs::get_active_fn() == "main" {
@@ -259,6 +260,7 @@ fn as_type_array(
         ln_no,
         &format!("array,{},{},{}", array_sz, btype, alen),
         is_mutable,
+        mutable_elems,
         is_undef,
     ) {
         return true;
@@ -281,6 +283,7 @@ fn as_type_slice(
     is_mutable: bool,
 ) -> bool {
     let btype: String;
+    let mutable_elems: bool = false;
     let is_undef: bool = false;
 
     btype = get_slice_basetype(arrtype);
@@ -314,6 +317,7 @@ fn as_type_slice(
         ln_no,
         &format!("slice,{}", btype),
         is_mutable,
+        mutable_elems,
         is_undef,
     ) {
         return true;
@@ -341,6 +345,7 @@ fn as_type_str(
     let mut uval: usize = 0;
     let mut initlen: usize = 0;
     let mut is_undef: bool = false;
+    let mutable_elems: bool = true;
     let in_main_fn: bool;
 
     if outputs::get_active_fn() == "main" {
@@ -504,6 +509,7 @@ fn as_type_str(
         ln_no,
         &format!("str,{},{}", array_sz, alen),
         is_mutable,
+        mutable_elems,
         is_undef,
     ) {
         return true;
@@ -520,6 +526,7 @@ fn as_type_str(
 
 fn as_type_bool(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__bool {}", varname));
@@ -555,7 +562,7 @@ fn as_type_bool(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable:
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "bool", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "bool", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -570,10 +577,11 @@ fn as_type_bool(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable:
 
 fn as_type_file(ln_no: u64, varname: &str, _init_val: Option<String>, is_mutable: bool) -> bool {
     let is_undef: bool = true;
+    let mutable_elems: bool = true;
 
     outputs::lines_vardecl_push(&format!("    var__file {}", varname));
 
-    if outputs::push_binding(varname, ln_no, "file", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "file", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -604,6 +612,7 @@ fn as_type_ptr(
     is_mutable: bool,
 ) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     let ptrtype = match get_ptr_basetype(ptrtype_str) {
@@ -649,6 +658,7 @@ fn as_type_ptr(
         ln_no,
         &format!("{}:ptr", &ptrtype),
         is_mutable,
+        mutable_elems,
         is_undef,
     ) {
         return true;
@@ -665,6 +675,7 @@ fn as_type_ptr(
 
 fn as_type_char(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__char {}", varname));
@@ -694,7 +705,7 @@ fn as_type_char(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable:
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "char", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "char", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -709,6 +720,7 @@ fn as_type_char(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable:
 
 fn as_type_i8(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__i8 {}", varname));
@@ -738,7 +750,7 @@ fn as_type_i8(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: b
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "i8", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "i8", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -753,6 +765,7 @@ fn as_type_i8(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: b
 
 fn as_type_i16(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__i16 {}", varname));
@@ -782,7 +795,7 @@ fn as_type_i16(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "i16", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "i16", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -797,6 +810,7 @@ fn as_type_i16(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
 
 fn as_type_i24(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__i24 {}", varname));
@@ -826,7 +840,7 @@ fn as_type_i24(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "i24", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "i24", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -841,6 +855,7 @@ fn as_type_i24(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
 
 fn as_type_u8(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u8 {}", varname));
@@ -870,7 +885,7 @@ fn as_type_u8(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: b
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "u8", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "u8", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -885,6 +900,7 @@ fn as_type_u8(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: b
 
 fn as_type_u16(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u16 {}", varname));
@@ -914,7 +930,7 @@ fn as_type_u16(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "u16", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "u16", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 
@@ -929,6 +945,7 @@ fn as_type_u16(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
 
 fn as_type_u24(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: bool) -> bool {
     let assigned: bool;
+    let mutable_elems: bool = true;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u24 {}", varname));
@@ -958,7 +975,7 @@ fn as_type_u24(ln_no: u64, varname: &str, init_val: Option<String>, is_mutable: 
         }
     }
 
-    if outputs::push_binding(varname, ln_no, "u24", is_mutable, is_undef) {
+    if outputs::push_binding(varname, ln_no, "u24", is_mutable, mutable_elems, is_undef) {
         return true;
     }
 

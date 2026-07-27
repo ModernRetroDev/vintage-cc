@@ -1,10 +1,10 @@
 use crate::vhl::array;
+use crate::vhl::check;
 use crate::vhl::line_part;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
-
 
 fn get_supplied_basetype(ln_no: u64, supplied: &str) -> Option<String> {
     let mut basetype: String = "".to_string();
@@ -13,18 +13,19 @@ fn get_supplied_basetype(ln_no: u64, supplied: &str) -> Option<String> {
         match array::get_arraytype_basetype(ln_no, supplied) {
             Some(btype) => {
                 basetype = btype.clone();
-            },
-            None => {},
+            }
+            None => {}
         }
     } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        basetype = outputs::get_fn_arg_type_by_name(
-            &outputs::get_active_fn(), supplied).unwrap().clone();
+        basetype = outputs::get_fn_arg_type_by_name(&outputs::get_active_fn(), supplied)
+            .unwrap()
+            .clone();
     } else {
         match outputs::get_vartype(supplied) {
             Some(vtype) => {
                 basetype = vtype.clone();
-            },
-            None => {},
+            }
+            None => {}
         }
     }
 
@@ -48,9 +49,10 @@ fn check_variable(ln_no: u64, epart: &str) -> bool {
         varname = match array::get_array_name(ln_no, epart) {
             Some(vname) => vname,
             None => {
-                errmsg(ln_no, &format!(
-                    "Unable to isolate array name from `{}`.", 
-                    epart));
+                errmsg(
+                    ln_no,
+                    &format!("Unable to isolate array name from `{}`.", epart),
+                );
                 return true;
             }
         }
@@ -60,39 +62,41 @@ fn check_variable(ln_no: u64, epart: &str) -> bool {
         match outputs::get_var_state(&epart) {
             Some(_) => {
                 varname = epart.to_string();
-            },
+            }
             None => {
                 return false;
-            },
+            }
         }
     }
 
-    outputs::push_var_bind_event(
-        &varname, 
-        ln_no,
-        "use",
-    );
+    outputs::push_var_bind_event(&varname, ln_no, "use");
 
     match outputs::get_var_state(&varname) {
         Some(var_state) => {
             if !var_state.defined {
                 if var_state.maybe_def {
-                    errmsg(ln_no, &format!(
-                        "Cannot use value of possibly undefined variable `{}`.", 
-                        varname));
+                    errmsg(
+                        ln_no,
+                        &format!(
+                            "Cannot use value of possibly undefined variable `{}`.",
+                            varname
+                        ),
+                    );
                     return true;
                 } else {
-                    errmsg(ln_no, &format!(
-                        "Cannot use value of undefined variable `{}`.",
-                        varname));
+                    errmsg(
+                        ln_no,
+                        &format!("Cannot use value of undefined variable `{}`.", varname),
+                    );
                     return true;
                 }
             }
-        },
-        None => {},
+        }
+        None => {}
     }
 
-    return false;}
+    return false;
+}
 
 fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Option<String> {
     let resolved_arg: String;
@@ -101,8 +105,7 @@ fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Option<St
         if array::arg_is_array(&supplied) {
             resolved_arg = format!(".{}", supplied);
         } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-            resolved_arg = format!(".{}",
-                outputs::get_fn_arg_varname_in_active_fn(supplied));
+            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
         } else if outputs::get_vartype(supplied).is_some() {
             if check_variable(ln_no, &supplied) {
                 return None;
@@ -119,12 +122,11 @@ fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Option<St
             match array::get_value(ln_no, &supplied) {
                 Some(temp_var) => {
                     resolved_arg = format!(".{}", temp_var);
-                },
-                None => { return None },
+                }
+                None => return None,
             }
         } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-            resolved_arg = format!(".{}",
-                outputs::get_fn_arg_varname_in_active_fn(supplied));
+            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
         } else if outputs::get_vartype(supplied).is_some() {
             if check_variable(ln_no, &supplied) {
                 return None;
@@ -139,9 +141,9 @@ fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Option<St
 }
 
 pub fn is_simple_fn_call(part: &LinePart) -> bool {
-    let mut first_part:   String = "".to_string();
-    let mut first_char:   bool   = false;
-    let mut expect_paren: bool   = false;
+    let mut first_part: String = "".to_string();
+    let mut first_char: bool = false;
+    let mut expect_paren: bool = false;
 
     for c in part.next.chars() {
         if first_char {
@@ -173,14 +175,14 @@ pub fn is_simple_fn_call(part: &LinePart) -> bool {
             return false;
         }
     }
-    return false
+    return false;
 }
 
 pub fn is_fn_call_with_args(part: &LinePart) -> bool {
-    let mut first_part:  String = "".to_string();
-    let mut first_arg:   String = "".to_string();
-    let mut first_char:  bool   = true;
-    let mut expect_args: bool   = false;
+    let mut first_part: String = "".to_string();
+    let mut first_arg: String = "".to_string();
+    let mut first_char: bool = true;
+    let mut expect_args: bool = false;
 
     for c in part.next.chars() {
         if first_char {
@@ -199,7 +201,7 @@ pub fn is_fn_call_with_args(part: &LinePart) -> bool {
             }
             // else
             first_arg.push(c);
-            continue
+            continue;
         }
 
         // else
@@ -223,19 +225,17 @@ pub fn is_fn_call_with_args(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn as_simple_fn_call(
-    part: &LinePart, 
-    line: &str, 
-    trailing_newline: bool
-) -> bool {
-    let mut fn_call_name:   String = "".to_string();
-    let mut first_char:   bool   = false;
+pub fn as_simple_fn_call(part: &LinePart, line: &str, trailing_newline: bool) -> bool {
+    let mut fn_call_name: String = "".to_string();
+    let mut first_char: bool = false;
 
     for c in part.next.chars() {
         if first_char {
             if !c.is_ascii_alphabetic() {
-                errmsg(part.ln_no, &format!(
-                    "FN_CALL: fn_names must start with alpha char; got `{}`.", c));
+                errmsg(
+                    part.ln_no,
+                    &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
+                );
                 return true;
             }
             fn_call_name.push(c);
@@ -253,128 +253,158 @@ pub fn as_simple_fn_call(
             // end of function name
             break;
         } else {
-            errmsg(part.ln_no, &format!(
-                "FN_CALL: Unexpected char `{}` in fn_name.", c));
+            errmsg(
+                part.ln_no,
+                &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
+            );
             return true;
         }
     }
 
     if !outputs::fn_is_defined(&fn_call_name) {
-        errmsg(part.ln_no, &format!(
-            "FN_CALL: Function `{}` is undefined.", fn_call_name));
+        errmsg(
+            part.ln_no,
+            &format!("FN_CALL: Function `{}` is undefined.", fn_call_name),
+        );
         return true;
     }
 
     let active_fn: String = outputs::get_active_fn();
     if active_fn == fn_call_name {
-        errmsg(part.ln_no, &format!(
-            "FN_CALL: Recursive function calls not allowed."));
+        errmsg(
+            part.ln_no,
+            &format!("FN_CALL: Recursive function calls not allowed."),
+        );
         return true;
     }
     match outputs::get_required_fn_arg_count(&fn_call_name) {
         Some(req_args) => {
             if req_args != 0 {
-                errmsg(part.ln_no, &format!(
-                    "FN_CALL: Function `{}` requires {} args; got 0.", fn_call_name, req_args));
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "FN_CALL: Function `{}` requires {} args; got 0.",
+                        fn_call_name, req_args
+                    ),
+                );
                 return true;
             }
-        },
+        }
         None => {
-            errmsg(part.ln_no, &format!(
-                "FN_CALL: Failed to determine required args for Function `{}`.", fn_call_name));
+            errmsg(
+                part.ln_no,
+                &format!(
+                    "FN_CALL: Failed to determine required args for Function `{}`.",
+                    fn_call_name
+                ),
+            );
             return true;
         }
     }
 
     // Check if this function is one that can fail
     let fn_call_may_fail = match outputs::get_fn_may_fail(&fn_call_name) {
-        Some(may_fail) => {
-            may_fail
-        },
+        Some(may_fail) => may_fail,
         None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to determine `may-fail` status of fn `{}`.",
-                fn_call_name));
+            errmsg(
+                part.ln_no,
+                &format!(
+                    "Unable to determine `may-fail` status of fn `{}`.",
+                    fn_call_name
+                ),
+            );
             return true;
-        },
+        }
     };
 
     // Check for a valid line terminator. `;/?`
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
-        None    => {
-            errmsg(part.ln_no, &format!(
-                "Statements must end with a terminator; generally a `;`."));
+        None => {
+            errmsg(
+                part.ln_no,
+                &format!("Statements must end with a terminator; generally a `;`."),
+            );
             return true;
         }
     };
     if fn_call_may_fail {
         if !ln_term.starts_with("?") {
-            errmsg(part.ln_no, &format!(
-                "This statement may-fail; must use a `?-type` terminator."));
+            errmsg(
+                part.ln_no,
+                &format!("This statement may-fail; must use a `?-type` terminator."),
+            );
             return true;
         }
         match &ln_term[..] {
-            "?" => {},
+            "?" => {}
             "?^" => {
                 if active_fn == "main" {
-                    errmsg(part.ln_no, &format!(
-                        "Throw-error terminator `?^` not allowed within main function."));
+                    errmsg(
+                        part.ln_no,
+                        &format!("Throw-error terminator `?^` not allowed within main function."),
+                    );
                     return true;
                 }
-            },
+            }
             "?!" | "?!,1" => {
                 outputs::set_on_fail_terminate(1);
-            },
+            }
             "?!,2" => {
                 outputs::set_on_fail_terminate(2);
-            },
+            }
             "?!,3" => {
                 outputs::set_on_fail_terminate(3);
-            },
+            }
             "?!,4" => {
                 outputs::set_on_fail_terminate(4);
-            },
+            }
             "?!,5" => {
                 outputs::set_on_fail_terminate(5);
-            },
+            }
             "?!,6" => {
                 outputs::set_on_fail_terminate(6);
-            },
+            }
             "?!,7" => {
                 outputs::set_on_fail_terminate(7);
-            },
+            }
             "?!,8" => {
                 outputs::set_on_fail_terminate(8);
-            },
+            }
             "?!,9" => {
                 outputs::set_on_fail_terminate(9);
-            },
+            }
             _ => {
-                println!("ln:{}; Unhandled may-fail terminator `{}`",
-                    part.ln_no, ln_term);
+                println!(
+                    "ln:{}; Unhandled may-fail terminator `{}`",
+                    part.ln_no, ln_term
+                );
                 return true;
             }
         }
     } else {
         if !ln_term.starts_with(";") {
-            errmsg(part.ln_no, &format!(
-                "This statement can't fail; must use a `;` terminator."));
+            errmsg(
+                part.ln_no,
+                &format!("This statement can't fail; must use a `;` terminator."),
+            );
             return true;
         }
     }
 
     // Check if this function is one that can terminate the program
     let fn_call_may_term = match outputs::get_fn_may_term(&fn_call_name) {
-        Some(may_term) => {
-            may_term
-        },
+        Some(may_term) => may_term,
         None => {
-            errmsg(part.ln_no, &format!(
-                "Unable to determine `may-terminate` status of fn `{}`.",
-                fn_call_name));
+            errmsg(
+                part.ln_no,
+                &format!(
+                    "Unable to determine `may-terminate` status of fn `{}`.",
+                    fn_call_name
+                ),
+            );
             return true;
-        },
+        }
     };
 
     // otherwise we should be good to go.
@@ -382,7 +412,8 @@ pub fn as_simple_fn_call(
     if fn_call_may_fail {
         outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
-            "    equals__bool_bool ._error .{fn_call_name}._error"));
+            "    equals__bool_bool ._error .{fn_call_name}._error"
+        ));
         // println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
         if ln_term == "?^" {
             if active_fn != "main" {
@@ -390,8 +421,10 @@ pub fn as_simple_fn_call(
                 let fn_may_fail = match outputs::get_fn_may_fail(&active_fn) {
                     Some(mf) => mf,
                     None => {
-                        errmsg(part.ln_no, &format!(
-                            "Unable to determine if function `may-fail`."));
+                        errmsg(
+                            part.ln_no,
+                            &format!("Unable to determine if function `may-fail`."),
+                        );
                         return true;
                     }
                 };
@@ -399,17 +432,22 @@ pub fn as_simple_fn_call(
                 let fn_def_ln_no = match outputs::get_fn_def_ln_no(&active_fn) {
                     Some(mf) => mf,
                     None => {
-                        errmsg(part.ln_no, &format!(
-                            "Unable to determine def line of function `{}`.",
-                            active_fn));
+                        errmsg(
+                            part.ln_no,
+                            &format!("Unable to determine def line of function `{}`.", active_fn),
+                        );
                         return true;
                     }
                 };
 
                 if !fn_may_fail {
-                    errmsg(fn_def_ln_no, &format!(
-                        "Function `{}` may fail; define using `fn?` instead of `fn`.",
-                        active_fn));
+                    errmsg(
+                        fn_def_ln_no,
+                        &format!(
+                            "Function `{}` may fail; define using `fn?` instead of `fn`.",
+                            active_fn
+                        ),
+                    );
                     return true;
                 }
             }
@@ -427,7 +465,8 @@ pub fn as_simple_fn_call(
     } else if fn_call_may_term {
         outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
-            "    equals__bool_bool ._error .{fn_call_name}._error"));
+            "    equals__bool_bool ._error .{fn_call_name}._error"
+        ));
 
         // mark the function as one that can terminate the program
         outputs::set_can_term_in_active_fn();
@@ -441,20 +480,20 @@ pub fn as_simple_fn_call(
         outputs::lines_main_push("");
     }
 
-    return false
+    return false;
 }
 
 pub fn as_fn_call_with_args(
-    line: &str, 
-    ln_no: u64, 
-    skip_lhs: bool, 
-    trailing_newline: bool
+    line: &str,
+    ln_no: u64,
+    skip_lhs: bool,
+    trailing_newline: bool,
 ) -> bool {
-    let mut fn_call_name:     String = "".to_string();
-    let mut next_arg:    String = "".to_string();
-    let mut first_char:  bool   = false;
-    let mut expect_arg:  bool   = false;
-    let     trimmed:     String;
+    let mut fn_call_name: String = "".to_string();
+    let mut next_arg: String = "".to_string();
+    let mut first_char: bool = false;
+    let mut expect_arg: bool = false;
+    let trimmed: String;
     let mut fn_args: Vec<String> = Vec::new();
 
     if skip_lhs {
@@ -464,13 +503,12 @@ pub fn as_fn_call_with_args(
                 let start = index + 1;
                 let rhs = (line[start..]).to_string();
                 trimmed = rhs.trim().to_string();
-            },
+            }
             None => {
                 println!("Skipping!!!");
                 return true;
             }
         }
-
     } else {
         trimmed = line.trim().to_string();
     }
@@ -478,8 +516,10 @@ pub fn as_fn_call_with_args(
     for c in trimmed.chars() {
         if first_char {
             if !c.is_ascii_alphabetic() {
-                errmsg(ln_no, &format!(
-                    "FN_CALL: fn_names must start with alpha char; got `{}`.", c));
+                errmsg(
+                    ln_no,
+                    &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
+                );
                 return true;
             }
             fn_call_name.push(c);
@@ -489,8 +529,7 @@ pub fn as_fn_call_with_args(
             if c == ',' {
                 let trimmed_arg = next_arg.trim();
                 if trimmed_arg.len() == 0 {
-                    errmsg(ln_no, &format!(
-                        "FN_CALL: Expected argument, got `,`."));
+                    errmsg(ln_no, &format!("FN_CALL: Expected argument, got `,`."));
                     return true;
                 }
                 // else:
@@ -500,8 +539,7 @@ pub fn as_fn_call_with_args(
             } else if c == ')' {
                 let trimmed_arg = next_arg.trim();
                 if trimmed_arg.len() == 0 {
-                    errmsg(ln_no, &format!(
-                        "FN_CALL: Expected argument, got `)`."));
+                    errmsg(ln_no, &format!("FN_CALL: Expected argument, got `)`."));
                     return true;
                 }
                 // else:
@@ -524,22 +562,28 @@ pub fn as_fn_call_with_args(
             expect_arg = true;
             continue;
         } else {
-            errmsg(ln_no, &format!(
-                "FN_CALL: Unexpected char `{}` in fn_name.", c));
+            errmsg(
+                ln_no,
+                &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
+            );
             return true;
         }
     }
 
     if !outputs::fn_is_defined(&fn_call_name) {
-        errmsg(ln_no, &format!(
-            "FN_CALL: Function `{}` is undefined.", fn_call_name));
+        errmsg(
+            ln_no,
+            &format!("FN_CALL: Function `{}` is undefined.", fn_call_name),
+        );
         return true;
     }
 
     let active_fn: String = outputs::get_active_fn();
     if active_fn == fn_call_name {
-        errmsg(ln_no, &format!(
-            "FN_CALL: Recursive function calls not allowed."));
+        errmsg(
+            ln_no,
+            &format!("FN_CALL: Recursive function calls not allowed."),
+        );
         return true;
     }
 
@@ -548,121 +592,145 @@ pub fn as_fn_call_with_args(
     match outputs::get_required_fn_arg_count(&fn_call_name) {
         Some(req_args) => {
             if req_args != provided_arg_count {
-                errmsg(ln_no, &format!(
-                    "FN_CALL: Function `{}` requires {} args; got {}.", 
-                    fn_call_name, req_args, provided_arg_count));
+                errmsg(
+                    ln_no,
+                    &format!(
+                        "FN_CALL: Function `{}` requires {} args; got {}.",
+                        fn_call_name, req_args, provided_arg_count
+                    ),
+                );
                 return true;
             }
-        },
+        }
         None => {
-            errmsg(ln_no, &format!(
-                "FN_CALL: Failed to determine required args for Function `{}`.", fn_call_name));
+            errmsg(
+                ln_no,
+                &format!(
+                    "FN_CALL: Failed to determine required args for Function `{}`.",
+                    fn_call_name
+                ),
+            );
             return true;
         }
     }
 
     // Check if this function is one that can fail
     let fn_call_may_fail = match outputs::get_fn_may_fail(&fn_call_name) {
-        Some(may_fail) => {
-            may_fail
-        },
+        Some(may_fail) => may_fail,
         None => {
-            errmsg(ln_no, &format!(
-                "Unable to determine `may-fail` status of fn `{}`.",
-                fn_call_name));
+            errmsg(
+                ln_no,
+                &format!(
+                    "Unable to determine `may-fail` status of fn `{}`.",
+                    fn_call_name
+                ),
+            );
             return true;
-        },
+        }
     };
 
     // Check for a valid line terminator. `;/?`
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
-        None    => {
-            errmsg(ln_no, &format!(
-                "Statements must end with a terminator; generally a `;`."));
+        None => {
+            errmsg(
+                ln_no,
+                &format!("Statements must end with a terminator; generally a `;`."),
+            );
             return true;
         }
     };
     if fn_call_may_fail {
         if !ln_term.starts_with("?") {
-            errmsg(ln_no, &format!(
-                "This statement may-fail; must use a `?-type` terminator."));
+            errmsg(
+                ln_no,
+                &format!("This statement may-fail; must use a `?-type` terminator."),
+            );
             return true;
         }
         match &ln_term[..] {
-            "?" => {},
+            "?" => {}
             "?^" => {
                 if active_fn == "main" {
-                    errmsg(ln_no, &format!(
-                        "Throw-error terminator `?^` not allowed within main function."));
+                    errmsg(
+                        ln_no,
+                        &format!("Throw-error terminator `?^` not allowed within main function."),
+                    );
                     return true;
                 }
-            },
+            }
             "?!" | "?!,1" => {
                 outputs::set_on_fail_terminate(1);
-            },
+            }
             "?!,2" => {
                 outputs::set_on_fail_terminate(2);
-            },
+            }
             "?!,3" => {
                 outputs::set_on_fail_terminate(3);
-            },
+            }
             "?!,4" => {
                 outputs::set_on_fail_terminate(4);
-            },
+            }
             "?!,5" => {
                 outputs::set_on_fail_terminate(5);
-            },
+            }
             "?!,6" => {
                 outputs::set_on_fail_terminate(6);
-            },
+            }
             "?!,7" => {
                 outputs::set_on_fail_terminate(7);
-            },
+            }
             "?!,8" => {
                 outputs::set_on_fail_terminate(8);
-            },
+            }
             "?!,9" => {
                 outputs::set_on_fail_terminate(9);
-            },
+            }
             _ => {
-                println!("ln:{}; Unhandled may-fail terminator `{}`",
-                    ln_no, ln_term);
+                println!("ln:{}; Unhandled may-fail terminator `{}`", ln_no, ln_term);
                 return true;
             }
         }
     } else {
         if !ln_term.starts_with(";") {
-            errmsg(ln_no, &format!(
-                "This statement can't fail; must use a `;` terminator."));
+            errmsg(
+                ln_no,
+                &format!("This statement can't fail; must use a `;` terminator."),
+            );
             return true;
         }
     }
 
     // Check if this function is one that can terminate the program
     let fn_call_may_term = match outputs::get_fn_may_term(&fn_call_name) {
-        Some(may_term) => {
-            may_term
-        },
+        Some(may_term) => may_term,
         None => {
-            errmsg(ln_no, &format!(
-                "Unable to determine `may-terminate` status of fn `{}`.",
-                fn_call_name));
+            errmsg(
+                ln_no,
+                &format!(
+                    "Unable to determine `may-terminate` status of fn `{}`.",
+                    fn_call_name
+                ),
+            );
             return true;
-        },
+        }
     };
 
     let mut arg_ctr: usize = 0;
     for arg in &fn_args {
         let mut supplied_arr_type: String = "".to_string();
-        let     supplied_type: String;
+        let supplied_type: String;
 
         if array::arg_is_array(arg) {
             supplied_arr_type = match get_supplied_basetype(ln_no, arg) {
-                Some(btype) => { format!("[]{btype}") },
+                Some(btype) => {
+                    format!("[]{btype}")
+                }
                 None => {
-                    errmsg(ln_no, &format!(
-                        "FN_CALL: Unable to determine type for `{}`.", arg));
+                    errmsg(
+                        ln_no,
+                        &format!("FN_CALL: Unable to determine type for `{}`.", arg),
+                    );
                     return true;
                 }
             };
@@ -674,16 +742,18 @@ pub fn as_fn_call_with_args(
                     } else if sz == "u16" {
                         "arr16".to_string()
                     } else {
-                        errmsg(ln_no, &format!(
-                            "Unsupported array size of `{}` for arg `{}`.",
-                            sz, arg));
+                        errmsg(
+                            ln_no,
+                            &format!("Unsupported array size of `{}` for arg `{}`.", sz, arg),
+                        );
                         return true;
                     }
-                },
+                }
                 None => {
-                    errmsg(ln_no, &format!(
-                        "Unable to determine array size of arg `{}`.",
-                        arg));
+                    errmsg(
+                        ln_no,
+                        &format!("Unable to determine array size of arg `{}`.", arg),
+                    );
                     return true;
                 }
             }
@@ -694,13 +764,17 @@ pub fn as_fn_call_with_args(
                         "str".to_string()
                     } else if btype.starts_with("str,16") {
                         "str".to_string()
+                    } else if btype == "slice,str" {
+                        "str".to_string()
                     } else {
                         btype
                     }
-                },
+                }
                 None => {
-                    errmsg(ln_no, &format!(
-                        "FN_CALL: Unable to determine type for `{}`.", arg));
+                    errmsg(
+                        ln_no,
+                        &format!("FN_CALL: Unable to determine type for `{}`.", arg),
+                    );
                     return true;
                 }
             };
@@ -710,26 +784,38 @@ pub fn as_fn_call_with_args(
             None => false,
         };
 
-        let fn_argname: String = outputs::get_fn_arg_varname_by_pos(
-            &fn_call_name, arg_ctr).unwrap();
-        let mut next_argtype: String = outputs::get_fn_arg_type_by_pos(
-            &fn_call_name, arg_ctr).unwrap();
-        let next_mutable: bool = outputs::get_fn_arg_mutable_by_pos(
-            &fn_call_name, arg_ctr).unwrap();
+        let fn_argname: String =
+            outputs::get_fn_arg_varname_by_pos(&fn_call_name, arg_ctr).unwrap();
+        let mut next_argtype: String =
+            outputs::get_fn_arg_type_by_pos(&fn_call_name, arg_ctr).unwrap();
+        let next_mutable: bool =
+            outputs::get_fn_arg_mutable_by_pos(&fn_call_name, arg_ctr).unwrap();
 
-        if next_mutable && !supplied_is_mut {
-            errmsg(ln_no, &format!(
-                "Arg #{} of fn `{}` requires a mutable variable; but an immutable was provided.", 
-                arg_ctr, fn_call_name));
-            return true;
+        if next_mutable {
+            if !supplied_is_mut {
+                errmsg(
+                    ln_no,
+                    &format!(
+                    "Arg #{} of fn `{}` requires a mutable variable; but an immutable was provided.",
+                    arg_ctr, fn_call_name),
+                );
+                return true;
+            }
+            if check::indexable_elems_are_mut(&arg, ln_no) {
+                return true;
+            }
         }
 
         let resolved_arg: String;
         if next_argtype.starts_with("[]") {
             if next_argtype != supplied_arr_type {
-                errmsg(ln_no, &format!(
-                    "Arg #{} of fn `{}` expected type `{}`; got `{}`.", 
-                    arg_ctr, fn_call_name, next_argtype, supplied_arr_type));
+                errmsg(
+                    ln_no,
+                    &format!(
+                        "Arg #{} of fn `{}` expected type `{}`; got `{}`.",
+                        arg_ctr, fn_call_name, next_argtype, supplied_arr_type
+                    ),
+                );
                 return true;
             }
 
@@ -744,8 +830,9 @@ pub fn as_fn_call_with_args(
         }
 
         outputs::lines_main_push(&format!(
-            "    equals__{}_{} .{}.{} {}", 
-            next_argtype, supplied_type, fn_call_name, fn_argname, resolved_arg));
+            "    equals__{}_{} .{}.{} {}",
+            next_argtype, supplied_type, fn_call_name, fn_argname, resolved_arg
+        ));
         arg_ctr += 1;
     }
 
@@ -754,7 +841,8 @@ pub fn as_fn_call_with_args(
     if fn_call_may_fail {
         outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
-            "    equals__bool_bool ._error .{fn_call_name}._error"));
+            "    equals__bool_bool ._error .{fn_call_name}._error"
+        ));
         // println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
         if ln_term == "?^" {
             if active_fn != "main" {
@@ -762,8 +850,10 @@ pub fn as_fn_call_with_args(
                 let fn_may_fail = match outputs::get_fn_may_fail(&active_fn) {
                     Some(mf) => mf,
                     None => {
-                        errmsg(ln_no, &format!(
-                            "Unable to determine if function `may-fail`."));
+                        errmsg(
+                            ln_no,
+                            &format!("Unable to determine if function `may-fail`."),
+                        );
                         return true;
                     }
                 };
@@ -771,17 +861,22 @@ pub fn as_fn_call_with_args(
                 let fn_def_ln_no = match outputs::get_fn_def_ln_no(&active_fn) {
                     Some(mf) => mf,
                     None => {
-                        errmsg(ln_no, &format!(
-                            "Unable to determine def line of function `{}`.",
-                            active_fn));
+                        errmsg(
+                            ln_no,
+                            &format!("Unable to determine def line of function `{}`.", active_fn),
+                        );
                         return true;
                     }
                 };
 
                 if !fn_may_fail {
-                    errmsg(fn_def_ln_no, &format!(
-                        "Function `{}` may fail; define using `fn?` instead of `fn`.",
-                        active_fn));
+                    errmsg(
+                        fn_def_ln_no,
+                        &format!(
+                            "Function `{}` may fail; define using `fn?` instead of `fn`.",
+                            active_fn
+                        ),
+                    );
                     return true;
                 }
             }
@@ -799,7 +894,8 @@ pub fn as_fn_call_with_args(
     } else if fn_call_may_term {
         outputs::set_error_in_active_fn();
         outputs::lines_main_push(&format!(
-            "    equals__bool_bool ._error .{fn_call_name}._error"));
+            "    equals__bool_bool ._error .{fn_call_name}._error"
+        ));
 
         // mark the function as one that can terminate the program
         outputs::set_can_term_in_active_fn();
@@ -813,11 +909,10 @@ pub fn as_fn_call_with_args(
         outputs::lines_main_push("");
     }
 
-    return false
+    return false;
 }
 
 pub fn now(part: LinePart, line: &str) -> bool {
-
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 
     if is_simple_fn_call(&part) {
@@ -825,8 +920,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
     } else if is_fn_call_with_args(&part) {
         return as_fn_call_with_args(line, part.ln_no, false, true);
     } else {
-        errmsg(part.ln_no, &format!(
-            "FN_CALL: Unsupported type of function call."));
+        errmsg(
+            part.ln_no,
+            &format!("FN_CALL: Unsupported type of function call."),
+        );
         return true;
     }
 }

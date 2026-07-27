@@ -1,25 +1,23 @@
 use crate::vll::get;
 use crate::vll::outputs;
 
-use crate::vll::process_equals__i8;
+use crate::vll::line_part::LinePart;
 use crate::vll::process_equals__i16;
 use crate::vll::process_equals__i24;
-use crate::vll::process_equals__u8;
+use crate::vll::process_equals__i8;
 use crate::vll::process_equals__u16;
 use crate::vll::process_equals__u24;
-use crate::vll::line_part::LinePart;
-
+use crate::vll::process_equals__u8;
 
 fn as_types_file_file(part: LinePart) -> bool {
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
@@ -29,38 +27,41 @@ fn as_types_file_file(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype: String;
     match outputs::get_vartype(&lhs_res) {
-        Some(vtype) => { vartype = vtype; },
+        Some(vtype) => {
+            vartype = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, lhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
             return true;
-        },
+        }
     }
     if vartype != "file" && vartype != "file:ptr" {
         println!(
             "WARNING: ln:{} EQUALS: LHS Expected a file type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype)
+            part.ln_no, lhs, vartype
+        )
     }
 
     rhs_res = get::var_fullname(&rhs);
 
     let vartype_rhs: String;
     match outputs::get_vartype(&rhs_res) {
-        Some(vtype) => { vartype_rhs = vtype; },
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, rhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
             return true;
-        },
+        }
     }
     if vartype_rhs != "file" && vartype_rhs != "file:ptr" {
         println!(
             "WARNING: ln:{} EQUALS: RHS Expected a file type; got `{}`, which is type `{}`",
-            part.ln_no, rhs, vartype_rhs)
+            part.ln_no, rhs, vartype_rhs
+        )
     }
 
-    outputs::mainfn_append(&format!("   ; equals__file_file {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__file_file {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#") {
         outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
@@ -80,47 +81,32 @@ fn as_types_file_file(part: LinePart) -> bool {
 }
 
 fn as_types_ptr_arr8(part: LinePart) -> bool {
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
 
-    // //------------------------------------------------------------------------//
-    // // Extract the variable name                                              //
-    // //------------------------------------------------------------------------//
-    // let vartype: String;
-    // match outputs::get_vartype(&lhs_res) {
-    //     Some(vtype) => { vartype = vtype; },
-    //     None => {
-    //         println!("ERROR: ln:{} Undeclared variable `{}`.",
-    //             part.ln_no, lhs);
-    //         return true;
-    //     },
-    // }
-    // if vartype != "file" && vartype != "file:ptr" {
-    //     println!(
-    //         "WARNING: ln:{} EQUALS: LHS Expected a file type; got `{}`, which is type `{}`",
-    //         part.ln_no, lhs, vartype)
-    // }
-
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
     rhs_res = get::arr8_fullname(&rhs);
 
     let vartype_rhs: String;
     match outputs::get_vartype(&rhs_res) {
-        Some(vtype) => { vartype_rhs = vtype; },
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, rhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
             return true;
-        },
+        }
     }
     _ = vartype_rhs;
     // if vartype_rhs != "file" && vartype_rhs != "file:ptr" {
@@ -129,8 +115,7 @@ fn as_types_ptr_arr8(part: LinePart) -> bool {
     //         part.ln_no, rhs, vartype_rhs)
     // }
 
-    outputs::mainfn_append(&format!("   ; equals__ptr_arr8 {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__ptr_arr8 {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#") {
         outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
@@ -150,47 +135,32 @@ fn as_types_ptr_arr8(part: LinePart) -> bool {
 }
 
 fn as_types_ptr_arr16(part: LinePart) -> bool {
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
 
-    // //------------------------------------------------------------------------//
-    // // Extract the variable name                                              //
-    // //------------------------------------------------------------------------//
-    // let vartype: String;
-    // match outputs::get_vartype(&lhs_res) {
-    //     Some(vtype) => { vartype = vtype; },
-    //     None => {
-    //         println!("ERROR: ln:{} Undeclared variable `{}`.",
-    //             part.ln_no, lhs);
-    //         return true;
-    //     },
-    // }
-    // if vartype != "file" && vartype != "file:ptr" {
-    //     println!(
-    //         "WARNING: ln:{} EQUALS: LHS Expected a file type; got `{}`, which is type `{}`",
-    //         part.ln_no, lhs, vartype)
-    // }
-
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
     rhs_res = get::arr16_fullname(&rhs);
 
     let vartype_rhs: String;
     match outputs::get_vartype(&rhs_res) {
-        Some(vtype) => { vartype_rhs = vtype; },
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, rhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
             return true;
-        },
+        }
     }
     _ = vartype_rhs;
     // if vartype_rhs != "file" && vartype_rhs != "file:ptr" {
@@ -199,8 +169,7 @@ fn as_types_ptr_arr16(part: LinePart) -> bool {
     //         part.ln_no, rhs, vartype_rhs)
     // }
 
-    outputs::mainfn_append(&format!("   ; equals__ptr_arr16 {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__ptr_arr16 {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#") {
         outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
@@ -220,15 +189,14 @@ fn as_types_ptr_arr16(part: LinePart) -> bool {
 }
 
 fn as_types_str_str(part: LinePart) -> bool {
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
@@ -238,38 +206,44 @@ fn as_types_str_str(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype: String;
     match outputs::get_vartype(&lhs_res) {
-        Some(vtype) => { vartype = vtype; },
+        Some(vtype) => {
+            vartype = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, lhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
             return true;
-        },
+        }
     }
     if vartype != "str:ptr" {
         println!(
             "WARNING: ln:{} EQUALS: LHS Expected a str type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype)
+            part.ln_no, lhs, vartype
+        )
     }
 
     rhs_res = get::var_fullname(&rhs);
 
     let vartype_rhs: String;
     match outputs::get_vartype(&rhs_res) {
-        Some(vtype) => { vartype_rhs = vtype; },
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, rhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
             return true;
-        },
+        }
     }
-    if ! (vartype_rhs == "str:ptr" || vartype_rhs == "str8" || vartype_rhs == "str16") {
-        println!(
-            "WARNING: ln:{} EQUALS: RHS Expected a str type; got `{}`, which is type `{}`",
-            part.ln_no, rhs, vartype_rhs)
+    match &vartype_rhs[..] {
+        "str:ptr" | "str8" | "str16" | "slice16" => {}
+        _ => {
+            println!(
+                "WARNING: ln:{} EQUALS: RHS Expected a str type; got `{}`, which is type `{}`",
+                part.ln_no, rhs, vartype_rhs
+            )
+        }
     }
 
-    outputs::mainfn_append(&format!("   ; equals__str_str {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__str_str {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#") {
         outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
@@ -289,160 +263,160 @@ fn as_types_str_str(part: LinePart) -> bool {
 }
 
 pub fn now(part: LinePart) -> bool {
-
     match &part.next[..] {
         //--------------------------------------------------------------------//
         "equals__bool_bool" => {
             return process_equals__u8::as_types_bool_bool(part);
-        },
+        }
         "equals__char_char" => {
             return process_equals__u8::as_types_char_char(part);
-        },
+        }
         "equals__u8_char" => {
             return process_equals__u8::as_types_u8_char(part);
-        },
+        }
         "equals__u8_u8" => {
             return process_equals__u8::as_types_u8_u8(part);
-        },
+        }
         "equals__u8_u8ptr" => {
             return process_equals__u8::as_types_u8_u8ptr(part);
-        },
+        }
         "equals__u8ptr_u8" => {
             return process_equals__u8::as_types_u8ptr_u8(part);
-        },
+        }
         "equals__u8ptr_u16" => {
             return process_equals__u8::as_types_u8ptr_u16(part);
-        },
+        }
         "equals__u8ptr_u24" => {
             return process_equals__u8::as_types_u8ptr_u24(part);
-        },
+        }
         //--------------------------------------------------------------------//
         "equals__i8_i8" => {
             return process_equals__i8::as_types_i8_i8(part);
         }
         "equals__i8_i8ptr" => {
             return process_equals__i8::as_types_i8_i8ptr(part);
-        },
+        }
         "equals__i8ptr_i8" => {
             return process_equals__i8::as_types_i8ptr_i8(part);
-        },
+        }
         "equals__i8ptr_i16" => {
             return process_equals__i8::as_types_i8ptr_i16(part);
-        },
+        }
         "equals__i8ptr_i24" => {
             return process_equals__i8::as_types_i8ptr_i24(part);
-        },
+        }
         //--------------------------------------------------------------------//
         "equals__i16_bool" => {
             return process_equals__i16::as_types_i16_bool(part);
-        },
+        }
         "equals__i16_i8" => {
             return process_equals__i16::as_types_i16_i8(part);
-        },
+        }
         "equals__i16_i16" => {
             return process_equals__i16::as_types_i16_i16(part);
-        },
+        }
         "equals__i16_i16ptr" => {
             return process_equals__i16::as_types_i16_i16ptr(part);
-        },
+        }
         "equals__i16ptr_i16" => {
             return process_equals__i16::as_types_i16ptr_i16(part);
-        },
+        }
         //--------------------------------------------------------------------//
         "equals__i24_bool" => {
             return process_equals__i24::as_types_i24_bool(part);
-        },
+        }
         "equals__i24_i8" => {
             return process_equals__i24::as_types_i24_i8(part);
-        },
+        }
         "equals__i24_i16" => {
             return process_equals__i24::as_types_i24_i16(part);
-        },
+        }
         "equals__i24_i24" => {
             return process_equals__i24::as_types_i24_i24(part);
-        },
+        }
         "equals__i24_i8ptr" => {
             return process_equals__i24::as_types_i24_i8ptr(part);
-        },
+        }
         "equals__i24_i16ptr" => {
             return process_equals__i24::as_types_i24_i16ptr(part);
-        },
+        }
         "equals__i24_i24ptr" => {
             return process_equals__i24::as_types_i24_i24ptr(part);
-        },
+        }
         "equals__i24ptr_i24" => {
             return process_equals__i24::as_types_i24ptr_i24(part);
-        },
+        }
         //--------------------------------------------------------------------//
         "equals__u16_char" => {
             return process_equals__u16::as_types_u16_char(part);
-        },
+        }
         "equals__u16_u8" => {
             return process_equals__u16::as_types_u16_u8(part, false);
-        },
+        }
         "equals__u16_bool" => {
             return process_equals__u16::as_types_u16_u8(part, true);
-        },
+        }
         "equals__u16_ptr" => {
             return process_equals__u16::as_types_u16_ptr(part);
-        },
+        }
         "equals__ptr_u16" => {
             return process_equals__u16::as_types_ptr_u16(part);
-        },
+        }
         "equals__u16_u16" => {
             return process_equals__u16::as_types_u16_u16(part);
-        },
+        }
         "equals__u16_u16ptr" => {
             return process_equals__u16::as_types_u16_u16ptr(part);
-        },
+        }
         "equals__u16ptr_u16" => {
             return process_equals__u16::as_types_u16ptr_u16(part);
-        },
+        }
         //--------------------------------------------------------------------//
         "equals__u24_char" => {
             return process_equals__u24::as_types_u24_char(part);
-        },
+        }
         "equals__u24_u8" => {
             return process_equals__u24::as_types_u24_u8(part, false);
-        },
+        }
         "equals__u24_u16" => {
             return process_equals__u24::as_types_u24_u16(part);
-        },
+        }
         "equals__u24_u24" => {
             return process_equals__u24::as_types_u24_u24(part);
-        },
+        }
         "equals__u24_u8ptr" => {
             return process_equals__u24::as_types_u24_u8ptr(part);
-        },
+        }
         "equals__u24_u16ptr" => {
             return process_equals__u24::as_types_u24_u16ptr(part);
-        },
+        }
         "equals__u24_u24ptr" => {
             return process_equals__u24::as_types_u24_u24ptr(part);
-        },
+        }
         "equals__u24ptr_u24" => {
             return process_equals__u24::as_types_u24ptr_u24(part);
-        },
+        }
         "equals__u24_bool" => {
             return process_equals__u24::as_types_u24_u8(part, true);
-        },
+        }
         //--------------------------------------------------------------------//
         "equals__file_file" => {
             return as_types_file_file(part);
-        },
+        }
         "equals__ptr_arr8" => {
             return as_types_ptr_arr8(part);
-        },
+        }
         "equals__ptr_arr16" => {
             return as_types_ptr_arr16(part);
-        },
+        }
         "equals__str_str" => {
             return as_types_str_str(part);
-        },
+        }
         _ => {
             println!(
                 "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next);
+                part.ln_no, part.next
+            );
             return true;
         }
     }

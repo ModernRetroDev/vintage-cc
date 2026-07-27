@@ -1,3 +1,4 @@
+use crate::vhl::check;
 use crate::vhl::outputs;
 
 use crate::vhl::array;
@@ -259,33 +260,6 @@ pub fn init() {
     );
 }
 
-fn check_variable(ln_no: u64, epart: &str) -> bool {
-    match outputs::get_var_state(&epart) {
-        Some(var_state) => {
-            if var_state.maybe_def {
-                errmsg(
-                    ln_no,
-                    &format!(
-                        "Cannot use value of possibly undefined variable `{}`.",
-                        epart
-                    ),
-                );
-                return true;
-            } else if !var_state.defined {
-                errmsg(
-                    ln_no,
-                    &format!("Cannot use value of undefined variable `{}`.", epart),
-                );
-                return true;
-            }
-            // else; everything is okay; mark as used...
-            outputs::push_var_bind_event(epart, ln_no, "use");
-        }
-        None => {}
-    }
-    return false;
-}
-
 fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
     let resolved_arg: String;
 
@@ -318,7 +292,7 @@ fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
 // cap - get string capacity                                                  //
 //----------------------------------------------------------------------------//
 fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> bool {
-    if check_variable(ln_no, varname) {
+    if check::variable(ln_no, varname) {
         return true;
     }
     let resolved_vname: String = match resolve_supplied_arg(ln_no, &varname) {
@@ -348,7 +322,7 @@ fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> bool {
 // len - get string length                                                    //
 //----------------------------------------------------------------------------//
 fn as_len(ln_no: u64, vtype: &str, varname: &str) -> bool {
-    if check_variable(ln_no, varname) {
+    if check::variable(ln_no, varname) {
         return true;
     }
     let resolved_vname: String = match resolve_supplied_arg(ln_no, &varname) {
@@ -380,9 +354,16 @@ fn as_len(ln_no: u64, vtype: &str, varname: &str) -> bool {
 fn as_pop(ln_no: u64, vtype: &str, varname: &str) -> bool {
     let meth_name: String;
 
-    if check_variable(ln_no, varname) {
+    if check::variable(ln_no, varname) {
         return true;
     }
+    if check::indexable_elems_are_mut(varname, ln_no) {
+        return true;
+    }
+    if check::set_bind_def(&varname, ln_no) {
+        return true;
+    }
+
     let resolved_vname: String = match resolve_supplied_arg(ln_no, &varname) {
         Some(resolved) => resolved,
         None => {
@@ -493,9 +474,16 @@ fn as_push(
     methname: &str,
     varname: &str,
 ) -> bool {
-    if check_variable(ln_no, varname) {
+    if check::variable(ln_no, varname) {
         return true;
     }
+    if check::indexable_elems_are_mut(varname, ln_no) {
+        return true;
+    }
+    if check::set_bind_def(&varname, ln_no) {
+        return true;
+    }
+
     let resolved_vname: String = match resolve_supplied_arg(part.ln_no, &varname) {
         Some(resolved) => resolved,
         None => {
@@ -544,7 +532,9 @@ fn as_push(
         false => &metharg,
     };
 
-    if check_variable(ln_no, &metharg) {
+    if metharg.starts_with("'") && metharg.ends_with("'") {
+        // not a variable; don't do a variable check...
+    } else if check::variable(ln_no, &metharg) {
         return true;
     }
 

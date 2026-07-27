@@ -1,6 +1,7 @@
 #![allow(non_snake_case)]
 pub mod array;
 pub mod binding;
+pub mod check;
 pub mod errmsg;
 pub mod evalpart;
 pub mod fn_args;
@@ -24,13 +25,13 @@ pub mod process_eval_eq_rpn__fn;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__int;
 #[allow(non_snake_case)]
-pub mod process_eval_eq_rpn__uint;
-#[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__method;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__slice;
 #[allow(non_snake_case)]
 pub mod process_eval_eq_rpn__type_conv;
+#[allow(non_snake_case)]
+pub mod process_eval_eq_rpn__uint;
 
 pub mod process_def;
 pub mod process_fn;
@@ -41,13 +42,13 @@ pub mod process_loop;
 
 pub mod process_if_rpn;
 #[allow(non_snake_case)]
-pub mod process_if_rpn__int;
-#[allow(non_snake_case)]
-pub mod process_if_rpn__uint;
-#[allow(non_snake_case)]
 pub mod process_if_rpn__fn;
 #[allow(non_snake_case)]
+pub mod process_if_rpn__int;
+#[allow(non_snake_case)]
 pub mod process_if_rpn__method;
+#[allow(non_snake_case)]
+pub mod process_if_rpn__uint;
 
 pub mod process_println;
 pub mod process_return;
@@ -55,13 +56,13 @@ pub mod process_throw;
 
 pub mod process_while_rpn;
 #[allow(non_snake_case)]
-pub mod process_while_rpn__int;
-#[allow(non_snake_case)]
-pub mod process_while_rpn__uint;
-#[allow(non_snake_case)]
 pub mod process_while_rpn__fn;
 #[allow(non_snake_case)]
+pub mod process_while_rpn__int;
+#[allow(non_snake_case)]
 pub mod process_while_rpn__method;
+#[allow(non_snake_case)]
+pub mod process_while_rpn__uint;
 
 pub mod process_methods_array;
 pub mod process_methods_file;

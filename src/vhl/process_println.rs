@@ -1,4 +1,5 @@
 use crate::vhl::array;
+use crate::vhl::check;
 use crate::vhl::fn_args;
 use crate::vhl::line_part;
 use crate::vhl::outputs;
@@ -337,30 +338,8 @@ fn check_supplied_arg(ln_no: u64, supplied: &str) -> bool {
         return false;
     }
 
-    outputs::push_var_bind_event(&varname, ln_no, "use");
-
-    match outputs::get_var_state(&varname) {
-        Some(var_state) => {
-            if !var_state.defined {
-                if var_state.maybe_def {
-                    errmsg(
-                        ln_no,
-                        &format!(
-                            "Cannot use value of possibly undefined variable `{}`.",
-                            varname
-                        ),
-                    );
-                    return true;
-                } else {
-                    errmsg(
-                        ln_no,
-                        &format!("Cannot use value of undefined variable `{}`.", varname),
-                    );
-                    return true;
-                }
-            }
-        }
-        None => {}
+    if check::variable(ln_no, &varname) {
+        return true;
     }
 
     return false;
