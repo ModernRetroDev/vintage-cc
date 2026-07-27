@@ -8,22 +8,23 @@ use std::path::Path;
 
 static mut USED_BUILTIN_FNS: Vec<String> = Vec::new();
 
-
 pub fn get_builtin_path() -> Option<String> {
     let builtin_path: String;
 
     match env::var("VINTAGECC_BUILTINS_PATH") {
         Ok(bpath) => {
             builtin_path = bpath.to_string();
-        },
+        }
         Err(_) => {
             builtin_path = "builtin".to_string();
         }
     }
 
     if !Path::new(&builtin_path).exists() {
-        println!("ERROR: Built-in source path `{}` does not exist.",
-            builtin_path);
+        println!(
+            "ERROR: Built-in source path `{}` does not exist.",
+            builtin_path
+        );
         println!(" ... Consider setting envvar `VINTAGECC_BUILTINS_PATH`.");
         return None;
     }
@@ -36,16 +37,18 @@ fn get_fn_requirements(fnname: &str) -> Option<Vec<String>> {
     // Get list of other built-in functions required for this one.            //
     //------------------------------------------------------------------------//
     let mut reqs: Vec<String> = Vec::new();
-    let     fpath: String;
+    let fpath: String;
 
     match get_builtin_path() {
         Some(bpath) => {
-            fpath = format!("{}/{}/{}/{}.s", 
+            fpath = format!(
+                "{}/{}/{}/{}.s",
                 bpath,
                 outputs::get_platform(),
                 outputs::get_cpuarch(),
-                fnname);
-        },
+                fnname
+            );
+        }
         None => {
             return None;
         }
@@ -72,10 +75,10 @@ fn get_fn_requirements(fnname: &str) -> Option<Vec<String>> {
     }
 
     if reqs.len() > 0 {
-        return Some(reqs)
+        return Some(reqs);
     }
 
-    return None
+    return None;
 }
 
 fn get_fn_lines(fnname: &str) -> Option<Vec<String>> {
@@ -84,16 +87,18 @@ fn get_fn_lines(fnname: &str) -> Option<Vec<String>> {
     //------------------------------------------------------------------------//
     let mut fn_lines: Vec<String> = Vec::new();
     let mut extract_lns: bool = false;
-    let     fpath: String;
+    let fpath: String;
 
     match get_builtin_path() {
         Some(bpath) => {
-            fpath = format!("{}/{}/{}/{}.s", 
-                bpath, 
-                outputs::get_platform(), 
+            fpath = format!(
+                "{}/{}/{}/{}.s",
+                bpath,
+                outputs::get_platform(),
                 outputs::get_cpuarch(),
-                fnname);
-        },
+                fnname
+            );
+        }
         None => {
             return None;
         }
@@ -125,15 +130,17 @@ pub fn get_boilerplate_lines() -> Option<Vec<String>> {
     //------------------------------------------------------------------------//
     let mut bp_lines: Vec<String> = Vec::new();
     let mut extract_lns: bool = false;
-    let     fpath: String;
+    let fpath: String;
 
     match get_builtin_path() {
         Some(bpath) => {
-            fpath = format!("{}/{}/{}/_boilerplate.s", 
-                bpath, 
-                outputs::get_platform(), 
-                outputs::get_cpuarch());
-        },
+            fpath = format!(
+                "{}/{}/{}/_boilerplate.s",
+                bpath,
+                outputs::get_platform(),
+                outputs::get_cpuarch()
+            );
+        }
         None => {
             return None;
         }
@@ -176,8 +183,8 @@ pub fn mark_as_used(fnname: &str) {
                     for req in reqs {
                         mark_as_used(&req);
                     }
-                },
-                None => {},
+                }
+                None => {}
             }
         }
     }
@@ -195,8 +202,8 @@ pub fn mark_required() {
                     for req in reqs {
                         mark_as_used(&req);
                     }
-                },
-                None => {},
+                }
+                None => {}
             }
         }
     }
@@ -222,13 +229,13 @@ pub fn process() -> bool {
                     }
                     outputs::builtin_append("");
                     outputs::builtin_append("");
-                },
+                }
                 None => {
                     // error case...
-                    return true
+                    return true;
                 }
             }
         }
     }
-    return false
+    return false;
 }

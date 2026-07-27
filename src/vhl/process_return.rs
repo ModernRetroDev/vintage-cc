@@ -5,7 +5,6 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
-
 fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
 }
@@ -17,9 +16,10 @@ fn check_evalpart(ln_no: u64, epart: &str) -> bool {
         varname = match array::get_array_name(ln_no, epart) {
             Some(vname) => vname,
             None => {
-                errmsg(ln_no, &format!(
-                    "Unable to isolate array name from `{}`.", 
-                    epart));
+                errmsg(
+                    ln_no,
+                    &format!("Unable to isolate array name from `{}`.", epart),
+                );
                 return true;
             }
         }
@@ -29,34 +29,35 @@ fn check_evalpart(ln_no: u64, epart: &str) -> bool {
         match outputs::get_var_state(&epart) {
             Some(_) => {
                 varname = epart.to_string();
-            },
+            }
             None => {
                 return false;
-            },
+            }
         }
     }
 
-    outputs::push_var_bind_event(
-        &varname, 
-        ln_no,
-        "use",
-    );
+    outputs::push_var_bind_event(&varname, ln_no, "use");
 
     match outputs::get_var_state(&varname) {
         Some(var_state) => {
             if var_state.maybe_def {
-                errmsg(ln_no, &format!(
-                    "Cannot use value of possibly undefined variable `{}`.", 
-                    varname));
+                errmsg(
+                    ln_no,
+                    &format!(
+                        "Cannot use value of possibly undefined variable `{}`.",
+                        varname
+                    ),
+                );
                 return true;
             } else if !var_state.defined {
-                errmsg(ln_no, &format!(
-                    "Cannot use value of undefined variable `{}`.",
-                    varname));
+                errmsg(
+                    ln_no,
+                    &format!("Cannot use value of undefined variable `{}`.", varname),
+                );
                 return true;
             }
-        },
-        None => {},
+        }
+        None => {}
     }
 
     return false;
@@ -67,16 +68,16 @@ fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
         match array::get_arraytype_basetype(ln_no, epart) {
             Some(btype) => {
                 return Some(btype);
-            },
+            }
             None => {
                 return None;
-            },
+            }
         }
     } else if epart.contains("@:") {
         match epart.find("@:") {
             Some(stop_ind) => {
                 return Some(epart[..stop_ind].to_string());
-            },
+            }
             None => {
                 return None;
             }
@@ -85,10 +86,10 @@ fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
         match outputs::get_vartype(epart) {
             Some(vtype) => {
                 return Some(vtype);
-            },
+            }
             None => {
                 return None;
-            },
+            }
         }
     }
 }
@@ -96,11 +97,11 @@ fn get_evalpart_basetype(ln_no: u64, epart: &str) -> Option<String> {
 fn get_return_vals(line: &str, ln_no: u64) -> Option<Vec<String>> {
     let mut fn_rets: Vec<String> = Vec::new();
 
-    let mut multi:       bool   = false;
-    let mut first:       bool   = true;
+    let mut multi: bool = false;
+    let mut first: bool = true;
     let mut next_retval: String = "".to_string();
-    let mut capture:     String = "retval".to_string();
-    let mut skip:        bool   = true;
+    let mut capture: String = "retval".to_string();
+    let mut skip: bool = true;
 
     let trimmed = line.trim();
 
@@ -135,13 +136,16 @@ fn get_return_vals(line: &str, ln_no: u64) -> Option<Vec<String>> {
                 } else {
                     fn_rets.push(next_retval.clone());
                     capture = "terminator".to_string();
-                    first   = true;
+                    first = true;
                     continue;
                 }
             } else if c == ';' {
                 if multi {
-                    errmsg(ln_no, &format!(
-                        "RETURN: Unexpected terminator in multi-value return; must end with `);`."));
+                    errmsg(
+                        ln_no,
+                        &format!(
+                        "RETURN: Unexpected terminator in multi-value return; must end with `);`."),
+                    );
                     return None;
                 } else {
                     if next_retval == "" {
@@ -157,40 +161,50 @@ fn get_return_vals(line: &str, ln_no: u64) -> Option<Vec<String>> {
             } else if c == '(' {
                 multi = true;
                 if next_retval != "" {
-                    errmsg(ln_no, &format!(
-                        "RETURN: For multi-return values; the `(` must occur first."));
+                    errmsg(
+                        ln_no,
+                        &format!("RETURN: For multi-return values; the `(` must occur first."),
+                    );
                     return None;
                 }
                 continue;
             } else if c == ',' {
                 if !multi {
-                    errmsg(ln_no, &format!(
-                        "RETURN: Unexpected comma; multi-return values start with a `(`."));
+                    errmsg(
+                        ln_no,
+                        &format!("RETURN: Unexpected comma; multi-return values start with a `(`."),
+                    );
                     return None;
                 } else if next_retval == "" {
-                    errmsg(ln_no, &format!(
-                        "RETURN: Empty/blank return value type provided."));
+                    errmsg(
+                        ln_no,
+                        &format!("RETURN: Empty/blank return value type provided."),
+                    );
                     return None;
                 } else {
                     // this should be a fine return value
                     fn_rets.push(next_retval.clone());
                     next_retval = "".to_string();
-                    first         = true;
+                    first = true;
                 }
             } else if c == ')' {
                 if !multi {
-                    errmsg(ln_no, &format!(
-                        "RETURN: Unexpected `)`; only used for multi-return values."));
+                    errmsg(
+                        ln_no,
+                        &format!("RETURN: Unexpected `)`; only used for multi-return values."),
+                    );
                     return None;
                 } else if next_retval == "" {
-                    errmsg(ln_no, &format!(
-                        "RETURN: Empty/blank argument type provided."));
+                    errmsg(
+                        ln_no,
+                        &format!("RETURN: Empty/blank argument type provided."),
+                    );
                     return None;
                 } else {
                     // the final type of a multi-return function
                     fn_rets.push(next_retval.clone());
                     capture = "terminator".to_string();
-                    first   = true;
+                    first = true;
                     continue;
                 }
             } else {
@@ -198,8 +212,7 @@ fn get_return_vals(line: &str, ln_no: u64) -> Option<Vec<String>> {
             }
         } else if capture == "terminator" {
             if c != ';' {
-                errmsg(ln_no, &format!(
-                    "RETURN: Misisng line terminator."));
+                errmsg(ln_no, &format!("RETURN: Misisng line terminator."));
                 return None;
             }
             capture = "terminated".to_string();
@@ -207,8 +220,7 @@ fn get_return_vals(line: &str, ln_no: u64) -> Option<Vec<String>> {
         }
     }
     if capture != "terminated" {
-        errmsg(ln_no, &format!(
-            "RETURN: Misisng line terminator."));
+        errmsg(ln_no, &format!("RETURN: Misisng line terminator."));
         return None;
     }
 
@@ -223,14 +235,18 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     fn_name = outputs::get_active_fn();
     if fn_name == "".to_string() {
-        errmsg(part.ln_no, &format!(
-            "Return can only be run within a function."));
+        errmsg(
+            part.ln_no,
+            &format!("Return can only be run within a function."),
+        );
         return true;
     }
 
     fn_rets = match get_return_vals(line, part.ln_no) {
-        Some(rets) => { rets },
-        None => { return true; },
+        Some(rets) => rets,
+        None => {
+            return true;
+        }
     };
 
     let provided_rets_count: u8 = fn_rets.len().try_into().unwrap();
@@ -238,16 +254,24 @@ pub fn now(part: LinePart, line: &str) -> bool {
     match outputs::get_required_fn_rets_count(&fn_name) {
         Some(req_rets) => {
             if req_rets != provided_rets_count {
-                errmsg(part.ln_no, &format!(
-                    "RETURN: Function `{}` returns {} value(s); got {}.",
-                    fn_name, req_rets, provided_rets_count));
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "RETURN: Function `{}` returns {} value(s); got {}.",
+                        fn_name, req_rets, provided_rets_count
+                    ),
+                );
                 return true;
             }
-        },
+        }
         None => {
-            errmsg(part.ln_no, &format!(
-                "RETURN: Failed to determine return vars for Function `{}`.",
-                fn_name));
+            errmsg(
+                part.ln_no,
+                &format!(
+                    "RETURN: Failed to determine return vars for Function `{}`.",
+                    fn_name
+                ),
+            );
             return true;
         }
     }
@@ -267,42 +291,37 @@ pub fn now(part: LinePart, line: &str) -> bool {
         // println!("SET RETURN VALUES in FN `{}`", fn_name);
         let mut retvar_pos: usize = 0;
         while retvar_pos < provided_rets_count.into() {
-            let ret_type = outputs::get_fn_ret_type_by_pos(
-                &fn_name, retvar_pos).unwrap();
+            let ret_type = outputs::get_fn_ret_type_by_pos(&fn_name, retvar_pos).unwrap();
 
             let req_elem_sz: u8 = match &ret_type[..] {
-                "u8"  => { 1 },
-                "u16" => { 2 },
-                "u24" => { 3 },
-                "ptr" => { 2 },
-                _     => {
-                    errmsg(part.ln_no, &format!(
-                        "RETURN: Unsupported vartype `{}` in return.",
-                        ret_type));
+                "u8" => 1,
+                "u16" | "ptr" => 2,
+                "u24" => 3,
+                _ => {
+                    errmsg(
+                        part.ln_no,
+                        &format!("RETURN: Unsupported vartype `{}` in return.", ret_type),
+                    );
                     return true;
                 }
             };
 
             // get the evaluated return part and its associated type
             let epart: String = fn_rets[retvar_pos].clone();
-            let epart_type: Option<String> = 
-                get_evalpart_basetype(part.ln_no, &epart);
+            let epart_type: Option<String> = get_evalpart_basetype(part.ln_no, &epart);
             let epart_ptr_str = match is_direct_deref(&epart) {
-                true  => { "ptr".to_string() },
-                false => {
-                    match epart_type {
-                        Some(ref epart_str) => {
-                            if epart_str.ends_with(":ptr") {
-                                "ptr".to_string()
-                            } else {
-                                "".to_string()
-                            }
-                        },
-                        None => { "".to_string() },
+                true => "ptr".to_string(),
+                false => match epart_type {
+                    Some(ref epart_str) => {
+                        if epart_str.ends_with(":ptr") {
+                            "ptr".to_string()
+                        } else {
+                            "".to_string()
+                        }
                     }
+                    None => "".to_string(),
                 },
             };
-
 
             match epart_type {
                 Some(vtype) => {
@@ -314,32 +333,40 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             match fn_args::get_u8_value_str(part.ln_no, &epart, true) {
                                 Some(u8val) => {
                                     resolved_arg = u8val.clone();
-                                },
+                                }
                                 None => {
-                                    errmsg(part.ln_no, &format!(
-                                        "RETURN: Failed to get u8 value of `{}`.",
-                                        epart));
+                                    errmsg(
+                                        part.ln_no,
+                                        &format!("RETURN: Failed to get u8 value of `{}`.", epart),
+                                    );
                                     return true;
                                 }
                             }
                         }
 
                         if req_elem_sz == 1 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u8_u8{} ._ret_{} .{}", 
-                                    epart_ptr_str, retvar_pos, resolved_arg));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u8_u8{} ._ret_{} .{}",
+                                epart_ptr_str, retvar_pos, resolved_arg
+                            ));
                         } else if req_elem_sz == 2 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u8{} ._ret_{} .{}", 
-                                    epart_ptr_str, retvar_pos, resolved_arg));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u16_u8{} ._ret_{} .{}",
+                                epart_ptr_str, retvar_pos, resolved_arg
+                            ));
                         } else if req_elem_sz == 3 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u8{} ._ret_{} .{}", 
-                                    epart_ptr_str, retvar_pos, resolved_arg));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u24_u8{} ._ret_{} .{}",
+                                epart_ptr_str, retvar_pos, resolved_arg
+                            ));
                         } else {
-                            errmsg(part.ln_no, &format!(
-                                "RETURN of element size `{}` not currently supported.",
-                                req_elem_sz));
+                            errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "RETURN of element size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
                             return true;
                         }
                     } else if vtype == "u16" || vtype == "u16:ptr" {
@@ -349,28 +376,35 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             match fn_args::get_u16_value_str(part.ln_no, &epart, true) {
                                 Some(u16val) => {
                                     resolved_arg = u16val.clone();
-                                },
+                                }
                                 None => {
-                                    errmsg(part.ln_no, &format!(
-                                        "RETURN: Failed to get u16 value of `{}`.",
-                                        epart));
+                                    errmsg(
+                                        part.ln_no,
+                                        &format!("RETURN: Failed to get u16 value of `{}`.", epart),
+                                    );
                                     return true;
                                 }
                             }
                         }
 
                         if req_elem_sz == 2 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u16{} ._ret_{} .{}", 
-                                    epart_ptr_str, retvar_pos, resolved_arg));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u16_u16{} ._ret_{} .{}",
+                                epart_ptr_str, retvar_pos, resolved_arg
+                            ));
                         } else if req_elem_sz == 3 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u16{} ._ret_{} .{}", 
-                                    epart_ptr_str, retvar_pos, resolved_arg));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u24_u16{} ._ret_{} .{}",
+                                epart_ptr_str, retvar_pos, resolved_arg
+                            ));
                         } else {
-                            errmsg(part.ln_no, &format!(
-                                "RETURN of element size `{}` not currently supported.",
-                                req_elem_sz));
+                            errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "RETURN of element size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
                             return true;
                         }
                     } else if vtype == "u24" || vtype == "u24:ptr" {
@@ -380,83 +414,109 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             match fn_args::get_u24_value_str(part.ln_no, &epart, true) {
                                 Some(u24val) => {
                                     resolved_arg = u24val.clone();
-                                },
+                                }
                                 None => {
-                                    errmsg(part.ln_no, &format!(
-                                        "RETURN: Failed to get u24 value of `{}`.",
-                                        epart));
+                                    errmsg(
+                                        part.ln_no,
+                                        &format!("RETURN: Failed to get u24 value of `{}`.", epart),
+                                    );
                                     return true;
                                 }
                             }
                         }
 
                         if req_elem_sz == 3 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u24{} ._ret_{} .{}", 
-                                    epart_ptr_str, retvar_pos, resolved_arg));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u24_u24{} ._ret_{} .{}",
+                                epart_ptr_str, retvar_pos, resolved_arg
+                            ));
                         } else {
-                            errmsg(part.ln_no, &format!(
-                                "RETURN of element size `{}` not currently supported.",
-                                req_elem_sz));
+                            errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "RETURN of element size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
                             return true;
                         }
                     } else {
-                        errmsg(part.ln_no, &format!(
-                            "RETURN: Unhandled vartype `{}` for `{}`.",
-                            vtype, &epart));
+                        errmsg(
+                            part.ln_no,
+                            &format!("RETURN: Unhandled vartype `{}` for `{}`.", vtype, &epart),
+                        );
                         return true;
                     }
-                },
+                }
                 None => {
                     if fn_args::is_type_u8(part.ln_no, &epart, true) {
                         if req_elem_sz == 1 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u8_u8 ._ret_{} {}", 
-                                    retvar_pos, epart));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u8_u8 ._ret_{} {}",
+                                retvar_pos, epart
+                            ));
                         } else if req_elem_sz == 2 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u8 ._ret_{} {}", 
-                                    retvar_pos, epart));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u16_u8 ._ret_{} {}",
+                                retvar_pos, epart
+                            ));
                         } else if req_elem_sz == 3 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u8 ._ret_{} {}", 
-                                    retvar_pos, epart));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u24_u8 ._ret_{} {}",
+                                retvar_pos, epart
+                            ));
                         } else {
-                            errmsg(part.ln_no, &format!(
-                                "RETURN of element size `{}` not currently supported.",
-                                req_elem_sz));
+                            errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "RETURN of element size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
                             return true;
                         }
                     } else if fn_args::is_type_u16(part.ln_no, &epart, true) {
                         if req_elem_sz == 2 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u16_u16 ._ret_{} {}", 
-                                    retvar_pos, epart));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u16_u16 ._ret_{} {}",
+                                retvar_pos, epart
+                            ));
                         } else if req_elem_sz == 3 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u16 ._ret_{} {}", 
-                                    retvar_pos, epart));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u24_u16 ._ret_{} {}",
+                                retvar_pos, epart
+                            ));
                         } else {
-                            errmsg(part.ln_no, &format!(
-                                "RETURN of element size `{}` not currently supported.",
-                                req_elem_sz));
+                            errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "RETURN of element size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
                             return true;
                         }
                     } else if fn_args::is_type_u24(part.ln_no, &epart, true) {
                         if req_elem_sz == 3 {
-                            outputs::lines_main_push(
-                                &format!("    equals__u24_u24 ._ret_{} {}", 
-                                    retvar_pos, epart));
+                            outputs::lines_main_push(&format!(
+                                "    equals__u24_u24 ._ret_{} {}",
+                                retvar_pos, epart
+                            ));
                         } else {
-                            errmsg(part.ln_no, &format!(
-                                "RETURN of element size `{}` not currently supported.",
-                                req_elem_sz));
+                            errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "RETURN of element size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
                             return true;
                         }
                     } else {
-                        errmsg(part.ln_no, &format!(
-                            "RETURN: Unsupported variable/value `{}` in eval.",
-                            epart));
+                        errmsg(
+                            part.ln_no,
+                            &format!("RETURN: Unsupported variable/value `{}` in eval.", epart),
+                        );
                         return true;
                     }
                 }

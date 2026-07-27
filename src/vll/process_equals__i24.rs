@@ -4,19 +4,17 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-
 pub fn as_types_i24_bool(part: LinePart) -> bool {
     // set an i24 value from a bool value
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().next;
     let rhs_part = lhs_part.get_next();
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
@@ -26,17 +24,19 @@ pub fn as_types_i24_bool(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype: String;
     match outputs::get_vartype(&lhs_res) {
-        Some(vtype) => { vartype = vtype; },
+        Some(vtype) => {
+            vartype = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, lhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
             return true;
-        },
+        }
     }
     if vartype != "i24" {
         println!(
             "WARNING: ln:{} EQUALS: Expected an i24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype)
+            part.ln_no, lhs, vartype
+        )
     }
 
     if rhs_part.is_varname() {
@@ -47,17 +47,18 @@ pub fn as_types_i24_bool(part: LinePart) -> bool {
         } else if rhs == "true" {
             rhs_res = format!("#1");
         } else {
-            println!("ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
-                part.ln_no, lhs);
+            println!(
+                "ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
+                part.ln_no, lhs
+            );
             return true;
         }
     }
 
-    outputs::mainfn_append(&format!("   ; equals__i24_bool {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__i24_bool {} {}", lhs, rhs));
     outputs::mainfn_append(&format!("   lda {}", rhs_res));
     outputs::mainfn_append(&format!("   sta {}", lhs_res));
-    outputs::mainfn_append(         "   lda #0");
+    outputs::mainfn_append("   lda #0");
     outputs::mainfn_append(&format!("   sta {}+1", lhs_res));
     outputs::mainfn_append(&format!("   sta {}+2", lhs_res));
     outputs::mainfn_append("");
@@ -67,16 +68,15 @@ pub fn as_types_i24_bool(part: LinePart) -> bool {
 
 pub fn as_types_i24_i8(part: LinePart) -> bool {
     // set an i24 value from an i8 value
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().next;
     let rhs_part = lhs_part.get_next();
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
@@ -86,35 +86,42 @@ pub fn as_types_i24_i8(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype: String;
     match outputs::get_vartype(&lhs_res) {
-        Some(vtype) => { vartype = vtype; },
+        Some(vtype) => {
+            vartype = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, lhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
             return true;
-        },
+        }
     }
     if vartype != "i24" {
         println!(
             "WARNING: ln:{} EQUALS: Expected a i24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype)
+            part.ln_no, lhs, vartype
+        )
     }
 
     if !fn_args::is_type_i8(&rhs_part) {
-        println!("ERROR: ln:{} Provided value `{}`, is not of i8 type.",
-            part.ln_no, rhs_part.next);
+        println!(
+            "ERROR: ln:{} Provided value `{}`, is not of i8 type.",
+            part.ln_no, rhs_part.next
+        );
         return true;
     }
     match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => { rhs_res = val_str; },
+        Some(val_str) => {
+            rhs_res = val_str;
+        }
         None => {
-            println!("ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, rhs_part.next);
+            println!(
+                "ERROR: ln:{} Failed to get i8 value of `{}`",
+                part.ln_no, rhs_part.next
+            );
             return true;
-        },
+        }
     };
 
-    outputs::mainfn_append(&format!("   ; equals__i24_i8 {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__i24_i8 {} {}", lhs, rhs));
 
     outputs::mainfn_append(&format!("   lda {rhs_res}"));
     outputs::mainfn_append(&format!("   tax"));
@@ -144,16 +151,15 @@ pub fn as_types_i24_i8(part: LinePart) -> bool {
 
 pub fn as_types_i24_i16(part: LinePart) -> bool {
     // // set an i24 value from an i16 value
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().next;
     let rhs_part = lhs_part.get_next();
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
@@ -163,35 +169,42 @@ pub fn as_types_i24_i16(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype: String;
     match outputs::get_vartype(&lhs_res) {
-        Some(vtype) => { vartype = vtype; },
+        Some(vtype) => {
+            vartype = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, lhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
             return true;
-        },
+        }
     }
     if vartype != "i24" {
         println!(
             "WARNING: ln:{} EQUALS: Expected a i24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype)
+            part.ln_no, lhs, vartype
+        )
     }
 
     if !fn_args::is_type_i16(&rhs_part) {
-        println!("ERROR: ln:{} Provided value `{}`, is not of i16 type.",
-            part.ln_no, rhs_part.next);
+        println!(
+            "ERROR: ln:{} Provided value `{}`, is not of i16 type.",
+            part.ln_no, rhs_part.next
+        );
         return true;
     }
     match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => { rhs_res = val_str; },
+        Some(val_str) => {
+            rhs_res = val_str;
+        }
         None => {
-            println!("ERROR: ln:{} Failed to get i16 value of `{}`",
-                part.ln_no, rhs_part.next);
+            println!(
+                "ERROR: ln:{} Failed to get i16 value of `{}`",
+                part.ln_no, rhs_part.next
+            );
             return true;
-        },
+        }
     };
 
-    outputs::mainfn_append(&format!("   ; equals__i24_i16 {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__i24_i16 {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#") {
         outputs::mainfn_append(&format!("   ; check high byte for sign bit"));
@@ -255,16 +268,15 @@ pub fn as_types_i24_i16(part: LinePart) -> bool {
 }
 
 pub fn as_types_i24_i24(part: LinePart) -> bool {
-    let lhs      = part.get_next().next;
+    let lhs = part.get_next().next;
     let lhs_part = part.get_next();
-    let rhs      = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().next;
     let rhs_part = lhs_part.get_next();
-    let lhs_res:  String;
-    let rhs_res:  String;
+    let lhs_res: String;
+    let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, lhs);
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
         return true;
     }
     lhs_res = get::var_fullname(&lhs);
@@ -274,36 +286,42 @@ pub fn as_types_i24_i24(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype: String;
     match outputs::get_vartype(&lhs_res) {
-        Some(vtype) => { vartype = vtype; },
+        Some(vtype) => {
+            vartype = vtype;
+        }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.",
-                part.ln_no, lhs);
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
             return true;
-        },
+        }
     }
     if vartype != "i24" {
         println!(
             "WARNING: ln:{} EQUALS: Expected a i24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype)
+            part.ln_no, lhs, vartype
+        )
     }
 
     if !fn_args::is_type_i24(&rhs_part) {
         println!(
             "ERROR: ln:{} EQUALS: Expected a i24 type; got `{}` instead.",
-            part.ln_no, rhs);
+            part.ln_no, rhs
+        );
         return true;
     }
     match fn_args::get_i24_value_str(&rhs_part) {
-        Some(val_str) => { rhs_res = val_str; },
+        Some(val_str) => {
+            rhs_res = val_str;
+        }
         None => {
-            println!("ERROR: ln:{} Failed to get i24 value of `{}`",
-                part.ln_no, rhs_part.next);
+            println!(
+                "ERROR: ln:{} Failed to get i24 value of `{}`",
+                part.ln_no, rhs_part.next
+            );
             return true;
-        },
+        }
     };
 
-    outputs::mainfn_append(&format!("   ; equals__i24_i24 {} {}",
-        lhs, rhs));
+    outputs::mainfn_append(&format!("   ; equals__i24_i24 {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#$") {
         // b0 is the low byte
@@ -630,4 +648,3 @@ pub fn as_types_i24ptr_i24(_part: LinePart) -> bool {
 
     // return false;
 }
-

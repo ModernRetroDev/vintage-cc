@@ -2,26 +2,24 @@ use crate::vhl::array;
 use crate::vhl::evalpart;
 use crate::vhl::outputs;
 
-
 fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
 }
 
 fn get_direct_deref_str(epart: &str) -> String {
-    let stop_ind  = epart.find("@:").unwrap();
+    let stop_ind = epart.find("@:").unwrap();
     let start_ind = stop_ind + 2;
 
-    let btype:    String = epart[..stop_ind].to_string();
-    let address:  String = epart[start_ind..].to_string();
+    let btype: String = epart[..stop_ind].to_string();
+    let address: String = epart[start_ind..].to_string();
     let tempname: String = format!("_temp_ptr_{}", btype);
 
     outputs::mark_temptype_in_active_fn(&format!("ptr__{} {}", btype, tempname));
-    outputs::lines_main_push(
-        &format!("    equals__ptr_u16 .{} {}", tempname, address));
+    outputs::lines_main_push(&format!("    equals__ptr_u16 .{} {}", tempname, address));
     return tempname;
 }
 
-fn resolve_array_val(ln_no: u64, epart: &str) -> Option<String>{
+fn resolve_array_val(ln_no: u64, epart: &str) -> Option<String> {
     if array::arg_is_array(epart) {
         return array::get_value(ln_no, epart);
     } else if outputs::varname_is_fn_arg_in_active_fn(epart) {
@@ -31,7 +29,7 @@ fn resolve_array_val(ln_no: u64, epart: &str) -> Option<String>{
     }
 }
 
-pub fn resolve_varname(_ln_no: u64, epart: &str) -> Option<String>{
+pub fn resolve_varname(_ln_no: u64, epart: &str) -> Option<String> {
     if outputs::varname_is_fn_arg_in_active_fn(epart) {
         return Some(outputs::get_fn_arg_varname_in_active_fn(epart).clone());
     } else {
@@ -109,8 +107,8 @@ fn is_uint_literal(epart: &str) -> bool {
     return is_uint_lit;
 }
 fn is_char_literal(epart: &str) -> bool {
-    let mut ctr:     usize = 0;
-    let mut escaped: bool  = false;
+    let mut ctr: usize = 0;
+    let mut escaped: bool = false;
 
     if !epart.starts_with("'") {
         return false;
@@ -124,7 +122,7 @@ fn is_char_literal(epart: &str) -> bool {
                 } else if c == '\'' {
                     return false;
                 }
-            },
+            }
             1 => {
                 if c == '\'' {
                     if escaped {
@@ -133,14 +131,14 @@ fn is_char_literal(epart: &str) -> bool {
                         return true;
                     }
                 }
-            },
+            }
             2 => {
                 if c == '\'' {
                     if escaped {
                         return true;
                     }
                 }
-            },
+            }
             _ => {
                 return false;
             }
@@ -148,12 +146,12 @@ fn is_char_literal(epart: &str) -> bool {
 
         ctr += 1;
     }
-    
+
     return false;
 }
 
 fn get_binary_literal_value(epart: &str) -> Option<u64> {
-    let mut value:     u64 = 0;
+    let mut value: u64 = 0;
     let mut bit_worth: u64 = 1;
 
     let reversed: String = epart.chars().rev().collect::<String>();
@@ -165,14 +163,14 @@ fn get_binary_literal_value(epart: &str) -> Option<u64> {
             value += bit_worth;
         }
 
-        bit_worth = bit_worth*2;
+        bit_worth = bit_worth * 2;
     }
     return Some(value);
 }
 fn get_hex_literal_value(epart: &str) -> Option<u64> {
-    let mut value:     u64 = 0;
+    let mut value: u64 = 0;
     let mut bit_worth: u64 = 1;
-    let mut nextval:   u64;
+    let mut nextval: u64;
 
     let reversed: String = epart.chars().rev().collect::<String>();
 
@@ -180,48 +178,60 @@ fn get_hex_literal_value(epart: &str) -> Option<u64> {
         if c == 'x' {
             break;
         }
-        match c {
-            'x'       => { break; },
-            '0'       => { nextval = 0; },
-            '1'       => { nextval = 1; },
-            '2'       => { nextval = 2; },
-            '3'       => { nextval = 3; },
-            '4'       => { nextval = 4; },
-            '5'       => { nextval = 5; },
-            '6'       => { nextval = 6; },
-            '7'       => { nextval = 7; },
-            '8'       => { nextval = 8; },
-            '9'       => { nextval = 9; },
-            'a' | 'A' => { nextval = 10; },
-            'b' | 'B' => { nextval = 11; },
-            'c' | 'C' => { nextval = 12; },
-            'd' | 'D' => { nextval = 13; },
-            'e' | 'E' => { nextval = 14; },
-            'f' | 'F' => { nextval = 15; },
-            _ => { return None; }
+        nextval = match c {
+            '0' => 0,
+            '1' => 1,
+            '2' => 2,
+            '3' => 3,
+            '4' => 4,
+            '5' => 5,
+            '6' => 6,
+            '7' => 7,
+            '8' => 8,
+            '9' => 9,
+            'a' | 'A' => 10,
+            'b' | 'B' => 11,
+            'c' | 'C' => 12,
+            'd' | 'D' => 13,
+            'e' | 'E' => 14,
+            'f' | 'F' => 15,
+            'x' => {
+                break;
+            }
+            _ => {
+                return None;
+            }
         };
 
-        value += bit_worth*nextval;
+        value += bit_worth * nextval;
 
-        bit_worth = bit_worth*16;
+        bit_worth = bit_worth * 16;
     }
     return Some(value);
 }
 fn get_uint_literal_value(epart: &str) -> Option<u64> {
     match epart.parse::<u64>() {
-        Ok(value) => { return Some(value); },
-        Err(_) => { return None; }
+        Ok(value) => {
+            return Some(value);
+        }
+        Err(_) => {
+            return None;
+        }
     }
 }
 fn get_iint_literal_value(epart: &str) -> Option<i64> {
     match epart.parse::<i64>() {
-        Ok(value) => { return Some(value); },
-        Err(_) => { return None; }
+        Ok(value) => {
+            return Some(value);
+        }
+        Err(_) => {
+            return None;
+        }
     }
 }
 fn get_char_literal_value(epart: &str) -> String {
-    let mut ctr:     usize = 0;
-    let mut escaped: bool  = false;
+    let mut ctr: usize = 0;
+    let mut escaped: bool = false;
     let mut char_lit: String = "'".to_string();
 
     for c in epart[1..].chars() {
@@ -241,7 +251,7 @@ fn get_char_literal_value(epart: &str) -> String {
 
         ctr += 1;
     }
-    
+
     return char_lit;
 }
 
@@ -254,8 +264,8 @@ pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_char_literal(epart) {
@@ -288,7 +298,7 @@ pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_char(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_char_literal(epart) {
@@ -306,8 +316,6 @@ pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<S
     }
 }
 
-
-
 pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
@@ -315,8 +323,8 @@ pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_binary_literal(epart) {
@@ -349,7 +357,7 @@ pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_i8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_i8(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_binary_literal(epart) {
@@ -372,8 +380,8 @@ pub fn is_type_i16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_binary_literal(epart) {
@@ -406,7 +414,7 @@ pub fn is_type_i16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_i16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_i16(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_binary_literal(epart) {
@@ -429,8 +437,8 @@ pub fn is_type_i24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_binary_literal(epart) {
@@ -463,7 +471,7 @@ pub fn is_type_i24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_i24(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_binary_literal(epart) {
@@ -479,7 +487,6 @@ pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
     }
 }
 
-
 pub fn is_type_bool(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     match evalpart::get_basetype(ln_no, epart, deref_okay) {
         Some(btype) => {
@@ -487,18 +494,15 @@ pub fn is_type_bool(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     match epart {
-        "false"  |
-        "false;" |
-        "true"   |
-        "true;"  => {
+        "false" | "false;" | "true" | "true;" => {
             return true;
-        },
-        _ => {},
+        }
+        _ => {}
     }
 
     return false;
@@ -506,24 +510,21 @@ pub fn is_type_bool(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_bool_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_bool(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     match epart {
-        "false"  |
-        "false;" => {
+        "false" | "false;" => {
             return Some("false".to_string());
-        },
-        "true"   |
-        "true;"  => {
+        }
+        "true" | "true;" => {
             return Some("true".to_string());
-        },
-        _ => {},
+        }
+        _ => {}
     }
 
     return resolve_array_val(ln_no, epart);
 }
-
 
 pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     match evalpart::get_basetype(ln_no, epart, deref_okay) {
@@ -534,8 +535,8 @@ pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_binary_literal(epart) {
@@ -566,7 +567,7 @@ pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_u8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_u8(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_binary_literal(epart) {
@@ -589,8 +590,8 @@ pub fn is_type_u16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_binary_literal(epart) {
@@ -621,7 +622,7 @@ pub fn is_type_u16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_u16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_u16(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_binary_literal(epart) {
@@ -644,8 +645,8 @@ pub fn is_type_u24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
                 return true;
             }
             return false;
-        },
-        None => {},
+        }
+        None => {}
     }
 
     if is_binary_literal(epart) {
@@ -676,7 +677,7 @@ pub fn is_type_u24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
 
 pub fn get_u24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
     if !is_type_u24(ln_no, epart, deref_okay) {
-        return None
+        return None;
     }
 
     if is_binary_literal(epart) {

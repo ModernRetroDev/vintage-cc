@@ -1,33 +1,40 @@
 use crate::vll::outputs;
 
-static mut UNIQUE_EVAL_CTR:    u32 = 0;
-static mut UNIQUE_IFBLK_CTR:   u32 = 0;
+static mut UNIQUE_EVAL_CTR: u32 = 0;
+static mut UNIQUE_IFBLK_CTR: u32 = 0;
 static mut UNIQUE_LOOPBLK_CTR: u32 = 0;
-static mut UNIQUE_STR8_CTR:    u32 = 0;
-
+static mut UNIQUE_STR8_CTR: u32 = 0;
 
 pub fn arr8_fullname(v: &str) -> String {
-    return format!("arr8__{}__{}", 
-        outputs::get_active_fn(), 
-        v.trim_start_matches("."));
+    return format!(
+        "arr8__{}__{}",
+        outputs::get_active_fn(),
+        v.trim_start_matches(".")
+    );
 }
 
 pub fn arr16_fullname(v: &str) -> String {
-    return format!("arr16__{}__{}", 
-        outputs::get_active_fn(), 
-        v.trim_start_matches("."));
+    return format!(
+        "arr16__{}__{}",
+        outputs::get_active_fn(),
+        v.trim_start_matches(".")
+    );
 }
 
 pub fn str8_fullname(v: &str) -> String {
-    return format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        v.trim_start_matches("."));
+    return format!(
+        "var__{}__{}",
+        outputs::get_active_fn(),
+        v.trim_start_matches(".")
+    );
 }
 
 pub fn str16_fullname(v: &str) -> String {
-    return format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        v.trim_start_matches("."));
+    return format!(
+        "var__{}__{}",
+        outputs::get_active_fn(),
+        v.trim_start_matches(".")
+    );
 }
 
 pub fn errvar_fullname() -> String {
@@ -44,16 +51,16 @@ pub fn var_fullname(v: &str) -> String {
             let varname: String = v.trim_start_matches(".").to_string();
 
             let vtype: String = match outputs::var_is_ptr(&active_fn, &varname) {
-                true  => { "ptr".to_string() },
-                false => { "var".to_string() },
+                true => "ptr".to_string(),
+                false => "var".to_string(),
             };
             return format!("{}__{}__{}", vtype, active_fn, varname);
-        },
+        }
         2 => {
-            let mut fn_name:  String = "".to_string();
+            let mut fn_name: String = "".to_string();
             let mut var_name: String = "".to_string();
-            let mut ctr:      u8     = 0;
-            let     parts = v.split(".");
+            let mut ctr: u8 = 0;
+            let parts = v.split(".");
 
             for part in parts.clone().into_iter() {
                 if ctr == 1 {
@@ -65,12 +72,12 @@ pub fn var_fullname(v: &str) -> String {
                 ctr += 1;
             }
             let vtype: String = match outputs::var_is_ptr(&fn_name, &var_name) {
-                true  => { "ptr".to_string() },
-                false => { "var".to_string() },
+                true => "ptr".to_string(),
+                false => "var".to_string(),
             };
 
             return format!("{}__{}__{}", vtype, fn_name, var_name);
-        },
+        }
         _ => {
             return "".to_string();
         }
@@ -120,4 +127,3 @@ pub fn unique_loopblk_name() -> String {
 
     return format!("loop_0x{:04X}", loopblk_no);
 }
-

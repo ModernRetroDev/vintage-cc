@@ -3,9 +3,8 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
-
 fn defblk_name_is_valid(blkname: &str) -> bool {
-    let mut ctr:     u8   = 0;
+    let mut ctr: u8 = 0;
     let mut uscored: bool = false;
 
     if blkname == "" {
@@ -17,7 +16,7 @@ fn defblk_name_is_valid(blkname: &str) -> bool {
             if c == '_' || c.is_digit(10) {
                 return false;
             }
-            if ! c.is_uppercase() {
+            if !c.is_uppercase() {
                 return false;
             }
             ctr += 1;
@@ -55,11 +54,15 @@ pub fn now(part: LinePart, _line: &str) -> bool {
     //------------------------------------------------------------------------//
     if outputs::defblk_is_defined(&defblk_name) {
         if defblk_name == "" {
-            errmsg(part.ln_no, &format!(
-                "Attempted redefintion of unlabeled `def` block."));
+            errmsg(
+                part.ln_no,
+                &format!("Attempted redefintion of unlabeled `def` block."),
+            );
         } else {
-            errmsg(part.ln_no, &format!(
-                "Attempted redefintion of `def` block `{}`.", defblk_name));
+            errmsg(
+                part.ln_no,
+                &format!("Attempted redefintion of `def` block `{}`.", defblk_name),
+            );
         }
         return true;
     }
@@ -67,9 +70,11 @@ pub fn now(part: LinePart, _line: &str) -> bool {
     //------------------------------------------------------------------------//
     // Make sure that the def block was given a valid name.                   //
     //------------------------------------------------------------------------//
-    if ! defblk_name_is_valid(&defblk_name) {
-        errmsg(part.ln_no, &format!(
-            "Invalid name `{}` provided for `def` block.", defblk_name));
+    if !defblk_name_is_valid(&defblk_name) {
+        errmsg(
+            part.ln_no,
+            &format!("Invalid name `{}` provided for `def` block.", defblk_name),
+        );
         return true;
     }
 

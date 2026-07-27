@@ -2,15 +2,12 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-
 fn as_type_bool(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut bool_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     bool_byte.push(0);
 
@@ -23,13 +20,11 @@ fn as_type_bool(part: LinePart) -> bool {
 }
 
 fn as_type_char(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u8_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     u8_byte.push(0);
 
@@ -42,22 +37,20 @@ fn as_type_char(part: LinePart) -> bool {
 }
 
 fn as_type_file(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut file_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     file_bytes.push(0); // .ptr_addr[0]
     file_bytes.push(0); // .ptr_addr[1]
-    //
+                        //
     file_bytes.push(0); // .mode
     file_bytes.push(0); // .device
     file_bytes.push(0); // .channel
     file_bytes.push(0); // .status
-    //
+                        //
     file_bytes.push(0); // .fname[0]
     file_bytes.push(0); // .fname[1]
 
@@ -70,13 +63,11 @@ fn as_type_file(part: LinePart) -> bool {
 }
 
 fn as_type_ptr(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -90,13 +81,11 @@ fn as_type_ptr(part: LinePart) -> bool {
 }
 
 fn as_type_i8(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut i8_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     i8_byte.push(0);
 
@@ -109,13 +98,11 @@ fn as_type_i8(part: LinePart) -> bool {
 }
 
 fn as_type_i16(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut i16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     i16_bytes.push(0);
     i16_bytes.push(0);
@@ -129,13 +116,11 @@ fn as_type_i16(part: LinePart) -> bool {
 }
 
 fn as_type_i24(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut i24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     i24_bytes.push(0);
     i24_bytes.push(0);
@@ -150,13 +135,11 @@ fn as_type_i24(part: LinePart) -> bool {
 }
 
 fn as_type_u8(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u8_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     u8_byte.push(0);
 
@@ -169,13 +152,11 @@ fn as_type_u8(part: LinePart) -> bool {
 }
 
 fn as_type_u16(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -189,13 +170,11 @@ fn as_type_u16(part: LinePart) -> bool {
 }
 
 fn as_type_u24(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     u24_bytes.push(0);
     u24_bytes.push(0);
@@ -210,29 +189,29 @@ fn as_type_u24(part: LinePart) -> bool {
 }
 
 fn as_type_slice16(part: LinePart) -> bool {
-    let globname:    String;
+    let globname: String;
     let varname = part.get_next().next;
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     let vardef: &str = &part.next;
     let mut basetype: Option<String> = None;
     for (partno, defpart) in vardef.split("__").enumerate() {
         match partno {
-            0 | 1 => {},
+            0 | 1 => {}
             2 => {
                 basetype = Some(defpart.to_string());
                 break;
-            },
-            _ => {},
+            }
+            _ => {}
         }
     }
 
     if basetype.is_none() {
-        println!("ERROR: ln:{} malformed slice variable definition.",
-            part.ln_no);
+        println!(
+            "ERROR: ln:{} malformed slice variable definition.",
+            part.ln_no
+        );
         return true;
     }
 
@@ -244,37 +223,38 @@ fn as_type_slice16(part: LinePart) -> bool {
 }
 
 fn as_type_str8(part: LinePart) -> bool {
-    let     globname:    String;
-    let     len_sz: usize;
-    let     str8_decl  = part.next.clone();
-    let     strval_part: Option<LinePart>;
-    let     varname = part.get_next().next;
-    let     subsequent = part.get_next().get_next();
-    let     init_len: u8;
+    let globname: String;
+    let len_sz: usize;
+    let str8_decl = part.next.clone();
+    let strval_part: Option<LinePart>;
+    let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
+    let init_len: u8;
     let mut str_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     // `var__str8,` <- clip off first 10 chars
     let len_str = &str8_decl[10..];
     match len_str.parse::<usize>() {
         Ok(sz) => {
-            len_sz = sz; 
-        },
+            len_sz = sz;
+        }
         Err(_) => {
-            println!("ERROR: ln:{} var__str8 provided invalid length `{}`.",
-                part.ln_no, len_str);
+            println!(
+                "ERROR: ln:{} var__str8 provided invalid length `{}`.",
+                part.ln_no, len_str
+            );
             return true;
-        },
+        }
     }
     if len_sz > 0xFF {
-        println!("ERROR: ln:{} var__str8 with excessive length (i.e., > 0xFF); got `{}`.",
-            part.ln_no, len_str);
+        println!(
+            "ERROR: ln:{} var__str8 with excessive length (i.e., > 0xFF); got `{}`.",
+            part.ln_no, len_str
+        );
         return true;
     }
-
 
     if subsequent.next != "=" {
         init_len = 0;
@@ -286,16 +266,17 @@ fn as_type_str8(part: LinePart) -> bool {
         strval_part = subsequent.get_next_str();
         match strval_part {
             Some(strval_part) => {
-
                 let stop = strval_part.next.len() - 1;
                 let str_data = &strval_part.next[1..stop];
                 for byte in str_data.bytes() {
                     str_bytes.push(byte);
                 }
-            },
+            }
             None => {
-                println!("ERROR: ln:{} Invalid initial string value supplied.",
-                    part.ln_no );
+                println!(
+                    "ERROR: ln:{} Invalid initial string value supplied.",
+                    part.ln_no
+                );
                 return true;
             }
         }
@@ -310,34 +291,36 @@ fn as_type_str8(part: LinePart) -> bool {
 }
 
 fn as_type_str16(part: LinePart) -> bool {
-    let     globname:    String;
-    let     len_sz: usize;
-    let     str16_decl  = part.next.clone();
-    let     strval_part: Option<LinePart>;
-    let     varname = part.get_next().next;
-    let     subsequent = part.get_next().get_next();
-    let     init_len: u16;
+    let globname: String;
+    let len_sz: usize;
+    let str16_decl = part.next.clone();
+    let strval_part: Option<LinePart>;
+    let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
+    let init_len: u16;
     let mut str_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
 
     // `var__str16,` <- clip off first 11 chars
     let len_str = &str16_decl[11..];
     match len_str.parse::<usize>() {
         Ok(sz) => {
-            len_sz = sz; 
-        },
+            len_sz = sz;
+        }
         Err(_) => {
-            println!("ERROR: ln:{} var__str8 provided invalid length `{}`.",
-                part.ln_no, len_str);
+            println!(
+                "ERROR: ln:{} var__str8 provided invalid length `{}`.",
+                part.ln_no, len_str
+            );
             return true;
-        },
+        }
     }
     if len_sz > 0xFFFF {
-        println!("ERROR: ln:{} var__str16 with excessive length (i.e., > 0xFFFF); got `{}`.",
-            part.ln_no, len_str);
+        println!(
+            "ERROR: ln:{} var__str16 with excessive length (i.e., > 0xFFFF); got `{}`.",
+            part.ln_no, len_str
+        );
         return true;
     }
 
@@ -350,7 +333,6 @@ fn as_type_str16(part: LinePart) -> bool {
         strval_part = subsequent.get_next_str();
         match strval_part {
             Some(strval_part) => {
-
                 let stop = strval_part.next.len() - 1;
                 let str_data = &strval_part.next[1..stop];
                 for byte in str_data.bytes() {
@@ -361,10 +343,12 @@ fn as_type_str16(part: LinePart) -> bool {
                 while str_bytes.len() < len_sz {
                     str_bytes.push(0);
                 }
-            },
+            }
             None => {
-                println!("ERROR: ln:{} Invalid initial string value supplied.",
-                    part.ln_no );
+                println!(
+                    "ERROR: ln:{} Invalid initial string value supplied.",
+                    part.ln_no
+                );
                 return true;
             }
         }
@@ -378,60 +362,46 @@ fn as_type_str16(part: LinePart) -> bool {
     return false;
 }
 
-
 pub fn now(part: LinePart) -> bool {
     let active_fn: String;
 
     active_fn = outputs::get_active_fn();
     if active_fn.len() == 0 {
-        println!("ERROR: ln:{} var set outside of function.", 
-            part.ln_no);
+        println!("ERROR: ln:{} var set outside of function.", part.ln_no);
         return true;
     }
 
     if part.next.starts_with("var__str8,") {
         return as_type_str8(part);
-
     } else if part.next.starts_with("var__str16,") {
         return as_type_str16(part);
-
     } else if part.next.starts_with("var__slice16__") {
         return as_type_slice16(part);
-
     } else if part.next == "var__bool" {
         return as_type_bool(part);
-
     } else if part.next == "var__char" {
         return as_type_char(part);
-
     } else if part.next == "var__ptr" {
         return as_type_ptr(part);
-
     } else if part.next == "var__i8" {
         return as_type_i8(part);
-
     } else if part.next == "var__i16" {
         return as_type_i16(part);
-
     } else if part.next == "var__i24" {
         return as_type_i24(part);
-
     } else if part.next == "var__u8" {
         return as_type_u8(part);
-
     } else if part.next == "var__u16" {
         return as_type_u16(part);
-
     } else if part.next == "var__u24" {
         return as_type_u24(part);
-
     } else if part.next == "var__file" {
         return as_type_file(part);
-
     } else {
         println!(
             "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next);
+            part.ln_no, part.next
+        );
         return true;
     }
 }

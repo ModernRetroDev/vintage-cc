@@ -1,34 +1,34 @@
 #[allow(dead_code)]
 pub struct RunCfg {
-    pub help:      bool,
-    pub build:     bool,
-    pub init:      bool,
-    pub run:       bool,
-    pub debug:     bool,
+    pub help: bool,
+    pub build: bool,
+    pub init: bool,
+    pub run: bool,
+    pub debug: bool,
     pub debug_lvl: u8,
-    pub level:     Option<String>,
-    pub srcfile:   Option<String>,
-    pub target:    Option<String>,
+    pub level: Option<String>,
+    pub srcfile: Option<String>,
+    pub target: Option<String>,
 }
 
 pub fn get_single_runcfg(
-    level: &str, 
-    target: &str, 
+    level: &str,
+    target: &str,
     dbg: bool,
     dbg_lvl: u8,
     srcfile: &str,
 ) -> RunCfg {
     return RunCfg {
-        help:      false,
-        build:     false,
-        init:      false,
-        run:       false,
-        debug:     dbg,
+        help: false,
+        build: false,
+        init: false,
+        run: false,
+        debug: dbg,
         debug_lvl: dbg_lvl,
-        level:     Some(level.to_string()),
-        srcfile:   Some(srcfile.to_string()),
-        target:    Some(target.to_string()),
-    }
+        level: Some(level.to_string()),
+        srcfile: Some(srcfile.to_string()),
+        target: Some(target.to_string()),
+    };
 }
 
 // impl RunCfg {
@@ -59,17 +59,17 @@ pub fn show_usage() {
 
 pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     let cfg: RunCfg;
-    let mut shortexp:  String = "".to_string();
+    let mut shortexp: String = "".to_string();
     //
-    let mut help:      bool           = false;
-    let mut build:     bool           = false;
-    let mut init:      bool           = false;
-    let mut run:       bool           = false;
-    let mut debug:     bool           = true;
-    let mut debug_lvl: u8             = 1;
-    let mut level:     Option<String> = None;
-    let mut srcfile:   Option<String> = None;
-    let mut target:    Option<String> = None;
+    let mut help: bool = false;
+    let mut build: bool = false;
+    let mut init: bool = false;
+    let mut run: bool = false;
+    let mut debug: bool = true;
+    let mut debug_lvl: u8 = 1;
+    let mut level: Option<String> = None;
+    let mut srcfile: Option<String> = None;
+    let mut target: Option<String> = None;
 
     if args.len() == 1 {
         show_usage();
@@ -105,8 +105,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                     debug_lvl = match debug_lvl_str.parse::<u8>() {
                         Ok(dbglvl) => dbglvl,
                         Err(_) => {
-                            println!("ERROR: Invalid value `{}`, for `--debug_lvl`.",
-                                debug_lvl_str);
+                            println!(
+                                "ERROR: Invalid value `{}`, for `--debug_lvl`.",
+                                debug_lvl_str
+                            );
                             return None;
                         }
                     };
@@ -121,42 +123,41 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                     continue;
                 }
 
-                println!("ERROR: Unsupported argument option `{}`.",
-                    arg);
+                println!("ERROR: Unsupported argument option `{}`.", arg);
                 return None;
-
             } else if arg.starts_with("-") {
                 // shortflag
                 match &arg[..] {
                     "-h" => {
                         help = true;
                         continue;
-                    },
+                    }
                     "-b" => {
                         build = true;
                         continue;
-                    },
+                    }
                     "-l" => {
                         shortexp = "-l".to_string();
                         continue;
-                    },
+                    }
                     "-t" => {
                         shortexp = "-t".to_string();
                         continue;
-                    },
+                    }
                     _ => {
-                        println!("ERROR: Unsupported argument option `{}`.",
-                            arg);
+                        println!("ERROR: Unsupported argument option `{}`.", arg);
                         return None;
                     }
                 }
             } else {
                 match srcfile {
                     Some(_) => {
-                        println!("ERROR: Only one unmatched argument supported; got `{}`.",
-                            arg);
+                        println!(
+                            "ERROR: Only one unmatched argument supported; got `{}`.",
+                            arg
+                        );
                         return None;
-                    },
+                    }
                     None => {
                         srcfile = Some(arg.clone());
                     }
@@ -164,21 +165,22 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
             }
         } else {
             if arg.starts_with("-") {
-                println!("ERROR: Expected value for shortflag `{}`; not `{}`.",
-                    shortexp, arg);
+                println!(
+                    "ERROR: Expected value for shortflag `{}`; not `{}`.",
+                    shortexp, arg
+                );
                 return None;
             }
 
             match &shortexp[..] {
                 "-l" => {
                     level = Some(arg.clone());
-                },
+                }
                 "-t" => {
                     target = Some(arg.clone());
-                },
+                }
                 _ => {
-                    println!("ERROR: Unexpected value for shortflag `{}`.",
-                        shortexp);
+                    println!("ERROR: Unexpected value for shortflag `{}`.", shortexp);
                     return None;
                 }
             }
@@ -191,7 +193,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         return None;
     }
 
-    cfg = RunCfg{
+    cfg = RunCfg {
         help,
         build,
         init,

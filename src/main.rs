@@ -1,19 +1,18 @@
-mod vhl;
-mod vll;
 mod process_build;
 mod process_init;
 mod process_run;
 mod process_vhl;
 mod process_vll;
 mod runconfig;
+mod vhl;
+mod vll;
 
-use std::env;
 use process_build::process_build;
 use process_init::process_init;
 use process_run::process_run;
 use process_vhl::process_vhl;
 use process_vll::process_vll;
-
+use std::env;
 
 fn init() {
     process_vhl::init();
@@ -25,8 +24,10 @@ fn main() {
     init();
 
     let runcfg: runconfig::RunCfg = match runconfig::process_args(args) {
-        Some(cfg) => { cfg },
-        None      => { return; }
+        Some(cfg) => cfg,
+        None => {
+            return;
+        }
     };
 
     if runcfg.init {
@@ -50,25 +51,22 @@ fn main() {
     }
 
     match &runcfg.level {
-        Some(lvl) => {
-            match &lvl[..] {
-                "vll" => {
-                    if process_vll(runcfg, true) {
-                        std::process::exit(1);
-                    }
-                    return;
-                },
-                "vhl" => {
-                    if process_vhl(runcfg) {
-                        std::process::exit(1);
-                    }
-                    return;
-                },
-                _ => {
-                    println!("ERROR: Unsupported compilation level `{}`.",
-                        lvl);
+        Some(lvl) => match &lvl[..] {
+            "vll" => {
+                if process_vll(runcfg, true) {
                     std::process::exit(1);
-                },
+                }
+                return;
+            }
+            "vhl" => {
+                if process_vhl(runcfg) {
+                    std::process::exit(1);
+                }
+                return;
+            }
+            _ => {
+                println!("ERROR: Unsupported compilation level `{}`.", lvl);
+                std::process::exit(1);
             }
         },
         None => {

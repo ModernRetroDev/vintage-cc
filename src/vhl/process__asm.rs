@@ -3,12 +3,11 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
 
-
 fn get_first_str_arg(line: &str) -> Option<String> {
-    let mut next:   String = "".to_string();
-    let mut skip:   bool   = true;
-    let mut first:  bool   = true;
-    let mut in_str: bool   = true;
+    let mut next: String = "".to_string();
+    let mut skip: bool = true;
+    let mut first: bool = true;
+    let mut in_str: bool = true;
 
     let trimmed = line.trim();
 
@@ -48,11 +47,11 @@ fn get_first_str_arg(line: &str) -> Option<String> {
         }
     }
 
-    return Some(next)
+    return Some(next);
 }
 
 fn as_simple(line: &str, _ln_no: u64) -> bool {
-    let value_str: String;  
+    let value_str: String;
 
     value_str = get_first_str_arg(line).unwrap();
 
@@ -62,28 +61,36 @@ fn as_simple(line: &str, _ln_no: u64) -> bool {
 }
 
 fn is_simple_line(line: &str) -> bool {
-    let value_str: String;  
+    let value_str: String;
 
     match get_first_str_arg(line) {
         Some(next_part) => {
             // println!("next_part = `{}`", next_part);
             value_str = next_part.clone();
-        },
-        None => { return false; }
+        }
+        None => {
+            return false;
+        }
     }
 
     match value_str.find("{}") {
-        Some(_) => { return false; },
-        None => { return true; }
+        Some(_) => {
+            return false;
+        }
+        None => {
+            return true;
+        }
     }
 }
 
 pub fn now(part: LinePart, line: &str) -> bool {
-
     if is_simple_line(&line) {
         return as_simple(&line, part.ln_no);
     } else {
-        errmsg(part.ln_no, &format!("LANG_ASM: Unhandled function variant."));
+        errmsg(
+            part.ln_no,
+            &format!("LANG_ASM: Unhandled function variant."),
+        );
         return true;
     }
 }

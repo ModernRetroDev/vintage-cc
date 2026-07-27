@@ -2,15 +2,12 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-
 fn as_type_bool(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -24,13 +21,11 @@ fn as_type_bool(part: LinePart) -> bool {
 }
 
 fn as_type_char(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -44,13 +39,11 @@ fn as_type_char(part: LinePart) -> bool {
 }
 
 fn as_type_u8(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -64,13 +57,11 @@ fn as_type_u8(part: LinePart) -> bool {
 }
 
 fn as_type_u16(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -84,13 +75,11 @@ fn as_type_u16(part: LinePart) -> bool {
 }
 
 fn as_type_u24(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u24_bytes.push(0);
     u24_bytes.push(0);
@@ -104,13 +93,11 @@ fn as_type_u24(part: LinePart) -> bool {
 }
 
 fn as_type_file(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -124,13 +111,11 @@ fn as_type_file(part: LinePart) -> bool {
 }
 
 fn as_type_str(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -144,13 +129,11 @@ fn as_type_str(part: LinePart) -> bool {
 }
 
 fn as_type_str8(part: LinePart) -> bool {
-    let     globname: String;
-    let     varname = part.get_next().next;
+    let globname: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -164,17 +147,15 @@ fn as_type_str8(part: LinePart) -> bool {
 }
 
 fn as_type_arr16(part: LinePart) -> bool {
-    let     basetype: String;
-    let     globname: String;
-    let     vartype: String;
-    let     varname = part.get_next().next;
+    let basetype: String;
+    let globname: String;
+    let vartype: String;
+    let varname = part.get_next().next;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("ptr__{}__{}", 
-        outputs::get_active_fn(), 
-        varname);
+    globname = format!("ptr__{}__{}", outputs::get_active_fn(), varname);
     basetype = part.next[12..].to_string();
-    vartype  = format!("array:{basetype}:ptr");
+    vartype = format!("array:{basetype}:ptr");
 
     u16_bytes.push(0);
     u16_bytes.push(0);
@@ -187,14 +168,12 @@ fn as_type_arr16(part: LinePart) -> bool {
     return false;
 }
 
-
 pub fn now(part: LinePart) -> bool {
     let active_fn: String;
 
     active_fn = outputs::get_active_fn();
     if active_fn.len() == 0 {
-        println!("ERROR: ln:{} var set outside of function.", 
-            part.ln_no);
+        println!("ERROR: ln:{} var set outside of function.", part.ln_no);
         return true;
     }
 
@@ -216,11 +195,11 @@ pub fn now(part: LinePart) -> bool {
         return as_type_str8(part);
     } else if part.next == "ptr__file" {
         return as_type_file(part);
-
     } else {
         println!(
             "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next);
+            part.ln_no, part.next
+        );
         return true;
     }
 }

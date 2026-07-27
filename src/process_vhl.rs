@@ -5,17 +5,17 @@ use std::path::Path;
 use crate::runconfig;
 
 use crate::vhl::line_part::LinePart;
-use crate::vhl::preproc;
 use crate::vhl::methods;
 use crate::vhl::methods_init;
+use crate::vhl::preproc;
 
 use crate::vhl::process__asm;
 
 use crate::vhl::process_break;
 use crate::vhl::process_continue;
+use crate::vhl::process_def;
 use crate::vhl::process_endblk;
 use crate::vhl::process_eval_eq_rpn;
-use crate::vhl::process_def;
 use crate::vhl::process_fn;
 use crate::vhl::process_fn_call;
 use crate::vhl::process_for;
@@ -28,7 +28,6 @@ use crate::vhl::process_throw;
 use crate::vhl::process_while_rpn;
 
 use crate::vhl::outputs;
-
 
 pub fn init() {
     methods_init::init();
@@ -59,26 +58,26 @@ fn load_source_file(fpath: &str) -> Option<String> {
 
 fn line_is_blank(line: &str) -> bool {
     if line.trim().len() == 0 {
-        return true
+        return true;
     }
-    return false
+    return false;
 }
 
 fn line_is_comment(line: &str) -> bool {
     let s = line.trim();
     if s.len() == 0 {
-        return false
+        return false;
     }
 
-    if s.chars().nth(0) == Some('/') && s.chars().nth(1) == Some('/'){
-        return true
+    if s.chars().nth(0) == Some('/') && s.chars().nth(1) == Some('/') {
+        return true;
     }
-    return false
+    return false;
 }
 
 fn line_is_eval_eq_rpn(ln_no: u64, line: &str) -> bool {
     let varname: LinePart = line_get_first(ln_no, line);
-    let rpn_eq:  LinePart = varname.get_next();
+    let rpn_eq: LinePart = varname.get_next();
 
     if varname.next.starts_with('(') {
         if line.contains('=') {
@@ -91,21 +90,19 @@ fn line_is_eval_eq_rpn(ln_no: u64, line: &str) -> bool {
     }
 
     match &rpn_eq.next[..] {
-        "=" | "+=" | "-=" | "&=" | "|=" | "<<=" | ">>=" => {
-            return true
-        },
-        _ => {},
+        "=" | "+=" | "-=" | "&=" | "|=" | "<<=" | ">>=" => return true,
+        _ => {}
     }
 
-    return false
+    return false;
 }
 
 fn line_get_first(ln_no: u64, line: &str) -> LinePart {
-    let mut next:    String = "".to_string();
-    let mut rem:     String = "".to_string();
-    let mut first:   bool   = true;
-    let mut leading: bool   = true;
-    let     part:    LinePart;
+    let mut next: String = "".to_string();
+    let mut rem: String = "".to_string();
+    let mut first: bool = true;
+    let mut leading: bool = true;
+    let part: LinePart;
 
     let trimmed = line.trim();
 
@@ -129,18 +126,13 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
         }
     }
 
-    part = LinePart{ln_no, next, rem};
-    return part
+    part = LinePart { ln_no, next, rem };
+    return part;
 }
 
 // returns true if it exits for an abnormal reason
-fn process_source(
-    srcfile: &str, 
-    s: String, 
-    debug: bool, 
-    debug_lvl: u8
-) -> bool {
-    let     lines = s.lines();
+fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool {
+    let lines = s.lines();
     let mut ln_no: u64 = 0;
     let mut next: LinePart;
 
@@ -183,7 +175,7 @@ fn process_source(
         match preproc::resolve_line(ln_no, line) {
             Some(res) => {
                 res_line = res.clone();
-            },
+            }
             None => {
                 return true;
             }
@@ -329,9 +321,10 @@ pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
     let srcfile: String = cfg.srcfile.clone().unwrap();
     source = load_source_file(&srcfile);
     match source {
-        None => { failed = true; },
-        Some(source) => failed = process_source(
-            &srcfile, source, cfg.debug, cfg.debug_lvl),
+        None => {
+            failed = true;
+        }
+        Some(source) => failed = process_source(&srcfile, source, cfg.debug, cfg.debug_lvl),
     }
 
     return failed;

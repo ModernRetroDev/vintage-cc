@@ -5,25 +5,26 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-
 fn as_types_u8(part: LinePart) -> bool {
-    let retvar      = part.get_next().next;
+    let retvar = part.get_next().next;
     let retvar_part = part.get_next();
-    let lhs         = retvar_part.get_next().next;
-    let lhs_part    = retvar_part.get_next();
-    let rhs         = lhs_part.get_next().next;
-    let rhs_part    = lhs_part.get_next();
-    let rhs_isvar:    bool;
-    let rhs_res:      String;
-    let lhs_isvar:    bool;
-    let lhs_res:      String;
-    let retvar_res:   String;
+    let lhs = retvar_part.get_next().next;
+    let lhs_part = retvar_part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let rhs_part = lhs_part.get_next();
+    let rhs_isvar: bool;
+    let rhs_res: String;
+    let lhs_isvar: bool;
+    let lhs_res: String;
+    let retvar_res: String;
 
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar);
+        println!(
+            "ERROR: ln:{} Expected varname, got `{}`",
+            part.ln_no, retvar
+        );
         return true;
     }
     retvar_res = get::var_fullname(&retvar);
@@ -35,20 +36,30 @@ fn as_types_u8(part: LinePart) -> bool {
         return true;
     }
     match fn_args::get_u8_value_str(&lhs_part) {
-        Some(val_str) => { lhs_res = val_str; },
-        None => { return true; },
+        Some(val_str) => {
+            lhs_res = val_str;
+        }
+        None => {
+            return true;
+        }
     };
 
     if !fn_args::is_type_u8(&rhs_part) {
         return true;
     }
     match fn_args::get_u8_value_str(&rhs_part) {
-        Some(val_str) => { rhs_res = val_str; },
-        None => { return true; },
+        Some(val_str) => {
+            rhs_res = val_str;
+        }
+        None => {
+            return true;
+        }
     };
 
-    outputs::mainfn_append(&format!("   ; eval_logi_and__u8 {} {} {}",
-        retvar, lhs, rhs));
+    outputs::mainfn_append(&format!(
+        "   ; eval_logi_and__u8 {} {} {}",
+        retvar, lhs, rhs
+    ));
 
     if !lhs_isvar && !rhs_isvar {
         if lhs_res != "0" && rhs_res != "0" {
@@ -71,9 +82,9 @@ fn as_types_u8(part: LinePart) -> bool {
     } else {
         outputs::mainfn_append(&format!("   ldy #{}", rhs_res));
     }
-        outputs::mainfn_append(         "   jsr _eval_logi_and__u8");
-        outputs::mainfn_append(&format!("   sta {retvar_res}"));
-        outputs::mainfn_append("");
+    outputs::mainfn_append("   jsr _eval_logi_and__u8");
+    outputs::mainfn_append(&format!("   sta {retvar_res}"));
+    outputs::mainfn_append("");
 
     return false;
 }
@@ -201,11 +212,11 @@ pub fn now(part: LinePart) -> bool {
 
     // } else if part.next == "eval_logi_and__u16" {
     //  return as_types_u16(part);
-
     } else {
         println!(
             "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next);
+            part.ln_no, part.next
+        );
         return true;
     }
 }

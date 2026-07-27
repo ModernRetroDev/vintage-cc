@@ -1,11 +1,10 @@
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::outputs;
 
-
 pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
     let mut resolved: String = "".to_string();
-    let mut context:  String = "search".to_string();
-    let mut escaped:  bool   = false;
+    let mut context: String = "search".to_string();
+    let mut escaped: bool = false;
     let mut defstr: String = "".to_string();
 
     if !line.contains("#") {
@@ -28,27 +27,31 @@ pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
                     resolved.push(c);
                 }
                 continue;
-            },
+            }
             "in_def" => {
                 if c == '_' || c.is_uppercase() || c.is_digit(10) {
                     defstr.push(c);
                     continue;
                 } else {
                     if !outputs::preproc_def_exists(&defstr) {
-                        errmsg(ln_no, &format!(
-                            "Definition name `#{}` does not exist.", &defstr));
+                        errmsg(
+                            ln_no,
+                            &format!("Definition name `#{}` does not exist.", &defstr),
+                        );
                         return None;
                     } else {
                         match outputs::preproc_get_def_str(&defstr) {
                             Some(defval) => {
                                 resolved.push_str(&defval);
                                 defstr = "".to_string();
-                            },
+                            }
                             None => {
-                                errmsg(ln_no, &format!(
-                                    "Unable to resolve definition `#{}`.", &defstr));
+                                errmsg(
+                                    ln_no,
+                                    &format!("Unable to resolve definition `#{}`.", &defstr),
+                                );
                                 return None;
-                            },
+                            }
                         }
                     }
 
@@ -64,7 +67,7 @@ pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
                     }
                     continue;
                 }
-            },
+            }
             "in_string" => {
                 if escaped {
                     escaped = false;
@@ -77,8 +80,8 @@ pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
                     }
                 }
                 resolved.push(c);
-                continue
-            },
+                continue;
+            }
             "in_quote" => {
                 if escaped {
                     escaped = false;
@@ -91,9 +94,9 @@ pub fn resolve_line(ln_no: u64, line: &str) -> Option<String> {
                     }
                 }
                 resolved.push(c);
-                continue
-            },
-            _ => {},
+                continue;
+            }
+            _ => {}
         }
     }
 
@@ -113,9 +116,8 @@ fn defname_matches_defblk(defname: &str) -> bool {
 fn defname_is_valid(defname: &str) -> bool {
     let defblk: String = outputs::get_active_defblk();
     let prefix: String;
-    let mut ctr:     u8   = 0;
+    let mut ctr: u8 = 0;
     let mut uscored: bool = false;
-
 
     if defblk == "" {
         prefix = "".to_string();
@@ -132,7 +134,7 @@ fn defname_is_valid(defname: &str) -> bool {
             if c == '_' || c.is_digit(10) {
                 return false;
             }
-            if ! c.is_uppercase() {
+            if !c.is_uppercase() {
                 return false;
             }
             ctr += 1;
@@ -159,7 +161,6 @@ fn defname_is_valid(defname: &str) -> bool {
 fn get_defname(line: &str) -> String {
     let mut leading: bool = true;
     let mut defname: String = "".to_string();
-
 
     for c in line.chars() {
         if leading {
@@ -211,7 +212,7 @@ fn get_defvalue(line: &str) -> String {
             } else {
                 if c == ' ' || c == '\t' {
                     get_value = true;
-                    leading   = true;
+                    leading = true;
                     continue;
                 }
             }
@@ -237,9 +238,13 @@ pub fn load_def(ln_no: u64, line: &str) -> bool {
     //------------------------------------------------------------------------//
     if !defname_matches_defblk(&defname) {
         let prefix: String = format!("{}__", outputs::get_active_defblk());
-        errmsg(ln_no, &format!(
-            "Invalid definition `{}`; must start with `{}`.",
-            &defname, prefix));
+        errmsg(
+            ln_no,
+            &format!(
+                "Invalid definition `{}`; must start with `{}`.",
+                &defname, prefix
+            ),
+        );
         return true;
     }
 
@@ -247,9 +252,10 @@ pub fn load_def(ln_no: u64, line: &str) -> bool {
     // Make sure the defname is otherwise syntactically correct.              //
     //------------------------------------------------------------------------//
     if !defname_is_valid(&defname) {
-        errmsg(ln_no, &format!(
-            "Invalid name `{}` used in definition.",
-            &defname));
+        errmsg(
+            ln_no,
+            &format!("Invalid name `{}` used in definition.", &defname),
+        );
         return true;
     }
 
@@ -257,21 +263,23 @@ pub fn load_def(ln_no: u64, line: &str) -> bool {
     // Make sure the defname isn't already in use.                            //
     //------------------------------------------------------------------------//
     if outputs::preproc_def_exists(&defname) {
-        errmsg(ln_no, &format!(
-            "Definition name `{}` is already in use.",
-            &defname));
+        errmsg(
+            ln_no,
+            &format!("Definition name `{}` is already in use.", &defname),
+        );
         return true;
     }
 
     let defvalue: String = get_defvalue(line);
     if defvalue_includes_def(&defvalue) {
-        errmsg(ln_no, &format!(
-            "Definitions can not contain other definitions."));
+        errmsg(
+            ln_no,
+            &format!("Definitions can not contain other definitions."),
+        );
         return true;
     }
 
     outputs::defblk_push(&defname, &defvalue);
-
 
     return false;
 }

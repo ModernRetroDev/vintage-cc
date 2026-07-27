@@ -7,8 +7,9 @@ use crate::runconfig;
 use crate::vll::line_part::LinePart;
 
 use crate::vll::builtins;
-use crate::vll::process_arr8;
+use crate::vll::outputs;
 use crate::vll::process_arr16;
+use crate::vll::process_arr8;
 use crate::vll::process_bitwise_and;
 use crate::vll::process_bitwise_or;
 use crate::vll::process_break;
@@ -23,12 +24,12 @@ use crate::vll::process_endloop;
 use crate::vll::process_equals;
 use crate::vll::process_equals_not;
 use crate::vll::process_eval_eq;
-use crate::vll::process_eval_neq;
+use crate::vll::process_eval_gt;
+use crate::vll::process_eval_gteq;
 use crate::vll::process_eval_logi_and;
 use crate::vll::process_eval_lt;
 use crate::vll::process_eval_lteq;
-use crate::vll::process_eval_gt;
-use crate::vll::process_eval_gteq;
+use crate::vll::process_eval_neq;
 use crate::vll::process_eval_nzero;
 use crate::vll::process_fn;
 use crate::vll::process_get_alloc;
@@ -56,9 +57,6 @@ use crate::vll::process_shutdown;
 use crate::vll::process_slice;
 use crate::vll::process_typeconv;
 use crate::vll::process_var;
-use crate::vll::outputs;
-
-
 
 fn show_usage() {
     println!("Usage: vintagecc [--target=] FILE");
@@ -84,29 +82,29 @@ fn load_source_file(fpath: &str) -> Option<String> {
 
 fn line_is_blank(line: &str) -> bool {
     if line.trim().len() == 0 {
-        return true
+        return true;
     }
-    return false
+    return false;
 }
 
 fn line_is_comment(line: &str) -> bool {
     let s = line.trim();
     if s.len() == 0 {
-        return false
+        return false;
     }
 
     if s.chars().nth(0) == Some('#') {
-        return true
+        return true;
     }
-    return false
+    return false;
 }
 
 fn line_get_first(ln_no: u64, line: &str) -> LinePart {
-    let mut next:    String = "".to_string();
-    let mut rem:     String = "".to_string();
-    let mut first:   bool   = true;
-    let mut leading: bool   = true;
-    let     part:    LinePart;
+    let mut next: String = "".to_string();
+    let mut rem: String = "".to_string();
+    let mut first: bool = true;
+    let mut leading: bool = true;
+    let part: LinePart;
 
     let trimmed = line.trim();
 
@@ -130,13 +128,13 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
         }
     }
 
-    part = LinePart{ln_no, next, rem};
-    return part
+    part = LinePart { ln_no, next, rem };
+    return part;
 }
 
 // returns true if it exits for an abnormal reason
 fn process_source(s: String, is_final: bool) -> bool {
-    let     lines = s.lines();
+    let lines = s.lines();
     let mut ln_no: u64 = 0;
     let mut next: LinePart;
 
@@ -490,8 +488,8 @@ pub fn process_vll(cfg: runconfig::RunCfg, is_final: bool) -> bool {
     let srcfile: String = cfg.srcfile.clone().unwrap();
     source = load_source_file(&srcfile);
     let failed = match source {
-        None => { true },
-        Some(source) => { process_source(source, is_final) },
+        None => true,
+        Some(source) => process_source(source, is_final),
     };
 
     return failed;

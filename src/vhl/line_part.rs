@@ -1,23 +1,22 @@
 use crate::vhl::methods::linepart_is_method;
 
-
 #[derive(Clone)]
 pub struct LinePart {
-    pub ln_no: u64,    // number of line containing the part
-    pub next:  String, // next part of a line
-    pub rem:   String, // remainder of the line
+    pub ln_no: u64,   // number of line containing the part
+    pub next: String, // next part of a line
+    pub rem: String,  // remainder of the line
 }
 
 impl LinePart {
     pub fn get_next(&self) -> LinePart {
-        let mut next:    String = "".to_string();
-        let mut rem:     String = "".to_string();
-        let mut first:   bool   = true;
-        let mut leading: bool   = true;
-        let     part:    LinePart;
+        let mut next: String = "".to_string();
+        let mut rem: String = "".to_string();
+        let mut first: bool = true;
+        let mut leading: bool = true;
+        let part: LinePart;
 
         let trimmed = self.rem.trim();
-        let ln_no   = self.ln_no;
+        let ln_no = self.ln_no;
 
         for c in trimmed.chars() {
             if first {
@@ -39,110 +38,110 @@ impl LinePart {
             }
         }
 
-        part = LinePart{ln_no, next, rem};
-        return part
+        part = LinePart { ln_no, next, rem };
+        return part;
     }
 
     pub fn is__asm(&self) -> bool {
         if self.next.starts_with("_asm(") {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
 
     pub fn is_break(&self) -> bool {
         if self.next == "break" {
-            return true
+            return true;
         } else if self.next == "break;" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_continue(&self) -> bool {
         if self.next == "continue" {
-            return true
+            return true;
         } else if self.next == "continue;" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_def(&self) -> bool {
         if self.next == "def" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_showbindhistory(&self) -> bool {
         if self.next.starts_with("showbindhistory") {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_endblk(&self) -> bool {
         if self.next == "}" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_fn(&self) -> bool {
         if self.next == "fn" || self.next == "fn?" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_for(&self) -> bool {
         if self.next == "for" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_if_rpn(&self) -> bool {
         if self.next == "if" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_let(&self) -> bool {
         if self.next == "let" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_loop(&self) -> bool {
         if self.next == "loop" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_println(&self) -> bool {
         if self.next.starts_with("println(") {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_return(&self) -> bool {
         if self.next == "return" || self.next == "return;" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_throw(&self) -> bool {
         if self.next == "throw" {
-            return true
+            return true;
         } else if self.next == "throw;" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_while(&self) -> bool {
         if self.next == "while" {
-            return true
+            return true;
         }
-        return false
+        return false;
     }
     pub fn is_fn_call(&self) -> bool {
         let mut first_part: String = "".to_string();
-        let mut first_char: bool   = false;
+        let mut first_char: bool = false;
 
         for c in self.next.chars() {
             if first_char {
@@ -166,7 +165,7 @@ impl LinePart {
                 return false;
             }
         }
-        return false
+        return false;
     }
     pub fn is_method(&self) -> bool {
         return linepart_is_method(&self);
@@ -186,7 +185,7 @@ pub fn get_line_terminator(line: &str) -> Option<String> {
             match c {
                 ' ' | '\t' => {
                     continue;
-                },
+                }
                 _ => {
                     capture = true;
                 }
@@ -198,8 +197,8 @@ pub fn get_line_terminator(line: &str) -> Option<String> {
                 // end of the line terminator
                 let revstr: String = term.chars().rev().collect::<String>();
                 return Some(revstr.clone());
-            },
-            _ => {},
+            }
+            _ => {}
         }
     }
 

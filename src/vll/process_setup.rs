@@ -4,27 +4,27 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-
 fn as_type_file(part: LinePart) -> bool {
-    let     retvar      = part.get_next().next;
-    let     retvar_part = part.get_next();
-    let     retvar_res:   String;
-    let     fmode       = retvar_part.get_next().next;
-    let     fmode_part  = retvar_part.get_next();
-    let     fmode_res:    String;
-    let     fmode_u8:     u8;
-    let     fname:        String;
-    let     fname_part:   LinePart;
-    let     fname_res:    String;
-    let     value_str: String;
+    let retvar = part.get_next().next;
+    let retvar_part = part.get_next();
+    let retvar_res: String;
+    let fmode = retvar_part.get_next().next;
+    let fmode_part = retvar_part.get_next();
+    let fmode_res: String;
+    let fname: String;
+    let fname_part: LinePart;
+    let fname_res: String;
+    let value_str: String;
     let mut str_bytes: Vec<u8> = Vec::new();
 
     builtins::mark_as_used(&part.next);
 
     // read in the file variable name
     if !retvar_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar);
+        println!(
+            "ERROR: ln:{} Expected varname, got `{}`",
+            part.ln_no, retvar
+        );
         return true;
     }
     retvar_res = get::var_fullname(&retvar);
@@ -32,16 +32,16 @@ fn as_type_file(part: LinePart) -> bool {
     // read in the file mode
     if fmode_part.is_varname() {
         fmode_res = get::var_fullname(&fmode);
-        fname      = fmode_part.get_next().next;
+        fname = fmode_part.get_next().next;
         fname_part = fmode_part.get_next();
     } else {
         let achar = retvar_part.get_next_char();
         match achar {
             Some(val) => {
-                fmode_res  = char::from(val).to_string();
-                fname      = fmode_part.get_next_after_char().next;
+                fmode_res = char::from(val).to_string();
+                fname = fmode_part.get_next_after_char().next;
                 fname_part = fmode_part.get_next_after_char();
-            },
+            }
             None => {
                 println!("ERROR: malformed char on LN {}", part.ln_no);
                 return true;
@@ -58,13 +58,13 @@ fn as_type_file(part: LinePart) -> bool {
         match fmode_part.get_next_str() {
             Some(next_part) => {
                 value_str = next_part.next;
-            },
+            }
             None => {
                 println!("ERROR: malformed string on LN {}", part.ln_no);
                 return true;
             }
         }
-        fname_res  = get::unique_str8_varname();
+        fname_res = get::unique_str8_varname();
 
         outputs::set_var_index(&fname_res);
         outputs::varnames_append(&fname_res);
@@ -80,45 +80,45 @@ fn as_type_file(part: LinePart) -> bool {
     }
 
     // READ = 0; WRITE = 1
-    match &fmode_res[..] {
-        "r" => { fmode_u8 = 0; },
-        "w" => { fmode_u8 = 1; },
+    let fmode_u8: u8 = match &fmode_res[..] {
+        "r" => 0,
+        "w" => 1,
         _ => {
-            println!("ERROR: unsupported file mode `{}` on LN {}", 
-                fmode_res, part.ln_no);
+            println!(
+                "ERROR: unsupported file mode `{}` on LN {}",
+                fmode_res, part.ln_no
+            );
             return true;
         }
-    }
+    };
 
-    outputs::mainfn_append(&format!("   ; setup__file {} {} {}", 
-        retvar, fmode, fname));
+    outputs::mainfn_append(&format!("   ; setup__file {} {} {}", retvar, fmode, fname));
     outputs::mainfn_append(&format!("   lda #<{}", retvar_res));
-    outputs::mainfn_append(         "   sta ZP_PTR_1");
+    outputs::mainfn_append("   sta ZP_PTR_1");
     outputs::mainfn_append(&format!("   lda #>{}", retvar_res));
-    outputs::mainfn_append(         "   sta ZP_PTR_1+1");
+    outputs::mainfn_append("   sta ZP_PTR_1+1");
     //
     outputs::mainfn_append(&format!("   lda #<{}", fname_res));
-    outputs::mainfn_append(         "   sta ZP_PTR_2");
+    outputs::mainfn_append("   sta ZP_PTR_2");
     outputs::mainfn_append(&format!("   lda #>{}", fname_res));
-    outputs::mainfn_append(         "   sta ZP_PTR_2+1");
+    outputs::mainfn_append("   sta ZP_PTR_2+1");
     //
     outputs::mainfn_append(&format!("   ldx #{}", fmode_u8));
     //
-    outputs::mainfn_append(         "   jsr _setup__file");
+    outputs::mainfn_append("   jsr _setup__file");
     outputs::mainfn_append("");
 
     return false;
 }
 
-
 pub fn now(part: LinePart) -> bool {
-
     if part.next == "setup__file" {
         return as_type_file(part);
     } else {
         println!(
             "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next);
+            part.ln_no, part.next
+        );
         return true;
     }
 }

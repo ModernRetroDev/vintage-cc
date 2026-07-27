@@ -6,23 +6,22 @@ use std::io::Write;
 use std::path::Path;
 use std::process::Command;
 
-use crate::runconfig;
-use crate::runconfig::RunCfg;
 use crate::process_vhl::process_vhl;
 use crate::process_vll::process_vll;
-
+use crate::runconfig;
+use crate::runconfig::RunCfg;
 
 #[derive(serde::Deserialize)]
 struct BuildDesc {
-    project:    String,
+    project: String,
     executable: String,
-    platform:   String,
+    platform: String,
     // arch:       String,
     final_lang: String,
     final_step: String,
-    debug:      bool,
-    debug_lvl:  u8,
-    sources:    Vec<String>,
+    debug: bool,
+    debug_lvl: u8,
+    sources: Vec<String>,
 }
 
 impl BuildDesc {
@@ -44,11 +43,12 @@ impl BuildDesc {
         for src in &self.sources {
             // println!(" - compiling `{}`", src);
             let runcfg: RunCfg = runconfig::get_single_runcfg(
-                "vhl", 
+                "vhl",
                 &self.platform,
                 self.debug,
                 self.debug_lvl,
-                &src);
+                &src,
+            );
 
             if process_vhl(runcfg) {
                 return true;
@@ -71,8 +71,7 @@ impl BuildDesc {
             if vll_fname.ends_with(".vnt") {
                 let mut baselen = vll_fname.len();
                 if baselen < 4 {
-                    println!("ERROR: Invalid source filename, `{}`.",
-                        &src);
+                    println!("ERROR: Invalid source filename, `{}`.", &src);
                     return true;
                 }
                 baselen -= 4;
@@ -82,11 +81,12 @@ impl BuildDesc {
             // println!(" - compiling `{}`", vll_fname);
 
             let runcfg: RunCfg = runconfig::get_single_runcfg(
-                "vll", 
+                "vll",
                 &self.platform,
                 self.debug,
                 self.debug_lvl,
-                &vll_fname);
+                &vll_fname,
+            );
 
             if *src == final_src[..] {
                 is_final = true;
@@ -102,10 +102,12 @@ impl BuildDesc {
 
     fn compile_final(&self) -> bool {
         let final_suffix: String = match &self.final_lang[..] {
-            "asm" => { ".s".to_string() },
-            _     => {
-                println!("ERROR: Unsupported final_lang `{}` in build description file.",
-                    &self.final_lang);
+            "asm" => ".s".to_string(),
+            _ => {
+                println!(
+                    "ERROR: Unsupported final_lang `{}` in build description file.",
+                    &self.final_lang
+                );
                 return true;
             }
         };
@@ -118,24 +120,21 @@ impl BuildDesc {
         // println!("compiling final...");
         for src in &self.sources {
             let mut final_fname: String = src.to_string();
-            let     basename: String;
-            let     is_final: bool;
+            let basename: String;
+            let is_final: bool;
 
             if final_fname.ends_with(".vnt") {
                 let mut baselen = final_fname.len();
                 if baselen < 4 {
-                    println!("ERROR: Invalid source filename, `{}`.",
-                        &src);
+                    println!("ERROR: Invalid source filename, `{}`.", &src);
                     return true;
                 }
                 baselen -= 4;
                 basename = final_fname[..baselen].to_string();
 
-                final_fname = format!(
-                    "{}{}", &basename, final_suffix).to_string();
+                final_fname = format!("{}{}", &basename, final_suffix).to_string();
             } else {
-                println!("ERROR: Source file `{}`, must end with `.vnt`.",
-                    &src);
+                println!("ERROR: Source file `{}`, must end with `.vnt`.", &src);
                 return true;
             }
             // println!(" - compiling `{}`", final_fname);
@@ -150,12 +149,19 @@ impl BuildDesc {
                 if self.final_step == "cc65" {
                     if self.platform == "x16" {
                         let output = Command::new("cl65")
-                            .args(["-t", "cx16", "-o", &self.executable, "-l", 
-                                &format!("{}.list", basename), &final_fname])
+                            .args([
+                                "-t",
+                                "cx16",
+                                "-o",
+                                &self.executable,
+                                "-l",
+                                &format!("{}.list", basename),
+                                &final_fname,
+                            ])
                             .output()
                             .expect("failed to execute process");
 
-                        if ! output.status.success() {
+                        if !output.status.success() {
                             io::stdout().write_all(&output.stdout).unwrap();
                             io::stderr().write_all(&output.stderr).unwrap();
                             return true;
@@ -181,9 +187,11 @@ impl BuildDesc {
             return true;
         }
 
-        println!("    {}{}",
+        println!(
+            "    {}{}",
             format!("Finished").bold().truecolor(115, 196, 143),
-            format!(" compilation; executable is: `{}`", self.executable));
+            format!(" compilation; executable is: `{}`", self.executable)
+        );
 
         return false;
     }
@@ -197,38 +205,48 @@ pub fn process_build(cfg: &runconfig::RunCfg) -> bool {
     //------------------------------------------------------------------------//
     let bld_desc_path = Path::new(&vbld_fname);
     if !bld_desc_path.exists() {
-        println!("ERROR: Specified build description file `{}`, does not exist.",
-            &vbld_fname);
+        println!(
+            "ERROR: Specified build description file `{}`, does not exist.",
+            &vbld_fname
+        );
         return true;
     } else if bld_desc_path.is_dir() {
-        println!("ERROR: Build description must be a file not a folder, got `{}`.",
-            &vbld_fname);
+        println!(
+            "ERROR: Build description must be a file not a folder, got `{}`.",
+            &vbld_fname
+        );
         return true;
     }
 
     let vbld_text: String = match fs::read_to_string(&vbld_fname) {
-        Ok(txt) => { txt },
-        Err(_)  => {
-            println!("ERROR: Failed to read contents of build description file, `{}`.",
-                &vbld_fname);
+        Ok(txt) => txt,
+        Err(_) => {
+            println!(
+                "ERROR: Failed to read contents of build description file, `{}`.",
+                &vbld_fname
+            );
             return true;
         }
     };
 
     let bld_desc: BuildDesc = match toml::from_str(&vbld_text) {
-        Ok(ok_toml) => { ok_toml },
+        Ok(ok_toml) => ok_toml,
         Err(emsg) => {
-            println!("ERROR: Failed to deserialize TOML input in file `{}`.",
-                &vbld_fname);
+            println!(
+                "ERROR: Failed to deserialize TOML input in file `{}`.",
+                &vbld_fname
+            );
             println!("       See following error message for details:");
             println!("       {}", emsg);
             return true;
         }
     };
 
-    println!("{}{}",
+    println!(
+        "{}{}",
         format!("Compiling").bold().truecolor(115, 196, 143),
-        format!(": Project `{}`...", bld_desc.project));
+        format!(": Project `{}`...", bld_desc.project)
+    );
 
     if bld_desc.compile() {
         return true;

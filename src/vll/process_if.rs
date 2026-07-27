@@ -3,27 +3,26 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-
 pub fn now(part: LinePart) -> bool {
-    let condition      = part.get_next().next;
+    let condition = part.get_next().next;
     let condition_part = part.get_next();
-    let condition_res:   String;
-    let ifblk_name:      String;
-    let ifblk_true:      String;
-    let ifblk_else:      String;
+    let condition_res: String;
+    let ifblk_name: String;
+    let ifblk_true: String;
+    let ifblk_else: String;
 
     if condition_part.is_varname() {
         condition_res = get::var_fullname(&condition);
         let vtype = outputs::get_vartype(&condition_res).unwrap();
         match &vtype[..] {
-            "u8"   => {},
-            "bool" => {},
+            "u8" => {}
+            "bool" => {}
             _ => {
                 println!(
                     "WARNING: ln:{} IF: Expected a u8 type; got `{}`, which is type `{}`",
-                    part.ln_no, condition, vtype)
+                    part.ln_no, condition, vtype
+                )
             }
-
         }
     } else {
         condition_res = format!("#{}", &condition);
@@ -42,7 +41,7 @@ pub fn now(part: LinePart) -> bool {
     // hop over to the IF true code, and have the next op, be a jump to the   //
     // else location.                                                         //
     //------------------------------------------------------------------------//
-    outputs::mainfn_append(         "   cmp #1", );
+    outputs::mainfn_append("   cmp #1");
     outputs::mainfn_append(&format!("   beq {}", ifblk_true));
     outputs::mainfn_append(&format!("   jmp {}", ifblk_else));
     outputs::mainfn_append("");
