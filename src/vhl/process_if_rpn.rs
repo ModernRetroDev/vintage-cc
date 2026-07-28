@@ -49,19 +49,26 @@ pub fn as_quick_bool_eval_if(part: LinePart, _line: &str) -> bool {
         return true;
     }
 
-    let resolved = match fn_args::resolve_varname(part.ln_no, epart) {
-        Some(vname) => vname,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to resolve variable name for {}.", epart),
-            );
-            return true;
-        }
-    };
+    let resolved: String;
+    if epart == "true" {
+        resolved = "1".to_string();
+    } else if epart == "false" {
+        resolved = "0".to_string();
+    } else {
+        resolved = match fn_args::resolve_varname(part.ln_no, epart) {
+            Some(vname) => format!(".{}", vname),
+            None => {
+                errmsg(
+                    part.ln_no,
+                    &format!("Unable to resolve variable name for {}.", epart),
+                );
+                return true;
+            }
+        };
+    }
 
     outputs::lines_main_push(&format!("    # if {}", part.rem));
-    outputs::lines_main_push(&format!("    if .{resolved}"));
+    outputs::lines_main_push(&format!("    if {resolved}"));
     outputs::lines_main_push("");
 
     return false;
@@ -106,19 +113,26 @@ pub fn as_quick_bool_eval_ifnot(part: LinePart, _line: &str) -> bool {
         return true;
     }
 
-    let resolved = match fn_args::resolve_varname(part.ln_no, epart) {
-        Some(vname) => vname,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to resolve variable name for {}.", epart),
-            );
-            return true;
-        }
-    };
+    let resolved: String;
+    if epart == "true" {
+        resolved = "1".to_string();
+    } else if epart == "false" {
+        resolved = "0".to_string();
+    } else {
+        resolved = match fn_args::resolve_varname(part.ln_no, epart) {
+            Some(vname) => format!(".{}", vname),
+            None => {
+                errmsg(
+                    part.ln_no,
+                    &format!("Unable to resolve variable name for {}.", epart),
+                );
+                return true;
+            }
+        };
+    }
 
     outputs::lines_main_push(&format!("    # if {}", part.rem));
-    outputs::lines_main_push(&format!("    ifnot .{resolved}"));
+    outputs::lines_main_push(&format!("    ifnot {resolved}"));
     outputs::lines_main_push("");
 
     return false;
@@ -284,6 +298,33 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         //--------------------------------------------------------------------//
         // Check if this is a direct bool evaluation                          //
         //--------------------------------------------------------------------//
+        match &first.next[..] {
+            "false" | "true" => {
+                let followup = first.get_next();
+                if followup.next == "!" {
+                    let open_paren: &str = &followup.get_next().next;
+                    if open_paren != "{" {
+                        errmsg(
+                            ln_no,
+                            &format!("Unexpected input `{}` following `? !`.", open_paren),
+                        );
+                        return None;
+                    }
+
+                    return Some("quick_bool_eval_ifnot".to_string());
+                }
+                let open_paren: &str = &first.get_next().next;
+                if open_paren != "{" {
+                    errmsg(
+                        ln_no,
+                        &format!("Unexpected input `{}` following `?`.", open_paren),
+                    );
+                    return None;
+                }
+                return Some("quick_bool_eval_if".to_string());
+            }
+            _ => {}
+        }
         match evalpart::get_basetype(part.ln_no, &first.next, true) {
             Some(etype) => {
                 if etype == "bool" {

@@ -13,6 +13,25 @@ pub fn now(part: LinePart) -> bool {
 
     if condition_part.is_varname() {
         condition_res = get::var_fullname(&condition);
+        match outputs::get_vartype(&condition_res) {
+            Some(vtype) => match &vtype[..] {
+                "u8" => {}
+                "bool" => {}
+                _ => {
+                    println!(
+                        "WARNING: ln:{} IF: Expected a u8 type; got `{}`, which is type `{}`",
+                        part.ln_no, condition, vtype
+                    )
+                }
+            },
+            None => {
+                println!(
+                    "ERROR: ln:{} IF: Got something completely unexpected: `{}` of ({})",
+                    part.ln_no, condition_res, condition
+                );
+                return true;
+            }
+        }
         let vtype = outputs::get_vartype(&condition_res).unwrap();
         match &vtype[..] {
             "u8" => {}
