@@ -1,3 +1,4 @@
+use crate::vhl::binding;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
@@ -281,6 +282,7 @@ fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
 }
 
 pub fn now(part: LinePart, line: &str) -> bool {
+    let ln_no: u64 = part.ln_no;
     let fn_name: String;
     let fn_name_raw = part.get_next().next;
     let fn_may_fail: bool;
@@ -298,12 +300,34 @@ pub fn now(part: LinePart, line: &str) -> bool {
         fn_may_fail = false;
     }
 
-    outputs::set_active_fn(&fn_name, part.ln_no, fn_may_fail);
+    if outputs::fn_is_defined(&fn_name) {
+        let prev_def_ln = outputs::get_fn_def_ln_no(&fn_name).unwrap();
+        errmsg(
+            ln_no,
+            &format!(
+                "Function `{}` previously defined on ln {}; cannot be redefined.",
+                fn_name, prev_def_ln
+            ),
+        );
+        return true;
+    }
+    if binding::bind_name_is_reserved(&fn_name) {
+        errmsg(
+            ln_no,
+            &format!(
+                "Reserved word `{}` cannot be used as a function name.",
+                fn_name
+            ),
+        );
+        return true;
+    }
+
+    outputs::set_active_fn(&fn_name, ln_no, fn_may_fail);
     outputs::blktypes_push("fn");
 
-    match get_fn_args(line, part.ln_no) {
+    match get_fn_args(line, ln_no) {
         Some(fn_args) => {
-            if check_fn_args(part.ln_no, &fn_args) {
+            if check_fn_args(ln_no, &fn_args) {
                 return true;
             }
 
@@ -377,7 +401,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     }
                     _ => {
                         errmsg(
-                            part.ln_no,
+                            ln_no,
                             &format!(
                                 "FN: Unhandled vartype `{}` as fn argument.",
                                 fn_arg.arg_type
@@ -389,7 +413,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                 if outputs::push_binding(
                     &fn_arg.arg_name,
-                    part.ln_no,
+                    ln_no,
                     &fn_arg.arg_type[..],
                     fn_arg.arg_mutable,
                     mutable_elems,
@@ -397,7 +421,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 ) {
                     return true;
                 }
-                outputs::push_var_bind_event(&fn_arg.arg_name, part.ln_no, "decl/def");
+                outputs::push_var_bind_event(&fn_arg.arg_name, ln_no, "decl/def");
             }
 
             outputs::set_fn_args_in_active_fn(fn_args);
@@ -407,13 +431,13 @@ pub fn now(part: LinePart, line: &str) -> bool {
         }
     }
 
-    match get_fn_returns(line, part.ln_no) {
+    match get_fn_returns(line, ln_no) {
         Some(fn_returns) => {
             for ret_arg in &fn_returns {
                 if ret_arg.arg_type.starts_with("[]") {
                     // arrays are pass by reference; not allowed as a return value
                     errmsg(
-                        part.ln_no,
+                        ln_no,
                         &format!(
                         "Fn args with pass-by-reference types such as `{}`, cannot be returned.",
                         ret_arg.arg_type),
@@ -447,14 +471,14 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         ));
                     }
                     "file" | "str" => {
-                        errmsg(part.ln_no, &format!(
+                        errmsg(ln_no, &format!(
                             "Fn args with pass-by-reference types such as `{}`, cannot be returned.",
                             ret_arg.arg_type));
                         return true;
                     }
                     _ => {
                         errmsg(
-                            part.ln_no,
+                            ln_no,
                             &format!("FN: Unhandled vartype `{}` as fn return.", ret_arg.arg_type),
                         );
                         return true;
