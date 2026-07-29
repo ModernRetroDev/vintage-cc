@@ -446,28 +446,35 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 }
 
                 match &ret_arg.arg_type[..] {
-                    "bool" => {
+                    "bool" | "char" => {
                         outputs::lines_vardecl_push(&format!(
-                            "    var__bool _ret_{}",
+                            "    var__{} _ret_{}",
+                            ret_arg.arg_type, ret_arg.arg_pos
+                        ));
+                    }
+                    "i8" | "i16" | "i24" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    var__{} _ret_{}",
+                            ret_arg.arg_type, ret_arg.arg_pos
+                        ));
+                    }
+                    "u8" | "u16" | "u24" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    var__{} _ret_{}",
+                            ret_arg.arg_type, ret_arg.arg_pos
+                        ));
+                    }
+                    "~str" => {
+                        outputs::lines_vardecl_push(&format!(
+                            "    var__slice16__str _ret_{}",
                             ret_arg.arg_pos
                         ));
                     }
-                    "u8" => {
+                    "~[]u8" | "~[]u16" | "~[]u24" => {
+                        let slice_type = ret_arg.arg_type[3..].to_string();
                         outputs::lines_vardecl_push(&format!(
-                            "    var__u8 _ret_{}",
-                            ret_arg.arg_pos
-                        ));
-                    }
-                    "u16" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__u16 _ret_{}",
-                            ret_arg.arg_pos
-                        ));
-                    }
-                    "u24" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__u24 _ret_{}",
-                            ret_arg.arg_pos
+                            "    var__slice16__{} _ret_{}",
+                            slice_type, ret_arg.arg_pos
                         ));
                     }
                     "file" | "str" => {

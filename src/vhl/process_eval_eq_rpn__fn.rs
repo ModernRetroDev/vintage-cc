@@ -113,9 +113,9 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
 
         let req_elem_sz: u8 = match &lhsvar_type[..] {
-            "char" | "u8" => 1,
-            "u16" | "ptr" => 2,
-            "u24" => 3,
+            "i8" | "u8" | "char" | "bool" => 1,
+            "i16" | "u16" | "ptr" => 2,
+            "i24" | "u24" => 3,
             _ => {
                 errmsg(
                     part.ln_no,
@@ -145,7 +145,167 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         // get the types of the return values from the function
         let ret_type = outputs::get_fn_ret_type_by_pos(&fn_name, retvar_pos).unwrap();
 
-        if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
+        if ret_type != lhsvar_type {
+            errmsg(
+                part.ln_no,
+                &format!(
+                    "Incorrect return value for `{}`. Expected `{}`; got `{}`.",
+                    lhsvar_name, lhsvar_type, ret_type,
+                ),
+            );
+            return true;
+        }
+
+        if ret_type == "bool" {
+            // if ret_type == "bool:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_bool_value_str(part.ln_no, &epart, true) {
+            //         Some(boolval) => {
+            //             resolved_arg = boolval.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get bool value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 1 {
+                outputs::lines_main_push(&format!(
+                    "    equals__bool_bool .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else if req_elem_sz == 2 {
+                outputs::lines_main_push(&format!(
+                    "    equals__u16_bool .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else if req_elem_sz == 3 {
+                outputs::lines_main_push(&format!(
+                    "    equals__u24_bool .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else {
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "EVAL of element size `{}` not currently supported.",
+                        req_elem_sz
+                    ),
+                );
+                return true;
+            }
+        } else if ret_type == "i8" || ret_type == "i8:ptr" {
+            // if ret_type == "i8:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_i8_value_str(part.ln_no, &epart, true) {
+            //         Some(i8val) => {
+            //             resolved_arg = i8val.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get i8 value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 1 {
+                outputs::lines_main_push(&format!(
+                    "    equals__i8_i8 .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else if req_elem_sz == 2 {
+                outputs::lines_main_push(&format!(
+                    "    equals__i16_i8 .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else if req_elem_sz == 3 {
+                outputs::lines_main_push(&format!(
+                    "    equals__i24_i8 .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else {
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "EVAL of element size `{}` not currently supported.",
+                        req_elem_sz
+                    ),
+                );
+                return true;
+            }
+        } else if ret_type == "i16" || ret_type == "i16:ptr" {
+            // if ret_type == "i16:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_i16_value_str(part.ln_no, &epart, true) {
+            //         Some(i16val) => {
+            //             resolved_arg = i16val.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get i16 value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 2 {
+                outputs::lines_main_push(&format!(
+                    "    equals__i16_i16 .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else if req_elem_sz == 3 {
+                outputs::lines_main_push(&format!(
+                    "    equals__i24_i16 .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else {
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "EVAL of element size `{}` not currently supported.",
+                        req_elem_sz
+                    ),
+                );
+                return true;
+            }
+        } else if ret_type == "i24" || ret_type == "i24:ptr" {
+            // if ret_type == "i24:ptr" {
+            //     resolved_arg = epart.clone();
+            // } else {
+            //     match fn_args::get_i24_value_str(part.ln_no, &epart, true) {
+            //         Some(i24val) => {
+            //             resolved_arg = i24val.clone();
+            //         },
+            //         None => {
+            //             println!("ERROR: ln:{} Failed to get i24 value of `{}`",
+            //                 part.ln_no, epart);
+            //             return true;
+            //         }
+            //     }
+            // }
+
+            if req_elem_sz == 3 {
+                outputs::lines_main_push(&format!(
+                    "    equals__i24_i24 .{} .{}._ret_{}",
+                    lhsvar_name, fn_name, retvar_pos
+                ));
+            } else {
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "EVAL of element size `{}` not currently supported.",
+                        req_elem_sz
+                    ),
+                );
+                return true;
+            }
+        } else if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
             // if ret_type == "u8:ptr" {
             //     resolved_arg = epart.clone();
             // } else {
