@@ -1,3 +1,4 @@
+use crate::vll::builtins;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -183,6 +184,78 @@ fn as_types_ptr_arr16(part: LinePart) -> bool {
         outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
     }
 
+    outputs::mainfn_append("");
+
+    return false;
+}
+
+fn as_types_slice16_slice16(part: LinePart) -> bool {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    builtins::mark_as_used("equals__slice16_slice16");
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => {
+            vartype = vtype;
+        }
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
+            return true;
+        }
+    }
+    if vartype != "slice16" {
+        println!(
+            "WARNING: ln:{} Expected a slice16 type; got `{}`, which is type `{}`",
+            part.ln_no, lhs, vartype
+        )
+    }
+
+    rhs_res = get::var_fullname(&rhs);
+
+    let vartype_rhs: String;
+    match outputs::get_vartype(&rhs_res) {
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
+            return true;
+        }
+    }
+    if vartype_rhs != "slice16" {
+        println!(
+            "WARNING: ln:{} Expected a slice16 type; got `{}`, which is type `{}`",
+            part.ln_no, rhs, vartype_rhs
+        )
+    }
+
+    outputs::mainfn_append(&format!("   ; equals__slice16_slice16 {} {}", lhs, rhs));
+    //
+    outputs::mainfn_append(&format!("   lda #<{lhs_res}"));
+    outputs::mainfn_append("   sta ZP_PTR_1");
+    outputs::mainfn_append(&format!("   lda #>{lhs_res}"));
+    outputs::mainfn_append("   sta ZP_PTR_1+1");
+    //
+    outputs::mainfn_append(&format!("   lda #<{rhs_res}"));
+    outputs::mainfn_append("   sta ZP_PTR_2");
+    outputs::mainfn_append(&format!("   lda #>{rhs_res}"));
+    outputs::mainfn_append("   sta ZP_PTR_2+1");
+    //
+    outputs::mainfn_append("   jsr _equals__slice16_slice16");
     outputs::mainfn_append("");
 
     return false;
@@ -408,6 +481,9 @@ pub fn now(part: LinePart) -> bool {
         }
         "equals__ptr_arr16" => {
             return as_types_ptr_arr16(part);
+        }
+        "equals__slice16_slice16" => {
+            return as_types_slice16_slice16(part);
         }
         "equals__str_str" => {
             return as_types_str_str(part);

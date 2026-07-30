@@ -7,7 +7,7 @@ use crate::vll::line_part::LinePart;
 
 fn is_sliceable_type(typ: &str) -> bool {
     match typ {
-        "arr8" | "arr16" | "str8" | "str16" | "slice16" => {
+        "arr8" | "arr16" | "str8" | "str16" | "str:ptr" | "slice16" => {
             return true;
         }
         _ => {

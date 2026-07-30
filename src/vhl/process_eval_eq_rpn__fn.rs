@@ -112,21 +112,27 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         let lhsvar_name: String = lhs_vars[retvar_pos].clone();
         let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
 
-        let req_elem_sz: u8 = match &lhsvar_type[..] {
-            "i8" | "u8" | "char" | "bool" => 1,
-            "i16" | "u16" | "ptr" => 2,
-            "i24" | "u24" => 3,
-            _ => {
-                errmsg(
-                    part.ln_no,
-                    &format!(
-                        "EVAL: Unsupported vartype `{}` in LHS of return.",
-                        lhsvar_type
-                    ),
-                );
-                return true;
-            }
-        };
+        let req_elem_sz: u8;
+        if lhsvar_type.starts_with("slice,") {
+            // this is a slice type
+            req_elem_sz = 0;
+        } else {
+            req_elem_sz = match &lhsvar_type[..] {
+                "i8" | "u8" | "char" | "bool" => 1,
+                "i16" | "u16" | "ptr" => 2,
+                "i24" | "u24" => 3,
+                _ => {
+                    errmsg(
+                        part.ln_no,
+                        &format!(
+                            "EVAL: Unsupported vartype `{}` in LHS of return.",
+                            lhsvar_type
+                        ),
+                    );
+                    return true;
+                }
+            };
+        }
         let var_is_mut: bool = outputs::get_var_is_mut(&lhsvar_name).unwrap();
         let var_state: BindingState = outputs::get_var_state(&lhsvar_name).unwrap();
         if var_state.defined && !var_is_mut {
@@ -145,7 +151,29 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         // get the types of the return values from the function
         let ret_type = outputs::get_fn_ret_type_by_pos(&fn_name, retvar_pos).unwrap();
 
-        if ret_type != lhsvar_type {
+        if lhsvar_type.starts_with("slice,") {
+            let slice_failed: bool = match (&lhsvar_type[..], &ret_type[..]) {
+                ("slice,str", "~str")
+                | ("slice,u8", "~[]u8")
+                | ("slice,u16", "~[]u16")
+                | ("slice,u24", "~[]u24")
+                | ("slice,i8", "~[]i8")
+                | ("slice,i16", "~[]i16")
+                | ("slice,i24", "~[]i24")
+                | ("slice,bool", "~[]bool") => false,
+                _ => true,
+            };
+            if slice_failed {
+                errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Incorrect return value for `{}`. Expected `{}`; got `{}`.",
+                        lhsvar_name, lhsvar_type, ret_type,
+                    ),
+                );
+                return true;
+            }
+        } else if ret_type != lhsvar_type {
             errmsg(
                 part.ln_no,
                 &format!(
@@ -156,7 +184,12 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
             return true;
         }
 
-        if ret_type == "bool" {
+        if ret_type.starts_with("~") {
+            outputs::lines_main_push(&format!(
+                "    equals__slice16_slice16 .{} .{}._ret_{}",
+                lhsvar_name, fn_name, retvar_pos
+            ));
+        } else if ret_type == "bool" {
             // if ret_type == "bool:ptr" {
             //     resolved_arg = epart.clone();
             // } else {

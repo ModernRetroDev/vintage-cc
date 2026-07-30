@@ -201,6 +201,9 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
     }
     // Mark slice as a reference of the other value
     outputs::push_var_bind_event(&lhsvar_name, ln_no, &format!("sliceof {varname}"));
+    if check::variable(ln_no, &varname) {
+        return true;
+    }
 
     match get_index_value_str(part.ln_no, &rng_start) {
         Some(val_and_typ) => {
@@ -228,27 +231,42 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
 
     let mut slice_may_fail: bool = true;
 
+    let lhs_res = match fn_args::resolve_varname(ln_no, &lhsvar_name) {
+        Some(res) => res,
+        None => {
+            errmsg(ln_no, "Unable to resolve varname `{lhsvar_name}`.");
+            return true;
+        }
+    };
+    let rhs_res = match fn_args::resolve_varname(ln_no, &varname) {
+        Some(res) => res,
+        None => {
+            errmsg(ln_no, "Unable to resolve varname `{varname}`.");
+            return true;
+        }
+    };
+
     match (&rng_start[..], &rng_stop[..]) {
         ("", "") => {
             slice_may_fail = false;
-            outputs::lines_main_push(&format!("    slice_all .{} .{}", lhsvar_name, varname));
+            outputs::lines_main_push(&format!("    slice_all .{} .{}", lhs_res, rhs_res));
         }
         (_, "") => {
             outputs::lines_main_push(&format!(
                 "    slice_from{} .{} .{} {}",
-                from_i, lhsvar_name, varname, rng_start
+                from_i, lhs_res, rhs_res, rng_start
             ));
         }
         ("", _) => {
             outputs::lines_main_push(&format!(
                 "    slice_to{} .{} .{} {}",
-                to_i, lhsvar_name, varname, rng_stop
+                to_i, lhs_res, rhs_res, rng_stop
             ));
         }
         (_, _) => {
             outputs::lines_main_push(&format!(
                 "    slice_x{}y{} .{} .{} {} {}",
-                from_i, to_i, lhsvar_name, varname, rng_start, rng_stop
+                from_i, to_i, lhs_res, rhs_res, rng_start, rng_stop
             ));
         }
     }

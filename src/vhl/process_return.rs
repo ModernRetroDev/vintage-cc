@@ -291,18 +291,24 @@ pub fn now(part: LinePart, line: &str) -> bool {
         while retvar_pos < provided_rets_count.into() {
             let ret_type = outputs::get_fn_ret_type_by_pos(&fn_name, retvar_pos).unwrap();
 
-            let req_elem_sz: u8 = match &ret_type[..] {
-                "u8" | "i8" | "bool" | "char" => 1,
-                "u16" | "i16" | "ptr" => 2,
-                "u24" | "i24" => 3,
-                _ => {
-                    errmsg(
-                        ln_no,
-                        &format!("RETURN: Unsupported vartype `{}` in return.", ret_type),
-                    );
-                    return true;
-                }
-            };
+            let req_elem_sz: u8;
+            if ret_type.starts_with("~") {
+                // this is a slice type
+                req_elem_sz = 0;
+            } else {
+                req_elem_sz = match &ret_type[..] {
+                    "u8" | "i8" | "bool" | "char" => 1,
+                    "u16" | "i16" | "ptr" => 2,
+                    "u24" | "i24" => 3,
+                    _ => {
+                        errmsg(
+                            ln_no,
+                            &format!("RETURN: Unsupported vartype `{}` in return.", ret_type),
+                        );
+                        return true;
+                    }
+                };
+            }
 
             // get the evaluated return part and its associated type
             let epart: String = fn_rets[retvar_pos].clone();
@@ -320,6 +326,16 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     None => "".to_string(),
                 },
             };
+
+            if ret_type.starts_with("~") {
+                outputs::lines_main_push(&format!(
+                    "    equals__slice16_slice16 ._ret_{} .{}",
+                    retvar_pos, epart
+                ));
+
+                retvar_pos += 1;
+                continue;
+            }
 
             match &ret_type[..] {
                 "i8" | "i16" | "i24" => {
