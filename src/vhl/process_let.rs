@@ -323,7 +323,7 @@ fn as_type_slice(
         return true;
     }
 
-    let evtype: String = "decl/def".to_string();
+    let evtype: String = "decl".to_string();
 
     outputs::push_var_bind_event(varname, ln_no, &evtype);
 

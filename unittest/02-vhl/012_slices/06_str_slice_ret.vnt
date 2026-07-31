@@ -8,16 +8,19 @@ fn shutdown() {
 }
 
 fn last_five(s: str) -> ~str {
-    let mut sslice: ~str;
+    let imbslice: ~str;
+    let lsslice: ~str;
 
-    sslice = s[-5..];
-    return sslice;
+    imbslice = s[-5..];
+
+    lsslice = imbslice[..];
+    return lsslice;
 }
 
 fn main() {
     // declarations
     let     sstr:    str = "abcdefghij";
-    let mut sslice:  ~str;
+    let     sslice:  ~str;
     let mut outfile: file;
     let     sslice_len: u16;
 
@@ -32,7 +35,8 @@ fn main() {
     outfile.writeln()?
 
     sslice = last_five(sstr);
-    // sslice = sstr[..];
+
+    // showbindhistory sslice
 
     sslice_len = sslice.len();
 
@@ -40,15 +44,6 @@ fn main() {
     outfile.writeln("sslice.len() = {}", sslice_len)?
     outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
     outfile.writeln()?
-
-    // writestr(sslice, outfile);
-
-    // if true {
-    //     outfile.writeln("tis true...")?
-    // }
-    // if false {
-    //     outfile.writeln("tis NOT true...")?
-    // }
 
     outfile.close()?
     shutdown();

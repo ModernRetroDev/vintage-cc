@@ -11,7 +11,7 @@ fn main() {
     // declarations
     let mut sctr:    u16;
     let mut achar:   char;
-    let mut sstr:    str = "abcdefghij";
+    let     sstr:    str = "abcdefghij";
     let mut sslice:  ~str;
     let mut outfile: file;
     let     sslice_len: u16;

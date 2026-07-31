@@ -488,7 +488,7 @@ pub fn as_fn_call_with_args(
     ln_no: u64,
     skip_lhs: bool,
     trailing_newline: bool,
-) -> bool {
+) -> Option<Vec<String>> {
     let mut fn_call_name: String = "".to_string();
     let mut next_arg: String = "".to_string();
     let mut first_char: bool = false;
@@ -506,7 +506,7 @@ pub fn as_fn_call_with_args(
             }
             None => {
                 println!("Skipping!!!");
-                return true;
+                return None;
             }
         }
     } else {
@@ -520,7 +520,7 @@ pub fn as_fn_call_with_args(
                     ln_no,
                     &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
                 );
-                return true;
+                return None;
             }
             fn_call_name.push(c);
             first_char = false;
@@ -530,7 +530,7 @@ pub fn as_fn_call_with_args(
                 let trimmed_arg = next_arg.trim();
                 if trimmed_arg.len() == 0 {
                     errmsg(ln_no, &format!("FN_CALL: Expected argument, got `,`."));
-                    return true;
+                    return None;
                 }
                 // else:
                 fn_args.push(trimmed_arg.to_string());
@@ -540,7 +540,7 @@ pub fn as_fn_call_with_args(
                 let trimmed_arg = next_arg.trim();
                 if trimmed_arg.len() == 0 {
                     errmsg(ln_no, &format!("FN_CALL: Expected argument, got `)`."));
-                    return true;
+                    return None;
                 }
                 // else:
                 fn_args.push(trimmed_arg.to_string());
@@ -566,7 +566,7 @@ pub fn as_fn_call_with_args(
                 ln_no,
                 &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
             );
-            return true;
+            return None;
         }
     }
 
@@ -575,7 +575,7 @@ pub fn as_fn_call_with_args(
             ln_no,
             &format!("FN_CALL: Function `{}` is undefined.", fn_call_name),
         );
-        return true;
+        return None;
     }
 
     let active_fn: String = outputs::get_active_fn();
@@ -584,7 +584,7 @@ pub fn as_fn_call_with_args(
             ln_no,
             &format!("FN_CALL: Recursive function calls not allowed."),
         );
-        return true;
+        return None;
     }
 
     let provided_arg_count: u8 = fn_args.len().try_into().unwrap();
@@ -599,7 +599,7 @@ pub fn as_fn_call_with_args(
                         fn_call_name, req_args, provided_arg_count
                     ),
                 );
-                return true;
+                return None;
             }
         }
         None => {
@@ -610,7 +610,7 @@ pub fn as_fn_call_with_args(
                     fn_call_name
                 ),
             );
-            return true;
+            return None;
         }
     }
 
@@ -625,7 +625,7 @@ pub fn as_fn_call_with_args(
                     fn_call_name
                 ),
             );
-            return true;
+            return None;
         }
     };
 
@@ -637,7 +637,7 @@ pub fn as_fn_call_with_args(
                 ln_no,
                 &format!("Statements must end with a terminator; generally a `;`."),
             );
-            return true;
+            return None;
         }
     };
     if fn_call_may_fail {
@@ -646,7 +646,7 @@ pub fn as_fn_call_with_args(
                 ln_no,
                 &format!("This statement may-fail; must use a `?-type` terminator."),
             );
-            return true;
+            return None;
         }
         match &ln_term[..] {
             "?" => {}
@@ -656,7 +656,7 @@ pub fn as_fn_call_with_args(
                         ln_no,
                         &format!("Throw-error terminator `?^` not allowed within main function."),
                     );
-                    return true;
+                    return None;
                 }
             }
             "?!" | "?!,1" => {
@@ -688,7 +688,7 @@ pub fn as_fn_call_with_args(
             }
             _ => {
                 println!("ln:{}; Unhandled may-fail terminator `{}`", ln_no, ln_term);
-                return true;
+                return None;
             }
         }
     } else {
@@ -697,7 +697,7 @@ pub fn as_fn_call_with_args(
                 ln_no,
                 &format!("This statement can't fail; must use a `;` terminator."),
             );
-            return true;
+            return None;
         }
     }
 
@@ -712,7 +712,7 @@ pub fn as_fn_call_with_args(
                     fn_call_name
                 ),
             );
-            return true;
+            return None;
         }
     };
 
@@ -731,7 +731,7 @@ pub fn as_fn_call_with_args(
                         ln_no,
                         &format!("FN_CALL: Unable to determine type for `{}`.", arg),
                     );
-                    return true;
+                    return None;
                 }
             };
 
@@ -746,7 +746,7 @@ pub fn as_fn_call_with_args(
                             ln_no,
                             &format!("Unsupported array size of `{}` for arg `{}`.", sz, arg),
                         );
-                        return true;
+                        return None;
                     }
                 }
                 None => {
@@ -754,7 +754,7 @@ pub fn as_fn_call_with_args(
                         ln_no,
                         &format!("Unable to determine array size of arg `{}`.", arg),
                     );
-                    return true;
+                    return None;
                 }
             }
         } else {
@@ -775,7 +775,7 @@ pub fn as_fn_call_with_args(
                         ln_no,
                         &format!("FN_CALL: Unable to determine type for `{}`.", arg),
                     );
-                    return true;
+                    return None;
                 }
             };
         }
@@ -799,10 +799,10 @@ pub fn as_fn_call_with_args(
                     "Arg #{} of fn `{}` requires a mutable variable; but an immutable was provided.",
                     arg_ctr, fn_call_name),
                 );
-                return true;
+                return None;
             }
             if check::indexable_elems_are_mut(&arg, ln_no) {
-                return true;
+                return None;
             }
         }
 
@@ -816,7 +816,7 @@ pub fn as_fn_call_with_args(
                         arg_ctr, fn_call_name, next_argtype, supplied_arr_type
                     ),
                 );
-                return true;
+                return None;
             }
 
             next_argtype = "ptr".to_string();
@@ -854,7 +854,7 @@ pub fn as_fn_call_with_args(
                             ln_no,
                             &format!("Unable to determine if function `may-fail`."),
                         );
-                        return true;
+                        return None;
                     }
                 };
 
@@ -865,7 +865,7 @@ pub fn as_fn_call_with_args(
                             ln_no,
                             &format!("Unable to determine def line of function `{}`.", active_fn),
                         );
-                        return true;
+                        return None;
                     }
                 };
 
@@ -877,7 +877,7 @@ pub fn as_fn_call_with_args(
                             active_fn
                         ),
                     );
-                    return true;
+                    return None;
                 }
             }
 
@@ -909,7 +909,7 @@ pub fn as_fn_call_with_args(
         outputs::lines_main_push("");
     }
 
-    return false;
+    return Some(fn_args);
 }
 
 pub fn now(part: LinePart, line: &str) -> bool {
@@ -918,7 +918,11 @@ pub fn now(part: LinePart, line: &str) -> bool {
     if is_simple_fn_call(&part) {
         return as_simple_fn_call(&part, line, true);
     } else if is_fn_call_with_args(&part) {
-        return as_fn_call_with_args(line, part.ln_no, false, true);
+        if as_fn_call_with_args(line, part.ln_no, false, true).is_some() {
+            return false;
+        } else {
+            return true;
+        }
     } else {
         errmsg(
             part.ln_no,

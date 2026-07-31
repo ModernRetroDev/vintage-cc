@@ -328,6 +328,42 @@ pub fn now(part: LinePart, line: &str) -> bool {
             };
 
             if ret_type.starts_with("~") {
+                let origin_var = outputs::get_slice_origin_var(&epart);
+                if !outputs::varname_is_fn_arg_in_active_fn(&origin_var) {
+                    errmsg(
+                        ln_no,
+                        &format!("Returned slices cannot be of local variables; `{}` is a slice of `{}`.",
+                            epart, origin_var),
+                    );
+                    return true;
+                }
+                let old_origin_var = match outputs::get_ret_var_sliceof_by_pos(&fn_name, retvar_pos)
+                {
+                    Some(ovar) => ovar,
+                    None => {
+                        errmsg(
+                            ln_no,
+                            &format!(
+                                "Unable to determine slice_of for ret_var #{} `{}`.",
+                                retvar_pos, epart
+                            ),
+                        );
+                        return true;
+                    }
+                };
+                if old_origin_var != "" {
+                    if old_origin_var != origin_var {
+                        errmsg(
+                            ln_no,
+                            &format!("Returned slice has an ambiguous origin; may be a slice of `{}` or `{}`.",
+                                old_origin_var, origin_var),
+                        );
+                        return true;
+                    }
+                } else {
+                    outputs::set_ret_var_sliceof_by_pos(&fn_name, retvar_pos, &origin_var);
+                }
+
                 outputs::lines_main_push(&format!(
                     "    equals__slice16_slice16 ._ret_{} .{}",
                     retvar_pos, epart

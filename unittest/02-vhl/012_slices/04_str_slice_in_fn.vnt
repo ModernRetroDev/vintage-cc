@@ -15,7 +15,7 @@ fn writestr(s: str, outfile: mut file) {
 fn main() {
     // declarations
     let     sstr:    str = "abcdefghij";
-    let mut sslice:  ~str;
+    let     sslice:  ~str;
     let mut outfile: file;
     let     sslice_len: u16;
 

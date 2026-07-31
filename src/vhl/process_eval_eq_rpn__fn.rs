@@ -10,6 +10,7 @@ use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     let mut next: LinePart;
     let ln_no: u64 = part.ln_no;
+    let mut fn_args: Vec<String> = vec![];
 
     let lhs_vars = match get_lhs_vars(line, part.ln_no) {
         Some(vars) => vars,
@@ -57,8 +58,11 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
             return true;
         }
     } else if process_fn_call::is_fn_call_with_args(&next) {
-        if process_fn_call::as_fn_call_with_args(line, part.ln_no, true, false) {
-            return true;
+        match process_fn_call::as_fn_call_with_args(line, part.ln_no, true, false) {
+            Some(fargs) => fn_args = fargs,
+            None => {
+                return true;
+            }
         }
     } else {
         errmsg(
@@ -189,6 +193,33 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                 "    equals__slice16_slice16 .{} .{}._ret_{}",
                 lhsvar_name, fn_name, retvar_pos
             ));
+            let slice_of_arg_no =
+                match outputs::get_fn_ret_slice_of_arg_no_by_pos(&fn_name, retvar_pos) {
+                    Some(arg_no) => arg_no,
+                    None => {
+                        errmsg(
+                            part.ln_no,
+                            &format!(
+                                "Unable to get arg# for the slice_of for arg #{}.",
+                                retvar_pos,
+                            ),
+                        );
+                        return true;
+                    }
+                };
+            let slice_origin_arg = fn_args[slice_of_arg_no as usize].clone();
+            let slice_origin_arg_is_var = match outputs::get_var_state(&slice_origin_arg) {
+                Some(_) => true,
+                _ => false,
+            };
+
+            if slice_origin_arg_is_var {
+                outputs::push_var_bind_event(
+                    &lhsvar_name,
+                    ln_no,
+                    &format!("sliceof {slice_origin_arg}"),
+                );
+            }
         } else if ret_type == "bool" {
             // if ret_type == "bool:ptr" {
             //     resolved_arg = epart.clone();

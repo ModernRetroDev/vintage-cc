@@ -10,26 +10,30 @@ fn last_five
     # vardecl lines
     ptr__str _arg_0__s
     var__slice16__str _ret_0
-    var__slice16__str sslice
+    var__slice16__str imbslice
+    var__slice16__str lsslice
     var__bool _error
 
     # vardef lines
     equals__bool_bool ._error false
 
-    # sslice = s[-5..];
-    slice_fromi .sslice ._arg_0__s -5
+    # imbslice = s[-5..];
+    slice_fromi .imbslice ._arg_0__s -5
 
     # on-fail-terminate
     if ._error
         print__endl
-        print__str8 "== FATAL ERROR == on 06_str_slice_ret.vnt:13"
+        print__str8 "== FATAL ERROR == on 06_str_slice_ret.vnt:14"
         print__endl
         print__endl
         return
     endif
 
-    # return sslice;
-    equals__slice16_slice16 ._ret_0 .sslice
+    # lsslice = imbslice[..];
+    slice_all .lsslice .imbslice
+
+    # return lsslice;
+    equals__slice16_slice16 ._ret_0 .lsslice
     return
 
 endfn

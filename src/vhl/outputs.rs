@@ -16,6 +16,7 @@ pub struct FnArg {
     pub arg_name: String,
     pub arg_type: String,
     pub arg_mutable: bool,
+    pub slice_of: String,
 }
 
 pub fn new_fn_arg(apos: u8, aname: &str, atype: &str, mutable: bool) -> FnArg {
@@ -24,6 +25,7 @@ pub fn new_fn_arg(apos: u8, aname: &str, atype: &str, mutable: bool) -> FnArg {
         arg_name: aname.to_string(),
         arg_type: atype.to_string(),
         arg_mutable: mutable,
+        slice_of: "".to_string(),
     };
 }
 
@@ -460,6 +462,20 @@ impl FnBlock {
     //         }
     //     }
     // }
+
+    pub fn get_slice_origin_var(&self, varname: &str) -> String {
+        for bind in &self.bindings {
+            if bind.GetName() == varname {
+                let sliceof: String = bind.GetState(false).slice_of.clone();
+                if sliceof == "" {
+                    return varname.to_string();
+                }
+
+                return self.get_slice_origin_var(&sliceof);
+            }
+        }
+        return "".to_string();
+    }
 
     pub fn get_slices_of_var_bind(&mut self, varname: &str) -> Vec<String> {
         let vname: &str;
@@ -1065,6 +1081,28 @@ pub fn get_error_in_active_fn() -> bool {
     }
 }
 
+pub fn get_ret_var_sliceof_by_pos(fn_name: &str, ret_pos: usize) -> Option<String> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            if fn_blk.fn_name == fn_name {
+                return Some(fn_blk.fn_rets[ret_pos].slice_of.clone());
+            }
+        }
+        return None;
+    }
+}
+
+pub fn set_ret_var_sliceof_by_pos(fn_name: &str, ret_pos: usize, sliceof: &str) -> bool {
+    unsafe {
+        for (fn_ind, fn_blk) in FN_BLOCKS.iter().enumerate() {
+            if fn_blk.fn_name == fn_name {
+                FN_BLOCKS[fn_ind].fn_rets[ret_pos].slice_of = sliceof.to_string();
+            }
+        }
+    }
+    return true;
+}
+
 pub fn get_fn_arg_type_by_pos(fn_name: &str, arg_pos: usize) -> Option<String> {
     unsafe {
         for fn_blk in FN_BLOCKS.iter() {
@@ -1106,6 +1144,23 @@ pub fn get_fn_arg_mutable_by_pos(fn_name: &str, arg_pos: usize) -> Option<bool> 
         for fn_blk in FN_BLOCKS.iter() {
             if fn_blk.fn_name == fn_name {
                 return Some(fn_blk.fn_args[arg_pos].arg_mutable);
+            }
+        }
+        return None;
+    }
+}
+
+pub fn get_fn_ret_slice_of_arg_no_by_pos(fn_name: &str, arg_pos: usize) -> Option<u8> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            if fn_blk.fn_name == fn_name {
+                let slice_of: &str = &fn_blk.fn_rets[arg_pos].slice_of;
+
+                for fn_arg in &fn_blk.fn_args {
+                    if fn_arg.arg_name == slice_of {
+                        return Some(fn_arg.arg_pos);
+                    }
+                }
             }
         }
         return None;
@@ -1533,6 +1588,13 @@ pub fn push_binding(
         FN_BLOCKS[last_ind].push_var_bind_event(bname, &esrcfile, fn_def_ln, "fn");
     }
     return false;
+}
+
+pub fn get_slice_origin_var(varname: &str) -> String {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        return FN_BLOCKS[last_ind].get_slice_origin_var(varname);
+    }
 }
 
 pub fn get_slices_of_var_bind(varname: &str) -> Vec<String> {
