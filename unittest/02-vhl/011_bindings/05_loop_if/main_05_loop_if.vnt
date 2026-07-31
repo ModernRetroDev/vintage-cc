@@ -1,0 +1,30 @@
+// Main source file for project: 05_loop_if
+
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn main() {
+    let     arr: []u8 = [1, 2, 3, 4, 5];
+    let mut val: u8 = undef;
+    let     sel: u8;
+
+    for val in arr {
+        // showbindhistory
+        if val 4 == {
+            // showbindhistory
+            sel = val;
+        }
+        println("{}", val);
+    }
+
+    // showbindhistory
+
+    println("{}", val);
+    shutdown();
+}

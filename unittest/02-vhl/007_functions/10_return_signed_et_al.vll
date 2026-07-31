@@ -1,0 +1,121 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn returns_i8_i16_i24
+    # vardecl lines
+    var__i8 _ret_0
+    var__i16 _ret_1
+    var__i24 _ret_2
+
+    # return (69, 1337, 100000);
+    equals__i8_i8 ._ret_0 69
+    equals__i16_i16 ._ret_1 1337
+    equals__i24_i24 ._ret_2 100000
+    return
+
+endfn
+
+fn returns_bool_char
+    # vardecl lines
+    var__bool _ret_0
+    var__char _ret_1
+
+    # return (true, 'a');
+    equals__bool_bool ._ret_0 true
+    equals__char_char ._ret_1 'a'
+    return
+
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+    var__i8 rv8
+    var__i16 rv16
+    var__i24 rv24
+    var__bool rvbool
+    var__char rvchar
+
+    # outfile.create("10_return_signed_et_al.utest")?
+    setup__file .outfile 'w' "@:10_return_signed_et_al.utest"
+    open__file .outfile
+
+    # outfile.writeln("#---------------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# FUNCTION W/SIGNED INT, BOOL, & CHAR RETURN VALUES #")?
+    setout__file .outfile
+    print__str8 "# FUNCTION W/SIGNED INT, BOOL, & CHAR RETURN VALUES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # (rv8, rv16, rv24) = returns_i8_i16_i24();
+    call returns_i8_i16_i24
+    equals__i8_i8 .rv8 .returns_i8_i16_i24._ret_0
+    equals__i16_i16 .rv16 .returns_i8_i16_i24._ret_1
+    equals__i24_i24 .rv24 .returns_i8_i16_i24._ret_2
+
+    # outfile.writeln("returns_i8_i16_i24() -> ({}, {}, {})", rv8, rv16, rv24)?
+    setout__file .outfile
+    print__str8 "returns_i8_i16_i24() -> ("
+    print__i8 .rv8
+    print__str8 ", "
+    print__i16 .rv16
+    print__str8 ", "
+    print__i24 .rv24
+    print__str8 ")"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # (rvbool, rvchar) = returns_bool_char();
+    call returns_bool_char
+    equals__bool_bool .rvbool .returns_bool_char._ret_0
+    equals__u8_u8 .rvchar .returns_bool_char._ret_1
+
+    # outfile.writeln("returns_bool_char() -> ({}, '{}')", rvbool, rvchar)?
+    setout__file .outfile
+    print__str8 "returns_bool_char() -> ("
+    print__bool .rvbool
+    print__str8 ", '"
+    print__char .rvchar
+    print__str8 "')"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

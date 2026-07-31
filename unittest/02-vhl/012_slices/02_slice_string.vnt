@@ -1,0 +1,92 @@
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn main() {
+    // declarations
+    let mut sctr:    u16;
+    let mut achar:   char;
+    let mut sstr:    str = "abcdefghij";
+    let mut sslice:  ~str;
+    let mut outfile: file;
+    let     sslice_len: u16;
+    let     is_3: u8 = 3;
+    let     is_5: u8 = 5;
+
+    outfile.create("02_slice_string.utest")?
+
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln()?
+
+    outfile.writeln("sstr = `{}`", sstr)?
+    outfile.writeln()?
+
+    sslice = sstr[..];
+    sslice_len = sslice.len();
+
+    outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
+    outfile.writeln("sslice.len() = {}", sslice_len)?
+    outfile.writeln()?
+
+    for sctr, achar in [enumerate] sslice {
+        outfile.writeln("sslice[{}] = {}", sctr, achar)?
+    }
+    outfile.writeln()?
+
+    sslice = sstr[2..];
+    outfile.writeln("sslice = sstr[2..] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[is_3..];
+    outfile.writeln("sslice = sstr[is_3..] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[..3];
+    outfile.writeln("sslice = sstr[..3] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[..is_5];
+    outfile.writeln("sslice = sstr[..is_5] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[2..is_5];
+    outfile.writeln("sslice = sstr[2..is_5] = `{}`", sslice)?
+    outfile.writeln()?
+
+    outfile.writeln("#----------------------------#")?
+    outfile.writeln("# Negative value indexing... #")?
+    outfile.writeln("#----------------------------#")?
+    outfile.writeln()?
+
+    sslice = sstr[-5..];
+    outfile.writeln("sslice = sstr[-5..] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[..-3];
+    outfile.writeln("sslice = sstr[..-3] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[-5..8];
+    outfile.writeln("sslice = sstr[-5..8] = `{}`", sslice)?
+    outfile.writeln()?
+
+    sslice = sstr[2..-2];
+    outfile.writeln("sslice = sstr[2..-2] = `{}`", sslice)?
+    outfile.writeln()?
+
+
+    sslice = sstr[-5..-2];
+    outfile.writeln("sslice = sstr[-5..-2] = `{}`", sslice)?
+    outfile.writeln()?
+
+
+    outfile.close()?
+    shutdown();
+}

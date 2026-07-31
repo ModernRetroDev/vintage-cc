@@ -1,0 +1,45 @@
+fn shutdown() {
+	// turn off the system now
+	_asm("   ; shut off the system immediately");
+	_asm("   ldx #$42");
+	_asm("   ldy #$01");
+	_asm("   lda #$00");
+	_asm("   jsr $FEC9");
+}
+
+fn returns_i8_i16_i24() -> (i8, i16, i24) {
+	return (69, 1337, 100000);
+}
+
+fn returns_bool_char() -> (bool, char) {
+	return (true, 'a');
+}
+
+fn main() {
+	let mut outfile: file;
+	let     rv8:  i8;
+	let     rv16: i16;
+	let     rv24: i24;
+	let     rvbool: bool;
+	let     rvchar: char;
+
+	outfile.create("10_return_signed_et_al.utest")?
+
+	outfile.writeln("#---------------------------------------------------#")?
+	outfile.writeln("# FUNCTION W/SIGNED INT, BOOL, & CHAR RETURN VALUES #")?
+	outfile.writeln("#---------------------------------------------------#")?
+	outfile.writeln()?
+
+	(rv8, rv16, rv24) = returns_i8_i16_i24();
+
+	outfile.writeln("returns_i8_i16_i24() -> ({}, {}, {})", rv8, rv16, rv24)?
+	outfile.writeln()?
+
+	(rvbool, rvchar) = returns_bool_char();
+
+	outfile.writeln("returns_bool_char() -> ({}, '{}')", rvbool, rvchar)?
+	outfile.writeln()?
+
+	outfile.close()?
+	shutdown();
+}

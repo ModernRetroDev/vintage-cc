@@ -1,0 +1,19 @@
+// Main source file for project: 10_meth_use
+
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn main() {
+    let used: u8 = 5;
+    let mut arr: [5]u8 = undef;
+
+    arr.push(used)?
+    // ^^^ this should mark both `used` and `arr` as used bindings.
+    shutdown();
+}

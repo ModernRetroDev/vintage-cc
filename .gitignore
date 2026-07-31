@@ -4,6 +4,12 @@ UTEST.PRG
 unittest/01-vll/*/*.o
 unittest/02-vhl/*/*.o
 unittest/02-vhl/*/*.s
+unittest/02-vhl/011_bindings/*/*.vll
+unittest/02-vhl/011_bindings/11_mut_meth/11_mut_meth.utest
+unittest/02-vhl/*/*/*.o
+unittest/02-vhl/*/*/*.s
+unittest/02-vhl/*/*/*.list
+unittest/02-vhl/*/*/*.PRG
 unittest/03-vhl_c64/*/*.s
 unittest/03-vhl_c64/*/*.vll
 unittest/03-vhl_c64/*/*.d64

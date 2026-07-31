@@ -1,0 +1,710 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 ctr
+    var__u16 sctr
+    var__u16 pos
+    var__u8 value
+    arr8__u8,10 array = 2,4,6,8,10,12,14,16,18,20
+    var__slice16__u8 aslice
+    var__file outfile
+    var__u8 is_3
+    var__u8 is_5
+    var__bool _cmpres
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u8 _temp_u8
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+    var__u16 _stk_16_0
+    var__u16 _stk_16_1
+    var__u8 _loop_len_u8
+    var__u8 _loop_ctr_u8_0
+    var__u16 _loop_len_u16
+    var__u16 _loop_ctr_u16_0
+    ptr__u8 _uptr_u8_0
+    ptr__u8 _uptr_u8_1
+    ptr__u8 _uptr_u8_2
+    ptr__u8 _uptr_u8_3
+    ptr__u8 _uptr_u8_4
+    ptr__u8 _uptr_u8_5
+    ptr__u8 _uptr_u8_6
+    ptr__u8 _uptr_u8_7
+    ptr__u8 _uptr_u8_8
+    ptr__u8 _uptr_u8_9
+    ptr__u8 _uptr_u8_10
+    ptr__u8 _uptr_u8_11
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u8_u8 .is_3 3
+    equals__u8_u8 .is_5 5
+
+    # outfile.create("01_slice_array.utest")?
+    setup__file .outfile 'w' "@:01_slice_array.utest"
+    open__file .outfile
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    setout__file .outfile
+    print__str8 "# PRINT ALL VALUES FROM WITHIN SLICES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("array = ...")?
+    setout__file .outfile
+    print__str8 "array = ..."
+    print__endl
+    setout__default
+
+    # for ctr, _ in [enumerate] array {
+    equals__u8_u8 ._loop_ctr_u8_0 0
+    loop
+        get_length__arr8 ._loop_len_u8 .array
+        eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8 .ctr ._loop_ctr_u8_0
+        increment__u8 ._loop_ctr_u8_0
+
+    # outfile.writeln("array[{}] = {}", ctr, array[ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8 ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[..] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[..] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[..];
+    slice_all .aslice .array
+
+    # for ctr, value in [enumerate] array {
+    equals__u8_u8 ._loop_ctr_u8_0 0
+    ref__arr8 ._uptr_u8_0 .array ._loop_ctr_u8_0
+    loop
+        get_length__arr8 ._loop_len_u8 .array
+        eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_0
+        increment__ptr ._uptr_u8_0
+        equals__u8_u8 .ctr ._loop_ctr_u8_0
+        increment__u8 ._loop_ctr_u8_0
+
+    # outfile.writeln("array[{}] = {}", ctr, value)?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_1 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_1
+        increment__ptr ._uptr_u8_1
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # outfile.writeln("aslice[{}] = {}", sctr, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .sctr
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[2..] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[2..] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[2..];
+    slice_from .aslice .array 2
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:50"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_2 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_2
+        increment__ptr ._uptr_u8_2
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 2 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 2
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[is_3..] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[is_3..] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[is_3..];
+    slice_from .aslice .array .is_3
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:60"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_3 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_3
+        increment__ptr ._uptr_u8_3
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 3 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 3
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[..3] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[..3] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[..3];
+    slice_to .aslice .array 3
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:70"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_4 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_4
+        increment__ptr ._uptr_u8_4
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # outfile.writeln("aslice[{}] = {}", sctr, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .sctr
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[..is_5] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[..is_5] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[..is_5];
+    slice_to .aslice .array .is_5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:79"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_5 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_5
+        increment__ptr ._uptr_u8_5
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # outfile.writeln("aslice[{}] = {}", sctr, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .sctr
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[2..is_5] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[2..is_5] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[2..is_5];
+    slice_xy .aslice .array 2 .is_5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:88"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_6 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_6
+        increment__ptr ._uptr_u8_6
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 2 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 2
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[-5..] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[-5..] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[-5..];
+    slice_fromi .aslice .array -5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:100"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_7 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_7
+        increment__ptr ._uptr_u8_7
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 5 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 5
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[..-3] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[..-3] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[..-3];
+    slice_toi .aslice .array -3
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:110"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_8 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_8
+        increment__ptr ._uptr_u8_8
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # outfile.writeln("aslice[{}] = {}", sctr, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .sctr
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[-5..8] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[-5..8] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[-5..8];
+    slice_xiy .aslice .array -5 8
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:119"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_9 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_9
+        increment__ptr ._uptr_u8_9
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 5 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 5
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[2..-2] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[2..-2] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[2..-2];
+    slice_xyi .aslice .array 2 -2
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:129"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_10 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_10
+        increment__ptr ._uptr_u8_10
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 2 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 2
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("aslice = array[-5..-2] -----")?
+    setout__file .outfile
+    print__str8 "aslice = array[-5..-2] -----"
+    print__endl
+    setout__default
+
+    # aslice = array[-5..-2];
+    slice_xiyi .aslice .array -5 -2
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:139"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # for sctr, value in [enumerate] aslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_u8_11 .aslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .aslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .value ._uptr_u8_11
+        increment__ptr ._uptr_u8_11
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # pos = sctr 5 +;
+    equals__u16_u16 ._stk_16_0 .sctr
+    equals__u16_u8 ._stk_16_1 5
+    plus_equals__u16_u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .pos ._stk_16_0
+
+    # outfile.writeln("aslice[{}] = {}", pos, value)?
+    setout__file .outfile
+    print__str8 "aslice["
+    print__u16 .pos
+    print__str8 "] = "
+    print__u8 .value
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

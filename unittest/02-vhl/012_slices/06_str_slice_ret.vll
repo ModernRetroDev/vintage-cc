@@ -1,0 +1,127 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn last_five
+    # vardecl lines
+    ptr__str _arg_0__s
+    var__slice16__str _ret_0
+    var__slice16__str sslice
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # sslice = s[-5..];
+    slice_fromi .sslice ._arg_0__s -5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 06_str_slice_ret.vnt:13"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # return sslice;
+    equals__slice16_slice16 ._ret_0 .sslice
+    return
+
+endfn
+
+fn main
+    # vardecl lines
+    var__str8,10 sstr = "abcdefghij"
+    var__slice16__str sslice
+    var__file outfile
+    var__u16 sslice_len
+    var__u16 _str16__len__ret_0
+
+    # outfile.create("06_str_slice_ret.utest")?
+    setup__file .outfile 'w' "@:06_str_slice_ret.utest"
+    open__file .outfile
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    setout__file .outfile
+    print__str8 "# PRINT ALL VALUES FROM WITHIN SLICES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("sstr = `{}`", sstr)?
+    setout__file .outfile
+    print__str8 "sstr = `"
+    print__str8 .sstr
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = last_five(sstr);
+    equals__str_str .last_five._arg_0__s .sstr
+    call last_five
+    equals__slice16_slice16 .sslice .last_five._ret_0
+
+    # sslice_len = sslice.len();
+    get_length__str16 ._str16__len__ret_0 .sslice
+    equals__u16_u16 .sslice_len ._str16__len__ret_0
+
+    # outfile.writeln("sslice = sstr[-5..] -----")?
+    setout__file .outfile
+    print__str8 "sslice = sstr[-5..] -----"
+    print__endl
+    setout__default
+
+    # outfile.writeln("sslice.len() = {}", sslice_len)?
+    setout__file .outfile
+    print__str8 "sslice.len() = "
+    print__u16 .sslice_len
+    print__endl
+    setout__default
+
+    # outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[..] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

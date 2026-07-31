@@ -1,0 +1,21 @@
+# Vintage Code Project -- Build Description
+
+project    = "12_fn_mut"
+executable = "12_FN_MUT.PRG"
+platform   = "x16"
+arch       = "6502"
+final_lang = "asm"
+final_step = "cc65"
+debug      = true
+debug_lvl  = 1
+# ^^^ DEBUG LEVEL (1-9): 1 = most verbose; 9 = least verbose
+
+# The following options are used with `vintagecc --run`:
+emulator           = "x16emu"
+emulator_opt_args  = ["-scale", "2", "-warp", "-sound", "none"]
+emulator_kill_time = 0
+
+# NOTE: Order of source files is very important.
+sources = [
+    "main_12_fn_mut.vnt",
+]

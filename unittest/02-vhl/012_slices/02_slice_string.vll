@@ -1,0 +1,409 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u16 sctr
+    var__char achar
+    var__str8,10 sstr = "abcdefghij"
+    var__slice16__str sslice
+    var__file outfile
+    var__u16 sslice_len
+    var__u8 is_3
+    var__u8 is_5
+    var__bool _cmpres
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u16 _str16__len__ret_0
+    var__u16 _loop_len_u16
+    var__u16 _loop_ctr_u16_0
+    ptr__char _uptr_char_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u8_u8 .is_3 3
+    equals__u8_u8 .is_5 5
+
+    # outfile.create("02_slice_string.utest")?
+    setup__file .outfile 'w' "@:02_slice_string.utest"
+    open__file .outfile
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    setout__file .outfile
+    print__str8 "# PRINT ALL VALUES FROM WITHIN SLICES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("sstr = `{}`", sstr)?
+    setout__file .outfile
+    print__str8 "sstr = `"
+    print__str8 .sstr
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[..];
+    slice_all .sslice .sstr
+
+    # sslice_len = sslice.len();
+    get_length__str16 ._str16__len__ret_0 .sslice
+    equals__u16_u16 .sslice_len ._str16__len__ret_0
+
+    # outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[..] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln("sslice.len() = {}", sslice_len)?
+    setout__file .outfile
+    print__str8 "sslice.len() = "
+    print__u16 .sslice_len
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # for sctr, achar in [enumerate] sslice {
+    equals__u16_u16 ._loop_ctr_u16_0 0
+    ref__slice16 ._uptr_char_0 .sslice ._loop_ctr_u16_0
+    loop
+        get_length__arr16 ._loop_len_u16 .sslice
+        eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
+        if ._cmpres
+            break
+        endif
+        equals__u8_u8ptr .achar ._uptr_char_0
+        increment__ptr ._uptr_char_0
+        equals__u16_u16 .sctr ._loop_ctr_u16_0
+        increment__u16 ._loop_ctr_u16_0
+
+    # outfile.writeln("sslice[{}] = {}", sctr, achar)?
+    setout__file .outfile
+    print__str8 "sslice["
+    print__u16 .sctr
+    print__str8 "] = "
+    print__char .achar
+    print__endl
+    setout__default
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[2..];
+    slice_from .sslice .sstr 2
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:43"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[2..] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[2..] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[is_3..];
+    slice_from .sslice .sstr .is_3
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:47"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[is_3..] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[is_3..] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[..3];
+    slice_to .sslice .sstr 3
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:51"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[..3] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[..3] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[..is_5];
+    slice_to .sslice .sstr .is_5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:55"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[..is_5] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[..is_5] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[2..is_5];
+    slice_xy .sslice .sstr 2 .is_5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:59"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[2..is_5] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[2..is_5] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------#")?
+    setout__file .outfile
+    print__str8 "#----------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# Negative value indexing... #")?
+    setout__file .outfile
+    print__str8 "# Negative value indexing... #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#----------------------------#")?
+    setout__file .outfile
+    print__str8 "#----------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[-5..];
+    slice_fromi .sslice .sstr -5
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:68"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[-5..] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[-5..] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[..-3];
+    slice_toi .sslice .sstr -3
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:72"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[..-3] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[..-3] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[-5..8];
+    slice_xiy .sslice .sstr -5 8
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:76"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[-5..8] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[-5..8] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[2..-2];
+    slice_xyi .sslice .sstr 2 -2
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:80"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[2..-2] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[2..-2] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # sslice = sstr[-5..-2];
+    slice_xiyi .sslice .sstr -5 -2
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:85"
+        print__endl
+        print__endl
+        return
+    endif
+
+    # outfile.writeln("sslice = sstr[-5..-2] = `{}`", sslice)?
+    setout__file .outfile
+    print__str8 "sslice = sstr[-5..-2] = `"
+    print__str16 .sslice
+    print__str8 "`"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

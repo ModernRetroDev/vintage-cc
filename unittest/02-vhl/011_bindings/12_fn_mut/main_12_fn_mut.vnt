@@ -1,0 +1,21 @@
+// Main source file for project: 12_fn_mut
+
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn forbidden(a: mut u8) {
+
+}
+
+fn main() {
+    let a: u8 = 5;
+
+    forbidden(a);
+    shutdown();
+}

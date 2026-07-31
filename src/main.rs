@@ -1,3 +1,4 @@
+mod errmsg;
 mod process_build;
 mod process_init;
 mod process_run;

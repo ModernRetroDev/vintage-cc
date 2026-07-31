@@ -7,6 +7,7 @@ use std::path::Path;
 use std::process::Command;
 use std::{thread, time};
 
+use crate::errmsg;
 use crate::runconfig;
 
 #[derive(serde::Deserialize)]
@@ -118,26 +119,33 @@ pub fn process_run(cfg: &runconfig::RunCfg) -> bool {
     //------------------------------------------------------------------------//
     let bld_desc_path = Path::new(&vbld_fname);
     if !bld_desc_path.exists() {
-        println!(
-            "ERROR: Specified build description file `{}`, does not exist.",
+        errmsg::errmsg_nofile(&format!(
+            "Specified build description file `{}`, does not exist.",
             &vbld_fname
-        );
+        ));
         return true;
     } else if bld_desc_path.is_dir() {
-        println!(
-            "ERROR: Build description must be a file not a folder, got `{}`.",
+        errmsg::errmsg_nofile(&format!(
+            "Build description must be a file not a folder, got `{}`.",
             &vbld_fname
-        );
+        ));
+        return true;
+    }
+    if !vbld_fname.ends_with(".vbld") {
+        errmsg::errmsg_nofile(&format!(
+            "Build description files must end with `.vbld`, got `{}`.",
+            &vbld_fname
+        ));
         return true;
     }
 
     let vbld_text: String = match fs::read_to_string(&vbld_fname) {
         Ok(txt) => txt,
         Err(_) => {
-            println!(
-                "ERROR: Failed to read contents of build description file, `{}`.",
+            errmsg::errmsg_nofile(&format!(
+                "Failed to read contents of build description file, `{}`.",
                 &vbld_fname
-            );
+            ));
             return true;
         }
     };
@@ -145,10 +153,10 @@ pub fn process_run(cfg: &runconfig::RunCfg) -> bool {
     let bld_desc: BuildDesc = match toml::from_str(&vbld_text) {
         Ok(ok_toml) => ok_toml,
         Err(emsg) => {
-            println!(
-                "ERROR: Failed to deserialize TOML input in file `{}`.",
+            errmsg::errmsg_nofile(&format!(
+                "Failed to deserialize TOML input in file `{}`.",
                 &vbld_fname
-            );
+            ));
             println!("       See following error message for details:");
             println!("       {}", emsg);
             return true;

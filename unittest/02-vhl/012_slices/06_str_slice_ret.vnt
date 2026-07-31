@@ -1,0 +1,55 @@
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn last_five(s: str) -> ~str {
+    let mut sslice: ~str;
+
+    sslice = s[-5..];
+    return sslice;
+}
+
+fn main() {
+    // declarations
+    let     sstr:    str = "abcdefghij";
+    let mut sslice:  ~str;
+    let mut outfile: file;
+    let     sslice_len: u16;
+
+    outfile.create("06_str_slice_ret.utest")?
+
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln()?
+
+    outfile.writeln("sstr = `{}`", sstr)?
+    outfile.writeln()?
+
+    sslice = last_five(sstr);
+    // sslice = sstr[..];
+
+    sslice_len = sslice.len();
+
+    outfile.writeln("sslice = sstr[-5..] -----")?
+    outfile.writeln("sslice.len() = {}", sslice_len)?
+    outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
+    outfile.writeln()?
+
+    // writestr(sslice, outfile);
+
+    // if true {
+    //     outfile.writeln("tis true...")?
+    // }
+    // if false {
+    //     outfile.writeln("tis NOT true...")?
+    // }
+
+    outfile.close()?
+    shutdown();
+}

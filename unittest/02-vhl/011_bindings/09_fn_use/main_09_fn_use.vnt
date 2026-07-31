@@ -1,0 +1,22 @@
+// Main source file for project: 09_fn_use
+
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn print_u8(val: u8) {
+    println("{}", val);
+}
+
+fn main() {
+    let a: u8 = 5;
+
+    print_u8(a);
+    // ^^^ this should mark `a` as a used binding.
+    shutdown();
+}
