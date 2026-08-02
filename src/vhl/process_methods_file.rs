@@ -181,6 +181,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     match &methname[..] {
         "close" => {
+            // we will need a `._error` var
+            outputs::set_error_in_active_fn();
+
             outputs::lines_main_push(&format!("    # {} {}", part.next, part.rem));
             outputs::lines_main_push(&format!("    close__file .{}", varname));
             outputs::lines_main_push("");
@@ -189,6 +192,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             let all_text: String = format!("{}{}", part.next, part.rem);
             let paren_ind: usize = all_text.find('(').unwrap();
             let fname_arg: String;
+
+            // we will need a `._error` var
+            outputs::set_error_in_active_fn();
 
             match get_string_arg(&all_text, part.ln_no, paren_ind + 1) {
                 Some(str_arg) => {
@@ -244,6 +250,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
             }
         }
         "writeln" => {
+            // we will need a `._error` var
+            outputs::set_error_in_active_fn();
+
             return process_println::now(part, line, Some("writeln".to_string()));
         }
         _ => {

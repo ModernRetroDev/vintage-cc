@@ -15,10 +15,22 @@ _setout__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was open before changing the output
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #1
+   bne _setout__file__error
 
    ; load channel number into A
    ldy #2
    lda (ZP_PTR_1),y
    tax
    jsr CHKOUT
+   lda #0 ; error = FALSE
+   rts
+
+_setout__file__error:
+   lda #1 ; error = TRUE
    rts

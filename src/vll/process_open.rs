@@ -32,12 +32,15 @@ fn as_type_file(part: LinePart) -> bool {
         return true;
     }
 
+    let errvar_res = get::errvar_fullname();
+
     outputs::mainfn_append(&format!("   ; open__file {}", filevar));
     outputs::mainfn_append(&format!("   lda #<{}", filevar_res));
     outputs::mainfn_append("   sta ZP_PTR_1");
     outputs::mainfn_append(&format!("   lda #>{}", filevar_res));
     outputs::mainfn_append("   sta ZP_PTR_1+1");
     outputs::mainfn_append("   jsr _open__file");
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return false;

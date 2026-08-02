@@ -709,6 +709,8 @@ impl FnBlock {
                 }
                 self.lines_vardefs
                     .push(format!("   .byte $00, $00 ; fname (u16)"));
+                self.lines_vardefs
+                    .push(format!("   .byte $00 ; is_open (bool)"));
                 self.lines_vardefs.push("".to_string());
             } else if vartype.ends_with(":ptr") {
                 self.lines_vardefs
