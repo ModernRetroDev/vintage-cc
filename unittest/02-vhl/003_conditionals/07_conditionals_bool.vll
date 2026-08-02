@@ -1,0 +1,267 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+    var__bool isTrue
+    var__bool isFalse
+
+    # vardef lines
+    equals__bool_bool .isTrue true
+    equals__bool_bool .isFalse false
+
+    # outfile.create("07_conditionals_bool.utest")?
+    setup__file .outfile 'w' "@:07_conditionals_bool.utest"
+    open__file .outfile
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST OUT BOOL CONDITIONALS (IF/ELSE)        #")?
+    setout__file .outfile
+    print__str8 "# TEST OUT BOOL CONDITIONALS (IF/ELSE)        #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("### Check direct bool evaluations")?
+    setout__file .outfile
+    print__str8 "### Check direct bool evaluations"
+    print__endl
+    setout__default
+
+    # outfile.writeln("if (true) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (true) : "
+    setout__default
+
+    # if true {
+    if 1
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("if (true !) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (true !) : "
+    setout__default
+
+    # if true ! {
+    ifnot 1
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("if (false) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (false) : "
+    setout__default
+
+    # if false {
+    if 0
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("if (false !) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (false !) : "
+    setout__default
+
+    # if false ! {
+    ifnot 0
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("### Check variable bool evaluations")?
+    setout__file .outfile
+    print__str8 "### Check variable bool evaluations"
+    print__endl
+    setout__default
+
+    # outfile.writeln("if (isTrue) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (isTrue) : "
+    setout__default
+
+    # if isTrue {
+    if .isTrue
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("if (isTrue !) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (isTrue !) : "
+    setout__default
+
+    # if isTrue ! {
+    ifnot .isTrue
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("if (isFalse) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (isFalse) : "
+    setout__default
+
+    # if isFalse {
+    if .isFalse
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln("if (isFalse !) : ", endl=false)?
+    setout__file .outfile
+    print__str8 "if (isFalse !) : "
+    setout__default
+
+    # if isFalse ! {
+    ifnot .isFalse
+
+    # outfile.writeln("TRUE")?
+    setout__file .outfile
+    print__str8 "TRUE"
+    print__endl
+    setout__default
+
+    # } else {
+    else
+    # outfile.writeln("FALSE")?
+    setout__file .outfile
+    print__str8 "FALSE"
+    print__endl
+    setout__default
+
+    endif
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+
