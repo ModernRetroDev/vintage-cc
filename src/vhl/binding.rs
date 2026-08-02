@@ -1101,14 +1101,13 @@ impl Binding {
 
                     if debug {
                         println!("<R> LEVELS :: `{:?}`", levels0);
+                        println!("  WHILE  loop.def = {}, loop.loop_def = {}, loop.mult = {}, loop.maybe = {}, loop.used = {}",
+                            loopblk_state.defined,
+                            loopblk_state.loop_def,
+                            loopblk_state.multi_def,
+                            loopblk_state.maybe_def,
+                            loopblk_state.is_used);
                     }
-
-                    // println!("    loop.def = {}, loop.loop_def = {}, loop.mult = {}, loop.maybe = {}, loop.used = {}",
-                    //     loopblk_state.defined,
-                    //     loopblk_state.loop_def,
-                    //     loopblk_state.multi_def,
-                    //     loopblk_state.maybe_def,
-                    //     loopblk_state.is_used);
 
                     if loopblk_state.loop_def {
                         if state.defined {
@@ -1126,6 +1125,8 @@ impl Binding {
                         state.defined = true;
                         state.valid = true;
                         state.maybe_valid = false;
+                    } else if loopblk_state.multi_def {
+                        state.multi_def = true;
                     }
 
                     if loopblk_state.is_used {

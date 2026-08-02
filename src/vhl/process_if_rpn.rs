@@ -306,7 +306,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
                     if open_paren != "{" {
                         errmsg(
                             ln_no,
-                            &format!("Unexpected input `{}` following `? !`.", open_paren),
+                            &format!("Unexpected input `{}` following `!`.", open_paren),
                         );
                         return None;
                     }
@@ -317,7 +317,10 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
                 if open_paren != "{" {
                     errmsg(
                         ln_no,
-                        &format!("Unexpected input `{}` following `?`.", open_paren),
+                        &format!(
+                            "Unexpected input `{}` following `{}`.",
+                            open_paren, &first.next
+                        ),
                     );
                     return None;
                 }
@@ -334,7 +337,7 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
                         if open_paren != "{" {
                             errmsg(
                                 ln_no,
-                                &format!("Unexpected input `{}` following `? !`.", open_paren),
+                                &format!("Unexpected input `{}` following `!`.", open_paren),
                             );
                             return None;
                         }
@@ -345,7 +348,10 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
                     if open_paren != "{" {
                         errmsg(
                             ln_no,
-                            &format!("Unexpected input `{}` following `?`.", open_paren),
+                            &format!(
+                                "Unexpected input `{}` following `{}`.",
+                                open_paren, &first.next
+                            ),
                         );
                         return None;
                     }

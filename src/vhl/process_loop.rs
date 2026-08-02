@@ -1,35 +1,8 @@
+use crate::vhl::evalpart;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
-
-fn is_valid_loop_label(loop_lbl: &str) -> bool {
-    if !loop_lbl.starts_with("@") {
-        return false;
-    }
-    if loop_lbl.len() <= 1 {
-        return false;
-    }
-    if !loop_lbl.chars().nth(1).unwrap().is_alphabetic() {
-        return false;
-    }
-
-    for next in loop_lbl[2..].chars() {
-        if next.is_alphabetic() {
-            continue;
-        }
-        if next.is_digit(10) {
-            continue;
-        }
-        if next == '_' {
-            continue;
-        }
-        // else; invalid character
-        return false;
-    }
-
-    return true;
-}
 
 pub fn now(part: LinePart) -> bool {
     let mut next: LinePart;
@@ -69,7 +42,7 @@ pub fn now(part: LinePart) -> bool {
             ),
         );
         return true;
-    } else if is_valid_loop_label(&next.next) {
+    } else if evalpart::is_valid_loop_label(&next.next) {
         loop_label = Some(next.next[1..].to_string());
     } else {
         errmsg(

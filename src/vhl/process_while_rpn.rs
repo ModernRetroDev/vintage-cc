@@ -1,5 +1,6 @@
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
+use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::line_part::LinePart;
@@ -8,6 +9,187 @@ use crate::vhl::process_while_rpn__fn::as_while_fn_call_return;
 use crate::vhl::process_while_rpn__int::as_while_int_eval;
 use crate::vhl::process_while_rpn__method::as_while_method_return;
 use crate::vhl::process_while_rpn__uint::as_while_uint_eval;
+
+pub fn as_quick_bool_eval_if(part: LinePart, _line: &str) -> bool {
+    let next: LinePart;
+    let lbl_part: LinePart;
+    let epart: LinePart;
+    let loop_label: Option<String>;
+
+    epart = part.get_next();
+    next = epart.get_next();
+    lbl_part = next.get_next();
+
+    if lbl_part.next == "" {
+        loop_label = None;
+    } else if !next.next.starts_with("@") {
+        errmsg(
+            part.ln_no,
+            &format!(
+                "Loop labels must start with an `@` char; got `{}`.",
+                lbl_part.next.chars().nth(0).unwrap()
+            ),
+        );
+        return true;
+    } else if evalpart::is_valid_loop_label(&lbl_part.next) {
+        loop_label = Some(lbl_part.next[1..].to_string());
+    } else {
+        errmsg(
+            part.ln_no,
+            &format!("Invalid loop label provided; got `{}`.", &lbl_part.next),
+        );
+        return true;
+    }
+
+    let epart0: String = epart.next.clone();
+
+    let epart_is_ref: bool = epart0.starts_with("@");
+    let epart = match epart_is_ref {
+        true => &epart0[1..],
+        false => &epart0,
+    };
+
+    if evalpart::check(part.ln_no, epart) {
+        return true;
+    }
+
+    let resolved: String;
+    if epart == "true" {
+        resolved = "1".to_string();
+    } else if epart == "false" {
+        resolved = "0".to_string();
+    } else {
+        resolved = match fn_args::resolve_varname(part.ln_no, epart) {
+            Some(vname) => format!(".{}", vname),
+            None => {
+                errmsg(
+                    part.ln_no,
+                    &format!("Unable to resolve variable name for {}.", epart),
+                );
+                return true;
+            }
+        };
+    }
+
+    match &loop_label {
+        Some(label) => {
+            outputs::blktypes_push(&format!("loop:{}", label));
+        }
+        None => {
+            outputs::blktypes_push("loop");
+        }
+    }
+
+    outputs::lines_main_push(&format!("    # while {}", part.rem));
+    outputs::lines_main_push("    loop");
+
+    outputs::lines_main_push(&format!("    ifnot {}", resolved));
+    outputs::lines_main_push("        break");
+    outputs::lines_main_push("    endif");
+    outputs::lines_main_push("");
+
+    match loop_label {
+        Some(label) => {
+            outputs::push_bind_event(part.ln_no, &format!("whileloop:{}", label));
+        }
+        None => {
+            outputs::push_bind_event(part.ln_no, "whileloop");
+        }
+    }
+
+    return false;
+}
+
+pub fn as_quick_bool_eval_ifnot(part: LinePart, _line: &str) -> bool {
+    let mut next: LinePart;
+    let lbl_part: LinePart;
+    let epart: LinePart;
+    let loop_label: Option<String>;
+
+    epart = part.get_next();
+    next = epart.get_next();
+    next = next.get_next();
+    lbl_part = next.get_next();
+
+    if lbl_part.next == "" {
+        loop_label = None;
+    } else if !next.next.starts_with("@") {
+        errmsg(
+            part.ln_no,
+            &format!(
+                "Loop labels must start with an `@` char; got `{}`.",
+                lbl_part.next.chars().nth(0).unwrap()
+            ),
+        );
+        return true;
+    } else if evalpart::is_valid_loop_label(&lbl_part.next) {
+        loop_label = Some(lbl_part.next[1..].to_string());
+    } else {
+        errmsg(
+            part.ln_no,
+            &format!("Invalid loop label provided; got `{}`.", &lbl_part.next),
+        );
+        return true;
+    }
+
+    let epart0: String = epart.next.clone();
+
+    let epart_is_ref: bool = epart0.starts_with("@");
+    let epart = match epart_is_ref {
+        true => &epart0[1..],
+        false => &epart0,
+    };
+
+    if evalpart::check(part.ln_no, epart) {
+        return true;
+    }
+
+    let resolved: String;
+    if epart == "true" {
+        resolved = "1".to_string();
+    } else if epart == "false" {
+        resolved = "0".to_string();
+    } else {
+        resolved = match fn_args::resolve_varname(part.ln_no, epart) {
+            Some(vname) => format!(".{}", vname),
+            None => {
+                errmsg(
+                    part.ln_no,
+                    &format!("Unable to resolve variable name for {}.", epart),
+                );
+                return true;
+            }
+        };
+    }
+
+    match &loop_label {
+        Some(label) => {
+            outputs::blktypes_push(&format!("loop:{}", label));
+        }
+        None => {
+            outputs::blktypes_push("loop");
+        }
+    }
+
+    outputs::lines_main_push(&format!("    # while {}", part.rem));
+    outputs::lines_main_push("    loop");
+
+    outputs::lines_main_push(&format!("    if {}", resolved));
+    outputs::lines_main_push("        break");
+    outputs::lines_main_push("    endif");
+    outputs::lines_main_push("");
+
+    match loop_label {
+        Some(label) => {
+            outputs::push_bind_event(part.ln_no, &format!("whileloop:{}", label));
+        }
+        None => {
+            outputs::push_bind_event(part.ln_no, "whileloop");
+        }
+    }
+
+    return false;
+}
 
 fn get_eval_type(part: &LinePart) -> Option<String> {
     let first: LinePart;
@@ -35,6 +217,72 @@ fn get_eval_type(part: &LinePart) -> Option<String> {
         return Some("fn_call_return".to_string());
     } else if evalpart::is_method(&first) {
         return Some("method_return".to_string());
+    } else {
+        //--------------------------------------------------------------------//
+        // Check if this is a direct bool evaluation                          //
+        //--------------------------------------------------------------------//
+        match &first.next[..] {
+            "false" | "true" => {
+                let followup = first.get_next();
+                if followup.next == "!" {
+                    let open_paren: &str = &followup.get_next().next;
+                    if open_paren != "{" {
+                        errmsg(
+                            ln_no,
+                            &format!("Unexpected input `{}` following `!`.", open_paren),
+                        );
+                        return None;
+                    }
+
+                    return Some("quick_bool_eval_ifnot".to_string());
+                }
+                let open_paren: &str = &first.get_next().next;
+                if open_paren != "{" {
+                    errmsg(
+                        ln_no,
+                        &format!(
+                            "Unexpected input `{}` following `{}`.",
+                            open_paren, &first.next
+                        ),
+                    );
+                    return None;
+                }
+                return Some("quick_bool_eval_if".to_string());
+            }
+            _ => {}
+        }
+        match evalpart::get_basetype(part.ln_no, &first.next, true) {
+            Some(etype) => {
+                if etype == "bool" {
+                    let followup = first.get_next();
+                    if followup.next == "!" {
+                        let open_paren: &str = &followup.get_next().next;
+                        if open_paren != "{" {
+                            errmsg(
+                                ln_no,
+                                &format!("Unexpected input `{}` following `!`.", open_paren),
+                            );
+                            return None;
+                        }
+
+                        return Some("quick_bool_eval_ifnot".to_string());
+                    }
+                    let open_paren: &str = &first.get_next().next;
+                    if open_paren != "{" {
+                        errmsg(
+                            ln_no,
+                            &format!(
+                                "Unexpected input `{}` following `{}`.",
+                                open_paren, &first.next
+                            ),
+                        );
+                        return None;
+                    }
+                    return Some("quick_bool_eval_if".to_string());
+                }
+            }
+            None => {}
+        }
     }
 
     //------------------------------------------------------------------------//
@@ -127,6 +375,12 @@ pub fn now(part: LinePart, line: &str) -> bool {
     };
 
     match &eval_type[..] {
+        "quick_bool_eval_if" => {
+            return as_quick_bool_eval_if(part, line);
+        }
+        "quick_bool_eval_ifnot" => {
+            return as_quick_bool_eval_ifnot(part, line);
+        }
         "unsigned_eval" => {
             return as_while_uint_eval(part, line);
         }

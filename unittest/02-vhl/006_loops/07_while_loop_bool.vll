@@ -1,0 +1,243 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 ctr
+    var__file outfile
+    var__bool isTrue
+    var__bool isFalse
+    var__bool _cmpres
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # vardef lines
+    equals__bool_bool .isTrue true
+    equals__bool_bool .isFalse false
+
+    # outfile.create("07_while_loop_bool.utest")?
+    setup__file .outfile 'w' "@:07_while_loop_bool.utest"
+    open__file .outfile
+
+    # outfile.writeln("#--------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#--------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST OUT WHILE LOOPS WITH A BOOL CONDITION #")?
+    setout__file .outfile
+    print__str8 "# TEST OUT WHILE LOOPS WITH A BOOL CONDITION #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#--------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#--------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 5 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 5 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while true {
+    loop
+    ifnot 1
+        break
+    endif
+
+    # if' ctr 5 >= {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 5
+    eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # break 
+    break
+
+    # } else {
+    else
+    # outfile.writeln("while `true` is TRUE...")?
+    setout__file .outfile
+    print__str8 "while `true` is TRUE..."
+    print__endl
+    setout__default
+
+    endif
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 3 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 3 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while isTrue {
+    loop
+    ifnot .isTrue
+        break
+    endif
+
+    # if' ctr 3 >= {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 3
+    eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # isTrue = false;
+    equals__bool_bool ._stk_8_0 false
+    equals__bool_bool .isTrue ._stk_8_0
+
+    # } else {
+    else
+    # outfile.writeln("while `isTrue` is TRUE...")?
+    setout__file .outfile
+    print__str8 "while `isTrue` is TRUE..."
+    print__endl
+    setout__default
+
+    endif
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 5 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 5 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while false ! {
+    loop
+    if 0
+        break
+    endif
+
+    # if' ctr 5 >= {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 5
+    eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # break 
+    break
+
+    # } else {
+    else
+    # outfile.writeln("while `false !` is TRUE...")?
+    setout__file .outfile
+    print__str8 "while `false !` is TRUE..."
+    print__endl
+    setout__default
+
+    endif
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 3 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 3 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while isFalse ! {
+    loop
+    if .isFalse
+        break
+    endif
+
+    # if' ctr 3 >= {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 3
+    eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # isFalse = true;
+    equals__bool_bool ._stk_8_0 true
+    equals__bool_bool .isFalse ._stk_8_0
+
+    # } else {
+    else
+    # outfile.writeln("while `isFalse !` is TRUE...")?
+    setout__file .outfile
+    print__str8 "while `isFalse !` is TRUE..."
+    print__endl
+    setout__default
+
+    endif
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+
