@@ -375,9 +375,9 @@ pub fn as_simple_fn_call(part: &LinePart, line: &str, trailing_newline: bool) ->
                 outputs::set_on_fail_terminate(9);
             }
             _ => {
-                println!(
-                    "ln:{}; Unhandled may-fail terminator `{}`",
-                    part.ln_no, ln_term
+                errmsg(
+                    part.ln_no,
+                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
                 );
                 return true;
             }
@@ -687,7 +687,10 @@ pub fn as_fn_call_with_args(
                 outputs::set_on_fail_terminate(9);
             }
             _ => {
-                println!("ln:{}; Unhandled may-fail terminator `{}`", ln_no, ln_term);
+                errmsg(
+                    ln_no,
+                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
+                );
                 return None;
             }
         }

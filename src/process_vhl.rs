@@ -75,6 +75,33 @@ fn line_is_comment(line: &str) -> bool {
     return false;
 }
 
+fn line_is_continued(line: &str) -> bool {
+    let s = line.trim();
+    let slen = s.len();
+    if slen == 0 {
+        return false;
+    }
+
+    if s.chars().nth(slen - 1) == Some('\\') {
+        return true;
+    } else if s.chars().nth(slen - 1) == Some(',') {
+        return true;
+    } else if s.chars().nth(slen - 1) == Some('(') {
+        return true;
+    }
+    return false;
+}
+
+fn strip_continue(line: &str) -> String {
+    let s = line.trim();
+    let slen = s.len();
+
+    if s.chars().nth(slen - 1) == Some('\\') {
+        return s[..slen - 1].to_string();
+    }
+    return s[..slen].to_string();
+}
+
 fn line_is_eval_eq_rpn(ln_no: u64, line: &str) -> bool {
     let varname: LinePart = line_get_first(ln_no, line);
     let rpn_eq: LinePart = varname.get_next();
@@ -133,8 +160,14 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
 // returns true if it exits for an abnormal reason
 fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool {
     let lines = s.lines();
-    let mut ln_no: u64 = 0;
+    let mut line: String;
+    let mut next_ln_no: u64 = 0;
+    let mut ln_no: u64;
     let mut next: LinePart;
+    let mut statement: String = "".to_string();
+    let mut statement_new: bool = true;
+    let mut statement_cont: bool = false;
+    let mut statement_start: u64 = 0;
 
     // set the sourcefile name
     outputs::set_on_fail_srcfile(srcfile);
@@ -142,15 +175,41 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
     // make sure defblock is initially inactive
     outputs::set_active_defblk("~");
 
-    for line in lines {
-        ln_no += 1;
+    for nextline in lines {
+        next_ln_no += 1;
 
-        if line_is_blank(&line) {
+        if line_is_blank(&nextline) {
             continue;
         }
-        if line_is_comment(&line) {
+        if line_is_comment(&nextline) {
             continue;
         }
+
+        match line_is_continued(&nextline) {
+            true => {
+                if !statement_cont {
+                    statement_start = next_ln_no;
+                    statement = strip_continue(&nextline);
+                } else {
+                    statement.push_str(&strip_continue(&nextline));
+                }
+                statement_new = false;
+                statement_cont = true;
+                continue;
+            }
+            false => {
+                if !statement_new {
+                    ln_no = statement_start;
+                    statement.push_str(&nextline.trim());
+                    line = statement.clone();
+                } else {
+                    ln_no = next_ln_no;
+                    line = nextline.to_string();
+                }
+                statement_new = true;
+                statement_cont = false;
+            }
+        };
 
         outputs::handle_terminate_on_fail(debug, debug_lvl);
         outputs::unset_on_fail_terminate();
@@ -172,7 +231,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         }
 
         let res_line: String;
-        match preproc::resolve_line(ln_no, line) {
+        match preproc::resolve_line(ln_no, &line) {
             Some(res) => {
                 res_line = res.clone();
             }

@@ -1,0 +1,114 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__bool bool_false
+    var__bool bool_true
+    var__u16 big_u
+    var__u8 small_u
+    var__str8,12 test_str = "Hello World!"
+    var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__bool_bool .bool_false false
+    equals__bool_bool .bool_true true
+    equals__u16_u16 .big_u 1337
+    equals__u8_u8 .small_u 10
+
+    # outfile.create("07_multi_line.utest")?
+    setup__file .outfile 'w' "@:07_multi_line.utest"
+    open__file .outfile
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# PRINT STATMENT BROKEN UP OVER SEVERAL LINES #")?
+    setout__file .outfile
+    print__str8 "# PRINT STATMENT BROKEN UP OVER SEVERAL LINES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#---------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#---------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("Using a final line escape char:")?
+    setout__file .outfile
+    print__str8 "Using a final line escape char:"
+    print__endl
+    setout__default
+
+    # outfile.writeln("-------------------------------")?
+    setout__file .outfile
+    print__str8 "-------------------------------"
+    print__endl
+    setout__default
+
+    # outfile.writeln("{}\n{}\n\n{}\n{}\n{}\n", bool_false, bool_true,  small_u,    big_u,      test_str)?
+    setout__file .outfile
+    print__bool .bool_false
+    print__str8 "\n"
+    print__bool .bool_true
+    print__str8 "\n\n"
+    print__u8 .small_u
+    print__str8 "\n"
+    print__u16 .big_u
+    print__str8 "\n"
+    print__str8 .test_str
+    print__str8 "\n"
+    print__endl
+    setout__default
+
+    # outfile.writeln("Using trailing commas:")?
+    setout__file .outfile
+    print__str8 "Using trailing commas:"
+    print__endl
+    setout__default
+
+    # outfile.writeln("----------------------")?
+    setout__file .outfile
+    print__str8 "----------------------"
+    print__endl
+    setout__default
+
+    # outfile.writeln("{}\n{}\n\n{}\n{}\n{}\n",bool_false,bool_true,small_u,big_u,test_str)?
+    setout__file .outfile
+    print__bool .bool_false
+    print__str8 "\n"
+    print__bool .bool_true
+    print__str8 "\n\n"
+    print__u8 .small_u
+    print__str8 "\n"
+    print__u16 .big_u
+    print__str8 "\n"
+    print__str8 .test_str
+    print__str8 "\n"
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

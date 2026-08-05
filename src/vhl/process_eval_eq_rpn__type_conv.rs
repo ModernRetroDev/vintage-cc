@@ -117,9 +117,9 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
             outputs::set_on_fail_terminate(9);
         }
         _ => {
-            println!(
-                "ln:{}; Unhandled may-fail terminator `{}`",
-                part.ln_no, ln_term
+            errmsg(
+                ln_no,
+                &format!("Unhandled may-fail terminator `{}`.", ln_term),
             );
             return true;
         }
