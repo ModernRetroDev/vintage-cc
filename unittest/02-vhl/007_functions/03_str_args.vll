@@ -12,8 +12,12 @@ fn check_string
     ptr__file _arg_1__outfile
     var__u16 slen
     var__u16 scap
+    var__bool _error
     var__u16 _str16__len__ret_0
     var__u16 _str16__cap__ret_0
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # slen = s.len();
     get_length__str16 ._str16__len__ret_0 ._arg_0__s
@@ -102,6 +106,10 @@ fn print_string
     # vardecl lines
     ptr__str _arg_0__s
     ptr__file _arg_1__outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.writeln("`{}`", s)?
     setout__file ._arg_1__outfile
@@ -118,6 +126,10 @@ fn main
     var__str8,12 str1 = "Hello World!"
     var__str8,17 str2 = "Something Else..."
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("03_str_args.utest")?
     setup__file .outfile 'w' "@:03_str_args.utest"

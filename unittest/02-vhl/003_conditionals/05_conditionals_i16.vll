@@ -11,12 +11,14 @@ fn test_if_eq_i16
     ptr__file _arg_0__outfile
     var__i16 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
     var__i16 _sstk_16_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i16_i16 .b 1000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -337,12 +339,14 @@ fn test_if_neq_i16
     ptr__file _arg_0__outfile
     var__i16 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
     var__i16 _sstk_16_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i16_i16 .b 1000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -663,12 +667,14 @@ fn test_if_gt_i16
     ptr__file _arg_0__outfile
     var__i16 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
     var__i16 _sstk_16_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i16_i16 .b 1000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -989,12 +995,14 @@ fn test_if_gteq_i16
     ptr__file _arg_0__outfile
     var__i16 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
     var__i16 _sstk_16_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i16_i16 .b 1000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1315,12 +1323,14 @@ fn test_if_lt_i16
     ptr__file _arg_0__outfile
     var__i16 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
     var__i16 _sstk_16_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i16_i16 .b 1000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1641,12 +1651,14 @@ fn test_if_lteq_i16
     ptr__file _arg_0__outfile
     var__i16 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
     var__i16 _sstk_16_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i16_i16 .b 1000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1965,6 +1977,10 @@ endfn
 fn main
     # vardecl lines
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("05_conditionals_i16.utest")?
     setup__file .outfile 'w' "@:05_conditionals_i16.utest"

@@ -12,10 +12,12 @@ fn main
     var__u8 five
     var__u8 ten
     var__u8 sum
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .five 5
     equals__u8_u8 .ten 10
 

@@ -9,6 +9,10 @@ endfn
 fn main
     # vardecl lines
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("01_shutdown.utest")?
     setup__file .outfile 'w' "@:01_shutdown.utest"

@@ -43,6 +43,10 @@ fn main
     var__u8 retvalA
     var__u8 retvalB
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("05_return_multiple.utest")?
     setup__file .outfile 'w' "@:05_return_multiple.utest"

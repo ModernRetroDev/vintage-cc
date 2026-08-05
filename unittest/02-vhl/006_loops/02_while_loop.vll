@@ -12,10 +12,14 @@ fn main
     arr8__u8,10 array = 2,4,6,8,10,12,14,16,18,20
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
     var__u8 _stk_8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("02_while_loop.utest")?
     setup__file .outfile 'w' "@:02_while_loop.utest"

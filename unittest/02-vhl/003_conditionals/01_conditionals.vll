@@ -13,10 +13,12 @@ fn main
     var__u8 c
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .a 20
     equals__u8_u8 .b 10
     equals__u8_u8 .c 15

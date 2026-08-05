@@ -40,6 +40,10 @@ fn main
     var__i24 rv24
     var__bool rvbool
     var__char rvchar
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("10_return_signed_et_al.utest")?
     setup__file .outfile 'w' "@:10_return_signed_et_al.utest"

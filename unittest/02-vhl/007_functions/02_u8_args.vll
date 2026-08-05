@@ -12,10 +12,12 @@ fn print_sum
     var__u8 _arg_1__b
     ptr__file _arg_2__outfile
     var__u8 combined
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .combined 0
 
     # combined = a b +;
@@ -41,8 +43,10 @@ fn main
     var__u8 x
     var__u8 y
     var__file outfile
+    var__bool _error
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .x 10
     equals__u8_u8 .y 20
 

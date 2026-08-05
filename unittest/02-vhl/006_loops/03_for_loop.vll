@@ -13,6 +13,7 @@ fn main
     var__u8 next
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
@@ -22,6 +23,9 @@ fn main
     ptr__u8 _uptr_u8_1
     ptr__u8 _uptr_u8_2
     ptr__u8 _uptr_u8_3
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("03_for_loop.utest")?
     setup__file .outfile 'w' "@:03_for_loop.utest"

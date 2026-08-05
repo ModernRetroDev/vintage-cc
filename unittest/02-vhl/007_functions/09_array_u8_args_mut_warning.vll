@@ -14,6 +14,7 @@ fn print_array
     var__u8 comma
     var__u8 is_true
     var__bool _cmpres
+    var__bool _error
     var__ptr _temp_ptr
     var__u8 _stk_8_0
     var__u8 _stk_8_1
@@ -22,6 +23,7 @@ fn print_array
     ptr__u8 _uptr_u8_0
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .comma 0
     equals__u8_u8 .is_true 1
 
@@ -82,8 +84,12 @@ fn main
     var__file outfile
     var__u16 alen
     var__u16 acap
+    var__bool _error
     var__u8 _array8__len__ret_0
     var__u8 _array8__cap__ret_0
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # alen = arr.len();
     get_length__arr8 ._array8__len__ret_0 .arr

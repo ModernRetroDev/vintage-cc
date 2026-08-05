@@ -14,8 +14,10 @@ fn main
     var__u8 small_u
     var__str8,12 test_str = "Hello World!"
     var__file outfile
+    var__bool _error
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__bool_bool .bool_false false
     equals__bool_bool .bool_true true
     equals__u16_u16 .big_u 1337

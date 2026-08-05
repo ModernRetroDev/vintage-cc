@@ -44,11 +44,24 @@ fn main
     var__slice16__str sslice
     var__file outfile
     var__u16 sslice_len
+    var__bool _error
     var__u16 _str16__len__ret_0
 
-    # outfile.create("06_str_slice_ret.utest")?
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # outfile.create("06_str_slice_ret.utest")?!
     setup__file .outfile 'w' "@:06_str_slice_ret.utest"
     open__file .outfile
+
+    # on-fail-terminate
+    if ._error
+        print__endl
+        print__str8 "== FATAL ERROR == on 06_str_slice_ret.vnt:27"
+        print__endl
+        print__endl
+        return
+    endif
 
     # outfile.writeln("#-------------------------------------#")?
     setout__file .outfile

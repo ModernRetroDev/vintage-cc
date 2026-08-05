@@ -11,10 +11,12 @@ fn test_if_eq_i8
     ptr__file _arg_0__outfile
     var__i8 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i8_i8 .b 10
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -326,10 +328,12 @@ fn test_if_neq_i8
     ptr__file _arg_0__outfile
     var__i8 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i8_i8 .b 10
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -641,10 +645,12 @@ fn test_if_gt_i8
     ptr__file _arg_0__outfile
     var__i8 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i8_i8 .b 10
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -956,10 +962,12 @@ fn test_if_gteq_i8
     ptr__file _arg_0__outfile
     var__i8 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i8_i8 .b 10
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1271,10 +1279,12 @@ fn test_if_lt_i8
     ptr__file _arg_0__outfile
     var__i8 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i8_i8 .b 10
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1586,10 +1596,12 @@ fn test_if_lteq_i8
     ptr__file _arg_0__outfile
     var__i8 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i8_i8 .b 10
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1899,6 +1911,10 @@ endfn
 fn main
     # vardecl lines
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("04_conditionals_i8.utest")?
     setup__file .outfile 'w' "@:04_conditionals_i8.utest"

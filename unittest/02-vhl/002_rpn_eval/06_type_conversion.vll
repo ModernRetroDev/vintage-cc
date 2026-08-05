@@ -9,6 +9,10 @@ endfn
 fn log_fail
     # vardecl lines
     ptr__file _arg_0__outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.writeln(" ^^^ conversion failed!")?
     setout__file ._arg_0__outfile
@@ -21,6 +25,10 @@ endfn
 fn log_success
     # vardecl lines
     ptr__file _arg_0__outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.writeln(" ^^^ conversion success!")?
     setout__file ._arg_0__outfile
@@ -1974,6 +1982,10 @@ endfn
 fn main
     # vardecl lines
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("06_type_conversion.utest")?
     setup__file .outfile 'w' "@:06_type_conversion.utest"

@@ -14,10 +14,12 @@ fn main
     var__u16 c
     var__u8 d
     var__u16 e
+    var__bool _error
     var__u8 _stk_8_0
     var__u16 _stk_16_0
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .b 0xA1
     equals__u16_u16 .c 0x10A1
     equals__u8_u8 .d 0b11111111

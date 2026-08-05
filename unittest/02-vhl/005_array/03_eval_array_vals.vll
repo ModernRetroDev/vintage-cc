@@ -12,11 +12,15 @@ fn main
     arr8__u8,5 count = 1,2,3,4,5
     var__u8 res
     var__file outfile
+    var__bool _error
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
     var__u8 _stk_8_1
     var__u8 _stk_8_2
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("03_eval_array_vals.utest")?
     setup__file .outfile 'w' "@:03_eval_array_vals.utest"

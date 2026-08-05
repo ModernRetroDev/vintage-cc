@@ -10,6 +10,10 @@ fn writestr
     # vardecl lines
     ptr__str _arg_0__s
     ptr__file _arg_1__outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.writeln("Hello from printstr():")?
     setout__file ._arg_1__outfile
@@ -33,7 +37,11 @@ fn main
     var__slice16__str sslice
     var__file outfile
     var__u16 sslice_len
+    var__bool _error
     var__u16 _str16__len__ret_0
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("04_str_slice_in_fn.utest")?
     setup__file .outfile 'w' "@:04_str_slice_in_fn.utest"

@@ -13,10 +13,12 @@ fn main
     var__bool isTrue
     var__bool isFalse
     var__bool _cmpres
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__bool_bool .isTrue true
     equals__bool_bool .isFalse false
 

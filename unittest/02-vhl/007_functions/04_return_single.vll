@@ -58,6 +58,10 @@ fn main
     # vardecl lines
     var__u8 retval
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("04_return_single.utest")?
     setup__file .outfile 'w' "@:04_return_single.utest"

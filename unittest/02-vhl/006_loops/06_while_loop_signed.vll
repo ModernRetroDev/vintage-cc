@@ -11,8 +11,12 @@ fn main
     var__i8 ctr
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("06_while_loop_signed.utest")?
     setup__file .outfile 'w' "@:06_while_loop_signed.utest"

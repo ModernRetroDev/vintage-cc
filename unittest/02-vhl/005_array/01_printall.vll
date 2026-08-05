@@ -12,11 +12,13 @@ fn main
     arr8__u8,10 array = 2,4,6,8,10,12,14,16,18,20
     arr8__u8,5 undef
     var__file outfile
+    var__bool _error
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
 
     # vardef lines
+    equals__bool_bool ._error false
     set_length__arr8 .undef 0
 
     # outfile.create("01_printall.utest")?

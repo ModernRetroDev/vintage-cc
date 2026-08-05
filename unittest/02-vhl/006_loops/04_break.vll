@@ -13,11 +13,15 @@ fn main
     arr8__u8,20 undef
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
     var__u8 _stk_8_2
     var__u8 _loop_len_u8
     var__u8 _loop_ctr_u8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("04_break.utest")?
     setup__file .outfile 'w' "@:04_break.utest"

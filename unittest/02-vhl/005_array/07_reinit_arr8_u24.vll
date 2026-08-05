@@ -159,6 +159,10 @@ endfn
 fn main
     # vardecl lines
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("07_reinit_arr8_u24.utest")?
     setup__file .outfile 'w' "@:07_reinit_arr8_u24.utest"

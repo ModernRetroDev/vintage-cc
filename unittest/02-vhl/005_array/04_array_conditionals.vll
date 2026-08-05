@@ -11,10 +11,14 @@ fn main
     arr8__u8,5 a = 5,3,20,10,15
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
     var__u8 _stk_8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("04_array_conditionals.utest")?
     setup__file .outfile 'w' "@:04_array_conditionals.utest"

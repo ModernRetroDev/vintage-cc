@@ -10,8 +10,12 @@ fn main
     # vardecl lines
     var__file outfile
     var__bool _cmpres
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("03_hex_cond.utest")?
     setup__file .outfile 'w' "@:03_hex_cond.utest"

@@ -11,6 +11,7 @@ fn test_if_eq_i24
     ptr__file _arg_0__outfile
     var__i24 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
@@ -19,6 +20,7 @@ fn test_if_eq_i24
     var__i24 _sstk_24_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i24_i24 .b 1000000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -339,6 +341,7 @@ fn test_if_neq_i24
     ptr__file _arg_0__outfile
     var__i24 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
@@ -347,6 +350,7 @@ fn test_if_neq_i24
     var__i24 _sstk_24_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i24_i24 .b 1000000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -667,6 +671,7 @@ fn test_if_gt_i24
     ptr__file _arg_0__outfile
     var__i24 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
@@ -675,6 +680,7 @@ fn test_if_gt_i24
     var__i24 _sstk_24_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i24_i24 .b 1000000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -995,6 +1001,7 @@ fn test_if_gteq_i24
     ptr__file _arg_0__outfile
     var__i24 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
@@ -1003,6 +1010,7 @@ fn test_if_gteq_i24
     var__i24 _sstk_24_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i24_i24 .b 1000000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1323,6 +1331,7 @@ fn test_if_lt_i24
     ptr__file _arg_0__outfile
     var__i24 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
@@ -1331,6 +1340,7 @@ fn test_if_lt_i24
     var__i24 _sstk_24_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i24_i24 .b 1000000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1651,6 +1661,7 @@ fn test_if_lteq_i24
     ptr__file _arg_0__outfile
     var__i24 b
     var__bool _cmpres
+    var__bool _error
     var__i8 _sstk_8_0
     var__i8 _sstk_8_1
     var__i16 _sstk_16_0
@@ -1659,6 +1670,7 @@ fn test_if_lteq_i24
     var__i24 _sstk_24_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__i24_i24 .b 1000000
 
     # outfile.writeln("#---------------------------------------------#")?
@@ -1977,6 +1989,10 @@ endfn
 fn main
     # vardecl lines
     var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # outfile.create("06_conditionals_i24.utest")?
     setup__file .outfile 'w' "@:06_conditionals_i24.utest"

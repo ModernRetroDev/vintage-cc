@@ -11,8 +11,10 @@ fn main
     var__bool bool_false
     var__bool bool_true
     var__file outfile
+    var__bool _error
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__bool_bool .bool_false false
     equals__bool_bool .bool_true true
 

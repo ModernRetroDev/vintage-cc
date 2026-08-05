@@ -24,7 +24,7 @@ fn main() {
     let mut outfile: file;
     let     sslice_len: u16;
 
-    outfile.create("06_str_slice_ret.utest")?
+    outfile.create("06_str_slice_ret.utest")?!
 
     outfile.writeln("#-------------------------------------#")?
     outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
