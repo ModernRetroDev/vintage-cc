@@ -140,6 +140,28 @@ fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Option<St
     return Some(resolved_arg);
 }
 
+fn fn_has_single_bool_return(fn_name: &str) -> bool {
+    let req_rets: usize = 1;
+    match outputs::get_required_fn_rets_count(&fn_name) {
+        Some(provided_rets_count) => {
+            if req_rets != provided_rets_count.into() {
+                return false;
+            }
+        }
+        None => return false,
+    }
+
+    match outputs::get_fn_ret_type_by_pos(&fn_name, 0) {
+        Some(rtype) => {
+            if rtype == "bool" {
+                return true;
+            }
+        }
+        None => {}
+    }
+    return false;
+}
+
 pub fn is_simple_fn_call(part: &LinePart) -> bool {
     let mut first_part: String = "".to_string();
     let mut first_char: bool = false;
@@ -225,9 +247,15 @@ pub fn is_fn_call_with_args(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn as_simple_fn_call(part: &LinePart, line: &str, trailing_newline: bool) -> bool {
+pub fn as_simple_fn_call(
+    part: &LinePart,
+    line: &str,
+    trailing_newline: bool,
+    as_cond: bool,
+) -> bool {
     let mut fn_call_name: String = "".to_string();
     let mut first_char: bool = false;
+    let mut ln_term: String = "".to_string();
 
     for c in part.next.chars() {
         if first_char {
@@ -317,78 +345,98 @@ pub fn as_simple_fn_call(part: &LinePart, line: &str, trailing_newline: bool) ->
         }
     };
 
-    // Check for a valid line terminator. `;/?`
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None => {
+    if as_cond {
+        if fn_call_may_fail {
             errmsg(
                 part.ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
+                &format!(
+                    "Cannot use `may-fail` fn `{}` within a condition.",
+                    fn_call_name
+                ),
             );
-            return true;
         }
-    };
-    if fn_call_may_fail {
-        if !ln_term.starts_with("?") {
+        if !fn_has_single_bool_return(&fn_call_name) {
             errmsg(
                 part.ln_no,
-                &format!("This statement may-fail; must use a `?-type` terminator."),
+                "Only functions which return a single bool can be used within a condition.",
             );
-            return true;
         }
-        match &ln_term[..] {
-            "?" => {}
-            "?^" => {
-                if active_fn == "main" {
+    } else {
+        // Check for a valid line terminator. `;/?`
+        ln_term = match line_part::get_line_terminator(line) {
+            Some(t) => t,
+            None => {
+                errmsg(
+                    part.ln_no,
+                    &format!("Statements must end with a terminator; generally a `;`."),
+                );
+                return true;
+            }
+        };
+        if fn_call_may_fail {
+            if !ln_term.starts_with("?") {
+                errmsg(
+                    part.ln_no,
+                    &format!("This statement may-fail; must use a `?-type` terminator."),
+                );
+                return true;
+            }
+            match &ln_term[..] {
+                "?" => {}
+                "?^" => {
+                    if active_fn == "main" {
+                        errmsg(
+                            part.ln_no,
+                            &format!(
+                                "Throw-error terminator `?^` not allowed within main function."
+                            ),
+                        );
+                        return true;
+                    }
+                }
+                "?!" | "?!,1" => {
+                    outputs::set_on_fail_terminate(1);
+                }
+                "?!,2" => {
+                    outputs::set_on_fail_terminate(2);
+                }
+                "?!,3" => {
+                    outputs::set_on_fail_terminate(3);
+                }
+                "?!,4" => {
+                    outputs::set_on_fail_terminate(4);
+                }
+                "?!,5" => {
+                    outputs::set_on_fail_terminate(5);
+                }
+                "?!,6" => {
+                    outputs::set_on_fail_terminate(6);
+                }
+                "?!,7" => {
+                    outputs::set_on_fail_terminate(7);
+                }
+                "?!,8" => {
+                    outputs::set_on_fail_terminate(8);
+                }
+                "?!,9" => {
+                    outputs::set_on_fail_terminate(9);
+                }
+                _ => {
                     errmsg(
                         part.ln_no,
-                        &format!("Throw-error terminator `?^` not allowed within main function."),
+                        &format!("Unhandled may-fail terminator `{}`.", ln_term),
                     );
                     return true;
                 }
             }
-            "?!" | "?!,1" => {
-                outputs::set_on_fail_terminate(1);
-            }
-            "?!,2" => {
-                outputs::set_on_fail_terminate(2);
-            }
-            "?!,3" => {
-                outputs::set_on_fail_terminate(3);
-            }
-            "?!,4" => {
-                outputs::set_on_fail_terminate(4);
-            }
-            "?!,5" => {
-                outputs::set_on_fail_terminate(5);
-            }
-            "?!,6" => {
-                outputs::set_on_fail_terminate(6);
-            }
-            "?!,7" => {
-                outputs::set_on_fail_terminate(7);
-            }
-            "?!,8" => {
-                outputs::set_on_fail_terminate(8);
-            }
-            "?!,9" => {
-                outputs::set_on_fail_terminate(9);
-            }
-            _ => {
+        } else {
+            if !ln_term.starts_with(";") {
                 errmsg(
                     part.ln_no,
-                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
+                    &format!("This statement can't fail; must use a `;` terminator."),
                 );
                 return true;
             }
-        }
-    } else {
-        if !ln_term.starts_with(";") {
-            errmsg(
-                part.ln_no,
-                &format!("This statement can't fail; must use a `;` terminator."),
-            );
-            return true;
         }
     }
 
@@ -488,6 +536,7 @@ pub fn as_fn_call_with_args(
     ln_no: u64,
     skip_lhs: bool,
     trailing_newline: bool,
+    as_cond: bool,
 ) -> Option<Vec<String>> {
     let mut fn_call_name: String = "".to_string();
     let mut next_arg: String = "".to_string();
@@ -495,18 +544,34 @@ pub fn as_fn_call_with_args(
     let mut expect_arg: bool = false;
     let trimmed: String;
     let mut fn_args: Vec<String> = Vec::new();
+    let mut ln_term: String = "".to_string();
 
     if skip_lhs {
         // if this is a case like `x = fn_return()`; skip over the lhs & `=`.
-        match line.find("=") {
-            Some(index) => {
-                let start = index + 1;
-                let rhs = (line[start..]).to_string();
-                trimmed = rhs.trim().to_string();
+        let ltrim = line.trim();
+        if ltrim.starts_with("}") || ltrim.starts_with("if") {
+            match line.find("if") {
+                Some(index) => {
+                    let start = index + 2;
+                    let rhs = (line[start..]).to_string();
+                    trimmed = rhs.trim().to_string();
+                }
+                None => {
+                    println!("Skipping!!!");
+                    return None;
+                }
             }
-            None => {
-                println!("Skipping!!!");
-                return None;
+        } else {
+            match line.find("=") {
+                Some(index) => {
+                    let start = index + 1;
+                    let rhs = (line[start..]).to_string();
+                    trimmed = rhs.trim().to_string();
+                }
+                None => {
+                    println!("Skipping!!!");
+                    return None;
+                }
             }
         }
     } else {
@@ -629,78 +694,98 @@ pub fn as_fn_call_with_args(
         }
     };
 
-    // Check for a valid line terminator. `;/?`
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None => {
+    if as_cond {
+        if fn_call_may_fail {
             errmsg(
                 ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
+                &format!(
+                    "Cannot use `may-fail` fn `{}` within a condition.",
+                    fn_call_name
+                ),
             );
-            return None;
         }
-    };
-    if fn_call_may_fail {
-        if !ln_term.starts_with("?") {
+        if !fn_has_single_bool_return(&fn_call_name) {
             errmsg(
                 ln_no,
-                &format!("This statement may-fail; must use a `?-type` terminator."),
+                "Only functions which return a single bool can be used within a condition.",
             );
-            return None;
         }
-        match &ln_term[..] {
-            "?" => {}
-            "?^" => {
-                if active_fn == "main" {
+    } else {
+        // Check for a valid line terminator. `;/?`
+        ln_term = match line_part::get_line_terminator(line) {
+            Some(t) => t,
+            None => {
+                errmsg(
+                    ln_no,
+                    &format!("Statements must end with a terminator; generally a `;`."),
+                );
+                return None;
+            }
+        };
+        if fn_call_may_fail {
+            if !ln_term.starts_with("?") {
+                errmsg(
+                    ln_no,
+                    &format!("This statement may-fail; must use a `?-type` terminator."),
+                );
+                return None;
+            }
+            match &ln_term[..] {
+                "?" => {}
+                "?^" => {
+                    if active_fn == "main" {
+                        errmsg(
+                            ln_no,
+                            &format!(
+                                "Throw-error terminator `?^` not allowed within main function."
+                            ),
+                        );
+                        return None;
+                    }
+                }
+                "?!" | "?!,1" => {
+                    outputs::set_on_fail_terminate(1);
+                }
+                "?!,2" => {
+                    outputs::set_on_fail_terminate(2);
+                }
+                "?!,3" => {
+                    outputs::set_on_fail_terminate(3);
+                }
+                "?!,4" => {
+                    outputs::set_on_fail_terminate(4);
+                }
+                "?!,5" => {
+                    outputs::set_on_fail_terminate(5);
+                }
+                "?!,6" => {
+                    outputs::set_on_fail_terminate(6);
+                }
+                "?!,7" => {
+                    outputs::set_on_fail_terminate(7);
+                }
+                "?!,8" => {
+                    outputs::set_on_fail_terminate(8);
+                }
+                "?!,9" => {
+                    outputs::set_on_fail_terminate(9);
+                }
+                _ => {
                     errmsg(
                         ln_no,
-                        &format!("Throw-error terminator `?^` not allowed within main function."),
+                        &format!("Unhandled may-fail terminator `{}`.", ln_term),
                     );
                     return None;
                 }
             }
-            "?!" | "?!,1" => {
-                outputs::set_on_fail_terminate(1);
-            }
-            "?!,2" => {
-                outputs::set_on_fail_terminate(2);
-            }
-            "?!,3" => {
-                outputs::set_on_fail_terminate(3);
-            }
-            "?!,4" => {
-                outputs::set_on_fail_terminate(4);
-            }
-            "?!,5" => {
-                outputs::set_on_fail_terminate(5);
-            }
-            "?!,6" => {
-                outputs::set_on_fail_terminate(6);
-            }
-            "?!,7" => {
-                outputs::set_on_fail_terminate(7);
-            }
-            "?!,8" => {
-                outputs::set_on_fail_terminate(8);
-            }
-            "?!,9" => {
-                outputs::set_on_fail_terminate(9);
-            }
-            _ => {
+        } else {
+            if !ln_term.starts_with(";") {
                 errmsg(
                     ln_no,
-                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
+                    &format!("This statement can't fail; must use a `;` terminator."),
                 );
                 return None;
             }
-        }
-    } else {
-        if !ln_term.starts_with(";") {
-            errmsg(
-                ln_no,
-                &format!("This statement can't fail; must use a `;` terminator."),
-            );
-            return None;
         }
     }
 
@@ -919,9 +1004,9 @@ pub fn now(part: LinePart, line: &str) -> bool {
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 
     if is_simple_fn_call(&part) {
-        return as_simple_fn_call(&part, line, true);
+        return as_simple_fn_call(&part, line, true, false);
     } else if is_fn_call_with_args(&part) {
-        if as_fn_call_with_args(line, part.ln_no, false, true).is_some() {
+        if as_fn_call_with_args(line, part.ln_no, false, true, false).is_some() {
             return false;
         } else {
             return true;
