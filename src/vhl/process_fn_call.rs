@@ -561,6 +561,18 @@ pub fn as_fn_call_with_args(
                     return None;
                 }
             }
+        } else if ltrim.starts_with("while") {
+            match line.find("while") {
+                Some(index) => {
+                    let start = index + 5;
+                    let rhs = (line[start..]).to_string();
+                    trimmed = rhs.trim().to_string();
+                }
+                None => {
+                    println!("Skipping!!!");
+                    return None;
+                }
+            }
         } else {
             match line.find("=") {
                 Some(index) => {

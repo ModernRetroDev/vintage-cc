@@ -1,0 +1,305 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn returns_true
+    # vardecl lines
+    var__bool _ret_0
+
+    # return true;
+    equals__bool_bool ._ret_0 true
+    return
+
+endfn
+
+fn returns_false
+    # vardecl lines
+    var__bool _ret_0
+
+    # return false;
+    equals__bool_bool ._ret_0 false
+    return
+
+endfn
+
+fn returns_is_lt_3
+    # vardecl lines
+    var__u8 _arg_0__val
+    var__bool _ret_0
+    var__bool _cmpres
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # if' val 3 < {
+    equals__u8_u8 ._stk_8_0 ._arg_0__val
+    equals__u8_u8 ._stk_8_1 3
+    eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # return true;
+    equals__bool_bool ._ret_0 true
+    return
+
+    endif
+
+    # return false;
+    equals__bool_bool ._ret_0 false
+    return
+
+endfn
+
+fn returns_is_gt_3
+    # vardecl lines
+    var__u8 _arg_0__val
+    var__bool _ret_0
+    var__bool _cmpres
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # if' val 3 > {
+    equals__u8_u8 ._stk_8_0 ._arg_0__val
+    equals__u8_u8 ._stk_8_1 3
+    eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # return true;
+    equals__bool_bool ._ret_0 true
+    return
+
+    endif
+
+    # return false;
+    equals__bool_bool ._ret_0 false
+    return
+
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 ctr
+    var__file outfile
+    var__bool isTrue
+    var__bool isFalse
+    var__bool _cmpres
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__bool_bool .isTrue true
+    equals__bool_bool .isFalse false
+
+    # outfile.create("08_while_loop_bool_return.utest")?
+    setup__file .outfile 'w' "@:08_while_loop_bool_return.utest"
+    open__file .outfile
+
+    # outfile.writeln("#-----------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-----------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST OUT WHILE LOOPS WITH A BOOL RETURN VALUE #")?
+    setout__file .outfile
+    print__str8 "# TEST OUT WHILE LOOPS WITH A BOOL RETURN VALUE #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-----------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-----------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 5 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 5 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while returns_true() {
+    loop
+    call returns_true
+    equals__bool_bool ._cmpres .returns_true._ret_0
+    equals_not__bool_bool ._cmpres ._cmpres
+    if ._cmpres
+        break
+    endif
+
+    # if' ctr 5 >= {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 5
+    eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # break 
+    break
+
+    # } else {
+    else
+    # outfile.writeln("while `returns_true()` is TRUE...")?
+    setout__file .outfile
+    print__str8 "while `returns_true()` is TRUE..."
+    print__endl
+    setout__default
+
+    endif
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 3 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 3 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while returns_false() ! {
+    loop
+    call returns_false
+    equals__bool_bool ._cmpres .returns_false._ret_0
+    if ._cmpres
+        break
+    endif
+
+    # if' ctr 3 >= {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 3
+    eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # break 
+    break
+
+    # } else {
+    else
+    # outfile.writeln("while `returns_false() !` is TRUE...")?
+    setout__file .outfile
+    print__str8 "while `returns_false() !` is TRUE..."
+    print__endl
+    setout__default
+
+    endif
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 3 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 3 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while returns_is_lt_3(ctr) {
+    loop
+    equals__u8_u8 .returns_is_lt_3._arg_0__val .ctr
+    call returns_is_lt_3
+    equals__bool_bool ._cmpres .returns_is_lt_3._ret_0
+    equals_not__bool_bool ._cmpres ._cmpres
+    if ._cmpres
+        break
+    endif
+
+    # outfile.writeln("while `returns_is_lt_3({})` is TRUE...", ctr)?
+    setout__file .outfile
+    print__str8 "while `returns_is_lt_3("
+    print__u8 .ctr
+    print__str8 ")` is TRUE..."
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("# following msg printed 4 times:")?
+    setout__file .outfile
+    print__str8 "# following msg printed 4 times:"
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # while returns_is_gt_3(ctr) ! {
+    loop
+    equals__u8_u8 .returns_is_gt_3._arg_0__val .ctr
+    call returns_is_gt_3
+    equals__bool_bool ._cmpres .returns_is_gt_3._ret_0
+    if ._cmpres
+        break
+    endif
+
+    # outfile.writeln("while `returns_is_gt_3({}) !` is TRUE...", ctr)?
+    setout__file .outfile
+    print__str8 "while `returns_is_gt_3("
+    print__u8 .ctr
+    print__str8 ") !` is TRUE..."
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    endloop
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+
