@@ -4,6 +4,7 @@ fn main
 	var__u16 a
 	var__u16 b
 	var__u8  c
+	var__bool _error
 
 	setup__file  .f  'w'  "@:02_type_u16__addition.utest"
 	open__file   .f 

@@ -121,11 +121,6 @@ fn as_type_str8(part: LinePart) -> bool {
                 return true;
             }
         }
-        resolved = get::unique_str8_varname();
-
-        outputs::set_var_index(&resolved);
-        outputs::varnames_append(&resolved);
-        outputs::vartypes_append("str8");
 
         let stop = value_str.len() - 1;
         let str_data = &value_str[1..stop];
@@ -133,7 +128,19 @@ fn as_type_str8(part: LinePart) -> bool {
             str_bytes.push(byte);
         }
 
-        outputs::varvalues_append(str_bytes);
+        // Check if it is possible to de-duplicate a string literal.
+        match outputs::get_str8_literal_varname(&str_bytes) {
+            Some(res) => resolved = res,
+            None => {
+                resolved = get::unique_str8_varname();
+
+                outputs::set_var_index(&resolved);
+                outputs::varnames_append(&resolved);
+                outputs::vartypes_append("str8");
+
+                outputs::varvalues_append(str_bytes);
+            }
+        };
     }
 
     outputs::mainfn_append(&format!("   ; print__str8 {}", value_str));

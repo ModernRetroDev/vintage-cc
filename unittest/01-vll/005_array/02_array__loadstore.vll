@@ -6,6 +6,7 @@ fn main
 	arr8__u8,10 array = 2,4,6,8,10,12,14,16,18,20
 	var__u8    cmpres
 	var__ptr   ptr  # pointer to address value
+	var__bool _error
 
 	setup__file  .f  'w'  "@:02_array__loadstore.utest"
 	open__file   .f 

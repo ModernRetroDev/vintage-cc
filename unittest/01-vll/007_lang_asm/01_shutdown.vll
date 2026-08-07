@@ -10,6 +10,7 @@ endfn
 fn main
 	# declarations
 	var__file f
+	var__bool _error
 
 	setup__file  .f  'w'  "@:01_shutdown.utest"
 	open__file   .f 

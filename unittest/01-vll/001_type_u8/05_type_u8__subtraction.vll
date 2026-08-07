@@ -3,9 +3,10 @@ fn main
 	var__file f
 	var__u8 a
 	var__u8 b
+	var__bool _error
 
 	setup__file  .f  'w'  "@:05_type_u8__subtraction.utest"
-	open__file   .f 
+	open__file   .f
 	setout__file .f # set default output to .f
 
 	print__str8 "#------------------------------------#"

@@ -5,6 +5,7 @@ fn main
 	var__u24 b
 	var__u8  c
 	var__u16 d
+	var__bool _error
 
 	setup__file  .f  'w'  "@:05_type_u24__subtraction.utest"
 	open__file   .f 

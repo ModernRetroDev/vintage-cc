@@ -21,9 +21,13 @@ var__main__f: ; type: file
    .byte $00 ; channel (u8)
    .byte $00 ; status (u8)
    .byte $00, $00 ; fname (u16)
+   .byte $00 ; is_open (bool)
 
 var__main__a: ; type: u16
    .byte $00, $00
+
+var__main___error: ; type: bool
+   .byte $00
 
 str8_0x0000: ; type: str8
    .byte <(str8_0x0000+2), >(str8_0x0000+2) ; ptr_addr (u16)
@@ -69,30 +73,29 @@ str8_0x0002: ; type: str8
 str8_0x0003: ; type: str8
    .byte <(str8_0x0003+2), >(str8_0x0003+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $27, $00 ; length (u16)
-   .byte $27, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x0003+10), >(str8_0x0003+10) ; ptr_to_data (u16)
-   ; data start
-   .byte $23,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
-   .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
-   .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
-   .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$23
-   .byte $00 ; null terminator (u8)
-
-str8_0x0004: ; type: str8
-   .byte <(str8_0x0004+2), >(str8_0x0004+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
    .byte $30, $00 ; length (u16)
    .byte $30, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0004+10), >(str8_0x0004+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0003+10), >(str8_0x0003+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$70,$72,$69,$6E,$74,$20
    .byte $6F,$75,$74,$20,$61,$20,$66,$65,$77,$20
    .byte $62,$69,$6E,$61,$72,$79,$20,$75,$38,$20
    .byte $76,$61,$6C,$75,$65,$73,$20,$28,$61,$73
    .byte $20,$75,$31,$36,$29,$2A,$2A,$2A
+   .byte $00 ; null terminator (u8)
+
+str8_0x0004: ; type: str8
+   .byte <(str8_0x0004+2), >(str8_0x0004+2) ; ptr_addr (u16)
+   .byte $01 ; str_type (u8)
+   .byte $17, $00 ; length (u16)
+   .byte $17, $00 ; alloc (u16)
+   .byte $01 ; element size (u8)
+   .byte <(str8_0x0004+10), >(str8_0x0004+10) ; ptr_to_data (u16)
+   ; data start
+   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
+   .byte $30,$30,$30,$20,$28,$30,$29,$20,$20,$3A
+   .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0005: ; type: str8
@@ -104,7 +107,7 @@ str8_0x0005: ; type: str8
    .byte <(str8_0x0005+10), >(str8_0x0005+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$20,$28,$30,$29,$20,$20,$3A
+   .byte $30,$30,$31,$20,$28,$31,$29,$20,$20,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -117,7 +120,7 @@ str8_0x0006: ; type: str8
    .byte <(str8_0x0006+10), >(str8_0x0006+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$31,$20,$28,$31,$29,$20,$20,$3A
+   .byte $30,$31,$30,$20,$28,$32,$29,$20,$20,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -130,7 +133,7 @@ str8_0x0007: ; type: str8
    .byte <(str8_0x0007+10), >(str8_0x0007+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$31,$30,$20,$28,$32,$29,$20,$20,$3A
+   .byte $31,$30,$30,$20,$28,$34,$29,$20,$20,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -142,22 +145,22 @@ str8_0x0008: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0008+10), >(str8_0x0008+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $31,$30,$30,$20,$28,$34,$29,$20,$20,$3A
+   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$31
+   .byte $30,$30,$30,$20,$28,$38,$29,$20,$20,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0009: ; type: str8
    .byte <(str8_0x0009+2), >(str8_0x0009+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $17, $00 ; length (u16)
-   .byte $17, $00 ; alloc (u16)
+   .byte $16, $00 ; length (u16)
+   .byte $16, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x0009+10), >(str8_0x0009+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$31
-   .byte $30,$30,$30,$20,$28,$38,$29,$20,$20,$3A
-   .byte $20,$20,$20
+   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$31,$30
+   .byte $30,$30,$30,$20,$28,$31,$36,$29,$20,$3A
+   .byte $20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x000A: ; type: str8
@@ -168,8 +171,8 @@ str8_0x000A: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x000A+10), >(str8_0x000A+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$31,$30
-   .byte $30,$30,$30,$20,$28,$31,$36,$29,$20,$3A
+   .byte $20,$2A,$20,$30,$62,$30,$30,$31,$30,$30
+   .byte $30,$30,$30,$20,$28,$33,$32,$29,$20,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
@@ -181,22 +184,22 @@ str8_0x000B: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x000B+10), >(str8_0x000B+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$31,$30,$30
-   .byte $30,$30,$30,$20,$28,$33,$32,$29,$20,$3A
+   .byte $20,$2A,$20,$30,$62,$30,$31,$30,$30,$30
+   .byte $30,$30,$30,$20,$28,$36,$34,$29,$20,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x000C: ; type: str8
    .byte <(str8_0x000C+2), >(str8_0x000C+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $16, $00 ; length (u16)
-   .byte $16, $00 ; alloc (u16)
+   .byte $15, $00 ; length (u16)
+   .byte $15, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x000C+10), >(str8_0x000C+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$31,$30,$30,$30
-   .byte $30,$30,$30,$20,$28,$36,$34,$29,$20,$3A
-   .byte $20,$20
+   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
+   .byte $30,$30,$30,$20,$28,$31,$32,$38,$29,$3A
+   .byte $20
    .byte $00 ; null terminator (u8)
 
 str8_0x000D: ; type: str8
@@ -207,31 +210,18 @@ str8_0x000D: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x000D+10), >(str8_0x000D+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$20,$28,$31,$32,$38,$29,$3A
+   .byte $20,$2A,$20,$30,$62,$31,$31,$31,$31,$31
+   .byte $31,$31,$31,$20,$28,$32,$35,$35,$29,$3A
    .byte $20
    .byte $00 ; null terminator (u8)
 
 str8_0x000E: ; type: str8
    .byte <(str8_0x000E+2), >(str8_0x000E+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $15, $00 ; length (u16)
-   .byte $15, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x000E+10), >(str8_0x000E+10) ; ptr_to_data (u16)
-   ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$31,$31,$31,$31
-   .byte $31,$31,$31,$20,$28,$32,$35,$35,$29,$3A
-   .byte $20
-   .byte $00 ; null terminator (u8)
-
-str8_0x000F: ; type: str8
-   .byte <(str8_0x000F+2), >(str8_0x000F+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
    .byte $43, $00 ; length (u16)
    .byte $43, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x000F+10), >(str8_0x000F+10) ; ptr_to_data (u16)
+   .byte <(str8_0x000E+10), >(str8_0x000E+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$70,$72,$69,$6E,$74,$20
    .byte $6F,$75,$74,$20,$61,$20,$66,$65,$77,$20
@@ -242,6 +232,18 @@ str8_0x000F: ; type: str8
    .byte $72,$6F,$73,$20,$2A,$2A,$2A
    .byte $00 ; null terminator (u8)
 
+str8_0x000F: ; type: str8
+   .byte <(str8_0x000F+2), >(str8_0x000F+2) ; ptr_addr (u16)
+   .byte $01 ; str_type (u8)
+   .byte $14, $00 ; length (u16)
+   .byte $14, $00 ; alloc (u16)
+   .byte $01 ; element size (u8)
+   .byte <(str8_0x000F+10), >(str8_0x000F+10) ; ptr_to_data (u16)
+   ; data start
+   .byte $20,$2A,$20,$30,$62,$30,$20,$20,$20,$20
+   .byte $20,$20,$20,$28,$30,$29,$20,$3A,$20,$20
+   .byte $00 ; null terminator (u8)
+
 str8_0x0010: ; type: str8
    .byte <(str8_0x0010+2), >(str8_0x0010+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
@@ -250,8 +252,8 @@ str8_0x0010: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0010+10), >(str8_0x0010+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$20,$20,$20,$20
-   .byte $20,$20,$20,$28,$30,$29,$20,$3A,$20,$20
+   .byte $20,$2A,$20,$30,$62,$31,$20,$20,$20,$20
+   .byte $20,$20,$20,$28,$31,$29,$20,$3A,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0011: ; type: str8
@@ -262,8 +264,8 @@ str8_0x0011: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0011+10), >(str8_0x0011+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$20,$20,$20,$20
-   .byte $20,$20,$20,$28,$31,$29,$20,$3A,$20,$20
+   .byte $20,$2A,$20,$30,$62,$31,$30,$20,$20,$20
+   .byte $20,$20,$20,$28,$32,$29,$20,$3A,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0012: ; type: str8
@@ -274,8 +276,8 @@ str8_0x0012: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0012+10), >(str8_0x0012+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$20,$20,$20
-   .byte $20,$20,$20,$28,$32,$29,$20,$3A,$20,$20
+   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$20,$20
+   .byte $20,$20,$20,$28,$34,$29,$20,$3A,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0013: ; type: str8
@@ -286,20 +288,20 @@ str8_0x0013: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0013+10), >(str8_0x0013+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$20,$20
-   .byte $20,$20,$20,$28,$34,$29,$20,$3A,$20,$20
+   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$20
+   .byte $20,$20,$20,$28,$38,$29,$20,$3A,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0014: ; type: str8
    .byte <(str8_0x0014+2), >(str8_0x0014+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $14, $00 ; length (u16)
-   .byte $14, $00 ; alloc (u16)
+   .byte $13, $00 ; length (u16)
+   .byte $13, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x0014+10), >(str8_0x0014+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$20
-   .byte $20,$20,$20,$28,$38,$29,$20,$3A,$20,$20
+   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
+   .byte $20,$20,$20,$28,$31,$36,$29,$3A,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0015: ; type: str8
@@ -311,7 +313,7 @@ str8_0x0015: ; type: str8
    .byte <(str8_0x0015+10), >(str8_0x0015+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $20,$20,$20,$28,$31,$36,$29,$3A,$20
+   .byte $30,$20,$20,$28,$33,$32,$29,$3A,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0016: ; type: str8
@@ -323,33 +325,35 @@ str8_0x0016: ; type: str8
    .byte <(str8_0x0016+10), >(str8_0x0016+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$20,$20,$28,$33,$32,$29,$3A,$20
+   .byte $30,$30,$20,$28,$36,$34,$29,$3A,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0017: ; type: str8
    .byte <(str8_0x0017+2), >(str8_0x0017+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $13, $00 ; length (u16)
-   .byte $13, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x0017+10), >(str8_0x0017+10) ; ptr_to_data (u16)
-   ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$20,$28,$36,$34,$29,$3A,$20
-   .byte $00 ; null terminator (u8)
-
-str8_0x0018: ; type: str8
-   .byte <(str8_0x0018+2), >(str8_0x0018+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
    .byte $28, $00 ; length (u16)
    .byte $28, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0018+10), >(str8_0x0018+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0017+10), >(str8_0x0017+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$70,$72,$69,$6E,$74,$20
    .byte $6F,$75,$74,$20,$61,$20,$66,$65,$77,$20
    .byte $62,$69,$6E,$61,$72,$79,$20,$75,$31,$36
    .byte $20,$76,$61,$6C,$75,$65,$73,$2A,$2A,$2A
+   .byte $00 ; null terminator (u8)
+
+str8_0x0018: ; type: str8
+   .byte <(str8_0x0018+2), >(str8_0x0018+2) ; ptr_addr (u16)
+   .byte $01 ; str_type (u8)
+   .byte $23, $00 ; length (u16)
+   .byte $23, $00 ; alloc (u16)
+   .byte $01 ; element size (u8)
+   .byte <(str8_0x0018+10), >(str8_0x0018+10) ; ptr_to_data (u16)
+   ; data start
+   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
+   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$30,$29,$20,$20,$20,$20,$3A
+   .byte $20,$20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0019: ; type: str8
@@ -362,7 +366,7 @@ str8_0x0019: ; type: str8
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$30,$29,$20,$20,$20,$20,$3A
+   .byte $31,$20,$28,$31,$29,$20,$20,$20,$20,$3A
    .byte $20,$20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -375,8 +379,8 @@ str8_0x001A: ; type: str8
    .byte <(str8_0x001A+10), >(str8_0x001A+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $31,$20,$28,$31,$29,$20,$20,$20,$20,$3A
+   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$31
+   .byte $30,$20,$28,$32,$29,$20,$20,$20,$20,$3A
    .byte $20,$20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -389,8 +393,8 @@ str8_0x001B: ; type: str8
    .byte <(str8_0x001B+10), >(str8_0x001B+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$31
-   .byte $30,$20,$28,$32,$29,$20,$20,$20,$20,$3A
+   .byte $30,$30,$30,$30,$30,$30,$30,$30,$31,$30
+   .byte $30,$20,$28,$34,$29,$20,$20,$20,$20,$3A
    .byte $20,$20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -403,23 +407,23 @@ str8_0x001C: ; type: str8
    .byte <(str8_0x001C+10), >(str8_0x001C+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$31,$30
-   .byte $30,$20,$28,$34,$29,$20,$20,$20,$20,$3A
+   .byte $30,$30,$30,$30,$30,$30,$30,$31,$30,$30
+   .byte $30,$20,$28,$38,$29,$20,$20,$20,$20,$3A
    .byte $20,$20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x001D: ; type: str8
    .byte <(str8_0x001D+2), >(str8_0x001D+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $23, $00 ; length (u16)
-   .byte $23, $00 ; alloc (u16)
+   .byte $22, $00 ; length (u16)
+   .byte $22, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x001D+10), >(str8_0x001D+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$31,$30,$30
-   .byte $30,$20,$28,$38,$29,$20,$20,$20,$20,$3A
-   .byte $20,$20,$20,$20,$20
+   .byte $30,$30,$30,$30,$30,$30,$31,$30,$30,$30
+   .byte $30,$20,$28,$31,$36,$29,$20,$20,$20,$3A
+   .byte $20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x001E: ; type: str8
@@ -431,8 +435,8 @@ str8_0x001E: ; type: str8
    .byte <(str8_0x001E+10), >(str8_0x001E+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$31,$30,$30,$30
-   .byte $30,$20,$28,$31,$36,$29,$20,$20,$20,$3A
+   .byte $30,$30,$30,$30,$30,$31,$30,$30,$30,$30
+   .byte $30,$20,$28,$33,$32,$29,$20,$20,$20,$3A
    .byte $20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -445,23 +449,23 @@ str8_0x001F: ; type: str8
    .byte <(str8_0x001F+10), >(str8_0x001F+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$31,$30,$30,$30,$30
-   .byte $30,$20,$28,$33,$32,$29,$20,$20,$20,$3A
+   .byte $30,$30,$30,$30,$31,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$36,$34,$29,$20,$20,$20,$3A
    .byte $20,$20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0020: ; type: str8
    .byte <(str8_0x0020+2), >(str8_0x0020+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $22, $00 ; length (u16)
-   .byte $22, $00 ; alloc (u16)
+   .byte $21, $00 ; length (u16)
+   .byte $21, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x0020+10), >(str8_0x0020+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$31,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$36,$34,$29,$20,$20,$20,$3A
-   .byte $20,$20,$20,$20
+   .byte $30,$30,$30,$31,$30,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$31,$32,$38,$29,$20,$20,$3A
+   .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0021: ; type: str8
@@ -473,8 +477,8 @@ str8_0x0021: ; type: str8
    .byte <(str8_0x0021+10), >(str8_0x0021+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$30,$31,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$31,$32,$38,$29,$20,$20,$3A
+   .byte $30,$30,$31,$30,$30,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$32,$35,$36,$29,$20,$20,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
@@ -487,23 +491,23 @@ str8_0x0022: ; type: str8
    .byte <(str8_0x0022+10), >(str8_0x0022+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$30,$31,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$32,$35,$36,$29,$20,$20,$3A
+   .byte $30,$31,$30,$30,$30,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$35,$31,$32,$29,$20,$20,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0023: ; type: str8
    .byte <(str8_0x0023+2), >(str8_0x0023+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $21, $00 ; length (u16)
-   .byte $21, $00 ; alloc (u16)
+   .byte $20, $00 ; length (u16)
+   .byte $20, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x0023+10), >(str8_0x0023+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $30,$31,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$35,$31,$32,$29,$20,$20,$3A
-   .byte $20,$20,$20
+   .byte $31,$30,$30,$30,$30,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$31,$30,$32,$34,$29,$20,$3A
+   .byte $20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0024: ; type: str8
@@ -514,9 +518,9 @@ str8_0x0024: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0024+10), >(str8_0x0024+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$30
-   .byte $31,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$31,$30,$32,$34,$29,$20,$3A
+   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$31
+   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
+   .byte $30,$20,$28,$32,$30,$34,$38,$29,$20,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
@@ -528,9 +532,9 @@ str8_0x0025: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0025+10), >(str8_0x0025+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$30,$31
+   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$31,$30
    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$32,$30,$34,$38,$29,$20,$3A
+   .byte $30,$20,$28,$34,$30,$39,$36,$29,$20,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
@@ -542,24 +546,24 @@ str8_0x0026: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0026+10), >(str8_0x0026+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$30,$31,$30
+   .byte $20,$2A,$20,$30,$62,$30,$30,$31,$30,$30
    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$34,$30,$39,$36,$29,$20,$3A
+   .byte $30,$20,$28,$38,$31,$39,$32,$29,$20,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0027: ; type: str8
    .byte <(str8_0x0027+2), >(str8_0x0027+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $20, $00 ; length (u16)
-   .byte $20, $00 ; alloc (u16)
+   .byte $1F, $00 ; length (u16)
+   .byte $1F, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x0027+10), >(str8_0x0027+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$30,$31,$30,$30
+   .byte $20,$2A,$20,$30,$62,$30,$31,$30,$30,$30
    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$38,$31,$39,$32,$29,$20,$3A
-   .byte $20,$20
+   .byte $30,$20,$28,$31,$36,$33,$38,$34,$29,$3A
+   .byte $20
    .byte $00 ; null terminator (u8)
 
 str8_0x0028: ; type: str8
@@ -570,9 +574,9 @@ str8_0x0028: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0028+10), >(str8_0x0028+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$30,$31,$30,$30,$30
+   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$31,$36,$33,$38,$34,$29,$3A
+   .byte $30,$20,$28,$33,$32,$37,$36,$38,$29,$3A
    .byte $20
    .byte $00 ; null terminator (u8)
 
@@ -584,33 +588,19 @@ str8_0x0029: ; type: str8
    .byte $01 ; element size (u8)
    .byte <(str8_0x0029+10), >(str8_0x0029+10) ; ptr_to_data (u16)
    ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$33,$32,$37,$36,$38,$29,$3A
-   .byte $20
-   .byte $00 ; null terminator (u8)
-
-str8_0x002A: ; type: str8
-   .byte <(str8_0x002A+2), >(str8_0x002A+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
-   .byte $1F, $00 ; length (u16)
-   .byte $1F, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x002A+10), >(str8_0x002A+10) ; ptr_to_data (u16)
-   ; data start
    .byte $20,$2A,$20,$30,$62,$31,$31,$31,$31,$31
    .byte $31,$31,$31,$31,$31,$31,$31,$31,$31,$31
    .byte $31,$20,$28,$36,$35,$35,$33,$35,$29,$3A
    .byte $20
    .byte $00 ; null terminator (u8)
 
-str8_0x002B: ; type: str8
-   .byte <(str8_0x002B+2), >(str8_0x002B+2) ; ptr_addr (u16)
+str8_0x002A: ; type: str8
+   .byte <(str8_0x002A+2), >(str8_0x002A+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
    .byte $34, $00 ; length (u16)
    .byte $34, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x002B+10), >(str8_0x002B+10) ; ptr_to_data (u16)
+   .byte <(str8_0x002A+10), >(str8_0x002A+10) ; ptr_to_data (u16)
    ; data start
    .byte $2A,$2A,$2A,$20,$70,$72,$69,$6E,$74,$20
    .byte $6F,$75,$74,$20,$61,$20,$66,$65,$77,$20
@@ -618,6 +608,20 @@ str8_0x002B: ; type: str8
    .byte $3B,$20,$6E,$6F,$20,$6C,$65,$61,$64,$69
    .byte $6E,$67,$20,$7A,$65,$72,$6F,$73,$20,$2A
    .byte $2A,$2A
+   .byte $00 ; null terminator (u8)
+
+str8_0x002B: ; type: str8
+   .byte <(str8_0x002B+2), >(str8_0x002B+2) ; ptr_addr (u16)
+   .byte $01 ; str_type (u8)
+   .byte $21, $00 ; length (u16)
+   .byte $21, $00 ; alloc (u16)
+   .byte $01 ; element size (u8)
+   .byte <(str8_0x002B+10), >(str8_0x002B+10) ; ptr_to_data (u16)
+   ; data start
+   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
+   .byte $30,$30,$30,$30,$20,$20,$20,$20,$20,$20
+   .byte $20,$20,$20,$20,$28,$32,$35,$36,$29,$3A
+   .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x002C: ; type: str8
@@ -629,23 +633,23 @@ str8_0x002C: ; type: str8
    .byte <(str8_0x002C+10), >(str8_0x002C+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$20,$20,$20,$20,$20,$20
-   .byte $20,$20,$20,$20,$28,$32,$35,$36,$29,$3A
+   .byte $30,$30,$30,$30,$30,$20,$20,$20,$20,$20
+   .byte $20,$20,$20,$20,$28,$35,$31,$32,$29,$3A
    .byte $20,$20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x002D: ; type: str8
    .byte <(str8_0x002D+2), >(str8_0x002D+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $21, $00 ; length (u16)
-   .byte $21, $00 ; alloc (u16)
+   .byte $20, $00 ; length (u16)
+   .byte $20, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x002D+10), >(str8_0x002D+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$20,$20,$20,$20,$20
-   .byte $20,$20,$20,$20,$28,$35,$31,$32,$29,$3A
-   .byte $20,$20,$20
+   .byte $30,$30,$30,$30,$30,$30,$20,$20,$20,$20
+   .byte $20,$20,$20,$28,$31,$30,$32,$34,$29,$3A
+   .byte $20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x002E: ; type: str8
@@ -657,8 +661,8 @@ str8_0x002E: ; type: str8
    .byte <(str8_0x002E+10), >(str8_0x002E+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$20,$20,$20,$20
-   .byte $20,$20,$20,$28,$31,$30,$32,$34,$29,$3A
+   .byte $30,$30,$30,$30,$30,$30,$30,$20,$20,$20
+   .byte $20,$20,$20,$28,$32,$30,$34,$38,$29,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
@@ -671,8 +675,8 @@ str8_0x002F: ; type: str8
    .byte <(str8_0x002F+10), >(str8_0x002F+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$20,$20,$20
-   .byte $20,$20,$20,$28,$32,$30,$34,$38,$29,$3A
+   .byte $30,$30,$30,$30,$30,$30,$30,$30,$20,$20
+   .byte $20,$20,$20,$28,$34,$30,$39,$36,$29,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
@@ -685,50 +689,22 @@ str8_0x0030: ; type: str8
    .byte <(str8_0x0030+10), >(str8_0x0030+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$20,$20
-   .byte $20,$20,$20,$28,$34,$30,$39,$36,$29,$3A
+   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$20
+   .byte $20,$20,$20,$28,$38,$31,$39,$32,$29,$3A
    .byte $20,$20
    .byte $00 ; null terminator (u8)
 
 str8_0x0031: ; type: str8
    .byte <(str8_0x0031+2), >(str8_0x0031+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $20, $00 ; length (u16)
-   .byte $20, $00 ; alloc (u16)
+   .byte $1F, $00 ; length (u16)
+   .byte $1F, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
    .byte <(str8_0x0031+10), >(str8_0x0031+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$20
-   .byte $20,$20,$20,$28,$38,$31,$39,$32,$29,$3A
-   .byte $20,$20
-   .byte $00 ; null terminator (u8)
-
-str8_0x0032: ; type: str8
-   .byte <(str8_0x0032+2), >(str8_0x0032+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
-   .byte $1F, $00 ; length (u16)
-   .byte $1F, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x0032+10), >(str8_0x0032+10) ; ptr_to_data (u16)
-   ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
    .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
    .byte $20,$20,$28,$31,$36,$33,$38,$34,$29,$3A
-   .byte $20
-   .byte $00 ; null terminator (u8)
-
-str8_0x0033: ; type: str8
-   .byte <(str8_0x0033+2), >(str8_0x0033+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
-   .byte $1F, $00 ; length (u16)
-   .byte $1F, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x0033+10), >(str8_0x0033+10) ; ptr_to_data (u16)
-   ; data start
-   .byte $20,$2A,$20,$30,$62,$31,$30,$30,$30,$30
-   .byte $30,$30,$30,$30,$30,$30,$30,$30,$30,$30
-   .byte $30,$20,$28,$33,$32,$37,$36,$38,$29,$3A
    .byte $20
    .byte $00 ; null terminator (u8)
 
@@ -766,11 +742,32 @@ _close__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was open before allowing it to close
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #1
+   bne _close__file__error
+   ; else: file was open; set as closed
+   ; set file `is_open` to `FALSE`
+   lda #0
+   sta (ZP_PTR_1),y
+
+   ldy #4
+   lda #1
+   sta (ZP_PTR_1),y
 
    ; load channel number into A
    ldy #2
    lda (ZP_PTR_1),y
    jsr CLOSE
+
+   lda #0 ; error = FALSE
+   rts
+
+_close__file__error:
+   lda #1 ; error = TRUE
    rts
 
 
@@ -1035,6 +1032,13 @@ _open__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was not open before opening
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #0
+   bne _open__file__err
 
    ; set ZP_PTR_2 to point to the header for the str8 filename
    ldy #04
@@ -1103,6 +1107,22 @@ _open__file:
    ; Open the File                                       ;
    ;-----------------------------------------------------;
    jsr OPEN
+
+   ;-----------------------------------------------------;
+   ; Check for an error in opening the file              ;
+   ;-----------------------------------------------------;
+   bcs _open__file__err ; carry flag set (in the event of an error)
+   ; else; no error
+   ; set file `is_open` to `true`
+   ldy #6
+   lda #1
+   sta (ZP_PTR_1),y
+   ; return no-error
+   lda #0
+   rts
+
+_open__file__err:
+   lda #1
    rts
 
 
@@ -1311,12 +1331,24 @@ _setout__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was open before changing the output
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #1
+   bne _setout__file__error
 
    ; load channel number into A
    ldy #2
    lda (ZP_PTR_1),y
    tax
    jsr CHKOUT
+   lda #0 ; error = FALSE
+   rts
+
+_setout__file__error:
+   lda #1 ; error = TRUE
    rts
 
 
@@ -1417,6 +1449,7 @@ fn_main:
    lda #>var__main__f
    sta ZP_PTR_1+1
    jsr _open__file
+   sta var__main___error
 
    ; setout__file .f
    lda #<var__main__f
@@ -1424,6 +1457,7 @@ fn_main:
    lda #>var__main__f
    sta ZP_PTR_1+1
    jsr _setout__file
+   sta var__main___error
 
    ; print__str8 "#-------------------------------------#"
    lda #<str8_0x0001
@@ -1446,9 +1480,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "#-------------------------------------#"
-   lda #<str8_0x0003
+   lda #<str8_0x0001
    sta ZP_PTR_1
-   lda #>str8_0x0003
+   lda #>str8_0x0001
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1459,9 +1493,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "*** print out a few binary u8 values (as u16)***"
-   lda #<str8_0x0004
+   lda #<str8_0x0003
    sta ZP_PTR_1
-   lda #>str8_0x0004
+   lda #>str8_0x0003
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1475,9 +1509,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00000000 (0)  :   "
-   lda #<str8_0x0005
+   lda #<str8_0x0004
    sta ZP_PTR_1
-   lda #>str8_0x0005
+   lda #>str8_0x0004
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1496,9 +1530,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00000001 (1)  :   "
-   lda #<str8_0x0006
+   lda #<str8_0x0005
    sta ZP_PTR_1
-   lda #>str8_0x0006
+   lda #>str8_0x0005
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1517,9 +1551,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00000010 (2)  :   "
-   lda #<str8_0x0007
+   lda #<str8_0x0006
    sta ZP_PTR_1
-   lda #>str8_0x0007
+   lda #>str8_0x0006
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1538,9 +1572,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00000100 (4)  :   "
-   lda #<str8_0x0008
+   lda #<str8_0x0007
    sta ZP_PTR_1
-   lda #>str8_0x0008
+   lda #>str8_0x0007
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1559,9 +1593,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00001000 (8)  :   "
-   lda #<str8_0x0009
+   lda #<str8_0x0008
    sta ZP_PTR_1
-   lda #>str8_0x0009
+   lda #>str8_0x0008
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1580,9 +1614,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00010000 (16) :  "
-   lda #<str8_0x000A
+   lda #<str8_0x0009
    sta ZP_PTR_1
-   lda #>str8_0x000A
+   lda #>str8_0x0009
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1601,9 +1635,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b00100000 (32) :  "
-   lda #<str8_0x000B
+   lda #<str8_0x000A
    sta ZP_PTR_1
-   lda #>str8_0x000B
+   lda #>str8_0x000A
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1622,9 +1656,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b01000000 (64) :  "
-   lda #<str8_0x000C
+   lda #<str8_0x000B
    sta ZP_PTR_1
-   lda #>str8_0x000C
+   lda #>str8_0x000B
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1643,9 +1677,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b10000000 (128): "
-   lda #<str8_0x000D
+   lda #<str8_0x000C
    sta ZP_PTR_1
-   lda #>str8_0x000D
+   lda #>str8_0x000C
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1664,9 +1698,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b11111111 (255): "
-   lda #<str8_0x000E
+   lda #<str8_0x000D
    sta ZP_PTR_1
-   lda #>str8_0x000E
+   lda #>str8_0x000D
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1682,9 +1716,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "*** print out a few binary u8 values (as u16); no leading zeros ***"
-   lda #<str8_0x000F
+   lda #<str8_0x000E
    sta ZP_PTR_1
-   lda #>str8_0x000F
+   lda #>str8_0x000E
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1698,9 +1732,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0       (0) :  "
-   lda #<str8_0x0010
+   lda #<str8_0x000F
    sta ZP_PTR_1
-   lda #>str8_0x0010
+   lda #>str8_0x000F
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1719,9 +1753,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1       (1) :  "
-   lda #<str8_0x0011
+   lda #<str8_0x0010
    sta ZP_PTR_1
-   lda #>str8_0x0011
+   lda #>str8_0x0010
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1740,9 +1774,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b10      (2) :  "
-   lda #<str8_0x0012
+   lda #<str8_0x0011
    sta ZP_PTR_1
-   lda #>str8_0x0012
+   lda #>str8_0x0011
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1761,9 +1795,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b100     (4) :  "
-   lda #<str8_0x0013
+   lda #<str8_0x0012
    sta ZP_PTR_1
-   lda #>str8_0x0013
+   lda #>str8_0x0012
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1782,9 +1816,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1000    (8) :  "
-   lda #<str8_0x0014
+   lda #<str8_0x0013
    sta ZP_PTR_1
-   lda #>str8_0x0014
+   lda #>str8_0x0013
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1803,9 +1837,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b10000   (16): "
-   lda #<str8_0x0015
+   lda #<str8_0x0014
    sta ZP_PTR_1
-   lda #>str8_0x0015
+   lda #>str8_0x0014
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1824,9 +1858,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b100000  (32): "
-   lda #<str8_0x0016
+   lda #<str8_0x0015
    sta ZP_PTR_1
-   lda #>str8_0x0016
+   lda #>str8_0x0015
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1845,9 +1879,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1000000 (64): "
-   lda #<str8_0x0017
+   lda #<str8_0x0016
    sta ZP_PTR_1
-   lda #>str8_0x0017
+   lda #>str8_0x0016
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1863,9 +1897,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "*** print out a few binary u16 values***"
-   lda #<str8_0x0018
+   lda #<str8_0x0017
    sta ZP_PTR_1
-   lda #>str8_0x0018
+   lda #>str8_0x0017
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1879,9 +1913,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000000000 (0)    :     "
-   lda #<str8_0x0019
+   lda #<str8_0x0018
    sta ZP_PTR_1
-   lda #>str8_0x0019
+   lda #>str8_0x0018
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1900,9 +1934,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000000001 (1)    :     "
-   lda #<str8_0x001A
+   lda #<str8_0x0019
    sta ZP_PTR_1
-   lda #>str8_0x001A
+   lda #>str8_0x0019
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1921,9 +1955,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000000010 (2)    :     "
-   lda #<str8_0x001B
+   lda #<str8_0x001A
    sta ZP_PTR_1
-   lda #>str8_0x001B
+   lda #>str8_0x001A
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1942,9 +1976,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000000100 (4)    :     "
-   lda #<str8_0x001C
+   lda #<str8_0x001B
    sta ZP_PTR_1
-   lda #>str8_0x001C
+   lda #>str8_0x001B
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1963,9 +1997,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000001000 (8)    :     "
-   lda #<str8_0x001D
+   lda #<str8_0x001C
    sta ZP_PTR_1
-   lda #>str8_0x001D
+   lda #>str8_0x001C
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -1984,9 +2018,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000010000 (16)   :    "
-   lda #<str8_0x001E
+   lda #<str8_0x001D
    sta ZP_PTR_1
-   lda #>str8_0x001E
+   lda #>str8_0x001D
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2005,9 +2039,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000000100000 (32)   :    "
-   lda #<str8_0x001F
+   lda #<str8_0x001E
    sta ZP_PTR_1
-   lda #>str8_0x001F
+   lda #>str8_0x001E
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2026,9 +2060,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000001000000 (64)   :    "
-   lda #<str8_0x0020
+   lda #<str8_0x001F
    sta ZP_PTR_1
-   lda #>str8_0x0020
+   lda #>str8_0x001F
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2047,9 +2081,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000010000000 (128)  :   "
-   lda #<str8_0x0021
+   lda #<str8_0x0020
    sta ZP_PTR_1
-   lda #>str8_0x0021
+   lda #>str8_0x0020
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2068,9 +2102,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000000100000000 (256)  :   "
-   lda #<str8_0x0022
+   lda #<str8_0x0021
    sta ZP_PTR_1
-   lda #>str8_0x0022
+   lda #>str8_0x0021
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2089,9 +2123,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000001000000000 (512)  :   "
-   lda #<str8_0x0023
+   lda #<str8_0x0022
    sta ZP_PTR_1
-   lda #>str8_0x0023
+   lda #>str8_0x0022
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2110,9 +2144,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000010000000000 (1024) :  "
-   lda #<str8_0x0024
+   lda #<str8_0x0023
    sta ZP_PTR_1
-   lda #>str8_0x0024
+   lda #>str8_0x0023
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2131,9 +2165,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0000100000000000 (2048) :  "
-   lda #<str8_0x0025
+   lda #<str8_0x0024
    sta ZP_PTR_1
-   lda #>str8_0x0025
+   lda #>str8_0x0024
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2152,9 +2186,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0001000000000000 (4096) :  "
-   lda #<str8_0x0026
+   lda #<str8_0x0025
    sta ZP_PTR_1
-   lda #>str8_0x0026
+   lda #>str8_0x0025
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2173,9 +2207,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0010000000000000 (8192) :  "
-   lda #<str8_0x0027
+   lda #<str8_0x0026
    sta ZP_PTR_1
-   lda #>str8_0x0027
+   lda #>str8_0x0026
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2194,9 +2228,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b0100000000000000 (16384): "
-   lda #<str8_0x0028
+   lda #<str8_0x0027
    sta ZP_PTR_1
-   lda #>str8_0x0028
+   lda #>str8_0x0027
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2215,9 +2249,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1000000000000000 (32768): "
-   lda #<str8_0x0029
+   lda #<str8_0x0028
    sta ZP_PTR_1
-   lda #>str8_0x0029
+   lda #>str8_0x0028
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2236,9 +2270,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1111111111111111 (65535): "
-   lda #<str8_0x002A
+   lda #<str8_0x0029
    sta ZP_PTR_1
-   lda #>str8_0x002A
+   lda #>str8_0x0029
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2254,9 +2288,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "*** print out a few binary u16; no leading zeros ***"
-   lda #<str8_0x002B
+   lda #<str8_0x002A
    sta ZP_PTR_1
-   lda #>str8_0x002B
+   lda #>str8_0x002A
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2270,9 +2304,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b100000000          (256):   "
-   lda #<str8_0x002C
+   lda #<str8_0x002B
    sta ZP_PTR_1
-   lda #>str8_0x002C
+   lda #>str8_0x002B
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2291,9 +2325,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1000000000         (512):   "
-   lda #<str8_0x002D
+   lda #<str8_0x002C
    sta ZP_PTR_1
-   lda #>str8_0x002D
+   lda #>str8_0x002C
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2312,9 +2346,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b10000000000       (1024):  "
-   lda #<str8_0x002E
+   lda #<str8_0x002D
    sta ZP_PTR_1
-   lda #>str8_0x002E
+   lda #>str8_0x002D
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2333,9 +2367,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b100000000000      (2048):  "
-   lda #<str8_0x002F
+   lda #<str8_0x002E
    sta ZP_PTR_1
-   lda #>str8_0x002F
+   lda #>str8_0x002E
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2354,9 +2388,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1000000000000     (4096):  "
-   lda #<str8_0x0030
+   lda #<str8_0x002F
    sta ZP_PTR_1
-   lda #>str8_0x0030
+   lda #>str8_0x002F
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2375,9 +2409,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b10000000000000    (8192):  "
-   lda #<str8_0x0031
+   lda #<str8_0x0030
    sta ZP_PTR_1
-   lda #>str8_0x0031
+   lda #>str8_0x0030
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2396,9 +2430,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b100000000000000  (16384): "
-   lda #<str8_0x0032
+   lda #<str8_0x0031
    sta ZP_PTR_1
-   lda #>str8_0x0032
+   lda #>str8_0x0031
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2417,9 +2451,9 @@ fn_main:
    sta var__main__a+1
 
    ; print__str8 " * 0b1000000000000000 (32768): "
-   lda #<str8_0x0033
+   lda #<str8_0x0028
    sta ZP_PTR_1
-   lda #>str8_0x0033
+   lda #>str8_0x0028
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -2437,6 +2471,7 @@ fn_main:
    lda #>var__main__f
    sta ZP_PTR_1+1
    jsr _close__file
+   sta var__main___error
 
    ; shutdown
    jsr _shutdown

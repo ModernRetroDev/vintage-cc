@@ -2,6 +2,7 @@ fn main
 	# declarations
 	var__file f
 	var__u16  a
+	var__bool _error
 
 	setup__file  .f  'w'  "@:07_type_u16__binary.utest"
 	open__file   .f 

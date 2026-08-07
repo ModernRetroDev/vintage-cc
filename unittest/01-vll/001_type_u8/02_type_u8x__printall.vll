@@ -3,6 +3,7 @@ fn main
 	var__file f
 	var__u8 ctr
 	var__u8 cmpres
+	var__bool _error
 
 	setup__file  .f  'w'  "@:02-type-u8x--printall.utest"
 	open__file   .f 

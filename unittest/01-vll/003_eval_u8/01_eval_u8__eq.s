@@ -21,8 +21,12 @@ var__main__f: ; type: file
    .byte $00 ; channel (u8)
    .byte $00 ; status (u8)
    .byte $00, $00 ; fname (u16)
+   .byte $00 ; is_open (bool)
 
 var__main__cmpres: ; type: u8
+   .byte $00
+
+var__main___error: ; type: bool
    .byte $00
 
 str8_0x0000: ; type: str8
@@ -69,84 +73,70 @@ str8_0x0002: ; type: str8
 str8_0x0003: ; type: str8
    .byte <(str8_0x0003+2), >(str8_0x0003+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
-   .byte $22, $00 ; length (u16)
-   .byte $22, $00 ; alloc (u16)
-   .byte $01 ; element size (u8)
-   .byte <(str8_0x0003+10), >(str8_0x0003+10) ; ptr_to_data (u16)
-   ; data start
-   .byte $23,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
-   .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
-   .byte $2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D,$2D
-   .byte $2D,$2D,$2D,$23
-   .byte $00 ; null terminator (u8)
-
-str8_0x0004: ; type: str8
-   .byte <(str8_0x0004+2), >(str8_0x0004+2) ; ptr_addr (u16)
-   .byte $01 ; str_type (u8)
    .byte $0C, $00 ; length (u16)
    .byte $0C, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0004+10), >(str8_0x0004+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0003+10), >(str8_0x0003+10) ; ptr_to_data (u16)
    ; data start
    .byte $69,$66,$20,$28,$35,$20,$3D,$3D,$20,$35
    .byte $29,$3A
    .byte $00 ; null terminator (u8)
 
-str8_0x0005: ; type: str8
-   .byte <(str8_0x0005+2), >(str8_0x0005+2) ; ptr_addr (u16)
+str8_0x0004: ; type: str8
+   .byte <(str8_0x0004+2), >(str8_0x0004+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
    .byte $13, $00 ; length (u16)
    .byte $13, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0005+10), >(str8_0x0005+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0004+10), >(str8_0x0004+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$20,$20,$61,$3A,$20,$5B,$69,$66,$20
    .byte $77,$61,$73,$20,$74,$72,$75,$65,$5D
    .byte $00 ; null terminator (u8)
 
-str8_0x0006: ; type: str8
-   .byte <(str8_0x0006+2), >(str8_0x0006+2) ; ptr_addr (u16)
+str8_0x0005: ; type: str8
+   .byte <(str8_0x0005+2), >(str8_0x0005+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
    .byte $14, $00 ; length (u16)
    .byte $14, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0006+10), >(str8_0x0006+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0005+10), >(str8_0x0005+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$20,$20,$61,$3A,$20,$5B,$69,$66,$20
    .byte $77,$61,$73,$20,$66,$61,$6C,$73,$65,$5D
    .byte $00 ; null terminator (u8)
 
-str8_0x0007: ; type: str8
-   .byte <(str8_0x0007+2), >(str8_0x0007+2) ; ptr_addr (u16)
+str8_0x0006: ; type: str8
+   .byte <(str8_0x0006+2), >(str8_0x0006+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
    .byte $0C, $00 ; length (u16)
    .byte $0C, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0007+10), >(str8_0x0007+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0006+10), >(str8_0x0006+10) ; ptr_to_data (u16)
    ; data start
    .byte $69,$66,$20,$28,$35,$20,$3D,$3D,$20,$36
    .byte $29,$3A
    .byte $00 ; null terminator (u8)
 
-str8_0x0008: ; type: str8
-   .byte <(str8_0x0008+2), >(str8_0x0008+2) ; ptr_addr (u16)
+str8_0x0007: ; type: str8
+   .byte <(str8_0x0007+2), >(str8_0x0007+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
    .byte $13, $00 ; length (u16)
    .byte $13, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0008+10), >(str8_0x0008+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0007+10), >(str8_0x0007+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$20,$20,$62,$3A,$20,$5B,$69,$66,$20
    .byte $77,$61,$73,$20,$74,$72,$75,$65,$5D
    .byte $00 ; null terminator (u8)
 
-str8_0x0009: ; type: str8
-   .byte <(str8_0x0009+2), >(str8_0x0009+2) ; ptr_addr (u16)
+str8_0x0008: ; type: str8
+   .byte <(str8_0x0008+2), >(str8_0x0008+2) ; ptr_addr (u16)
    .byte $01 ; str_type (u8)
    .byte $14, $00 ; length (u16)
    .byte $14, $00 ; alloc (u16)
    .byte $01 ; element size (u8)
-   .byte <(str8_0x0009+10), >(str8_0x0009+10) ; ptr_to_data (u16)
+   .byte <(str8_0x0008+10), >(str8_0x0008+10) ; ptr_to_data (u16)
    ; data start
    .byte $20,$20,$20,$62,$3A,$20,$5B,$69,$66,$20
    .byte $77,$61,$73,$20,$66,$61,$6C,$73,$65,$5D
@@ -180,11 +170,32 @@ _close__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was open before allowing it to close
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #1
+   bne _close__file__error
+   ; else: file was open; set as closed
+   ; set file `is_open` to `FALSE`
+   lda #0
+   sta (ZP_PTR_1),y
+
+   ldy #4
+   lda #1
+   sta (ZP_PTR_1),y
 
    ; load channel number into A
    ldy #2
    lda (ZP_PTR_1),y
    jsr CLOSE
+
+   lda #0 ; error = FALSE
+   rts
+
+_close__file__error:
+   lda #1 ; error = TRUE
    rts
 
 
@@ -205,6 +216,13 @@ _open__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was not open before opening
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #0
+   bne _open__file__err
 
    ; set ZP_PTR_2 to point to the header for the str8 filename
    ldy #04
@@ -273,6 +291,22 @@ _open__file:
    ; Open the File                                       ;
    ;-----------------------------------------------------;
    jsr OPEN
+
+   ;-----------------------------------------------------;
+   ; Check for an error in opening the file              ;
+   ;-----------------------------------------------------;
+   bcs _open__file__err ; carry flag set (in the event of an error)
+   ; else; no error
+   ; set file `is_open` to `true`
+   ldy #6
+   lda #1
+   sta (ZP_PTR_1),y
+   ; return no-error
+   lda #0
+   rts
+
+_open__file__err:
+   lda #1
    rts
 
 
@@ -396,12 +430,24 @@ _setout__file:
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+   ; ZP_PTR_1 now points to `FILE` header
+
+   ; make sure `FILE` was open before changing the output
+   ldy #6
+   lda (ZP_PTR_1),y
+   cmp #1
+   bne _setout__file__error
 
    ; load channel number into A
    ldy #2
    lda (ZP_PTR_1),y
    tax
    jsr CHKOUT
+   lda #0 ; error = FALSE
+   rts
+
+_setout__file__error:
+   lda #1 ; error = TRUE
    rts
 
 
@@ -502,6 +548,7 @@ fn_main:
    lda #>var__main__f
    sta ZP_PTR_1+1
    jsr _open__file
+   sta var__main___error
 
    ; setout__file .f
    lda #<var__main__f
@@ -509,6 +556,7 @@ fn_main:
    lda #>var__main__f
    sta ZP_PTR_1+1
    jsr _setout__file
+   sta var__main___error
 
    ; print__str8 "#--------------------------------#"
    lda #<str8_0x0001
@@ -531,9 +579,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "#--------------------------------#"
-   lda #<str8_0x0003
+   lda #<str8_0x0001
    sta ZP_PTR_1
-   lda #>str8_0x0003
+   lda #>str8_0x0001
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -541,9 +589,9 @@ fn_main:
    jsr _print__endl
 
    ; print__str8 "if (5 == 5):"
-   lda #<str8_0x0004
+   lda #<str8_0x0003
    sta ZP_PTR_1
-   lda #>str8_0x0004
+   lda #>str8_0x0003
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -562,9 +610,9 @@ fn_main:
 
 if_0x0000_true:
    ; print__str8 "   a: [if was true]"
-   lda #<str8_0x0005
+   lda #<str8_0x0004
    sta ZP_PTR_1
-   lda #>str8_0x0005
+   lda #>str8_0x0004
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -573,9 +621,9 @@ if_0x0000_true:
 
 if_0x0000_else:
    ; print__str8 "   a: [if was false]"
-   lda #<str8_0x0006
+   lda #<str8_0x0005
    sta ZP_PTR_1
-   lda #>str8_0x0006
+   lda #>str8_0x0005
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -589,9 +637,9 @@ if_0x0000_out:
    jsr _print__endl
 
    ; print__str8 "if (5 == 6):"
-   lda #<str8_0x0007
+   lda #<str8_0x0006
    sta ZP_PTR_1
-   lda #>str8_0x0007
+   lda #>str8_0x0006
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -617,9 +665,9 @@ eval_0x0000_out:
 
 if_0x0001_true:
    ; print__str8 "   b: [if was true]"
-   lda #<str8_0x0008
+   lda #<str8_0x0007
    sta ZP_PTR_1
-   lda #>str8_0x0008
+   lda #>str8_0x0007
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -628,9 +676,9 @@ if_0x0001_true:
 
 if_0x0001_else:
    ; print__str8 "   b: [if was false]"
-   lda #<str8_0x0009
+   lda #<str8_0x0008
    sta ZP_PTR_1
-   lda #>str8_0x0009
+   lda #>str8_0x0008
    sta ZP_PTR_1+1
    jsr _print__str8
 
@@ -649,6 +697,7 @@ if_0x0001_out:
    lda #>var__main__f
    sta ZP_PTR_1+1
    jsr _close__file
+   sta var__main___error
 
    ; shutdown
    jsr _shutdown

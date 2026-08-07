@@ -4,6 +4,7 @@ fn main
 	var__u24 a
 	var__u24 b
 	var__u8 cmpres
+	var__bool _error
 
 	setup__file  .f  'w'  "@:02_eval_u24__lt.utest"
 	open__file   .f 

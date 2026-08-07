@@ -14,6 +14,7 @@ endfn
 fn main
 	# declarations
 	var__file f
+	var__bool _error
 
 	setup__file  .f  'w'  "@:02_u8_args.utest"
 	open__file   .f 

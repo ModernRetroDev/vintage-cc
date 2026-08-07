@@ -1628,6 +1628,22 @@ pub fn str8len0_append(value: u8) {
     }
 }
 
+pub fn get_str8_literal_varname(value: &Vec<u8>) -> Option<String> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            for (ind, var_values) in fn_blk.var_values.iter().enumerate() {
+                if value == var_values {
+                    let varname: String = fn_blk.var_names[ind].clone();
+                    if varname.starts_with("str8_0x") {
+                        return Some(varname);
+                    }
+                }
+            }
+        }
+    }
+    return None;
+}
+
 pub fn str16names_append(str16name: &str) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;

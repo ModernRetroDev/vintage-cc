@@ -2,6 +2,7 @@ fn main
 	# declarations
 	var__file f
 	var__u8   cmpres
+	var__bool _error
 
 	setup__file  .f  'w'  "@:01_eval_u8__eq.utest"
 	open__file   .f 

@@ -4,6 +4,7 @@ fn main
 	var__u8   cmpres
 	var__u16  ctr
 	var__u16  stop
+	var__bool _error
 
 	setup__file  .f  'w'  "@:06_type_u16__printall_base10.utest"
 	open__file   .f 
