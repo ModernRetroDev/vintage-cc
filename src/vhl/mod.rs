@@ -51,9 +51,11 @@ pub mod process_if_rpn__method;
 #[allow(non_snake_case)]
 pub mod process_if_rpn__uint;
 
+pub mod process_panic;
 pub mod process_println;
 pub mod process_return;
 pub mod process_throw;
+pub mod process_todo;
 
 pub mod process_while_rpn;
 #[allow(non_snake_case)]

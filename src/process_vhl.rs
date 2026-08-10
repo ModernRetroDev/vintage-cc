@@ -22,9 +22,11 @@ use crate::vhl::process_for;
 use crate::vhl::process_if_rpn;
 use crate::vhl::process_let;
 use crate::vhl::process_loop;
+use crate::vhl::process_panic;
 use crate::vhl::process_println;
 use crate::vhl::process_return;
 use crate::vhl::process_throw;
+use crate::vhl::process_todo;
 use crate::vhl::process_while_rpn;
 
 use crate::vhl::outputs;
@@ -321,6 +323,12 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
             }
             continue;
         }
+        if next.is_panic() {
+            if process_panic::now(next, &res_line) {
+                return true;
+            }
+            continue;
+        }
         if next.is_println() {
             if process_println::now(next, &res_line, None) {
                 return true;
@@ -329,6 +337,12 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         }
         if next.is_throw() {
             if process_throw::now(next, &res_line) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_todo() {
+            if process_todo::now(next, &res_line) {
                 return true;
             }
             continue;

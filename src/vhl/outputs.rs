@@ -946,6 +946,42 @@ pub fn set_on_fail_terminate(level: u8) {
     }
 }
 
+pub fn handle_terminate_now(debug: bool, debug_lvl: u8, errmsg: &str) {
+    let srcname: String;
+    let ln_no: String;
+    let onfail_lvl: u8;
+    let check_var: String = "._terminate".to_string();
+
+    unsafe {
+        if !ON_FAIL_TERMINATE {
+            return;
+        } else if ON_FAIL_TERMINATE_HANDLED {
+            return;
+        }
+
+        srcname = ON_FAIL_TERMINATE_SRC.clone();
+        ln_no = format!("{}", ON_FAIL_TERMINATE_LN);
+        onfail_lvl = ON_FAIL_TERMINATE_LVL;
+
+        ON_FAIL_TERMINATE_HANDLED = true;
+    }
+
+    if onfail_lvl == 9 {
+        lines_main_push(&format!(
+            "    panic__now \"{}\" {} \"{}\"",
+            srcname, ln_no, errmsg
+        ));
+    } else if debug && onfail_lvl >= debug_lvl {
+        lines_main_push(&format!(
+            "    panic__now \"{}\" {} \"{}\"",
+            srcname, ln_no, errmsg
+        ));
+    } else {
+        lines_main_push(&format!("    equals__bool_bool {} true", check_var));
+        lines_main_push("        return");
+    }
+}
+
 pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8, errmsg: &str) {
     let srcname: String;
     let ln_no: String;

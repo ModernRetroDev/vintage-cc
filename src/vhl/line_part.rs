@@ -113,6 +113,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_panic(&self) -> bool {
+        if self.next == "panic" || self.next == "panic;" || self.next.starts_with("panic?") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_println(&self) -> bool {
         if self.next.starts_with("println(") {
             return true;
@@ -126,9 +132,13 @@ impl LinePart {
         return false;
     }
     pub fn is_throw(&self) -> bool {
-        if self.next == "throw" {
+        if self.next == "throw" || self.next == "throw;" || self.next.starts_with("throw?") {
             return true;
-        } else if self.next == "throw;" {
+        }
+        return false;
+    }
+    pub fn is_todo(&self) -> bool {
+        if self.next == "todo" || self.next == "todo;" || self.next.starts_with("todo?") {
             return true;
         }
         return false;

@@ -4,6 +4,79 @@ use crate::vll::str_literals;
 
 use crate::vll::line_part::LinePart;
 
+fn as_now(part: LinePart) -> bool {
+    let part_rem: String = part.rem.clone();
+    let fname_part = part.get_next();
+    let fname = fname_part.next.clone();
+    let resolved_arg_fname: String;
+    //
+    let ln_no_part: LinePart;
+    let ln_no_str: String;
+    //
+    let errmsg_part: LinePart;
+    let errmsg: String;
+    let resolved_arg_errmsg: String;
+
+    if fname_part.is_varname() {
+        // we are referencing a variable... resolve name
+        resolved_arg_fname = get::var_fullname(&fname);
+        ln_no_part = fname_part.get_next();
+    } else {
+        // else; we need to make and store this str8 data
+        match str_literals::resolve_str8(part) {
+            Some((res, _, rem_part)) => {
+                resolved_arg_fname = res;
+                ln_no_part = rem_part;
+            }
+            None => return true,
+        }
+    }
+
+    ln_no_str = ln_no_part.next.to_string();
+
+    errmsg_part = ln_no_part.get_next();
+    errmsg = errmsg_part.next.clone();
+    if errmsg_part.is_varname() {
+        // we are referencing a variable... resolve name
+        resolved_arg_errmsg = get::var_fullname(&errmsg);
+    } else {
+        // else; we need to make and store this str8 data
+        match str_literals::resolve_str8(ln_no_part) {
+            Some((res, _, _)) => {
+                resolved_arg_errmsg = res;
+            }
+            None => return true,
+        }
+    }
+
+    let terminate_res = get::terminate_fullname();
+
+    outputs::mainfn_append(&format!("   ; panic__now {}", &part_rem));
+    outputs::mainfn_append("   lda #1");
+    outputs::mainfn_append(&format!("   sta {}", terminate_res));
+    // set arg 0 : srcfile
+    outputs::mainfn_append(&format!("   lda {}", resolved_arg_fname));
+    outputs::mainfn_append("   sta ptr___traceback_start___arg_0__srcfile");
+    outputs::mainfn_append(&format!("   lda {}+1", resolved_arg_fname));
+    outputs::mainfn_append("   sta ptr___traceback_start___arg_0__srcfile+1");
+    // set arg 1 : ln_no
+    outputs::mainfn_append(&format!("   lda #<{}", ln_no_str));
+    outputs::mainfn_append("   sta var___traceback_start___arg_1__ln_no");
+    outputs::mainfn_append(&format!("   lda #>{}", ln_no_str));
+    outputs::mainfn_append("   sta var___traceback_start___arg_1__ln_no+1");
+    // set arg 2 : errmsg
+    outputs::mainfn_append(&format!("   lda {}", resolved_arg_errmsg));
+    outputs::mainfn_append("   sta ptr___traceback_start___arg_2__errmsg");
+    outputs::mainfn_append(&format!("   lda {}+1", resolved_arg_errmsg));
+    outputs::mainfn_append("   sta ptr___traceback_start___arg_2__errmsg+1");
+    //
+    outputs::mainfn_append("   jsr fn__traceback_start");
+    outputs::mainfn_append("   rts");
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 fn as_on_error(part: LinePart) -> bool {
     let errvar = part.get_next().next;
     let errvar_part = part.get_next();
@@ -96,7 +169,7 @@ fn as_on_error(part: LinePart) -> bool {
 
 pub fn now(part: LinePart) -> bool {
     match &part.next[..] {
-        // "panic__now" => return as_type_arr8(part, true),
+        "panic__now" => return as_now(part),
         "panic__on_err" => return as_on_error(part),
         _ => {
             println!(
