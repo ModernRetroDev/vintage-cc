@@ -1,4 +1,4 @@
-use crate::vhl::evalpart;
+use crate::vhl::check;
 use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
@@ -60,18 +60,25 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
     };
 
     if post_curly != "" {
-        if !post_curly.starts_with("@") {
+        let mut label_str: String = post_curly.trim().to_string();
+        label_str = label_str.trim().to_string();
+
+        if !check::loop_label_is_valid(&label_str, part.ln_no, true) {
+            return true;
+        }
+        label_str = label_str[..label_str.len() - 1].to_string();
+
+        if outputs::blktypes_has_named_loop(&label_str) {
             errmsg(
                 part.ln_no,
                 &format!(
-                    "Loop labels must start with an `@` char; got `{}`.",
-                    next.next.chars().nth(0).unwrap()
+                    "Cannot name this loop `{}` is this loop name is already active.",
+                    label_str
                 ),
             );
             return true;
-        } else if evalpart::is_valid_loop_label(&next.next) {
-            loop_label = Some(post_curly[1..].to_string());
         }
+        loop_label = Some(label_str);
     }
 
     match &loop_label {

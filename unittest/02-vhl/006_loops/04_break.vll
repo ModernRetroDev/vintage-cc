@@ -60,7 +60,7 @@ fn main
     equals__u8_u8 ._stk_8_0 0
     equals__u8_u8 .ctr ._stk_8_0
 
-    # loop { @outer
+    # loop { outer:
     loop
 
     # ctr2 = 0;
@@ -101,7 +101,7 @@ fn main
     eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
-    # break @outer;
+    # break outer;
     goto loop_outer
 
     endif
@@ -144,7 +144,7 @@ fn main
     equals__u8_u8 ._stk_8_0 0
     equals__u8_u8 .ctr ._stk_8_0
 
-    # while ctr 20 < { @outer2
+    # while ctr 20 < { outer2:
     loop
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 20
@@ -193,7 +193,7 @@ fn main
     eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
-    # break @outer2;
+    # break outer2;
     goto loop_outer2
 
     endif
@@ -232,7 +232,7 @@ fn main
     print__endl
     setout__default
 
-    # for ctr, _ in [enumerate,all] undef { @outer3
+    # for ctr, _ in [enumerate,all] undef { outer3:
     equals__u8_u8 ._loop_ctr_u8_0 0
     get_alloc__arr8 ._loop_len_u8 .undef
     loop
@@ -281,7 +281,7 @@ fn main
     eval_nzero__u8 ._cmpres ._stk_8_0
     if ._cmpres
 
-    # break @outer3;
+    # break outer3;
     goto loop_outer3
 
     endif

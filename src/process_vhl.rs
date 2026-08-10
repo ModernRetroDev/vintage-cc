@@ -257,7 +257,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         }
 
         if next.is_break() {
-            if process_break::now(next) {
+            if process_break::now(next, &res_line) {
                 return true;
             }
             continue;

@@ -1,57 +1,57 @@
+use crate::vhl::check;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
-    let mut next: LinePart;
+pub fn now(part: LinePart, line: &str) -> bool {
     let loop_label: Option<String>;
 
-    next = part.clone();
-    if next.next == "break;" {
-        loop_label = None;
-    } else if next.next == "break" {
-        next = next.get_next();
-        if next.next == ";" {
-            loop_label = None;
-        } else if next.next.starts_with("@") {
-            if next.next.ends_with(";") {
-                let stop = next.next.len() - 1;
-                loop_label = Some(next.next[1..stop].to_string());
-            } else {
-                errmsg(
-                    part.ln_no,
-                    &format!("Function call is missing a trailing semicolon."),
-                );
-                return true;
-            }
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None => {
+            errmsg(
+                part.ln_no,
+                &format!("Statements must end with a terminator; generally a `;`."),
+            );
+            return true;
+        }
+    };
+    if ln_term != ";" {
+        errmsg(
+            part.ln_no,
+            &format!("This statement can't recoverably fail; must use a `;` terminator."),
+        );
+        return true;
+    }
 
-            if !outputs::blktypes_has_named_loop(&loop_label.as_ref().unwrap()) {
-                errmsg(
-                    part.ln_no,
-                    &format!(
-                        "BREAK: Can't break named loop `{}`, as it isn't active.",
-                        loop_label.unwrap()
-                    ),
-                );
-                return true;
-            }
-        } else {
+    if part.next == "break;" {
+        loop_label = None;
+    } else {
+        let mut label_str = part.rem.clone();
+        label_str = label_str.trim().to_string();
+        label_str = label_str[..label_str.len() - 1].to_string();
+        label_str = label_str.trim().to_string();
+
+        if !check::loop_label_is_valid(&label_str, part.ln_no, false) {
+            return true;
+        }
+        // label_str = label_str[2..label_str.len() - 2].to_string();
+
+        if !outputs::blktypes_has_named_loop(&label_str) {
             errmsg(
                 part.ln_no,
                 &format!(
-                    "Loop labels must start with an `@` char; got `{}`.",
-                    next.next.chars().nth(0).unwrap()
+                    "Can't break named loop `{}`, as it isn't active.",
+                    label_str
                 ),
             );
             return true;
         }
-    } else {
-        errmsg(
-            part.ln_no,
-            &format!("Expected `break` got `{}`.", next.next),
-        );
-        return true;
+
+        loop_label = Some(label_str);
     }
 
     //------------------------------------------------------------------------//

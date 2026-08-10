@@ -1,3 +1,4 @@
+use crate::vhl::check;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
@@ -33,23 +34,26 @@ pub fn as_while_int_eval(part: LinePart, _line: &str) -> bool {
 
             if next.next == "" {
                 // In this case, the `{` was the final entry
-            } else if !next.next.starts_with("@") {
-                errmsg(
-                    part.ln_no,
-                    &format!(
-                        "Loop labels must start with an `@` char; got `{}`.",
-                        next.next.chars().nth(0).unwrap()
-                    ),
-                );
-                return true;
-            } else if evalpart::is_valid_loop_label(&next.next) {
-                loop_label = Some(next.next[1..].to_string());
             } else {
-                errmsg(
-                    part.ln_no,
-                    &format!("Invalid loop label provided; got `{}`.", next.next),
-                );
-                return true;
+                let mut label_str: String = next.next.trim().to_string();
+                label_str = label_str.trim().to_string();
+
+                if !check::loop_label_is_valid(&label_str, part.ln_no, true) {
+                    return true;
+                }
+                label_str = label_str[..label_str.len() - 1].to_string();
+
+                if outputs::blktypes_has_named_loop(&label_str) {
+                    errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Cannot name this loop `{}` is this loop name is already active.",
+                            label_str
+                        ),
+                    );
+                    return true;
+                }
+                loop_label = Some(label_str);
             }
             break;
         } else if next.next.ends_with("{") {

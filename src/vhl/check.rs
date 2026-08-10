@@ -1,3 +1,4 @@
+use crate::vhl::evalpart;
 use crate::vhl::outputs;
 
 use crate::vhl::binding::BindingState;
@@ -70,6 +71,35 @@ pub fn indexable_elems_are_mut(varname: &str, ln_no: u64) -> bool {
         return true;
     }
     return false;
+}
+
+pub fn loop_label_is_valid(label: &str, ln_no: u64, is_def: bool) -> bool {
+    let lblname: String;
+    if is_def {
+        if !label.ends_with(":") {
+            errmsg(ln_no, "Valid loop labels must end with a `:`.");
+            return false;
+        }
+        if label.len() < 2 {
+            errmsg(
+                ln_no,
+                "Valid loop labels must have a format such as `a:` or `outer:`.",
+            );
+            return false;
+        }
+        lblname = label[..label.len() - 1].to_string();
+    } else {
+        lblname = label.to_string();
+    }
+
+    if !evalpart::is_valid_loop_label(&lblname) {
+        errmsg(
+            ln_no,
+            &format!("Provided loop label `{}`, is invalid.", lblname),
+        );
+    }
+
+    return true;
 }
 
 fn mark_sliceof_invalid(varname: &str, ln_no: u64) {

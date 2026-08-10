@@ -35,34 +35,6 @@ fn is_slice_var(varname: &str) -> bool {
     return false;
 }
 
-fn is_valid_loop_label(loop_lbl: &str) -> bool {
-    if !loop_lbl.starts_with("@") {
-        return false;
-    }
-    if loop_lbl.len() <= 1 {
-        return false;
-    }
-    if !loop_lbl.chars().nth(1).unwrap().is_alphabetic() {
-        return false;
-    }
-
-    for next in loop_lbl[2..].chars() {
-        if next.is_alphabetic() {
-            continue;
-        }
-        if next.is_digit(10) {
-            continue;
-        }
-        if next == '_' {
-            continue;
-        }
-        // else; invalid character
-        return false;
-    }
-
-    return true;
-}
-
 fn is_for_loop(part: LinePart) -> Option<bool> {
     let mut next: LinePart;
     let mut eval_parts: Vec<String> = Vec::new();
@@ -407,23 +379,26 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 
             if next.next == "" {
                 // In this case, the `{` was the final entry
-            } else if !next.next.starts_with("@") {
-                errmsg(
-                    part.ln_no,
-                    &format!(
-                        "Loop labels must start with an `@` char; got `{}`.",
-                        next.next.chars().nth(0).unwrap()
-                    ),
-                );
-                return true;
-            } else if is_valid_loop_label(&next.next) {
-                loop_label = Some(next.next[1..].to_string());
             } else {
-                errmsg(
-                    part.ln_no,
-                    &format!("Invalid loop label provided; got `{}`.", &next.next),
-                );
-                return true;
+                let mut label_str: String = next.next.trim().to_string();
+                label_str = label_str.trim().to_string();
+
+                if !check::loop_label_is_valid(&label_str, part.ln_no, true) {
+                    return true;
+                }
+                label_str = label_str[..label_str.len() - 1].to_string();
+
+                if outputs::blktypes_has_named_loop(&label_str) {
+                    errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Cannot name this loop `{}` is this loop name is already active.",
+                            label_str
+                        ),
+                    );
+                    return true;
+                }
+                loop_label = Some(label_str);
             }
             break;
         } else if next.next.ends_with("{") {
@@ -755,23 +730,26 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
             if next.next == "" {
                 // In this case, the `{` was the final entry
-            } else if !next.next.starts_with("@") {
-                errmsg(
-                    part.ln_no,
-                    &format!(
-                        "Loop labels must start with an `@` char; got `{}`.",
-                        next.next.chars().nth(0).unwrap()
-                    ),
-                );
-                return true;
-            } else if is_valid_loop_label(&next.next) {
-                loop_label = Some(next.next[1..].to_string());
             } else {
-                errmsg(
-                    part.ln_no,
-                    &format!("Invalid loop label provided; got `{}`.", &next.next),
-                );
-                return true;
+                let mut label_str: String = next.next.trim().to_string();
+                label_str = label_str.trim().to_string();
+
+                if !check::loop_label_is_valid(&label_str, part.ln_no, true) {
+                    return true;
+                }
+                label_str = label_str[..label_str.len() - 1].to_string();
+
+                if outputs::blktypes_has_named_loop(&label_str) {
+                    errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Cannot name this loop `{}` is this loop name is already active.",
+                            label_str
+                        ),
+                    );
+                    return true;
+                }
+                loop_label = Some(label_str);
             }
             break;
         } else if next.next.ends_with("{") {

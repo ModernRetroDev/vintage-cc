@@ -259,17 +259,14 @@ pub fn is_slice(part: &LinePart) -> bool {
 }
 
 pub fn is_valid_loop_label(loop_lbl: &str) -> bool {
-    if !loop_lbl.starts_with("@") {
-        return false;
-    }
     if loop_lbl.len() <= 1 {
         return false;
     }
-    if !loop_lbl.chars().nth(1).unwrap().is_alphabetic() {
+    if !loop_lbl.chars().nth(0).unwrap().is_alphabetic() {
         return false;
     }
 
-    for next in loop_lbl[2..].chars() {
+    for next in loop_lbl[1..].chars() {
         if next.is_alphabetic() {
             continue;
         }
