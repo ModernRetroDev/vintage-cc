@@ -650,16 +650,16 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         );
                         return true;
                     }
-                    resolved_arg = epart.to_string();
+                    resolved_arg = format!(".{epart}");
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u16_ptr .{}_{} .{}",
+                            "    equals__u16_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_ptr .{}_{} .{}",
+                            "    equals__u24_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -706,7 +706,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         }
                     }
                     outputs::lines_main_push(&format!(
-                        "    {} .{}_{} .{}",
+                        "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else if vtype == "u16" || vtype == "u16:ptr" {
@@ -743,7 +743,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                         }
                     }
                     outputs::lines_main_push(&format!(
-                        "    {} .{}_{} .{}",
+                        "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else if vtype == "u24" || vtype == "u24:ptr" {
@@ -763,7 +763,7 @@ pub fn as_uint_eval_if(part: LinePart, _line: &str) -> bool {
                     match req_elem_sz {
                         3 => {
                             outputs::lines_main_push(&format!(
-                                "    equals__u24_u24{} .{}_{} .{}",
+                                "    equals__u24_u24{} .{}_{} {}",
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                             ));
                         }

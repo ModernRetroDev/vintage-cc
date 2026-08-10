@@ -1,0 +1,25 @@
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn

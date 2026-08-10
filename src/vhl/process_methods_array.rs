@@ -416,7 +416,7 @@ fn as_pop(
 
         outputs::lines_main_push(&format!("        decrement__u8 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        ref__arr8 ._temp_ptr {varname_res} .{len_retval}"
+            "        ref__arr8__unsafe ._temp_ptr {varname_res} .{len_retval}"
         ));
 
         let retval: String = format!("_{meth_name}__ret_0_{basetype}");
@@ -478,7 +478,7 @@ fn as_pop(
 
         outputs::lines_main_push(&format!("        decrement__u16 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        ref__arr16 ._temp_ptr {varname_res} .{len_retval}"
+            "        ref__arr16__unsafe ._temp_ptr {varname_res} .{len_retval}"
         ));
 
         let retval: String = format!("_{meth_name}__ret_0_{basetype}");
@@ -915,7 +915,7 @@ fn as_push(
         }
 
         outputs::lines_main_push(&format!(
-            "        ref__arr8 ._temp_ptr {varname_res} .{len_retval}"
+            "        ref__arr8__unsafe ._temp_ptr {varname_res} .{len_retval}"
         ));
 
         match &basetype[..] {
@@ -987,7 +987,7 @@ fn as_push(
         }
 
         outputs::lines_main_push(&format!(
-            "        ref__arr16 ._temp_ptr {varname_res} .{len_retval}"
+            "        ref__arr16__unsafe ._temp_ptr {varname_res} .{len_retval}"
         ));
 
         match &basetype[..] {

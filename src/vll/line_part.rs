@@ -187,16 +187,16 @@ impl LinePart {
                 }
                 first = false;
                 in_str = true;
-                next = format!("{}{}", next, c);
+                next.push(c);
             } else if in_str {
                 // continue reading till the second double quote mark.
-                next = format!("{}{}", next, c);
+                next.push(c);
                 if c == '"' {
                     in_str = false;
                     continue;
                 }
             } else {
-                rem = format!("{}{}", rem, c);
+                rem.push(c);
             }
         }
 
@@ -426,6 +426,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_panic(&self) -> bool {
+        if self.next.starts_with("panic__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_plus_equals(&self) -> bool {
         if self.next.starts_with("plus_equals__") {
             return true;
@@ -488,6 +494,12 @@ impl LinePart {
     }
     pub fn is_slice(&self) -> bool {
         if self.next.starts_with("slice_") {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_traceback(&self) -> bool {
+        if self.next.starts_with("traceback__") {
             return true;
         }
         return false;

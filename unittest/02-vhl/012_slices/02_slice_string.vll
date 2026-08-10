@@ -1,3 +1,29 @@
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -18,6 +44,7 @@ fn main
     var__u8 is_5
     var__bool _cmpres
     var__bool _error
+    var__bool _terminate
     var__ptr _temp_ptr
     var__u16 _str16__len__ret_0
     var__u16 _loop_len_u16
@@ -128,15 +155,7 @@ fn main
 
     # sslice = sstr[2..];
     slice_from .sslice .sstr 2
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:43"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 43 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[2..] = `{}`", sslice)?
     setout__file .outfile
@@ -153,15 +172,7 @@ fn main
 
     # sslice = sstr[is_3..];
     slice_from .sslice .sstr .is_3
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:47"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 47 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[is_3..] = `{}`", sslice)?
     setout__file .outfile
@@ -178,15 +189,7 @@ fn main
 
     # sslice = sstr[..3];
     slice_to .sslice .sstr 3
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:51"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 51 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[..3] = `{}`", sslice)?
     setout__file .outfile
@@ -203,15 +206,7 @@ fn main
 
     # sslice = sstr[..is_5];
     slice_to .sslice .sstr .is_5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:55"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 55 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[..is_5] = `{}`", sslice)?
     setout__file .outfile
@@ -228,15 +223,7 @@ fn main
 
     # sslice = sstr[2..is_5];
     slice_xy .sslice .sstr 2 .is_5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:59"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 59 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[2..is_5] = `{}`", sslice)?
     setout__file .outfile
@@ -276,15 +263,7 @@ fn main
 
     # sslice = sstr[-5..];
     slice_fromi .sslice .sstr -5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:68"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 68 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[-5..] = `{}`", sslice)?
     setout__file .outfile
@@ -301,15 +280,7 @@ fn main
 
     # sslice = sstr[..-3];
     slice_toi .sslice .sstr -3
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:72"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 72 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[..-3] = `{}`", sslice)?
     setout__file .outfile
@@ -326,15 +297,7 @@ fn main
 
     # sslice = sstr[-5..8];
     slice_xiy .sslice .sstr -5 8
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:76"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 76 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[-5..8] = `{}`", sslice)?
     setout__file .outfile
@@ -351,15 +314,7 @@ fn main
 
     # sslice = sstr[2..-2];
     slice_xyi .sslice .sstr 2 -2
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:80"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 80 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[2..-2] = `{}`", sslice)?
     setout__file .outfile
@@ -376,15 +331,7 @@ fn main
 
     # sslice = sstr[-5..-2];
     slice_xiyi .sslice .sstr -5 -2
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 02_slice_string.vnt:85"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "02_slice_string.vnt" 85 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[-5..-2] = `{}`", sslice)?
     setout__file .outfile

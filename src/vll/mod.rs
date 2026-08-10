@@ -1,6 +1,7 @@
 pub mod builtins;
 pub mod fn_args;
 pub mod get;
+pub mod str_literals;
 
 pub mod process_arr16;
 pub mod process_arr8;
@@ -55,6 +56,7 @@ pub mod process_loop;
 pub mod process_lshift;
 pub mod process_minus_equals;
 pub mod process_open;
+pub mod process_panic;
 pub mod process_plus_equals;
 pub mod process_print;
 pub mod process_ptr;
@@ -66,5 +68,6 @@ pub mod process_setout;
 pub mod process_setup;
 pub mod process_shutdown;
 pub mod process_slice;
+pub mod process_traceback;
 pub mod process_typeconv;
 pub mod process_var;

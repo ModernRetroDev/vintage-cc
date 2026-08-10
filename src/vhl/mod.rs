@@ -1,6 +1,7 @@
 #![allow(non_snake_case)]
 pub mod array;
 pub mod binding;
+pub mod builtins;
 pub mod check;
 pub mod errmsg;
 pub mod evalpart;

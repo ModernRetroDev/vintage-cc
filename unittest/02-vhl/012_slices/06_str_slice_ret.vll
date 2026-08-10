@@ -1,3 +1,41 @@
+fn _traceback_next
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__endl
+endfn
+
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -12,22 +50,11 @@ fn last_five
     var__slice16__str _ret_0
     var__slice16__str imbslice
     var__slice16__str lsslice
-    var__bool _error
-
-    # vardef lines
-    equals__bool_bool ._error false
+    var__bool _terminate
 
     # imbslice = s[-5..];
     slice_fromi .imbslice ._arg_0__s -5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 06_str_slice_ret.vnt:14"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "06_str_slice_ret.vnt" 14 "Slice Index Out of Bounds"
 
     # lsslice = imbslice[..];
     slice_all .lsslice .imbslice
@@ -45,6 +72,7 @@ fn main
     var__file outfile
     var__u16 sslice_len
     var__bool _error
+    var__bool _terminate
     var__u16 _str16__len__ret_0
 
     # vardef lines
@@ -54,15 +82,7 @@ fn main
     setup__file .outfile 'w' "@:06_str_slice_ret.utest"
     open__file .outfile
 
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 06_str_slice_ret.vnt:27"
-        print__endl
-        print__endl
-        return
-    endif
-
+    panic__on_err ._terminate "06_str_slice_ret.vnt" 27 ""
     # outfile.writeln("#-------------------------------------#")?
     setout__file .outfile
     print__str8 "#-------------------------------------#"
@@ -102,6 +122,8 @@ fn main
     # sslice = last_five(sstr);
     equals__str_str .last_five._arg_0__s .sstr
     call last_five
+    equals__bool_bool ._terminate .last_five._terminate
+    traceback__on_err ._terminate "06_str_slice_ret.vnt" 37
     equals__slice16_slice16 .sslice .last_five._ret_0
 
     # sslice_len = sslice.len();

@@ -298,8 +298,9 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
         }
 
         // we will need a `._error` var for this type of slice
-        outputs::set_error_in_active_fn();
+        outputs::set_can_term_in_active_fn();
         outputs::set_on_fail_terminate(9);
+        outputs::handle_terminate_on_fail(true, 9, "Slice Index Out of Bounds");
     } else {
         if !ln_term.starts_with(";") {
             errmsg(

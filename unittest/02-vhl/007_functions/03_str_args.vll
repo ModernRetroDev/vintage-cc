@@ -72,11 +72,12 @@ fn switch_final_char
     # vardef lines
     equals__bool_bool ._error false
 
+    # s.pop()?
     get_length__str16 ._str16__len__ret_0 ._arg_0__s
     eval_gt__u16 ._cmpres ._str16__len__ret_0 0
     if ._cmpres
         decrement__u16 ._str16__len__ret_0
-        ref__str16 ._temp_ptr ._arg_0__s ._str16__len__ret_0
+        ref__str16__unsafe ._temp_ptr ._arg_0__s ._str16__len__ret_0
         equals__u8_u8ptr ._str16__pop__ret_0 ._temp_ptr
         equals__u8ptr_u8 ._temp_ptr 0
         set_length__str16 ._arg_0__s ._str16__len__ret_0
@@ -91,7 +92,7 @@ fn switch_final_char
     eval_lt__u16 ._cmpres ._str16__len__ret_0 ._str16__cap__ret_0
     if ._cmpres
         equals__char_char ._stk_8_0 '?'
-        ref__str16 ._temp_ptr ._arg_0__s ._str16__len__ret_0
+        ref__str16__unsafe ._temp_ptr ._arg_0__s ._str16__len__ret_0
         equals__u8ptr_u8 ._temp_ptr ._stk_8_0
         increment__u16 ._str16__len__ret_0
         set_length__str16 ._arg_0__s ._str16__len__ret_0

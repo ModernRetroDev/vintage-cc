@@ -213,10 +213,11 @@ fn get_string_name(_ln_no: u64, arg: &str) -> Option<String> {
     return Some(string_name.clone());
 }
 
-fn get_string_index(_ln_no: u64, arg: &str) -> Option<String> {
+fn get_string_index(arg: &str) -> (String, bool) {
     let mut part: u8 = 0;
     let mut string_name: String = "".to_string();
     let mut elem_index_str: String = "".to_string();
+    let mut is_unsafe: bool = false;
 
     //------------------------------------------------------------------------//
     // Get the string name and the desired element index.                     //
@@ -242,12 +243,17 @@ fn get_string_index(_ln_no: u64, arg: &str) -> Option<String> {
         }
     }
 
-    return Some(elem_index_str.clone());
+    if elem_index_str.starts_with("!!") {
+        is_unsafe = true;
+        elem_index_str = elem_index_str[2..].to_string();
+    }
+
+    return (elem_index_str.clone(), is_unsafe);
 }
 
 // Returns name of ptr to use for referencing. If unique == false, `_temp_ptr`
 // will be used; otherwise a unique pointer name will be returned.
-pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
+pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, bool)> {
     let string_elem: u64;
     let string_size: u8;
     let string_name: String;
@@ -255,6 +261,9 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
     let ptr_varname: String;
     let mut elem_index: u64 = 0;
     let mut index_vartype: Option<String> = None;
+    let ind_is_unsafe: bool;
+    let may_terminate: bool;
+    let unsafe_tag: String;
 
     outputs::set_array_ptr_in_active_fn();
 
@@ -277,10 +286,7 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
         Some(aname) => string_name = aname,
         None => return None,
     }
-    match get_string_index(ln_no, arg) {
-        Some(index) => elem_index_str = index,
-        None => return None,
-    }
+    (elem_index_str, ind_is_unsafe) = get_string_index(arg);
 
     match outputs::get_vartype(&elem_index_str) {
         Some(vtype) => {
@@ -315,6 +321,14 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
         }
     }
 
+    if ind_is_unsafe {
+        may_terminate = false;
+        unsafe_tag = "__unsafe".to_string();
+    } else {
+        may_terminate = true;
+        unsafe_tag = "".to_string();
+    }
+
     match index_vartype {
         Some(vtype) => {
             //----------------------------------------------------------------//
@@ -334,8 +348,8 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                         return None;
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__str8 .{} .{} .{}",
-                        ptr_varname, string_name_res, elem_index_str
+                        "    ref__str8{} .{} .{} .{}",
+                        unsafe_tag, ptr_varname, string_name_res, elem_index_str
                     ));
                 }
                 "u16" => {
@@ -351,8 +365,8 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                         return None;
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__str16 .{} .{} .{}",
-                        ptr_varname, string_name_res, elem_index_str
+                        "    ref__str16{} .{} .{} .{}",
+                        unsafe_tag, ptr_varname, string_name_res, elem_index_str
                     ));
                 }
                 _ => {
@@ -393,8 +407,8 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
-                            "    ref__str8 .{} .{} {}",
-                            ptr_varname, string_name_res, elem_index
+                            "    ref__str8{} .{} .{} {}",
+                            unsafe_tag, ptr_varname, string_name_res, elem_index
                         ));
                     }
                 }
@@ -419,8 +433,8 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
-                            "    ref__str16 .{} .{} {}",
-                            ptr_varname, string_name_res, elem_index
+                            "    ref__str16{} .{} .{} {}",
+                            unsafe_tag, ptr_varname, string_name_res, elem_index
                         ));
                     }
                 }
@@ -435,7 +449,7 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
         }
     }
 
-    return Some(ptr_varname);
+    return Some((ptr_varname, may_terminate));
 }
 
 pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {

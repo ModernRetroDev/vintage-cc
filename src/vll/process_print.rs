@@ -4,6 +4,7 @@ use crate::vll::get;
 use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
+use crate::vll::str_literals;
 
 fn as_type_bool(part: LinePart) -> bool {
     let value = part.get_next().next;
@@ -102,7 +103,6 @@ fn as_type_str8(part: LinePart) -> bool {
     let value_part = part.get_next();
     let value_str: String;
     let resolved: String;
-    let mut str_bytes: Vec<u8> = Vec::new();
 
     builtins::mark_as_used(&part.next);
 
@@ -112,35 +112,13 @@ fn as_type_str8(part: LinePart) -> bool {
         resolved = get::var_fullname(&value);
     } else {
         // else; we need to make and store this str8 data
-        match part.get_next_str() {
-            Some(next_part) => {
-                value_str = next_part.next;
+        match str_literals::resolve_str8(part) {
+            Some((res, val_str, _)) => {
+                value_str = val_str;
+                resolved = res;
             }
-            None => {
-                println!("ERROR: malformed string on LN {}", part.ln_no);
-                return true;
-            }
+            None => return true,
         }
-
-        let stop = value_str.len() - 1;
-        let str_data = &value_str[1..stop];
-        for byte in str_data.bytes() {
-            str_bytes.push(byte);
-        }
-
-        // Check if it is possible to de-duplicate a string literal.
-        match outputs::get_str8_literal_varname(&str_bytes) {
-            Some(res) => resolved = res,
-            None => {
-                resolved = get::unique_str8_varname();
-
-                outputs::set_var_index(&resolved);
-                outputs::varnames_append(&resolved);
-                outputs::vartypes_append("str8");
-
-                outputs::varvalues_append(str_bytes);
-            }
-        };
     }
 
     outputs::mainfn_append(&format!("   ; print__str8 {}", value_str));

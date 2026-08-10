@@ -1,0 +1,295 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 ctr
+    arr8__u8,10 array = 2,4,6,8,10,12,14,16,18,20
+    arr8__u8,5 undef
+    var__file outfile
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u8 _temp_u8
+    var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    set_length__arr8 .undef 0
+
+    # outfile.create("08_printall_unsafe.utest")?
+    setup__file .outfile 'w' "@:08_printall_unsafe.utest"
+    open__file .outfile
+
+    # outfile.writeln("#------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# UNSAFE PRINT OF ALL VALUES FROM AN ARRAY #")?
+    setout__file .outfile
+    print__str8 "# UNSAFE PRINT OF ALL VALUES FROM AN ARRAY #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#------------------------------------------#")?
+    setout__file .outfile
+    print__str8 "#------------------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! ctr])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # ctr = 9;
+    equals__u8_u8 ._stk_8_0 9
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # outfile.writeln("array[{}] = {}", ctr, array[!! 9])?
+    setout__file .outfile
+    print__str8 "array["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .array 9
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # ctr = 0;
+    equals__u8_u8 ._stk_8_0 0
+    equals__u8_u8 .ctr ._stk_8_0
+
+    # outfile.writeln("undef[{}] = {}", ctr, undef[!! ctr])?
+    setout__file .outfile
+    print__str8 "undef["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .undef .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("undef[{}] = {}", ctr, undef[!! ctr])?
+    setout__file .outfile
+    print__str8 "undef["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .undef .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("undef[{}] = {}", ctr, undef[!! ctr])?
+    setout__file .outfile
+    print__str8 "undef["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .undef .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("undef[{}] = {}", ctr, undef[!! ctr])?
+    setout__file .outfile
+    print__str8 "undef["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .undef .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # ctr = ctr 1 +;
+    increment__u8 .ctr
+
+    # outfile.writeln("undef[{}] = {}", ctr, undef[!! ctr])?
+    setout__file .outfile
+    print__str8 "undef["
+    print__u8 .ctr
+    print__str8 "] = "
+    ref__arr8__unsafe ._temp_ptr .undef .ctr
+    equals__u8_u8ptr ._temp_u8 ._temp_ptr
+    print__u8 ._temp_u8
+    print__endl
+    setout__default
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

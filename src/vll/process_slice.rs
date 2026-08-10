@@ -174,7 +174,7 @@ fn as_slice_xy(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -257,7 +257,7 @@ fn as_slice_xy(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_xy");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -423,7 +423,7 @@ fn as_slice_xiy(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -510,7 +510,7 @@ fn as_slice_xiy(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_xy");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -676,7 +676,7 @@ fn as_slice_xyi(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -764,7 +764,7 @@ fn as_slice_xyi(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_xy");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -932,7 +932,7 @@ fn as_slice_xiyi(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -1024,7 +1024,7 @@ fn as_slice_xiyi(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_xy");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -1216,7 +1216,7 @@ fn as_slice_from(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_from {} {}", lhs, rhs));
     //
@@ -1265,7 +1265,7 @@ fn as_slice_from(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_from");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -1382,7 +1382,7 @@ fn as_slice_fromi(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_from {} {}", lhs, rhs));
     //
@@ -1435,7 +1435,7 @@ fn as_slice_fromi(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_from");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -1552,7 +1552,7 @@ fn as_slice_to(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_to {} {}", lhs, rhs));
     //
@@ -1601,7 +1601,7 @@ fn as_slice_to(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_to");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;
@@ -1718,7 +1718,7 @@ fn as_slice_toi(part: LinePart) -> bool {
         _ => unreachable!(),
     }
 
-    let errvar_res = get::errvar_fullname();
+    let termvar_res = get::terminate_fullname();
 
     outputs::mainfn_append(&format!("   ; slice_toi {} {}", lhs, rhs));
     //
@@ -1772,7 +1772,7 @@ fn as_slice_toi(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append("   jsr _slice_to");
-    outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
     return false;

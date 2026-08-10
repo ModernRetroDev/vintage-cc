@@ -351,7 +351,7 @@ fn as_len(ln_no: u64, vtype: &str, varname: &str) -> bool {
 //----------------------------------------------------------------------------//
 // pop - pop and return a char off the end of a string                        //
 //----------------------------------------------------------------------------//
-fn as_pop(ln_no: u64, vtype: &str, varname: &str) -> bool {
+fn as_pop(ln_no: u64, line: &str, vtype: &str, varname: &str) -> bool {
     let meth_name: String;
 
     if check::variable(ln_no, varname) {
@@ -381,6 +381,9 @@ fn as_pop(ln_no: u64, vtype: &str, varname: &str) -> bool {
     outputs::set_error_in_active_fn();
     outputs::set_array_ptr_in_active_fn();
 
+    let trimmed: String = line.trim().to_string();
+    outputs::lines_main_push(&format!("    # {}", trimmed));
+
     if vtype.starts_with("str,8") {
         meth_name = "str8__pop".to_string();
         let len_retval: String = "_str8__len__ret_0".to_string();
@@ -402,7 +405,7 @@ fn as_pop(ln_no: u64, vtype: &str, varname: &str) -> bool {
 
         outputs::lines_main_push(&format!("        decrement__u8 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        ref__str8 ._temp_ptr {resolved_vname} .{len_retval}"
+            "        ref__str8__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
         ));
 
         let retval: String = format!("_{meth_name}__ret_0");
@@ -440,7 +443,7 @@ fn as_pop(ln_no: u64, vtype: &str, varname: &str) -> bool {
 
         outputs::lines_main_push(&format!("        decrement__u16 .{len_retval}"));
         outputs::lines_main_push(&format!(
-            "        ref__str16 ._temp_ptr {resolved_vname} .{len_retval}"
+            "        ref__str16__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
         ));
 
         let retval: String = format!("_{meth_name}__ret_0");
@@ -650,7 +653,7 @@ fn as_push(
         }
 
         outputs::lines_main_push(&format!(
-            "        ref__str8 ._temp_ptr {resolved_vname} .{len_retval}"
+            "        ref__str8__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
         ));
 
         outputs::lines_main_push(&format!(
@@ -700,7 +703,7 @@ fn as_push(
         }
 
         outputs::lines_main_push(&format!(
-            "        ref__str16 ._temp_ptr {resolved_vname} .{len_retval}"
+            "        ref__str16__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
         ));
 
         outputs::lines_main_push(&format!(
@@ -847,7 +850,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
             return as_len(ln_no, &vtype, &varname);
         }
         "pop" => {
-            return as_pop(ln_no, &vtype, &varname);
+            return as_pop(ln_no, line, &vtype, &varname);
         }
         "push" => {
             return as_push(ln_no, &part, line, &vtype, &methname, &varname);

@@ -248,10 +248,11 @@ pub fn get_array_name(_ln_no: u64, arg: &str) -> Option<String> {
     return Some(array_name.clone());
 }
 
-fn get_array_index(_ln_no: u64, arg: &str) -> Option<String> {
+fn get_array_index(_ln_no: u64, arg: &str) -> Option<(String, bool)> {
     let mut part: u8 = 0;
     let mut array_name: String = "".to_string();
     let mut elem_index_str: String = "".to_string();
+    let mut is_unsafe: bool = false;
 
     //------------------------------------------------------------------------//
     // Get the array name and the desired element index.                      //
@@ -277,18 +278,31 @@ fn get_array_index(_ln_no: u64, arg: &str) -> Option<String> {
         }
     }
 
-    return Some(elem_index_str.clone());
+    if elem_index_str.starts_with("!!") {
+        is_unsafe = true;
+        elem_index_str = elem_index_str[2..].to_string();
+    }
+
+    return Some((elem_index_str.clone(), is_unsafe));
 }
 
 // this always sets `_temp_ptr` to point at the indexed value
-pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Option<String> {
+pub fn get_reference(
+    ln_no: u64,
+    arg: &str,
+    basetype: &str,
+    unique: bool,
+) -> Option<(String, bool)> {
     let array_elem: u64;
     let array_size: u8;
     let array_name: String;
     let elem_index_str: String;
+    let ind_is_unsafe: bool;
+    let may_terminate: bool;
     let ptr_varname: String;
     let mut elem_index: u64 = 0;
     let mut index_vartype: Option<String> = None;
+    let unsafe_str: String;
 
     outputs::set_array_ptr_in_active_fn();
 
@@ -314,7 +328,10 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
     let arrayname_res: String = resolve_varname(&array_name);
 
     match get_array_index(ln_no, arg) {
-        Some(index) => elem_index_str = index,
+        Some((index, is_unsafe)) => {
+            elem_index_str = index;
+            ind_is_unsafe = is_unsafe;
+        }
         None => return None,
     }
 
@@ -337,6 +354,14 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
         false => "_temp_ptr".to_string(),
     };
 
+    if ind_is_unsafe {
+        may_terminate = false;
+        unsafe_str = "__unsafe".to_string();
+    } else {
+        may_terminate = true;
+        unsafe_str = "".to_string();
+    }
+
     match index_vartype {
         Some(vtype) => {
             //----------------------------------------------------------------//
@@ -356,8 +381,8 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
                         return None;
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__arr8 .{} {} .{}",
-                        ptr_varname, arrayname_res, elem_index_str
+                        "    ref__arr8{} .{} {} .{}",
+                        unsafe_str, ptr_varname, arrayname_res, elem_index_str
                     ));
                 }
                 "u16" => {
@@ -372,8 +397,8 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
                         return None;
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__arr16 .{} {} .{}",
-                        ptr_varname, arrayname_res, elem_index_str
+                        "    ref__arr16{} .{} {} .{}",
+                        unsafe_str, ptr_varname, arrayname_res, elem_index_str
                     ));
                 }
                 _ => {
@@ -414,8 +439,8 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
-                            "    ref__arr8 .{} {} {}",
-                            ptr_varname, arrayname_res, elem_index
+                            "    ref__arr8{} .{} {} {}",
+                            unsafe_str, ptr_varname, arrayname_res, elem_index
                         ));
                     }
                 }
@@ -440,8 +465,8 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
                         return None;
                     } else {
                         outputs::lines_main_push(&format!(
-                            "    ref__arr16 .{} {} {}",
-                            ptr_varname, arrayname_res, elem_index
+                            "    ref__arr16{} .{} {} {}",
+                            unsafe_str, ptr_varname, arrayname_res, elem_index
                         ));
                     }
                 }
@@ -452,13 +477,19 @@ pub fn get_reference(ln_no: u64, arg: &str, basetype: &str, unique: bool) -> Opt
             }
         }
     }
+    if may_terminate {
+        outputs::set_can_term_in_active_fn();
+        outputs::set_on_fail_terminate(9);
+        outputs::handle_terminate_on_fail(true, 9, "Index Out of Bounds");
+    }
 
-    return Some(ptr_varname);
+    return Some((ptr_varname, may_terminate));
 }
 
 pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
     let array_name: String;
     let base_type: String;
+    let ret_name: String;
 
     match get_array_name(ln_no, arg) {
         Some(aname) => array_name = aname,
@@ -469,30 +500,26 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
         None => return None,
     }
 
-    if get_reference(ln_no, &arg, &base_type, false).is_none() {
-        return None;
-    }
-
     match &base_type[..] {
         "bool" => {
             outputs::mark_temptype_in_active_fn("var__bool _temp_bool");
             outputs::lines_main_push("    equals__bool_boolptr ._temp_bool ._temp_ptr");
-            return Some("_temp_bool".to_string());
+            ret_name = "_temp_bool".to_string();
         }
         "u8" => {
             outputs::mark_temptype_in_active_fn("var__u8 _temp_u8");
             outputs::lines_main_push("    equals__u8_u8ptr ._temp_u8 ._temp_ptr");
-            return Some("_temp_u8".to_string());
+            ret_name = "_temp_u8".to_string();
         }
         "u16" => {
             outputs::mark_temptype_in_active_fn("var__u16 _temp_u16");
             outputs::lines_main_push("    equals__u16_u16ptr ._temp_u16 ._temp_ptr");
-            return Some("_temp_u16".to_string());
+            ret_name = "_temp_u16".to_string();
         }
         "u24" => {
             outputs::mark_temptype_in_active_fn("var__u24 _temp_u24");
             outputs::lines_main_push("    equals__u24_u24ptr ._temp_u24 ._temp_ptr");
-            return Some("_temp_u24".to_string());
+            ret_name = "_temp_u24".to_string();
         }
         _ => {
             println!(
@@ -502,6 +529,8 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
             return None;
         }
     }
+
+    return Some(ret_name);
 }
 
 pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {

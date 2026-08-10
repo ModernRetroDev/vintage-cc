@@ -1,5 +1,5 @@
-use crate::vhl::array;
 use crate::vhl::evalpart;
+use crate::vhl::get;
 use crate::vhl::outputs;
 
 fn is_direct_deref(epart: &str) -> bool {
@@ -16,17 +16,7 @@ fn get_direct_deref_str(epart: &str) -> String {
 
     outputs::mark_temptype_in_active_fn(&format!("ptr__{} {}", btype, tempname));
     outputs::lines_main_push(&format!("    equals__ptr_u16 .{} {}", tempname, address));
-    return tempname;
-}
-
-fn resolve_array_val(ln_no: u64, epart: &str) -> Option<String> {
-    if array::arg_is_array(epart) {
-        return array::get_value(ln_no, epart);
-    } else if outputs::varname_is_fn_arg_in_active_fn(epart) {
-        return Some(outputs::get_fn_arg_varname_in_active_fn(epart).clone());
-    } else {
-        return Some(epart.to_string());
-    }
+    return format!(".{tempname}");
 }
 
 pub fn resolve_varname(_ln_no: u64, epart: &str) -> Option<String> {
@@ -312,7 +302,7 @@ pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<S
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }
 
@@ -369,7 +359,7 @@ pub fn get_i8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<Str
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }
 
@@ -426,7 +416,7 @@ pub fn get_i16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }
 
@@ -483,7 +473,7 @@ pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }
 
@@ -523,7 +513,7 @@ pub fn get_bool_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<S
         _ => {}
     }
 
-    return resolve_array_val(ln_no, epart);
+    return None;
 }
 
 pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
@@ -579,7 +569,7 @@ pub fn get_u8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<Str
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }
 
@@ -634,7 +624,7 @@ pub fn get_u16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }
 
@@ -689,6 +679,6 @@ pub fn get_u24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<St
     } else if is_direct_deref(epart) {
         return Some(get_direct_deref_str(epart));
     } else {
-        return resolve_array_val(ln_no, epart);
+        return get::resolved_arg(ln_no, epart);
     }
 }

@@ -34,8 +34,6 @@ fn main() {
 	// declarations
 	let mut ctr: u8;
 	let mut outfile: file;
-	let mut isTrue:  bool = true;
-	let mut isFalse: bool = false;
 
 	outfile.create("08_while_loop_bool_return.utest")?
 

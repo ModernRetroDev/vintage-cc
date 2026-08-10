@@ -14,7 +14,7 @@ _slice_from:
    ; data  (r1)       = ptr_to_data from `src`.          ;
    ;-----------------------------------------------------;
 
-   ; set ZP_PTR_Z to point at array/slice header
+   ; set ZP_PTR_2 to point at array/slice header
    lda ZP_PTR_2
    sta ZP_PTR_3
    lda ZP_PTR_2+1

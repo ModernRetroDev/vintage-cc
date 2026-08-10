@@ -3,6 +3,7 @@
 use std::fs::File;
 use std::io::Write;
 
+use crate::vhl::builtins;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::errmsg_nofile;
 use crate::vhl::errmsg::warnmsg;
@@ -80,6 +81,7 @@ struct FnBlock {
     //
     fn_has_cmpres: bool,
     fn_has_error: bool,
+    fn_has_terminate: bool,
     fn_has_array_ptr: bool,
     fn_temp_types: Vec<String>,
     //
@@ -119,6 +121,7 @@ fn new_fn_block(fn_name: &str, def_ln_no: u64, may_fail: bool) -> FnBlock {
         //
         fn_has_cmpres: false,
         fn_has_error: false,
+        fn_has_terminate: false,
         fn_has_array_ptr: false,
         fn_temp_types: Vec::new(),
         //
@@ -726,6 +729,8 @@ impl FnBlock {
             write_vardecl_lns = true;
         } else if self.fn_has_error {
             write_vardecl_lns = true;
+        } else if self.fn_has_terminate {
+            write_vardecl_lns = true;
         } else if self.fn_has_array_ptr {
             write_vardecl_lns = true;
         } else if self.fn_stk_size > 0 {
@@ -749,6 +754,9 @@ impl FnBlock {
             }
             if self.fn_has_error {
                 out_lines.push("    var__bool _error".to_string());
+            }
+            if self.fn_has_terminate {
+                out_lines.push("    var__bool _terminate".to_string());
             }
             if self.fn_has_array_ptr {
                 out_lines.push("    var__ptr _temp_ptr".to_string());
@@ -899,18 +907,21 @@ static mut SRC_FILENAME: String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS: Vec<DefBlock> = Vec::new();
 static mut FN_BLOCKS: Vec<FnBlock> = Vec::new();
+static mut BUILTIN_LINES: Vec<String> = Vec::new();
 //
 static mut USING_ON_FAIL_TERMINATE: bool = false;
 static mut ON_FAIL_TERMINATE: bool = false;
 static mut ON_FAIL_TERMINATE_SRC: String = String::new();
 static mut ON_FAIL_TERMINATE_LN: u64 = 0;
 static mut ON_FAIL_TERMINATE_LVL: u8 = 1;
+static mut ON_FAIL_TERMINATE_HANDLED: bool = false;
 static mut WARNING_COUNT: u64 = 0;
 
 pub fn unset_on_fail_terminate() {
     unsafe {
         USING_ON_FAIL_TERMINATE = false;
         ON_FAIL_TERMINATE = false;
+        ON_FAIL_TERMINATE_HANDLED = false;
     }
 }
 
@@ -928,41 +939,65 @@ pub fn set_on_fail_ln_no(ln_no: u64) {
 
 pub fn set_on_fail_terminate(level: u8) {
     unsafe {
+        builtins::mark_as_used("traceback_start");
         USING_ON_FAIL_TERMINATE = true;
         ON_FAIL_TERMINATE = true;
         ON_FAIL_TERMINATE_LVL = level;
     }
 }
 
-pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8) {
+pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8, errmsg: &str) {
     let srcname: String;
     let ln_no: String;
     let onfail_lvl: u8;
+    let check_var: String = "._terminate".to_string();
 
     unsafe {
         if !ON_FAIL_TERMINATE {
+            return;
+        } else if ON_FAIL_TERMINATE_HANDLED {
             return;
         }
 
         srcname = ON_FAIL_TERMINATE_SRC.clone();
         ln_no = format!("{}", ON_FAIL_TERMINATE_LN);
         onfail_lvl = ON_FAIL_TERMINATE_LVL;
+
+        ON_FAIL_TERMINATE_HANDLED = true;
     }
 
-    lines_main_push("    # on-fail-terminate");
-    lines_main_push("    if ._error");
-
-    if debug && onfail_lvl >= debug_lvl {
-        lines_main_push("        print__endl");
+    if onfail_lvl == 9 {
         lines_main_push(&format!(
-            "        print__str8 \"== FATAL ERROR == on {srcname}:{ln_no}\""
+            "    panic__on_err {} \"{}\" {} \"{}\"",
+            check_var, srcname, ln_no, errmsg
         ));
-        lines_main_push("        print__endl");
-        lines_main_push("        print__endl");
+    } else if debug && onfail_lvl >= debug_lvl {
+        lines_main_push(&format!(
+            "    panic__on_err {} \"{}\" {} \"{}\"",
+            check_var, srcname, ln_no, errmsg
+        ));
+    } else {
+        lines_main_push(&format!("    if {}", check_var));
+        lines_main_push("        return");
+        lines_main_push("    endif");
     }
-    lines_main_push("        return");
-    lines_main_push("    endif");
-    lines_main_push("");
+}
+
+pub fn handle_traceback_on_fail() {
+    let srcname: String;
+    let ln_no: String;
+    let check_var: String = "._terminate".to_string();
+
+    builtins::mark_as_used("traceback_next");
+    unsafe {
+        srcname = ON_FAIL_TERMINATE_SRC.clone();
+        ln_no = format!("{}", ON_FAIL_TERMINATE_LN);
+    }
+
+    lines_main_push(&format!(
+        "    traceback__on_err {} \"{}\" {}",
+        check_var, srcname, ln_no
+    ));
 }
 
 // pub fn show_active_fn_args() {
@@ -1283,6 +1318,7 @@ pub fn set_can_term_in_active_fn() {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         FN_BLOCKS[last_ind].fn_can_term = true;
+        FN_BLOCKS[last_ind].fn_has_terminate = true;
     }
 }
 
@@ -1523,6 +1559,12 @@ pub fn lines_vardef_push(def_ln: &str) {
     }
 }
 
+pub fn lines_builtin_push(ln: &str) {
+    unsafe {
+        BUILTIN_LINES.push(ln.to_string());
+    }
+}
+
 pub fn lines_main_push(ln: &str) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
@@ -1650,6 +1692,8 @@ pub fn write() -> bool {
     let mut outfile = File::create(&outp_fname).unwrap();
     let mut had_error: bool = false;
 
+    builtins::process();
+
     unsafe {
         for fn_blk in &FN_BLOCKS {
             if fn_blk.source_name != get_source_filename() {
@@ -1658,6 +1702,10 @@ pub fn write() -> bool {
             if fn_blk.perform_checks() {
                 had_error = true;
             }
+        }
+
+        for ln in BUILTIN_LINES.iter() {
+            writeln!(outfile, "{}", ln).unwrap();
         }
 
         for fn_blk in &mut FN_BLOCKS {

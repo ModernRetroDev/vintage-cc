@@ -511,18 +511,12 @@ pub fn as_simple_fn_call(
             outputs::set_can_term_in_active_fn();
         }
     } else if fn_call_may_term {
-        outputs::set_error_in_active_fn();
-        outputs::lines_main_push(&format!(
-            "    equals__bool_bool ._error .{fn_call_name}._error"
-        ));
-
         // mark the function as one that can terminate the program
         outputs::set_can_term_in_active_fn();
-        outputs::lines_main_push("    # fn call can terminate");
-        //
-        outputs::lines_main_push("    if ._error");
-        outputs::lines_main_push("        return");
-        outputs::lines_main_push("    endif");
+        outputs::lines_main_push(&format!(
+            "    equals__bool_bool ._terminate .{fn_call_name}._terminate"
+        ));
+        outputs::handle_traceback_on_fail();
     }
     if trailing_newline {
         outputs::lines_main_push("");
@@ -992,18 +986,12 @@ pub fn as_fn_call_with_args(
             outputs::set_can_term_in_active_fn();
         }
     } else if fn_call_may_term {
-        outputs::set_error_in_active_fn();
-        outputs::lines_main_push(&format!(
-            "    equals__bool_bool ._error .{fn_call_name}._error"
-        ));
-
         // mark the function as one that can terminate the program
         outputs::set_can_term_in_active_fn();
-        outputs::lines_main_push("    # fn call can terminate");
-        //
-        outputs::lines_main_push("    if ._error");
-        outputs::lines_main_push("        return");
-        outputs::lines_main_push("    endif");
+        outputs::lines_main_push(&format!(
+            "    equals__bool_bool ._terminate .{fn_call_name}._terminate"
+        ));
+        outputs::handle_traceback_on_fail();
     }
     if trailing_newline {
         outputs::lines_main_push("");

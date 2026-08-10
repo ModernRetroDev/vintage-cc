@@ -84,8 +84,6 @@ fn main
     # vardecl lines
     var__u8 ctr
     var__file outfile
-    var__bool isTrue
-    var__bool isFalse
     var__bool _cmpres
     var__bool _error
     var__u8 _stk_8_0
@@ -93,8 +91,6 @@ fn main
 
     # vardef lines
     equals__bool_bool ._error false
-    equals__bool_bool .isTrue true
-    equals__bool_bool .isFalse false
 
     # outfile.create("08_while_loop_bool_return.utest")?
     setup__file .outfile 'w' "@:08_while_loop_bool_return.utest"

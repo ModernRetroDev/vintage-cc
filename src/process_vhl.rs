@@ -211,7 +211,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
             }
         };
 
-        outputs::handle_terminate_on_fail(debug, debug_lvl);
+        outputs::handle_terminate_on_fail(debug, debug_lvl, "");
         outputs::unset_on_fail_terminate();
         outputs::set_on_fail_ln_no(ln_no);
 

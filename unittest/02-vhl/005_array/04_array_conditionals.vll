@@ -1,3 +1,29 @@
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -12,6 +38,7 @@ fn main
     var__file outfile
     var__bool _cmpres
     var__bool _error
+    var__bool _terminate
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
@@ -54,6 +81,7 @@ fn main
 
     # if' a[0]  a[1]  < {
     ref__arr8 ._temp_ptr .a 0
+    panic__on_err ._terminate "04_array_conditionals.vnt" 23 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     equals__u8_u8 ._stk_8_0 ._temp_u8
     ref__arr8 ._temp_ptr .a 1
@@ -91,6 +119,7 @@ fn main
 
     # if' a[2]  a[3] - a[4] < {
     ref__arr8 ._temp_ptr .a 2
+    panic__on_err ._terminate "04_array_conditionals.vnt" 31 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     equals__u8_u8 ._stk_8_0 ._temp_u8
     ref__arr8 ._temp_ptr .a 3

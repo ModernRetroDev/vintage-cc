@@ -4,7 +4,7 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_arr8(part: LinePart) -> bool {
+fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let array = ptrname_part.get_next().next;
@@ -14,6 +14,11 @@ fn as_type_arr8(part: LinePart) -> bool {
     let ptrname_res: String;
     let index_res: String;
     let mut array_res: String;
+    let mut unsafe_tag: String = "".to_string();
+
+    if !safe_op {
+        unsafe_tag = "__unsafe".to_string();
+    }
 
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
@@ -75,16 +80,16 @@ fn as_type_arr8(part: LinePart) -> bool {
 
     let ref_fn_str: String = match &array_btype[..] {
         "u8" => {
-            builtins::mark_as_used("ref__arr8");
-            "_ref__arr8".to_string()
+            builtins::mark_as_used(&format!("ref__arr8{}", unsafe_tag));
+            format!("_ref__arr8{}", unsafe_tag)
         }
         "u16" => {
-            builtins::mark_as_used("ref__arr8_2b");
-            "_ref__arr8_2b".to_string()
+            builtins::mark_as_used(&format!("ref__arr8_2b{}", unsafe_tag));
+            format!("_ref__arr8_2b{}", unsafe_tag)
         }
         "u24" => {
-            builtins::mark_as_used("ref__arr8_3b");
-            "_ref__arr8_3b".to_string()
+            builtins::mark_as_used(&format!("ref__arr8_3b{}", unsafe_tag));
+            format!("_ref__arr8_3b{}", unsafe_tag)
         }
         _ => {
             println!(
@@ -137,12 +142,16 @@ fn as_type_arr8(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
+    if safe_op {
+        let errvar_res = get::errvar_fullname();
+        outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    }
     outputs::mainfn_append("");
 
     return false;
 }
 
-fn as_type_arr16(part: LinePart) -> bool {
+fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let array = ptrname_part.get_next().next;
@@ -153,8 +162,11 @@ fn as_type_arr16(part: LinePart) -> bool {
     let index_res: String;
     let array_btype: String;
     let mut array_res: String;
+    let mut unsafe_tag: String = "".to_string();
 
-    builtins::mark_as_used("ref__arr16");
+    if !safe_op {
+        unsafe_tag = "__unsafe".to_string();
+    }
 
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
@@ -232,17 +244,17 @@ fn as_type_arr16(part: LinePart) -> bool {
     }
 
     let ref_fn_str: String = match &array_btype[..] {
-        "u8" => {
-            builtins::mark_as_used("ref__arr16");
-            "_ref__arr16".to_string()
+        "u8" | "i8" => {
+            builtins::mark_as_used(&format!("ref__arr16{}", unsafe_tag));
+            format!("_ref__arr16{}", unsafe_tag)
         }
-        "u16" => {
-            builtins::mark_as_used("ref__arr16_2b");
-            "_ref__arr16_2b".to_string()
+        "u16" | "i16" => {
+            builtins::mark_as_used(&format!("ref__arr16_2b{}", unsafe_tag));
+            format!("_ref__arr16_2b{}", unsafe_tag)
         }
-        "u24" => {
-            builtins::mark_as_used("ref__arr16_3b");
-            "_ref__arr16_3b".to_string()
+        "u24" | "i24" => {
+            builtins::mark_as_used(&format!("ref__arr16_3b{}", unsafe_tag));
+            format!("_ref__arr16_3b{}", unsafe_tag)
         }
         _ => {
             println!(
@@ -299,12 +311,16 @@ fn as_type_arr16(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
+    if safe_op {
+        let errvar_res = get::errvar_fullname();
+        outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    }
     outputs::mainfn_append("");
 
     return false;
 }
 
-fn as_type_slice16(part: LinePart) -> bool {
+fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let slice = ptrname_part.get_next().next;
@@ -316,8 +332,11 @@ fn as_type_slice16(part: LinePart) -> bool {
     let slice_btype: String;
     let slice_vtype: String;
     let slice_res: String;
+    let mut unsafe_tag: String = "".to_string();
 
-    builtins::mark_as_used("ref__arr16");
+    if !safe_op {
+        unsafe_tag = "__unsafe".to_string();
+    }
 
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
@@ -392,16 +411,16 @@ fn as_type_slice16(part: LinePart) -> bool {
 
     let ref_fn_str: String = match &slice_btype[..] {
         "u8" | "i8" | "bool" | "char" | "str" => {
-            builtins::mark_as_used("ref__arr16");
-            "_ref__arr16".to_string()
+            builtins::mark_as_used(&format!("ref__arr16{}", unsafe_tag));
+            format!("_ref__arr16{}", unsafe_tag)
         }
-        "u16" => {
-            builtins::mark_as_used("ref__arr16_2b");
-            "_ref__arr16_2b".to_string()
+        "u16" | "i16" => {
+            builtins::mark_as_used(&format!("ref__arr16_2b{}", unsafe_tag));
+            format!("_ref__arr16_2b{}", unsafe_tag)
         }
-        "u24" => {
-            builtins::mark_as_used("ref__arr16_3b");
-            "_ref__arr16_3b".to_string()
+        "u24" | "i24" => {
+            builtins::mark_as_used(&format!("ref__arr16_3b{}", unsafe_tag));
+            format!("_ref__arr16_3b{}", unsafe_tag)
         }
         _ => {
             println!(
@@ -461,12 +480,16 @@ fn as_type_slice16(part: LinePart) -> bool {
     }
     //
     outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
+    if safe_op {
+        let errvar_res = get::errvar_fullname();
+        outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    }
     outputs::mainfn_append("");
 
     return false;
 }
 
-fn as_type_str8(part: LinePart) -> bool {
+fn as_type_str8(part: LinePart, safe_op: bool) -> bool {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let string = ptrname_part.get_next().next;
@@ -476,8 +499,15 @@ fn as_type_str8(part: LinePart) -> bool {
     let ptrname_res: String;
     let index_res: String;
     let string_res: String;
+    let mut unsafe_tag: String = "".to_string();
+    let ref_fn_str: String;
 
-    builtins::mark_as_used("ref__arr8");
+    if !safe_op {
+        unsafe_tag = "__unsafe".to_string();
+    }
+
+    builtins::mark_as_used(&format!("ref__arr8{}", unsafe_tag));
+    ref_fn_str = format!("_ref__arr8{}", unsafe_tag);
 
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
@@ -561,13 +591,17 @@ fn as_type_str8(part: LinePart) -> bool {
         outputs::mainfn_append("   sta r0");
     }
     //
-    outputs::mainfn_append("   jsr _ref__arr8");
+    outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
+    if safe_op {
+        let errvar_res = get::errvar_fullname();
+        outputs::mainfn_append(&format!("   sta {errvar_res}"));
+    }
     outputs::mainfn_append("");
 
     return false;
 }
 
-fn as_type_str16(part: LinePart) -> bool {
+fn as_type_str16(part: LinePart, safe_op: bool) -> bool {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let string = ptrname_part.get_next().next;
@@ -577,8 +611,15 @@ fn as_type_str16(part: LinePart) -> bool {
     let ptrname_res: String;
     let index_res: String;
     let string_res: String;
+    let mut unsafe_tag: String = "".to_string();
+    let ref_fn_str: String;
 
-    builtins::mark_as_used("ref__arr16");
+    if !safe_op {
+        unsafe_tag = "__unsafe".to_string();
+    }
+
+    builtins::mark_as_used(&format!("ref__arr16{}", unsafe_tag));
+    ref_fn_str = format!("_ref__arr16{}", unsafe_tag);
 
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
@@ -666,7 +707,11 @@ fn as_type_str16(part: LinePart) -> bool {
         outputs::mainfn_append("   sta r0+1");
     }
     //
-    outputs::mainfn_append("   jsr _ref__arr16");
+    outputs::mainfn_append(&format!("   jsr {ref_fn_str}"));
+    if safe_op {
+        let termvar_res = get::terminate_fullname();
+        outputs::mainfn_append(&format!("   sta {termvar_res}"));
+    }
     outputs::mainfn_append("");
 
     return false;
@@ -674,11 +719,16 @@ fn as_type_str16(part: LinePart) -> bool {
 
 pub fn now(part: LinePart) -> bool {
     match &part.next[..] {
-        "ref__arr8" => return as_type_arr8(part),
-        "ref__arr16" => return as_type_arr16(part),
-        "ref__slice16" => return as_type_slice16(part),
-        "ref__str8" => return as_type_str8(part),
-        "ref__str16" => return as_type_str16(part),
+        "ref__arr8" => return as_type_arr8(part, true),
+        "ref__arr8__unsafe" => return as_type_arr8(part, false),
+        "ref__arr16" => return as_type_arr16(part, true),
+        "ref__arr16__unsafe" => return as_type_arr16(part, false),
+        "ref__slice16" => return as_type_slice16(part, true),
+        "ref__slice16__unsafe" => return as_type_slice16(part, false),
+        "ref__str8" => return as_type_str8(part, true),
+        "ref__str8__unsafe" => return as_type_str8(part, false),
+        "ref__str16" => return as_type_str16(part, true),
+        "ref__str16__unsafe" => return as_type_str16(part, false),
         _ => {
             println!(
                 "ERROR: ln:{} Unhandled builtin function variant `{}`.",

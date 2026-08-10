@@ -649,7 +649,7 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     if get_loopable_next {
         let indexed_var: String = format!("{}[{}]", &loopable_varname, &temp_loop_ctr_var);
 
-        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var) {
+        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var, true) {
             Some(temp_var) => temp_var,
             None => return true,
         };
@@ -1021,7 +1021,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     if get_loopable_next {
         let indexed_var: String = format!("{}[{}]", &loopable_varname, &temp_loop_ctr_var);
 
-        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var) {
+        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var, true) {
             Some(temp_var) => temp_var,
             None => return true,
         };

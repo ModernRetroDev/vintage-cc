@@ -1,6 +1,7 @@
 use crate::vhl::array;
 use crate::vhl::check;
 use crate::vhl::fn_args;
+use crate::vhl::get;
 use crate::vhl::line_part;
 use crate::vhl::outputs;
 use crate::vhl::type_strings;
@@ -343,34 +344,6 @@ fn check_supplied_arg(ln_no: u64, supplied: &str) -> bool {
     }
 
     return false;
-}
-
-fn resolve_supplied_arg(ln_no: u64, supplied: &str) -> Option<String> {
-    let resolved_arg: String;
-
-    if array::arg_is_array(&supplied) {
-        match array::get_value(ln_no, &supplied) {
-            Some(temp_var) => {
-                resolved_arg = format!(".{}", temp_var);
-            }
-            None => return None,
-        }
-    } else if type_strings::arg_is_strings_index(&supplied) {
-        match type_strings::get_value(ln_no, &supplied) {
-            Some(temp_var) => {
-                resolved_arg = format!(".{}", temp_var);
-            }
-            None => return None,
-        }
-    } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
-    } else if outputs::get_vartype(supplied).is_some() {
-        resolved_arg = format!(".{}", supplied);
-    } else {
-        resolved_arg = supplied.to_string();
-    }
-
-    return Some(resolved_arg);
 }
 
 fn get_supplied_basetype(ln_no: u64, supplied: &str) -> Option<String> {
@@ -762,7 +735,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                 return true;
             }
 
-            match resolve_supplied_arg(part.ln_no, &single_arg) {
+            match get::resolved_arg(part.ln_no, &single_arg) {
                 Some(resolved) => {
                     resolved_arg = resolved;
                 }
@@ -778,11 +751,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             let var_is_ref: bool;
             if single_arg.starts_with("@") {
                 var_is_ref = true;
-                // println!("SINGLE ARG = `{}`", &single_arg);
                 single_arg = single_arg[1..].to_string();
-                // println!("SINGLE ARG2 = `{}`", &single_arg);
 
-                match resolve_supplied_arg(part.ln_no, &single_arg) {
+                match get::resolved_arg(part.ln_no, &single_arg) {
                     Some(resolved) => {
                         resolved_arg = resolved;
                     }

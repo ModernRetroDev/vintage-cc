@@ -536,16 +536,16 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
                         );
                         return true;
                     }
-                    resolved_arg = epart.to_string();
+                    resolved_arg = format!(".{epart}");
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i16_ptr .{}_{} .{}",
+                            "    equals__i16_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i24_ptr .{}_{} .{}",
+                            "    equals__i24_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -560,7 +560,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
                     }
                 } else if vtype == "i8" || vtype == "i8:ptr" {
                     if vtype == "i8:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_i8_value_str(ln_no, epart, true) {
                             Some(i8val) => {
@@ -575,17 +575,17 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i8_i8{} .{}_{} .{}",
+                            "    equals__i8_i8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i16_i8{} .{}_{} .{}",
+                            "    equals__i16_i8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i24_i8{} .{}_{} .{}",
+                            "    equals__i24_i8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -600,7 +600,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
                     }
                 } else if vtype == "i16" || vtype == "i16:ptr" {
                     if vtype == "i16:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_i16_value_str(ln_no, epart, true) {
                             Some(i16val) => {
@@ -615,12 +615,12 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i16_i16{} .{}_{} .{}",
+                            "    equals__i16_i16{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i24_i16{} .{}_{} .{}",
+                            "    equals__i24_i16{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -635,7 +635,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
                     }
                 } else if vtype == "i24" || vtype == "i24:ptr" {
                     if vtype == "i24:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_i24_value_str(ln_no, epart, true) {
                             Some(i24val) => {
@@ -650,7 +650,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i24_i24{} .{}_{} .{}",
+                            "    equals__i24_i24{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -819,7 +819,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> bool {
         }
 
         outputs::lines_main_push(&format!(
-            "    {} .{} .{}_0",
+            "    {} {} .{}_0",
             deref_eq_fn, tempptr, stk_basename
         ));
     } else if outputs::varname_is_fn_arg_in_active_fn(&varname) {

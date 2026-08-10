@@ -551,16 +551,16 @@ pub fn as_while_int_eval(part: LinePart, _line: &str) -> bool {
                         );
                         return true;
                     }
-                    resolved_arg = epart.to_string();
+                    resolved_arg = format!(".{epart}");
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i16_ptr .{}_{} .{}",
+                            "    equals__i16_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__i24_ptr .{}_{} .{}",
+                            "    equals__i24_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -607,7 +607,7 @@ pub fn as_while_int_eval(part: LinePart, _line: &str) -> bool {
                         }
                     }
                     outputs::lines_main_push(&format!(
-                        "    {} .{}_{} .{}",
+                        "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else if vtype == "i16" || vtype == "i16:ptr" {
@@ -644,7 +644,7 @@ pub fn as_while_int_eval(part: LinePart, _line: &str) -> bool {
                         }
                     }
                     outputs::lines_main_push(&format!(
-                        "    {} .{}_{} .{}",
+                        "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else if vtype == "i24" || vtype == "i24:ptr" {
@@ -664,7 +664,7 @@ pub fn as_while_int_eval(part: LinePart, _line: &str) -> bool {
                     match req_elem_sz {
                         3 => {
                             outputs::lines_main_push(&format!(
-                                "    equals__i24_i24{} .{}_{} .{}",
+                                "    equals__i24_i24{} .{}_{} {}",
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                             ));
                         }

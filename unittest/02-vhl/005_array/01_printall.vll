@@ -1,3 +1,29 @@
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -13,6 +39,7 @@ fn main
     arr8__u8,5 undef
     var__file outfile
     var__bool _error
+    var__bool _terminate
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
@@ -58,6 +85,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 25 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -72,6 +100,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 27 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -86,6 +115,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 29 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -100,6 +130,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 31 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -114,6 +145,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 33 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -128,6 +160,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 35 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -142,6 +175,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 37 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -156,6 +190,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 39 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -170,6 +205,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 41 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -184,6 +220,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_printall.vnt" 43 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -204,6 +241,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array 9
+    panic__on_err ._terminate "01_printall.vnt" 47 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -224,6 +262,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .undef .ctr
+    panic__on_err ._terminate "01_printall.vnt" 51 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -238,6 +277,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .undef .ctr
+    panic__on_err ._terminate "01_printall.vnt" 53 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -252,6 +292,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .undef .ctr
+    panic__on_err ._terminate "01_printall.vnt" 55 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -266,6 +307,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .undef .ctr
+    panic__on_err ._terminate "01_printall.vnt" 57 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -280,6 +322,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .undef .ctr
+    panic__on_err ._terminate "01_printall.vnt" 59 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl

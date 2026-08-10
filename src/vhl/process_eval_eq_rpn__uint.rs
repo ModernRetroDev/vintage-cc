@@ -684,16 +684,16 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         );
                         return true;
                     }
-                    resolved_arg = epart.to_string();
+                    resolved_arg = format!(".{epart}");
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u16_ptr .{}_{} .{}",
+                            "    equals__u16_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_ptr .{}_{} .{}",
+                            "    equals__u24_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -706,9 +706,9 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                         );
                         return true;
                     }
-                } else if vtype == "char" {
+                } else if vtype == "char" || vtype == "char:ptr" {
                     if vtype == "char:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_char_value_str(ln_no, epart, true) {
                             Some(u8val) => {
@@ -723,17 +723,17 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u8_u8{} .{}_{} .{}",
+                            "    equals__u8_u8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u16_u8{} .{}_{} .{}",
+                            "    equals__u16_u8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_u8{} .{}_{} .{}",
+                            "    equals__u24_u8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -748,7 +748,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     }
                 } else if vtype == "u8" || vtype == "u8:ptr" {
                     if vtype == "u8:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_u8_value_str(ln_no, epart, true) {
                             Some(u8val) => {
@@ -763,17 +763,17 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 1 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u8_u8{} .{}_{} .{}",
+                            "    equals__u8_u8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u16_u8{} .{}_{} .{}",
+                            "    equals__u16_u8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_u8{} .{}_{} .{}",
+                            "    equals__u24_u8{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -788,7 +788,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     }
                 } else if vtype == "u16" || vtype == "u16:ptr" {
                     if vtype == "u16:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_u16_value_str(ln_no, epart, true) {
                             Some(u16val) => {
@@ -803,12 +803,12 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u16_u16{} .{}_{} .{}",
+                            "    equals__u16_u16{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_u16{} .{}_{} .{}",
+                            "    equals__u24_u16{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -823,7 +823,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
                     }
                 } else if vtype == "u24" || vtype == "u24:ptr" {
                     if vtype == "u24:ptr" {
-                        resolved_arg = epart.to_string();
+                        resolved_arg = format!(".{epart}");
                     } else {
                         match fn_args::get_u24_value_str(ln_no, epart, true) {
                             Some(u24val) => {
@@ -838,7 +838,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
 
                     if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_u24{} .{}_{} .{}",
+                            "    equals__u24_u24{} .{}_{} {}",
                             epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -1035,7 +1035,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> bool {
         }
 
         outputs::lines_main_push(&format!(
-            "    {} .{} .{}_0",
+            "    {} {} .{}_0",
             deref_eq_fn, tempptr, stk_basename
         ));
     } else if outputs::varname_is_fn_arg_in_active_fn(&varname) {

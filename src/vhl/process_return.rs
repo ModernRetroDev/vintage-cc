@@ -374,7 +374,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
             }
 
             match &ret_type[..] {
-                "i8" | "i16" | "i24" => {
+                "i8" | "i8:ptr" | "i16" | "i16:ptr" | "i24" | "i24:ptr" => {
                     //--------------------------------------------------------//
                     // Signed value                                           //
                     //--------------------------------------------------------//
@@ -383,7 +383,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                             let resolved_arg: String;
                             if vtype == "i8" || vtype == "i8:ptr" {
                                 if vtype == "i8:ptr" {
-                                    resolved_arg = epart.clone();
+                                    resolved_arg = format!(".{epart}");
                                 } else {
                                     match fn_args::get_i8_value_str(ln_no, &epart, true) {
                                         Some(i8val) => {
@@ -404,17 +404,17 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                                 if req_elem_sz == 1 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__i8_i8{} ._ret_{} .{}",
+                                        "    equals__i8_i8{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else if req_elem_sz == 2 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__i16_i8{} ._ret_{} .{}",
+                                        "    equals__i16_i8{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else if req_elem_sz == 3 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__i24_i8{} ._ret_{} .{}",
+                                        "    equals__i24_i8{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else {
@@ -429,7 +429,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 }
                             } else if vtype == "i16" || vtype == "i16:ptr" {
                                 if vtype == "i16:ptr" {
-                                    resolved_arg = epart.clone();
+                                    resolved_arg = format!(".{epart}");
                                 } else {
                                     match fn_args::get_i16_value_str(ln_no, &epart, true) {
                                         Some(i16val) => {
@@ -450,12 +450,12 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                                 if req_elem_sz == 2 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__i16_i16{} ._ret_{} .{}",
+                                        "    equals__i16_i16{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else if req_elem_sz == 3 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__i24_i16{} ._ret_{} .{}",
+                                        "    equals__i24_i16{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else {
@@ -470,7 +470,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 }
                             } else if vtype == "i24" || vtype == "i24:ptr" {
                                 if vtype == "i24:ptr" {
-                                    resolved_arg = epart.clone();
+                                    resolved_arg = format!(".{epart}");
                                 } else {
                                     match fn_args::get_i24_value_str(ln_no, &epart, true) {
                                         Some(i24val) => {
@@ -491,7 +491,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                                 if req_elem_sz == 3 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__i24_i24{} ._ret_{} .{}",
+                                        "    equals__i24_i24{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else {
@@ -592,16 +592,21 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         }
                     }
                 }
-                "u8" | "u16" | "u24" | "bool" | "char" => {
+                "u8" | "u8:ptr" | "u16" | "u16:ptr" | "u24" | "u24:ptr" | "bool" | "bool:ptr"
+                | "char" | "char:ptr" => {
                     //--------------------------------------------------------//
                     // Unsigned value                                         //
                     //--------------------------------------------------------//
                     match epart_type {
                         Some(vtype) => {
                             let resolved_arg: String;
-                            if vtype == "u8" || vtype == "u8:ptr" || vtype == "char" {
-                                if vtype == "u8:ptr" {
-                                    resolved_arg = epart.clone();
+                            if vtype == "u8"
+                                || vtype == "u8:ptr"
+                                || vtype == "char"
+                                || vtype == "char:ptr"
+                            {
+                                if vtype == "u8:ptr" || vtype == "char:ptr" {
+                                    resolved_arg = format!(".{epart}");
                                 } else {
                                     match fn_args::get_u8_value_str(ln_no, &epart, true) {
                                         Some(u8val) => {
@@ -622,17 +627,17 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                                 if req_elem_sz == 1 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__u8_u8{} ._ret_{} .{}",
+                                        "    equals__u8_u8{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else if req_elem_sz == 2 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__u16_u8{} ._ret_{} .{}",
+                                        "    equals__u16_u8{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else if req_elem_sz == 3 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__u24_u8{} ._ret_{} .{}",
+                                        "    equals__u24_u8{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else {
@@ -647,7 +652,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 }
                             } else if vtype == "u16" || vtype == "u16:ptr" {
                                 if vtype == "u16:ptr" {
-                                    resolved_arg = epart.clone();
+                                    resolved_arg = format!(".{epart}");
                                 } else {
                                     match fn_args::get_u16_value_str(ln_no, &epart, true) {
                                         Some(u16val) => {
@@ -668,12 +673,12 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                                 if req_elem_sz == 2 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__u16_u16{} ._ret_{} .{}",
+                                        "    equals__u16_u16{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else if req_elem_sz == 3 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__u24_u16{} ._ret_{} .{}",
+                                        "    equals__u24_u16{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else {
@@ -688,7 +693,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                                 }
                             } else if vtype == "u24" || vtype == "u24:ptr" {
                                 if vtype == "u24:ptr" {
-                                    resolved_arg = epart.clone();
+                                    resolved_arg = format!(".{epart}");
                                 } else {
                                     match fn_args::get_u24_value_str(ln_no, &epart, true) {
                                         Some(u24val) => {
@@ -709,7 +714,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
                                 if req_elem_sz == 3 {
                                     outputs::lines_main_push(&format!(
-                                        "    equals__u24_u24{} ._ret_{} .{}",
+                                        "    equals__u24_u24{} ._ret_{} {}",
                                         epart_ptr_str, retvar_pos, resolved_arg
                                     ));
                                 } else {

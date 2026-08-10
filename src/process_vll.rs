@@ -44,6 +44,7 @@ use crate::vll::process_loop;
 use crate::vll::process_lshift;
 use crate::vll::process_minus_equals;
 use crate::vll::process_open;
+use crate::vll::process_panic;
 use crate::vll::process_plus_equals;
 use crate::vll::process_print;
 use crate::vll::process_ptr;
@@ -55,6 +56,7 @@ use crate::vll::process_setout;
 use crate::vll::process_setup;
 use crate::vll::process_shutdown;
 use crate::vll::process_slice;
+use crate::vll::process_traceback;
 use crate::vll::process_typeconv;
 use crate::vll::process_var;
 
@@ -372,6 +374,12 @@ fn process_source(s: String, is_final: bool) -> bool {
             }
             continue;
         }
+        if next.is_panic() {
+            if process_panic::now(next) {
+                return true;
+            }
+            continue;
+        }
         if next.is_plus_equals() {
             if process_plus_equals::now(next) {
                 return true;
@@ -434,6 +442,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_slice() {
             if process_slice::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_traceback() {
+            if process_traceback::now(next) {
                 return true;
             }
             continue;

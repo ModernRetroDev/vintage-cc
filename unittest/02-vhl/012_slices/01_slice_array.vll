@@ -1,3 +1,29 @@
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -19,6 +45,7 @@ fn main
     var__u8 is_5
     var__bool _cmpres
     var__bool _error
+    var__bool _terminate
     var__ptr _temp_ptr
     var__u8 _temp_u8
     var__u8 _stk_8_0
@@ -97,6 +124,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__arr8 ._temp_ptr .array .ctr
+    panic__on_err ._terminate "01_slice_array.vnt" 31 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
     print__u8 ._temp_u8
     print__endl
@@ -121,6 +149,7 @@ fn main
     # for ctr, value in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
     ref__arr8 ._uptr_u8_0 .array ._loop_ctr_u8_0
+    panic__on_err ._terminate "01_slice_array.vnt" 38 "Index Out of Bounds"
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -186,15 +215,7 @@ fn main
 
     # aslice = array[2..];
     slice_from .aslice .array 2
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:50"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 50 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -240,15 +261,7 @@ fn main
 
     # aslice = array[is_3..];
     slice_from .aslice .array .is_3
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:60"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 60 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -294,15 +307,7 @@ fn main
 
     # aslice = array[..3];
     slice_to .aslice .array 3
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:70"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 70 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -342,15 +347,7 @@ fn main
 
     # aslice = array[..is_5];
     slice_to .aslice .array .is_5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:79"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 79 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -390,15 +387,7 @@ fn main
 
     # aslice = array[2..is_5];
     slice_xy .aslice .array 2 .is_5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:88"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 88 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -444,15 +433,7 @@ fn main
 
     # aslice = array[-5..];
     slice_fromi .aslice .array -5
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:100"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 100 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -498,15 +479,7 @@ fn main
 
     # aslice = array[..-3];
     slice_toi .aslice .array -3
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:110"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 110 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -546,15 +519,7 @@ fn main
 
     # aslice = array[-5..8];
     slice_xiy .aslice .array -5 8
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:119"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 119 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -600,15 +565,7 @@ fn main
 
     # aslice = array[2..-2];
     slice_xyi .aslice .array 2 -2
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:129"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 129 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
@@ -654,15 +611,7 @@ fn main
 
     # aslice = array[-5..-2];
     slice_xiyi .aslice .array -5 -2
-
-    # on-fail-terminate
-    if ._error
-        print__endl
-        print__str8 "== FATAL ERROR == on 01_slice_array.vnt:139"
-        print__endl
-        print__endl
-        return
-    endif
+    panic__on_err ._terminate "01_slice_array.vnt" 139 "Slice Index Out of Bounds"
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0

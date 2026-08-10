@@ -671,16 +671,16 @@ pub fn as_while_uint_eval(part: LinePart, _line: &str) -> bool {
                         );
                         return true;
                     }
-                    resolved_arg = epart.to_string();
+                    resolved_arg = format!(".{epart}");
 
                     if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u16_ptr .{}_{} .{}",
+                            "    equals__u16_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
-                            "    equals__u24_ptr .{}_{} .{}",
+                            "    equals__u24_ptr .{}_{} {}",
                             stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else {
@@ -694,13 +694,20 @@ pub fn as_while_uint_eval(part: LinePart, _line: &str) -> bool {
                         return true;
                     }
                 } else if vtype == "u8" || vtype == "u8:ptr" || vtype == "char" {
-                    match fn_args::get_u8_value_str(part.ln_no, epart, true) {
-                        Some(u8val) => {
-                            resolved_arg = u8val.clone();
-                        }
-                        None => {
-                            errmsg(part.ln_no, &format!("Failed to get u8 value of `{epart}`."));
-                            return true;
+                    if vtype == "u8:ptr" {
+                        resolved_arg = format!(".{epart}");
+                    } else {
+                        match fn_args::get_u8_value_str(part.ln_no, epart, true) {
+                            Some(u8val) => {
+                                resolved_arg = u8val.clone();
+                            }
+                            None => {
+                                errmsg(
+                                    part.ln_no,
+                                    &format!("Failed to get u8 value of `{epart}`."),
+                                );
+                                return true;
+                            }
                         }
                     }
 
@@ -727,20 +734,24 @@ pub fn as_while_uint_eval(part: LinePart, _line: &str) -> bool {
                         }
                     }
                     outputs::lines_main_push(&format!(
-                        "    {} .{}_{} .{}",
+                        "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else if vtype == "u16" || vtype == "u16:ptr" {
-                    match fn_args::get_u16_value_str(part.ln_no, epart, true) {
-                        Some(u16val) => {
-                            resolved_arg = u16val.clone();
-                        }
-                        None => {
-                            errmsg(
-                                part.ln_no,
-                                &format!("Failed to get u16 value of `{epart}`."),
-                            );
-                            return true;
+                    if vtype == "u16:ptr" {
+                        resolved_arg = format!(".{epart}");
+                    } else {
+                        match fn_args::get_u16_value_str(part.ln_no, epart, true) {
+                            Some(u16val) => {
+                                resolved_arg = u16val.clone();
+                            }
+                            None => {
+                                errmsg(
+                                    part.ln_no,
+                                    &format!("Failed to get u16 value of `{epart}`."),
+                                );
+                                return true;
+                            }
                         }
                     }
 
@@ -764,27 +775,31 @@ pub fn as_while_uint_eval(part: LinePart, _line: &str) -> bool {
                         }
                     }
                     outputs::lines_main_push(&format!(
-                        "    {} .{}_{} .{}",
+                        "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else if vtype == "u24" || vtype == "u24:ptr" {
-                    match fn_args::get_u24_value_str(part.ln_no, epart, true) {
-                        Some(u24val) => {
-                            resolved_arg = u24val.clone();
-                        }
-                        None => {
-                            errmsg(
-                                part.ln_no,
-                                &format!("Failed to get u24 value of `{epart}`."),
-                            );
-                            return true;
+                    if vtype == "u24:ptr" {
+                        resolved_arg = format!(".{epart}");
+                    } else {
+                        match fn_args::get_u24_value_str(part.ln_no, epart, true) {
+                            Some(u24val) => {
+                                resolved_arg = u24val.clone();
+                            }
+                            None => {
+                                errmsg(
+                                    part.ln_no,
+                                    &format!("Failed to get u24 value of `{epart}`."),
+                                );
+                                return true;
+                            }
                         }
                     }
 
                     match req_elem_sz {
                         3 => {
                             outputs::lines_main_push(&format!(
-                                "    equals__u24_u24{} .{}_{} .{}",
+                                "    equals__u24_u24{} .{}_{} {}",
                                 epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                             ));
                         }
