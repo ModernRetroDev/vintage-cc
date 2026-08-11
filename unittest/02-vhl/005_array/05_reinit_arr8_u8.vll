@@ -1,41 +1,3 @@
-fn _traceback_next
-    ptr__str _arg_0__srcfile
-    var__u16 _arg_1__ln_no
-
-    print__char ' '
-    print__char ' '
-    print__str8 ._arg_0__srcfile
-    print__char ':'
-    print__u16  ._arg_1__ln_no
-    print__endl
-endfn
-
-fn _traceback_start
-    ptr__str _arg_0__srcfile
-    var__u16 _arg_1__ln_no
-    ptr__str _arg_2__errmsg
-
-    setout__default
-
-    print__endl
-    print__str8 "== FATAL ERROR =="
-    print__endl
-    print__endl
-
-    print__str8 "[TRACEBACK]"
-    print__endl
-    print__endl
-
-    print__char ' '
-    print__char ' '
-    print__str8 ._arg_0__srcfile
-    print__char ':'
-    print__u16  ._arg_1__ln_no
-    print__str8 " - "
-    print__str8 ._arg_2__errmsg
-    print__endl
-endfn
-
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -54,7 +16,6 @@ fn arr_mod_fn
     var__u8 alen
     var__bool _cmpres
     var__bool _error
-    var__bool _terminate
     var__ptr _temp_ptr
     var__u8 _array8__len__ret_0
     var__u8 _array8__pop__ret_0_u8
@@ -88,8 +49,7 @@ fn arr_mod_fn
 
     # for ind, val1 in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_0 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "05_reinit_arr8_u8.vnt" 22 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_0 .array ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -164,8 +124,7 @@ fn arr_mod_fn
 
     # for ind, val1 in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_1 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "05_reinit_arr8_u8.vnt" 35 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_1 .array ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -199,7 +158,6 @@ fn main
     # vardecl lines
     var__file outfile
     var__bool _error
-    var__bool _terminate
 
     # vardef lines
     equals__bool_bool ._error false
@@ -246,8 +204,6 @@ fn main
     # arr_mod_fn(outfile);
     equals__file_file .arr_mod_fn._arg_0__outfile .outfile
     call arr_mod_fn
-    equals__bool_bool ._terminate .arr_mod_fn._terminate
-    traceback__on_err ._terminate "05_reinit_arr8_u8.vnt" 55
 
     # outfile.writeln("Running the function a second time:")?
     setout__file .outfile
@@ -264,8 +220,6 @@ fn main
     # arr_mod_fn(outfile);
     equals__file_file .arr_mod_fn._arg_0__outfile .outfile
     call arr_mod_fn
-    equals__bool_bool ._terminate .arr_mod_fn._terminate
-    traceback__on_err ._terminate "05_reinit_arr8_u8.vnt" 59
 
     # outfile.close()? 
     close__file .outfile

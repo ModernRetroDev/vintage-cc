@@ -9,6 +9,8 @@ pub struct BindingState {
     pub valid: bool,
     pub maybe_valid: bool,
     pub is_used: bool,
+    pub lock_ln: u64,
+    pub locked: bool,
     pub hit_break: bool,
     pub slice_of: String,
 }
@@ -25,6 +27,8 @@ pub fn new_binding_state() -> BindingState {
         valid: false,
         maybe_valid: false,
         is_used: false,
+        lock_ln: 0,
+        locked: false,
         slice_of: "".to_string(),
     };
 }
@@ -198,6 +202,7 @@ fn get_level_event_indices(
         match &event.ev_type[..] {
             "decl" | "decl/def" | "def" => {}
             "invalid" => {}
+            "unlock" => {}
             "use" => {}
             "break" => {}
             "fn" => {
@@ -224,6 +229,8 @@ fn get_level_event_indices(
             _ => {
                 if event.ev_type.starts_with("sliceof ") {
                     // sliceof sliceable
+                } else if event.ev_type.starts_with("locked:") {
+                    // lock placed on a binding
                 } else if !handled {
                     println!("Unhandled: {}", event.ev_type);
                 }
@@ -1177,12 +1184,15 @@ impl Binding {
                 }
                 "endloop" => {}
                 "endfn" => {}
+                "unlock" => {}
 
                 &_ => {
                     if ev_type.starts_with("sliceof ") {
                         state.valid = true;
                         state.maybe_valid = false;
                         state.slice_of = ev_type[8..].to_string();
+                    } else if ev_type.starts_with("locked:") {
+                        // lock placed on a binding
                     } else {
                         println!("UNHANDLED: `{}`", ev_type);
                     }
@@ -1208,7 +1218,27 @@ impl Binding {
 
         let state0: BindingState = new_binding_state();
 
-        let state: BindingState = self.eval_block_state(level, state0, levels0, start, stop, debug);
+        let mut state: BindingState =
+            self.eval_block_state(level, state0, levels0, start, stop, debug);
+
+        let mut lock_count: usize = 0;
+        let mut lock_lines: Vec<u64> = vec![];
+        for event in &self.History {
+            let ev_type: &str = &event.ev_type[..];
+
+            if ev_type == "unlock" {
+                lock_count -= 1;
+                lock_lines.pop();
+            } else if ev_type.starts_with("locked:") {
+                lock_count += 1;
+                lock_lines.push(event.ln_no);
+            }
+        }
+
+        if lock_count > 0 {
+            state.locked = true;
+            state.lock_ln = lock_lines.pop().unwrap();
+        }
 
         return state;
     }
@@ -1271,6 +1301,7 @@ impl Binding {
             state.maybe_valid
         );
         println!("    [IS_USED] ........................ {}", state.is_used);
+        println!("    [LOCKED] ......................... {}", state.locked);
         println!();
     }
 }

@@ -124,6 +124,17 @@ pub fn set_bind_def(varname: &str, ln_no: u64) -> bool {
         return true;
     }
 
+    if var_state.locked {
+        errmsg(
+            ln_no,
+            &format!(
+                "Variable `{}` is currently locked (starting on ln:{}) and cannot be used mutably.",
+                varname, var_state.lock_ln,
+            ),
+        );
+        return true;
+    }
+
     outputs::push_var_bind_event(&varname, ln_no, "def");
 
     for slice_of in outputs::get_slices_of_var_bind(&varname).into_iter() {

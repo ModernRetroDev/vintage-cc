@@ -125,7 +125,7 @@ fn main
 
     # for sctr, achar in [enumerate] sslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_char_0 .sslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_char_0 .sslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .sslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0

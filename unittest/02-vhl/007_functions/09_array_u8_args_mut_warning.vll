@@ -1,41 +1,3 @@
-fn _traceback_next
-    ptr__str _arg_0__srcfile
-    var__u16 _arg_1__ln_no
-
-    print__char ' '
-    print__char ' '
-    print__str8 ._arg_0__srcfile
-    print__char ':'
-    print__u16  ._arg_1__ln_no
-    print__endl
-endfn
-
-fn _traceback_start
-    ptr__str _arg_0__srcfile
-    var__u16 _arg_1__ln_no
-    ptr__str _arg_2__errmsg
-
-    setout__default
-
-    print__endl
-    print__str8 "== FATAL ERROR =="
-    print__endl
-    print__endl
-
-    print__str8 "[TRACEBACK]"
-    print__endl
-    print__endl
-
-    print__char ' '
-    print__char ' '
-    print__str8 ._arg_0__srcfile
-    print__char ':'
-    print__u16  ._arg_1__ln_no
-    print__str8 " - "
-    print__str8 ._arg_2__errmsg
-    print__endl
-endfn
-
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -53,7 +15,6 @@ fn print_array
     var__u8 is_true
     var__bool _cmpres
     var__bool _error
-    var__bool _terminate
     var__ptr _temp_ptr
     var__u8 _stk_8_0
     var__u8 _stk_8_1
@@ -73,8 +34,7 @@ fn print_array
 
     # for val in a {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__arr16 ._uptr_u8_0 ._arg_0__a ._loop_ctr_u16_0
-    panic__on_err ._terminate "09_array_u8_args_mut_warning.vnt" 16 "Index Out of Bounds"
+    ref__arr16__unsafe ._uptr_u8_0 ._arg_0__a ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 ._arg_0__a
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -125,7 +85,6 @@ fn main
     var__u16 alen
     var__u16 acap
     var__bool _error
-    var__bool _terminate
     var__u8 _array8__len__ret_0
     var__u8 _array8__cap__ret_0
 
@@ -215,8 +174,6 @@ fn main
     equals__ptr_arr8 .print_array._arg_0__a .arr
     equals__file_file .print_array._arg_1__outfile .outfile
     call print_array
-    equals__bool_bool ._terminate .print_array._terminate
-    traceback__on_err ._terminate "09_array_u8_args_mut_warning.vnt" 50
 
     # outfile.writeln()?
     setout__file .outfile

@@ -463,6 +463,7 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
         loopable_varname = eval_parts[3].clone();
     } else {
         loopable_varname = eval_parts[2].clone();
+        outputs::push_var_bind_event(&loopable_varname, part.ln_no, "locked:loop");
     }
 
     let loopable_varname_res: String;
@@ -481,11 +482,19 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
 
     match loop_label {
         Some(label) => {
-            outputs::blktypes_push(&format!("loop:{label}"));
+            if all {
+                outputs::blktypes_push(&format!("loop:{label}"));
+            } else {
+                outputs::blktypes_push(&format!("lockloop;{loopable_varname}:{label}"));
+            }
             outputs::push_bind_event(part.ln_no, &format!("forloop:{label}"));
         }
         None => {
-            outputs::blktypes_push("loop");
+            if all {
+                outputs::blktypes_push("loop");
+            } else {
+                outputs::blktypes_push(&format!("lockloop;{loopable_varname}"));
+            }
             outputs::push_bind_event(part.ln_no, "forloop");
         }
     }
@@ -622,9 +631,10 @@ fn as_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     let mut resolved_arg: String = "".to_string();
     if get_loopable_next {
+        let as_unsafe: bool = true;
         let indexed_var: String = format!("{}[{}]", &loopable_varname, &temp_loop_ctr_var);
 
-        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var, true) {
+        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var, true, as_unsafe) {
             Some(temp_var) => temp_var,
             None => return true,
         };
@@ -838,11 +848,19 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
 
     match loop_label {
         Some(label) => {
-            outputs::blktypes_push(&format!("loop:{label}"));
+            if all {
+                outputs::blktypes_push(&format!("loop:{label}"));
+            } else {
+                outputs::blktypes_push(&format!("lockloop;{loopable_varname}:{label}"));
+            }
             outputs::push_bind_event(part.ln_no, &format!("forloop:{label}"));
         }
         None => {
-            outputs::blktypes_push("loop");
+            if all {
+                outputs::blktypes_push("loop");
+            } else {
+                outputs::blktypes_push(&format!("lockloop;{loopable_varname}"));
+            }
             outputs::push_bind_event(part.ln_no, "forloop");
         }
     }
@@ -997,9 +1015,10 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
     //------------------------------------------------------------------------//
     let mut resolved_arg: String = "".to_string();
     if get_loopable_next {
+        let as_unsafe: bool = true;
         let indexed_var: String = format!("{}[{}]", &loopable_varname, &temp_loop_ctr_var);
 
-        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var, true) {
+        resolved_arg = match get::value_ptr(part.ln_no, &indexed_var, true, as_unsafe) {
             Some(temp_var) => temp_var,
             None => return true,
         };
@@ -1012,6 +1031,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> bool {
         ));
         outputs::lines_main_push("    loop");
     } else {
+        outputs::push_var_bind_event(&loopable_varname, part.ln_no, "locked:loop");
         outputs::lines_main_push("    loop");
         outputs::lines_main_push(&format!(
             "        {} .{} .{}",

@@ -93,8 +93,7 @@ fn main
 
     # for next in array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_0 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "03_for_loop.vnt" 26 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_0 .array ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -178,8 +177,7 @@ fn main
 
     # for next in [all] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_1 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "03_for_loop.vnt" 42 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_1 .array ._loop_ctr_u8_0
     get_alloc__arr8 ._loop_len_u8 .array
     loop
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -259,8 +257,7 @@ fn main
 
     # for ctr, next in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_2 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "03_for_loop.vnt" 57 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_2 .array ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -296,8 +293,7 @@ fn main
 
     # for _, next in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_3 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "03_for_loop.vnt" 63 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_3 .array ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0

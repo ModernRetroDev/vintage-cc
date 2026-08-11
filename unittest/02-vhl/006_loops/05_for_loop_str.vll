@@ -66,7 +66,7 @@ fn main
 
     # for next in str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__str8 ._uptr_char_0 .str1 ._loop_ctr_u8_0
+    ref__str8__unsafe ._uptr_char_0 .str1 ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .str1
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -149,7 +149,7 @@ fn main
 
     # for next in [all] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__str8 ._uptr_char_1 .str1 ._loop_ctr_u8_0
+    ref__str8__unsafe ._uptr_char_1 .str1 ._loop_ctr_u8_0
     get_alloc__arr8 ._loop_len_u8 .str1
     loop
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -228,7 +228,7 @@ fn main
 
     # for ctr, next in [enumerate] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__str8 ._uptr_char_2 .str1 ._loop_ctr_u8_0
+    ref__str8__unsafe ._uptr_char_2 .str1 ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .str1
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -264,7 +264,7 @@ fn main
 
     # for _, next in [enumerate] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__str8 ._uptr_char_3 .str1 ._loop_ctr_u8_0
+    ref__str8__unsafe ._uptr_char_3 .str1 ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .str1
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0

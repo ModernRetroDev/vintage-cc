@@ -156,7 +156,29 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     outputs::lines_main_push("");
                 }
                 _ => {
-                    if blktype_str.starts_with("loop:") {
+                    if blktype_str.starts_with("lockloop;") {
+                        let lockvar0 = blktype_str.find(';').unwrap() + 1;
+                        if blktype_str.contains(":") {
+                            let loop_label0 = blktype_str.find(':').unwrap() + 1;
+                            let lockvar = &blktype_str[lockvar0..loop_label0 - 2];
+                            _ = outputs::loop_ctr_types_pop();
+                            outputs::push_bind_event(part.ln_no, "endloop");
+                            outputs::push_var_bind_event(&lockvar, part.ln_no, "unlock");
+                            outputs::lines_main_push("    endloop");
+                            outputs::lines_main_push(&format!(
+                                "    label loop_{}",
+                                &blktype_str[loop_label0..]
+                            ));
+                            outputs::lines_main_push("");
+                        } else {
+                            let lockvar = &blktype_str[lockvar0..];
+                            _ = outputs::loop_ctr_types_pop();
+                            outputs::push_bind_event(part.ln_no, "endloop");
+                            outputs::push_var_bind_event(&lockvar, part.ln_no, "unlock");
+                            outputs::lines_main_push("    endloop");
+                            outputs::lines_main_push("");
+                        }
+                    } else if blktype_str.starts_with("loop:") {
                         _ = outputs::loop_ctr_types_pop();
                         outputs::push_bind_event(part.ln_no, "endloop");
                         outputs::lines_main_push("    endloop");

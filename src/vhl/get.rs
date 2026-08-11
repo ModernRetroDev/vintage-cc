@@ -115,6 +115,7 @@ pub fn get_slice_reference(
     arg: &str,
     basetype: &str,
     unique: bool,
+    as_unsafe: bool,
 ) -> Option<(String, bool)> {
     let elem_index_str: String;
     let ind_is_unsafe: bool;
@@ -143,7 +144,7 @@ pub fn get_slice_reference(
         false => "_temp_ptr".to_string(),
     };
 
-    if ind_is_unsafe {
+    if ind_is_unsafe || as_unsafe {
         may_terminate = false;
         unsafe_tag = "__unsafe".to_string();
     } else {
@@ -200,7 +201,7 @@ pub fn get_slice_reference(
     return Some((ptr_varname, may_terminate));
 }
 
-fn value_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, bool)> {
+fn value_reference(ln_no: u64, arg: &str, unique: bool, as_unsafe: bool) -> Option<(String, bool)> {
     let indexed_name: String = get_indexed_name(arg);
     let base_type = match indexable_base_type(ln_no, arg) {
         Some(btype) => btype,
@@ -215,13 +216,13 @@ fn value_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, bool)
     };
 
     if indexed_type.starts_with("array,") {
-        return array::get_reference(ln_no, arg, &base_type, unique);
+        return array::get_reference(ln_no, arg, &base_type, unique, as_unsafe);
     } else if indexed_type.starts_with("slice,") {
-        return get_slice_reference(ln_no, arg, &base_type, unique);
+        return get_slice_reference(ln_no, arg, &base_type, unique, as_unsafe);
     } else if indexed_type.starts_with("str,") {
-        return type_strings::get_reference(ln_no, arg, unique);
+        return type_strings::get_reference(ln_no, arg, unique, as_unsafe);
     } else if indexed_type.starts_with("[]") {
-        return array::get_reference(ln_no, arg, &base_type, unique);
+        return array::get_reference(ln_no, arg, &base_type, unique, as_unsafe);
     } else {
         println!(
             "Unhandled vartype `{}` for reference of `{}`",
@@ -231,7 +232,7 @@ fn value_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, bool)
     }
 }
 
-pub fn value_ptr(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
+pub fn value_ptr(ln_no: u64, arg: &str, unique: bool, as_unsafe: bool) -> Option<String> {
     let indexed_name: String = get_indexed_name(arg);
 
     let base_type = match indexable_base_type(ln_no, arg) {
@@ -257,7 +258,7 @@ pub fn value_ptr(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
         }
     }
 
-    match value_reference(ln_no, &arg, unique) {
+    match value_reference(ln_no, &arg, unique, as_unsafe) {
         Some((uptr, _)) => return Some(uptr),
         None => return None,
     }
@@ -265,10 +266,11 @@ pub fn value_ptr(ln_no: u64, arg: &str, unique: bool) -> Option<String> {
 
 pub fn value(ln_no: u64, arg: &str) -> Option<String> {
     let ret_name: String;
+    let as_unsafe: bool = false;
 
     let indexed_name: String = get_indexed_name(arg);
 
-    if value_ptr(ln_no, arg, false).is_none() {
+    if value_ptr(ln_no, arg, false, as_unsafe).is_none() {
         return None;
     }
 

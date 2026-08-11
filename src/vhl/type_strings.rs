@@ -253,7 +253,12 @@ fn get_string_index(arg: &str) -> (String, bool) {
 
 // Returns name of ptr to use for referencing. If unique == false, `_temp_ptr`
 // will be used; otherwise a unique pointer name will be returned.
-pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, bool)> {
+pub fn get_reference(
+    ln_no: u64,
+    arg: &str,
+    unique: bool,
+    as_unsafe: bool,
+) -> Option<(String, bool)> {
     let string_elem: u64;
     let string_size: u8;
     let string_name: String;
@@ -321,7 +326,7 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, boo
         }
     }
 
-    if ind_is_unsafe {
+    if ind_is_unsafe || as_unsafe {
         may_terminate = false;
         unsafe_tag = "__unsafe".to_string();
     } else {
@@ -453,7 +458,9 @@ pub fn get_reference(ln_no: u64, arg: &str, unique: bool) -> Option<(String, boo
 }
 
 pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
-    if get_reference(ln_no, &arg, false).is_none() {
+    let as_unsafe: bool = false;
+
+    if get_reference(ln_no, &arg, false, as_unsafe).is_none() {
         return None;
     }
 
@@ -463,7 +470,9 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
 }
 
 pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {
-    if get_reference(ln_no, &arg, false).is_none() {
+    let as_unsafe: bool = false;
+
+    if get_reference(ln_no, &arg, false, as_unsafe).is_none() {
         return true;
     }
 

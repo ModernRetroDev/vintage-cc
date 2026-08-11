@@ -292,6 +292,7 @@ pub fn get_reference(
     arg: &str,
     basetype: &str,
     unique: bool,
+    as_unsafe: bool,
 ) -> Option<(String, bool)> {
     let array_elem: u64;
     let array_size: u8;
@@ -354,7 +355,7 @@ pub fn get_reference(
         false => "_temp_ptr".to_string(),
     };
 
-    if ind_is_unsafe {
+    if ind_is_unsafe || as_unsafe {
         may_terminate = false;
         unsafe_str = "__unsafe".to_string();
     } else {
@@ -536,6 +537,7 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
 pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {
     let array_name: String;
     let base_type: String;
+    let as_unsafe: bool = false;
 
     match get_array_name(ln_no, arg) {
         Some(aname) => array_name = aname,
@@ -546,7 +548,7 @@ pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {
         None => return true,
     }
 
-    if get_reference(ln_no, &arg, &base_type, false).is_none() {
+    if get_reference(ln_no, &arg, &base_type, false, as_unsafe).is_none() {
         return true;
     }
 

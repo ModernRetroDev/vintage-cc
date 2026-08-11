@@ -148,8 +148,7 @@ fn main
 
     # for ctr, value in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
-    ref__arr8 ._uptr_u8_0 .array ._loop_ctr_u8_0
-    panic__on_err ._terminate "01_slice_array.vnt" 38 "Index Out of Bounds"
+    ref__arr8__unsafe ._uptr_u8_0 .array ._loop_ctr_u8_0
     loop
         get_length__arr8 ._loop_len_u8 .array
         eval_eq__u8 ._cmpres ._loop_len_u8 ._loop_ctr_u8_0
@@ -179,7 +178,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_1 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_1 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -219,7 +218,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_2 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_2 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -265,7 +264,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_3 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_3 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -311,7 +310,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_4 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_4 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -351,7 +350,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_5 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_5 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -391,7 +390,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_6 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_6 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -437,7 +436,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_7 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_7 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -483,7 +482,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_8 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_8 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -523,7 +522,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_9 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_9 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -569,7 +568,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_10 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_10 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
@@ -615,7 +614,7 @@ fn main
 
     # for sctr, value in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
-    ref__slice16 ._uptr_u8_11 .aslice ._loop_ctr_u16_0
+    ref__slice16__unsafe ._uptr_u8_11 .aslice ._loop_ctr_u16_0
     loop
         get_length__arr16 ._loop_len_u16 .aslice
         eval_eq__u16 ._cmpres ._loop_len_u16 ._loop_ctr_u16_0
