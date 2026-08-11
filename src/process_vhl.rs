@@ -250,6 +250,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         }
 
         if next.is__asm() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process__asm::now(next, &res_line) {
                 return true;
             }
@@ -257,6 +258,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         }
 
         if next.is_break() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_break::now(next, &res_line) {
                 return true;
             }
@@ -269,12 +271,14 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
             continue;
         }
         if next.is_continue() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_continue::now(next) {
                 return true;
             }
             continue;
         }
         if line_is_eval_eq_rpn(ln_no, &res_line) {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_eval_eq_rpn::now(next, &res_line) {
                 return true;
             }
@@ -282,6 +286,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         }
 
         if next.is_endblk() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_endblk::now(next, &res_line) {
                 return true;
             }
@@ -294,6 +299,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
             continue;
         }
         if next.is_loop() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_loop::now(next) {
                 return true;
             }
@@ -306,48 +312,56 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
             continue;
         }
         if next.is_for() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_for::now(next) {
                 return true;
             }
             continue;
         }
         if next.is_if_rpn() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_if_rpn::now(next, &res_line) {
                 return true;
             }
             continue;
         }
         if next.is_return() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_return::now(next, &res_line) {
                 return true;
             }
             continue;
         }
         if next.is_panic() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_panic::now(next, &res_line) {
                 return true;
             }
             continue;
         }
         if next.is_println() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_println::now(next, &res_line, None) {
                 return true;
             }
             continue;
         }
         if next.is_throw() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_throw::now(next, &res_line) {
                 return true;
             }
             continue;
         }
         if next.is_todo() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_todo::now(next, &res_line) {
                 return true;
             }
             continue;
         }
         if next.is_while() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_while_rpn::now(next, &res_line) {
                 return true;
             }
@@ -358,12 +372,14 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         // The following must be last as they will match built-in functions.  //
         //--------------------------------------------------------------------//
         if next.is_fn_call() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             if process_fn_call::now(next, &res_line) {
                 return true;
             }
             continue;
         }
         if next.is_method() {
+            outputs::set_fn_nondef_lns_started_in_active_fn();
             let suppress_echo: bool = false;
             if methods::process(&next, &res_line, suppress_echo) {
                 return true;

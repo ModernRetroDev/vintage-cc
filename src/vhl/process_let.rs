@@ -1052,6 +1052,14 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     let init_value: Option<String>;
 
+    if outputs::get_fn_nondef_lns_started_in_active_fn() {
+        errmsg(
+            part.ln_no,
+            &format!("Let statements cannot follow non-let statements within a function."),
+        );
+        return true;
+    }
+
     // Check for a valid line terminator. `;/?`
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,

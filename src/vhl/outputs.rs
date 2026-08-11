@@ -85,6 +85,7 @@ struct FnBlock {
     fn_has_array_ptr: bool,
     fn_temp_types: Vec<String>,
     //
+    nondef_lns_started: bool,
     lines_vardecls: Vec<String>,
     lines_vardefs: Vec<String>,
     lines_main: Vec<String>,
@@ -125,6 +126,7 @@ fn new_fn_block(fn_name: &str, def_ln_no: u64, may_fail: bool) -> FnBlock {
         fn_has_array_ptr: false,
         fn_temp_types: Vec::new(),
         //
+        nondef_lns_started: false,
         lines_vardecls: Vec::new(),
         lines_vardefs: Vec::new(),
         lines_main: Vec::new(),
@@ -1303,6 +1305,13 @@ pub fn get_fn_ret_type_by_pos(fn_name: &str, arg_pos: usize) -> Option<String> {
     }
 }
 
+pub fn get_fn_nondef_lns_started_in_active_fn() -> bool {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        return FN_BLOCKS[last_ind].nondef_lns_started;
+    }
+}
+
 pub fn set_output_filename(outname: &str) {
     unsafe {
         OUTPUT_FILENAME = outname.to_string();
@@ -1369,6 +1378,13 @@ pub fn set_fn_returns_in_active_fn(fn_rets: Vec<FnArg>) {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         FN_BLOCKS[last_ind].set_fn_rets(fn_rets);
+    }
+}
+
+pub fn set_fn_nondef_lns_started_in_active_fn() {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        FN_BLOCKS[last_ind].nondef_lns_started = true;
     }
 }
 
