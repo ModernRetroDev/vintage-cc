@@ -1,6 +1,12 @@
+use crate::vhl::array;
+use crate::vhl::check;
 use crate::vhl::evalpart;
 use crate::vhl::get;
 use crate::vhl::outputs;
+use crate::vhl::type_strings;
+
+use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 
 fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
@@ -19,12 +25,50 @@ fn get_direct_deref_str(epart: &str) -> String {
     return format!(".{tempname}");
 }
 
-pub fn resolve_varname(_ln_no: u64, epart: &str) -> Option<String> {
-    if outputs::varname_is_fn_arg_in_active_fn(epart) {
-        return Some(outputs::get_fn_arg_varname_in_active_fn(epart).clone());
+pub fn resolve_varname(supplied: &str) -> String {
+    if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+        return format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+    } else if outputs::get_vartype(supplied).is_some() {
+        return format!(".{}", supplied);
     } else {
-        return Some(epart.to_string());
+        return supplied.to_string();
     }
+}
+
+pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Result<String, VError> {
+    let resolved_arg: String;
+
+    if no_deref {
+        if array::arg_is_array(&supplied) {
+            resolved_arg = format!(".{}", supplied);
+        } else if type_strings::arg_is_strings_index(&supplied) {
+            check::variable(ln_no, &supplied)?;
+            let temp_var = type_strings::get_value(ln_no, &supplied)?;
+            resolved_arg = format!(".{}", temp_var);
+        } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if outputs::get_vartype(supplied).is_some() {
+            check::variable(ln_no, &supplied)?;
+            resolved_arg = format!(".{}", supplied);
+        } else {
+            resolved_arg = supplied.to_string();
+        }
+    } else {
+        if array::arg_is_array(&supplied) {
+            check::variable(ln_no, &supplied)?;
+            let temp_var = array::get_value(ln_no, &supplied)?;
+            resolved_arg = format!(".{}", temp_var);
+        } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if outputs::get_vartype(supplied).is_some() {
+            check::variable(ln_no, &supplied)?;
+            resolved_arg = format!(".{}", supplied);
+        } else {
+            resolved_arg = supplied.to_string();
+        }
+    }
+
+    return Ok(resolved_arg);
 }
 
 fn is_binary_literal(epart: &str) -> bool {
@@ -245,9 +289,54 @@ fn get_char_literal_value(epart: &str) -> String {
     return char_lit;
 }
 
+fn get_str_literal_value(_epart: &str) -> bool {
+    // fn load_panic_msg(part: LinePart) -> Option<String> {
+    //     //----------------------------------------------------------------//
+    //     // Walk through the line finding the start and end quote location //
+    //     //----------------------------------------------------------------//
+    //     let mut escaped_char: bool = false;
+    //     let mut start_copy: bool = true;
+    //     let mut copy_chars: bool = false;
+    //     let mut value_str: String = "".to_string();
+
+    //     for c in part.rem.chars() {
+    //         if start_copy {
+    //             if c == '"' {
+    //                 copy_chars = true;
+    //                 start_copy = false;
+    //                 continue;
+    //             }
+    //         } else {
+    //             if !escaped_char {
+    //                 match c {
+    //                     '\\' => {
+    //                         escaped_char = true;
+    //                     }
+    //                     '"' => {
+    //                         // end of the string
+    //                         break;
+    //                     }
+    //                     _ => {}
+    //                 }
+    //                 if c == '\\' {
+    //                     escaped_char = true;
+    //                 }
+    //             }
+    //         }
+
+    //         if copy_chars {
+    //             value_str.push(c)
+    //         }
+    //     }
+
+    //     return Some(value_str);
+    // }
+    return false;
+}
+
 pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "u8" || btype == "u8:ptr" {
                 return true;
             } else if btype == "char" || btype == "char:ptr" {
@@ -255,7 +344,7 @@ pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_char_literal(epart) {
@@ -286,35 +375,36 @@ pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_char_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_char(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get char value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_char_literal(epart) {
-        return Some(get_char_literal_value(epart));
+        return Ok(get_char_literal_value(epart));
     } else if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_uint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }
 }
 
 pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "i8" || btype == "i8:ptr" {
                 return true;
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_binary_literal(epart) {
@@ -345,33 +435,34 @@ pub fn is_type_i8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_i8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_i8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_i8(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get i8 value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_iint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }
 }
 
 pub fn is_type_i16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "i16" || btype == "i16:ptr" {
                 return true;
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_binary_literal(epart) {
@@ -402,33 +493,34 @@ pub fn is_type_i16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_i16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_i16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_i16(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get i16 value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_iint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }
 }
 
 pub fn is_type_i24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "i24" || btype == "i24:ptr" {
                 return true;
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_binary_literal(epart) {
@@ -459,33 +551,34 @@ pub fn is_type_i24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_i24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_i24(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get i24 value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_iint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }
 }
 
 pub fn is_type_bool(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "bool" || btype == "bool:ptr" {
                 return true;
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     match epart {
@@ -516,9 +609,48 @@ pub fn get_bool_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<S
     return None;
 }
 
+// pub fn is_type_str(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+//     match outputs::get_vartype(epart) {
+//         Some(vtype) => {
+//             if vtype.starts_with("str,8") || vtype.starts_with("str,16") {
+//                 return true;
+//             }
+//         }
+//         None => {}
+//     };
+
+//     if is_str_literal(epart.starts_with("\"")) {
+//         return true;
+//     }
+
+//     return false;
+// }
+
+// pub fn get_u8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+//     if !is_type_str(ln_no, epart, deref_okay) {
+//         return None;
+//     }
+
+//     if is_str_literal(epart.starts_with("\"")) {
+//         return line_part::get_next;
+//     }
+
+//     // if is_binary_literal(epart) {
+//     //     return Some(epart.to_string());
+//     // } else if is_hex_literal(epart) {
+//     //     return Some(epart.to_string());
+//     // } else if is_uint_literal(epart) {
+//     //     return Some(epart.to_string());
+//     // } else if is_direct_deref(epart) {
+//     //     return Some(get_direct_deref_str(epart));
+//     // } else {
+//     //     return get::resolved_arg(ln_no, epart);
+//     // }
+// }
+
 pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "u8" || btype == "u8:ptr" {
                 return true;
             } else if btype == "char" || btype == "char:ptr" {
@@ -526,7 +658,7 @@ pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_binary_literal(epart) {
@@ -555,33 +687,34 @@ pub fn is_type_u8(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_u8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_u8_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_u8(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get u8 value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_uint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }
 }
 
 pub fn is_type_u16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "u16" || btype == "u16:ptr" {
                 return true;
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_binary_literal(epart) {
@@ -610,33 +743,34 @@ pub fn is_type_u16(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_u16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_u16_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_u16(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get u16 value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_uint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }
 }
 
 pub fn is_type_u24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
-    match evalpart::get_basetype(ln_no, epart, deref_okay) {
-        Some(btype) => {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
             if btype == "u24" || btype == "u24:ptr" {
                 return true;
             }
             return false;
         }
-        None => {}
+        Err(_) => {}
     }
 
     if is_binary_literal(epart) {
@@ -665,19 +799,20 @@ pub fn is_type_u24(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_u24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_u24_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_u24(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get u24 value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     if is_binary_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_hex_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_uint_literal(epart) {
-        return Some(epart.to_string());
+        return Ok(epart.to_string());
     } else if is_direct_deref(epart) {
-        return Some(get_direct_deref_str(epart));
+        return Ok(get_direct_deref_str(epart));
     } else {
         return get::resolved_arg(ln_no, epart);
     }

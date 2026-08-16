@@ -3,9 +3,10 @@ use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
-pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
+pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let ln_no: u64 = part.ln_no;
     let as_cond: bool = true;
@@ -14,11 +15,10 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
 
     next = part.clone();
     if next.next != "while" {
-        errmsg(
+        return errmsg(
             part.ln_no,
             &format!("Expected `while` got `{}`.", next.next),
         );
-        return true;
     }
 
     outputs::set_cmpres_in_active_fn();
@@ -28,8 +28,7 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
     let post_call: String = match (&tline).rfind(')') {
         Some(rind) => tline[rind + 1..].trim().to_string(),
         None => {
-            errmsg(ln_no, "Function call missing a `)`.");
-            return true;
+            return errmsg(ln_no, "Function call missing a `)`.");
         }
     };
 
@@ -37,11 +36,10 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
         as_not_equal = true;
         let post_call_rem = post_call[2..].trim();
         if !post_call_rem.starts_with("{") {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!("Expected a trailing `{{`; got `{}`.", post_call_rem),
             );
-            return true;
         }
     }
 
@@ -54,8 +52,7 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
             }
         }
         None => {
-            errmsg(ln_no, "while statements must end with a `{`.");
-            return true;
+            return errmsg(ln_no, "while statements must end with a `{`.");
         }
     };
 
@@ -63,20 +60,18 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
         let mut label_str: String = post_curly.trim().to_string();
         label_str = label_str.trim().to_string();
 
-        if !check::loop_label_is_valid(&label_str, part.ln_no, true) {
-            return true;
-        }
+        check::loop_label_is_valid(&label_str, part.ln_no, true)?;
+
         label_str = label_str[..label_str.len() - 1].to_string();
 
         if outputs::blktypes_has_named_loop(&label_str) {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Cannot name this loop `{}` is this loop name is already active.",
                     label_str
                 ),
             );
-            return true;
         }
         loop_label = Some(label_str);
     }
@@ -93,21 +88,13 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
     outputs::lines_main_push(&format!("    # while {}", part.rem));
     outputs::lines_main_push("    loop");
 
-    next = next.get_next();
+    next = next.get_next()?;
     if process_fn_call::is_simple_fn_call(&next) {
-        if process_fn_call::as_simple_fn_call(&next, line, false, as_cond) {
-            return true;
-        }
+        process_fn_call::as_simple_fn_call(&next, line, false, as_cond)?;
     } else if process_fn_call::is_fn_call_with_args(&next) {
-        match process_fn_call::as_fn_call_with_args(line, ln_no, true, false, as_cond) {
-            Some(_) => {}
-            None => {
-                return true;
-            }
-        }
+        process_fn_call::as_fn_call_with_args(line, ln_no, true, false, as_cond)?;
     } else {
-        errmsg(ln_no, &format!("Unsupported type of function call."));
-        return true;
+        return errmsg(ln_no, &format!("Unsupported type of function call."));
     }
 
     let mut fn_name: String = next.next.to_string();
@@ -118,7 +105,7 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
         }
         None => {
             println!("Skipping!!!");
-            return true;
+            return Err(VError::Handled);
         }
     }
 
@@ -127,39 +114,36 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
         Some(provided_rets_count) => {
             let u8_count: u8 = provided_rets_count.into();
             if u8_count != 1 {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Expecting a single return value; function `{}` returns {}.",
                         fn_name, provided_rets_count
                     ),
                 );
-                return true;
             }
         }
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "EVAL: Failed to determine return vars for Function `{}`.",
                     fn_name
                 ),
             );
-            return true;
         }
     }
 
     // get the type of the return value from the function
     let ret_type = outputs::get_fn_ret_type_by_pos(&fn_name, 0).unwrap();
     if ret_type != "bool" {
-        errmsg(
+        return errmsg(
             ln_no,
             &format!(
                 "Incorrect return value. Expected a `bool`; got `{}`.",
                 ret_type,
             ),
         );
-        return true;
     }
 
     outputs::lines_main_push(&format!(
@@ -184,5 +168,5 @@ pub fn as_while_fn_call_return(part: &LinePart, line: &str) -> bool {
         }
     }
 
-    return false;
+    return Ok(());
 }

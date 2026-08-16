@@ -1,4 +1,5 @@
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::outputs;
 
 fn resolve_varname(supplied: &str) -> String {
@@ -39,7 +40,7 @@ fn get_arraytype(arg: &str) -> String {
     return vartype.clone();
 }
 
-fn get_arraytype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
+fn get_arraytype_part(ln_no: u64, arg: &str, desired: &str) -> Result<String, VError> {
     let vartype: String;
     let mut part: u8 = 0;
     let mut n_elem_str: String = "".to_string();
@@ -92,131 +93,110 @@ fn get_arraytype_part(ln_no: u64, arg: &str, desired: &str) -> Option<String> {
 
     match desired {
         "size" => {
-            return Some(array_size_str.clone());
+            return Ok(array_size_str.clone());
         }
         "basetype" => {
-            return Some(base_type.clone());
+            return Ok(base_type.clone());
         }
         "n_elem" => {
-            return Some(n_elem_str.clone());
+            return Ok(n_elem_str.clone());
         }
         _ => {
-            errmsg(
+            _ = errmsg(
                 ln_no,
                 &format!("Unsupported desired part `{}` from arraytype.", &desired),
             );
-            return None;
+            return Err(VError::Handled);
         }
     }
 }
 
-fn get_arraytype_size(ln_no: u64, arg: &str) -> Option<u8> {
+fn get_arraytype_size(ln_no: u64, arg: &str) -> Result<u8, VError> {
     let array_size: u8;
     let array_size_str: String;
 
     let vtype: String = outputs::get_vartype(arg).unwrap();
     if vtype.starts_with("[]") {
-        return Some(16);
+        return Ok(16);
     }
 
-    match get_arraytype_part(ln_no, arg, "size") {
-        Some(asize) => {
-            array_size_str = asize.clone();
-        }
-        None => {
-            return None;
-        }
-    }
+    array_size_str = get_arraytype_part(ln_no, arg, "size")?;
 
     match array_size_str.parse::<u8>() {
         Ok(uint) => {
             array_size = uint;
         }
         Err(_) => {
-            errmsg(ln_no, &format!("Invalid array size `{}`.", array_size_str));
-            return None;
+            _ = errmsg(ln_no, &format!("Invalid array size `{}`.", array_size_str));
+            return Err(VError::Handled);
         }
     }
 
-    return Some(array_size);
+    return Ok(array_size);
 }
 
-pub fn get_arraytype_basetype(ln_no: u64, arg: &str) -> Option<String> {
+pub fn get_arraytype_basetype(ln_no: u64, arg: &str) -> Result<String, VError> {
     let base_type: String;
 
-    match get_arraytype_part(ln_no, arg, "basetype") {
-        Some(btype) => {
-            base_type = btype.clone();
-        }
-        None => {
-            return None;
-        }
-    }
+    base_type = get_arraytype_part(ln_no, arg, "basetype")?;
 
-    return Some(base_type.clone());
+    return Ok(base_type.clone());
 }
 
-fn get_arraytype_n_elem(ln_no: u64, arg: &str) -> Option<u64> {
+fn get_arraytype_n_elem(ln_no: u64, arg: &str) -> Result<u64, VError> {
     let n_elem: u64;
     let n_elem_str: String;
 
     let vtype: String = outputs::get_vartype(arg).unwrap();
     if vtype.starts_with("[]") {
-        return Some(0xFFFF);
+        return Ok(0xFFFF);
     }
 
-    match get_arraytype_part(ln_no, arg, "n_elem") {
-        Some(nelem) => {
-            n_elem_str = nelem.clone();
-        }
-        None => {
-            return None;
-        }
-    }
+    n_elem_str = get_arraytype_part(ln_no, arg, "n_elem")?;
 
     match n_elem_str.parse::<u64>() {
         Ok(uint) => {
             n_elem = uint;
         }
         Err(_) => {
-            errmsg(
+            _ = errmsg(
                 ln_no,
                 &format!("Invalid number of array elements `{}`.", n_elem_str),
             );
-            return None;
+            return Err(VError::Handled);
         }
     }
 
-    return Some(n_elem);
+    return Ok(n_elem);
 }
 
-pub fn get_array_index_size(ln_no: u64, arg: &str) -> Option<String> {
+pub fn get_array_index_size(ln_no: u64, arg: &str) -> Result<String, VError> {
     let n_elem: u64;
 
     let vtype: String = outputs::get_vartype(arg).unwrap();
     if vtype.starts_with("[]") {
-        return Some("u16".to_string());
+        return Ok("u16".to_string());
     }
 
-    match get_arraytype_n_elem(ln_no, arg) {
-        Some(nelem) => {
-            n_elem = nelem.clone();
-        }
-        None => {
-            return None;
-        }
-    }
+    n_elem = get_arraytype_n_elem(ln_no, arg)?;
 
     if n_elem <= 0xFF {
-        return Some("u8".to_string());
+        return Ok("u8".to_string());
     } else if n_elem <= 0xFFFF {
-        return Some("u16".to_string());
+        return Ok("u16".to_string());
     } else {
-        return None;
+        _ = errmsg(
+            ln_no,
+            &format!(
+                "Number of array elements `{}` exceeds maximum supported (0xFFFF).",
+                n_elem
+            ),
+        );
+        return Err(VError::Handled);
     }
 }
 
-pub fn get_array_name(_ln_no: u64, arg: &str) -> Option<String> {
+pub fn get_array_name(ln_no: u64, arg: &str) -> Result<String, VError> {
     let mut part: u8 = 0;
     let mut array_name: String = "".to_string();
     let mut elem_index_str: String = "".to_string();
@@ -244,11 +224,18 @@ pub fn get_array_name(_ln_no: u64, arg: &str) -> Option<String> {
             _ => {}
         }
     }
+    if array_name.len() == 0 {
+        _ = errmsg(
+            ln_no,
+            &format!("Unable to extract array_name from `{}`.", arg),
+        );
+        return Err(VError::Handled);
+    }
 
-    return Some(array_name.clone());
+    return Ok(array_name.clone());
 }
 
-fn get_array_index(_ln_no: u64, arg: &str) -> Option<(String, bool)> {
+fn get_array_index(_ln_no: u64, arg: &str) -> (String, bool) {
     let mut part: u8 = 0;
     let mut array_name: String = "".to_string();
     let mut elem_index_str: String = "".to_string();
@@ -283,7 +270,7 @@ fn get_array_index(_ln_no: u64, arg: &str) -> Option<(String, bool)> {
         elem_index_str = elem_index_str[2..].to_string();
     }
 
-    return Some((elem_index_str.clone(), is_unsafe));
+    return (elem_index_str.clone(), is_unsafe);
 }
 
 // this always sets `_temp_ptr` to point at the indexed value
@@ -293,7 +280,7 @@ pub fn get_reference(
     basetype: &str,
     unique: bool,
     as_unsafe: bool,
-) -> Option<(String, bool)> {
+) -> Result<(String, bool), VError> {
     let array_elem: u64;
     let array_size: u8;
     let array_name: String;
@@ -310,31 +297,16 @@ pub fn get_reference(
     //------------------------------------------------------------------------//
     // Get the array size, base type, and number of elements.                 //
     //------------------------------------------------------------------------//
-    match get_arraytype_size(ln_no, arg) {
-        Some(asize) => array_size = asize,
-        None => return None,
-    }
-    match get_arraytype_n_elem(ln_no, arg) {
-        Some(nelem) => array_elem = nelem,
-        None => return None,
-    }
+    array_size = get_arraytype_size(ln_no, arg)?;
+    array_elem = get_arraytype_n_elem(ln_no, arg)?;
 
     //------------------------------------------------------------------------//
     // Get the array name and the desired element index.                      //
     //------------------------------------------------------------------------//
-    match get_array_name(ln_no, arg) {
-        Some(aname) => array_name = aname,
-        None => return None,
-    }
+    array_name = get_array_name(ln_no, arg)?;
     let arrayname_res: String = resolve_varname(&array_name);
 
-    match get_array_index(ln_no, arg) {
-        Some((index, is_unsafe)) => {
-            elem_index_str = index;
-            ind_is_unsafe = is_unsafe;
-        }
-        None => return None,
-    }
+    (elem_index_str, ind_is_unsafe) = get_array_index(ln_no, arg);
 
     match outputs::get_vartype(&elem_index_str) {
         Some(vtype) => {
@@ -372,14 +344,14 @@ pub fn get_reference(
             match vtype_str {
                 "u8" => {
                     if array_size != 8 {
-                        errmsg(
+                        _ = errmsg(
                             ln_no,
                             &format!(
                                 "arr8 can only be indexed using a u8 value, not `{}`.",
                                 vtype_str
                             ),
                         );
-                        return None;
+                        return Err(VError::Handled);
                     }
                     outputs::lines_main_push(&format!(
                         "    ref__arr8{} .{} {} .{}",
@@ -388,14 +360,14 @@ pub fn get_reference(
                 }
                 "u16" => {
                     if array_size != 16 {
-                        errmsg(
+                        _ = errmsg(
                             ln_no,
                             &format!(
                                 "arr16 can only be indexed using a u16 value, not `{}`.",
                                 vtype_str
                             ),
                         );
-                        return None;
+                        return Err(VError::Handled);
                     }
                     outputs::lines_main_push(&format!(
                         "    ref__arr16{} .{} {} .{}",
@@ -403,14 +375,14 @@ pub fn get_reference(
                     ));
                 }
                 _ => {
-                    errmsg(
+                    _ = errmsg(
                         ln_no,
                         &format!(
                             "Vartype `{}` can not be used to index into array.",
                             vtype_str
                         ),
                     );
-                    return None;
+                    return Err(VError::Handled);
                 }
             }
         }
@@ -421,23 +393,23 @@ pub fn get_reference(
             match array_size {
                 8 => {
                     if elem_index > 0xFF {
-                        errmsg(
+                        _ = errmsg(
                             ln_no,
                             &format!(
                                 "Value `{}` exceeds maximum possible array elements.",
                                 elem_index
                             ),
                         );
-                        return None;
+                        return Err(VError::Handled);
                     } else if elem_index >= array_elem {
-                        errmsg(
+                        _ = errmsg(
                             ln_no,
                             &format!(
                                 "Value `{}` exceeds allocated array elements of `{}`.",
                                 elem_index, array_elem
                             ),
                         );
-                        return None;
+                        return Err(VError::Handled);
                     } else {
                         outputs::lines_main_push(&format!(
                             "    ref__arr8{} .{} {} {}",
@@ -447,23 +419,23 @@ pub fn get_reference(
                 }
                 16 => {
                     if elem_index > 0xFFFF {
-                        errmsg(
+                        _ = errmsg(
                             ln_no,
                             &format!(
                                 "Value `{}` exceeds maximum possible array elements.",
                                 elem_index
                             ),
                         );
-                        return None;
+                        return Err(VError::Handled);
                     } else if elem_index >= array_elem {
-                        errmsg(
+                        _ = errmsg(
                             ln_no,
                             &format!(
                                 "Value `{}` exceeds allocated array elements of `{}`.",
                                 elem_index, array_elem
                             ),
                         );
-                        return None;
+                        return Err(VError::Handled);
                     } else {
                         outputs::lines_main_push(&format!(
                             "    ref__arr16{} .{} {} {}",
@@ -472,8 +444,8 @@ pub fn get_reference(
                     }
                 }
                 _ => {
-                    errmsg(ln_no, &format!("Unsupported array size `{}`.", array_size));
-                    return None;
+                    _ = errmsg(ln_no, &format!("Unsupported array size `{}`.", array_size));
+                    return Err(VError::Handled);
                 }
             }
         }
@@ -484,22 +456,16 @@ pub fn get_reference(
         outputs::handle_terminate_on_fail(true, 9, "Index Out of Bounds");
     }
 
-    return Some((ptr_varname, may_terminate));
+    return Ok((ptr_varname, may_terminate));
 }
 
-pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
+pub fn get_value(ln_no: u64, arg: &str) -> Result<String, VError> {
     let array_name: String;
     let base_type: String;
     let ret_name: String;
 
-    match get_array_name(ln_no, arg) {
-        Some(aname) => array_name = aname,
-        None => return None,
-    }
-    match get_arraytype_basetype(ln_no, arg) {
-        Some(btype) => base_type = btype.clone(),
-        None => return None,
-    }
+    array_name = get_array_name(ln_no, arg)?;
+    base_type = get_arraytype_basetype(ln_no, arg)?;
 
     match &base_type[..] {
         "bool" => {
@@ -523,58 +489,53 @@ pub fn get_value(ln_no: u64, arg: &str) -> Option<String> {
             ret_name = "_temp_u24".to_string();
         }
         _ => {
-            println!(
-                "[TODO] array::get_value: Unsupported base type `{}` for array `{}`",
-                base_type, array_name
+            _ = errmsg(
+                ln_no,
+                &format!(
+                    "[TODO] array::get_value: Unsupported base type `{}` for array `{}`",
+                    base_type, array_name
+                ),
             );
-            return None;
+            return Err(VError::Handled);
         }
     }
 
-    return Some(ret_name);
+    return Ok(ret_name);
 }
 
-pub fn store_value(ln_no: u64, arg: &str, val: &str) -> bool {
+pub fn store_value(ln_no: u64, arg: &str, val: &str) -> Result<(), VError> {
     let array_name: String;
     let base_type: String;
     let as_unsafe: bool = false;
 
-    match get_array_name(ln_no, arg) {
-        Some(aname) => array_name = aname,
-        None => return true,
-    }
-    match get_arraytype_basetype(ln_no, arg) {
-        Some(btype) => base_type = btype.clone(),
-        None => return true,
-    }
+    array_name = get_array_name(ln_no, arg)?;
+    base_type = get_arraytype_basetype(ln_no, arg)?;
 
-    if get_reference(ln_no, &arg, &base_type, false, as_unsafe).is_none() {
-        return true;
-    }
+    get_reference(ln_no, &arg, &base_type, false, as_unsafe)?;
 
     match &base_type[..] {
         "bool" => {
             outputs::lines_main_push(&format!("    equals__boolptr_bool ._temp_ptr {}", val));
-            return false;
         }
         "u8" => {
             outputs::lines_main_push(&format!("    equals__u8ptr_u8 ._temp_ptr {}", val));
-            return false;
         }
         "u16" => {
             outputs::lines_main_push(&format!("    equals__u16ptr_u16 ._temp_ptr {}", val));
-            return false;
         }
         "u24" => {
             outputs::lines_main_push(&format!("    equals__u24ptr_u24 ._temp_ptr {}", val));
-            return false;
         }
         _ => {
-            println!(
-                "[TODO] array::store_value: Unsupported base type `{}` for array `{}`",
-                base_type, array_name
+            _ = errmsg(
+                ln_no,
+                &format!(
+                    "[TODO] array::store_value: Unsupported base type `{}` for array `{}`",
+                    base_type, array_name
+                ),
             );
-            return true;
+            return Err(VError::Handled);
         }
     }
+    return Ok(());
 }

@@ -1,18 +1,19 @@
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::process_if_rpn;
 
-pub fn now(part: LinePart, line: &str) -> bool {
+pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let mut is_else: bool = false;
     let mut is_elif: bool = false;
     let mut next: LinePart;
 
     // check if this endblock line is actually `} else {`
-    next = part.get_next();
+    next = part.get_next()?;
     if next.next == "else" {
-        next = next.get_next();
+        next = next.get_next()?;
         if next.next == "{" {
             is_else = true;
         } else if next.next == "if" {
@@ -22,7 +23,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     if outputs::defblk_is_active() {
         outputs::set_active_defblk("~");
-        return false;
+        return Ok(());
     }
 
     match outputs::blktypes_pop() {
@@ -31,24 +32,22 @@ pub fn now(part: LinePart, line: &str) -> bool {
             match blktype_str {
                 "fn" => {
                     if is_else {
-                        errmsg(
+                        return errmsg(
                             part.ln_no,
                             &format!("An else block can not follow a fn block."),
                         );
-                        return true;
                     }
 
                     let active_fn: String = outputs::get_active_fn();
                     if outputs::required_fn_rets_is_nonzero(&active_fn) {
                         if !outputs::fn_has_trailing_return(&active_fn) {
-                            errmsg(
+                            return errmsg(
                                 part.ln_no,
                                 &format!(
                                     "FN `{}` is missing a final return statement.",
                                     &active_fn
                                 ),
                             );
-                            return true;
                         }
                     }
                     outputs::push_bind_event(part.ln_no, "endfn");
@@ -117,11 +116,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
                 }
                 "else" => {
                     if is_else {
-                        errmsg(
+                        return errmsg(
                             part.ln_no,
                             &format!("An else block can not follow an else block."),
                         );
-                        return true;
                     }
                     let mut endif_ctr: u8 = 1;
                     loop {
@@ -185,20 +183,18 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         outputs::lines_main_push(&format!("    label loop_{}", &blktype_str[5..]));
                         outputs::lines_main_push("");
                     } else {
-                        errmsg(
+                        return errmsg(
                             part.ln_no,
                             &format!("Unhandled blktype `{}` at block end.", blktype_str),
                         );
-                        return true;
                     }
                 }
             }
         }
         None => {
-            errmsg(part.ln_no, &format!("Unmatched block end character `}}`."));
-            return true;
+            return errmsg(part.ln_no, &format!("Unmatched block end character `}}`."));
         }
     }
 
-    return false;
+    return Ok(());
 }

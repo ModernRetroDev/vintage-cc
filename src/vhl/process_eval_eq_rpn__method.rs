@@ -3,22 +3,23 @@ use crate::vhl::outputs;
 
 use crate::vhl::binding::BindingState;
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
 use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 
-pub fn as_method_return(part: &LinePart, line: &str) -> bool {
+pub fn as_method_return(part: &LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let method_part: LinePart;
     let ln_no: u64 = part.ln_no;
 
     let lhs_vars = match get_lhs_vars(line, part.ln_no) {
         Some(vars) => vars,
-        None => return true,
+        None => return Err(VError::Handled),
     };
     let req_rets = lhs_vars.len();
 
-    next = part.get_next();
+    next = part.get_next()?;
     loop {
         let mut is_lhs_var: bool = false;
         for lhsvar in &lhs_vars {
@@ -29,21 +30,20 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
             }
         }
         if is_lhs_var {
-            next = next.get_next();
+            next = next.get_next()?;
             continue;
         }
 
         match &next.next[..] {
             "=" => {}
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Eval RPN with fn returns only supports `=`, not `{}`.",
                         next.next
                     ),
                 );
-                return true;
             }
         }
         break;
@@ -52,57 +52,23 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
-    method_part = next.get_next();
+    method_part = next.get_next()?;
     let suppress_echo: bool = true;
-    if methods::process(&method_part, line, suppress_echo) {
-        return true;
-    }
+    methods::process(&method_part, line, suppress_echo)?;
 
-    let method_name: String = match methods::get_method_name(&method_part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                method_part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return true;
-        }
-    };
-    let retval_base: String = match methods::get_retvar_base_str(&method_part) {
-        Some(b) => b,
-        None => {
-            errmsg(
-                method_part.ln_no,
-                &format!("Unable to get method retval_basename from method call."),
-            );
-            return true;
-        }
-    };
+    let method_name = methods::get_method_name(&method_part, false)?;
+    let retval_base = methods::get_retvar_base_str(&method_part)?;
 
     // Make sure that there are enough return values on the LHS
-    match methods::get_required_rets_count(&method_part) {
-        Some(provided_rets_count) => {
-            if req_rets != provided_rets_count.into() {
-                errmsg(
-                    method_part.ln_no,
-                    &format!(
-                        "EVAL: Expecting {} return value(s); method `{}` returns {}.",
-                        req_rets, method_name, provided_rets_count
-                    ),
-                );
-                return true;
-            }
-        }
-        None => {
-            errmsg(
-                method_part.ln_no,
-                &format!(
-                    "EVAL: Failed to determine return vars for Method `{}`.",
-                    method_name
-                ),
-            );
-            return true;
-        }
+    let provided_rets_count = methods::get_required_rets_count(&method_part)?;
+    if req_rets != provided_rets_count.into() {
+        return errmsg(
+            method_part.ln_no,
+            &format!(
+                "EVAL: Expecting {} return value(s); method `{}` returns {}.",
+                req_rets, method_name, provided_rets_count
+            ),
+        );
     }
 
     let mut retvar_pos: usize = 0;
@@ -117,14 +83,13 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
             "u16" | "ptr" => 2,
             "u24" => 3,
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL: Unsupported vartype `{}` in LHS of return.",
                         lhsvar_type
                     ),
                 );
-                return true;
             }
         };
 
@@ -140,11 +105,10 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
                     startype_pos += 1;
                 }
                 None => {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!("EVAL: Not enough `*` types loaded into methods STAR_TYPES."),
                     );
-                    return true;
                 }
             }
         }
@@ -152,14 +116,13 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
         let var_is_mut: bool = outputs::get_var_is_mut(&lhsvar_name).unwrap();
         let var_state: BindingState = outputs::get_var_state(&lhsvar_name).unwrap();
         if var_state.defined && !var_is_mut {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Cannot reassign the value of immutable variable `{}`.",
                     lhsvar_name
                 ),
             );
-            return true;
         }
 
         outputs::push_var_bind_event(&lhsvar_name, ln_no, "def");
@@ -197,14 +160,13 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, retval_base, retvar_pos, stype_suffix
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "u16" || ret_type == "u16:ptr" {
             // if ret_type == "u16:ptr" {
@@ -233,14 +195,13 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, retval_base, retvar_pos, stype_suffix
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "u24" || ret_type == "u24:ptr" {
             // if ret_type == "u24:ptr" {
@@ -264,29 +225,27 @@ pub fn as_method_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, retval_base, retvar_pos, stype_suffix
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Unhandled vartype `{}` for return value {}.",
                     ret_type, retvar_pos
                 ),
             );
-            return true;
         }
         retvar_pos += 1;
     }
 
     outputs::lines_main_push("");
 
-    return false;
+    return Ok(());
 }

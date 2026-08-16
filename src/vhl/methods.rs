@@ -3,6 +3,7 @@
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
@@ -113,60 +114,53 @@ pub fn declare_prototype(
     return false;
 }
 
-pub fn get_variable_name(part: &LinePart) -> Option<String> {
+pub fn get_variable_name(part: &LinePart, no_err: bool) -> Result<String, VError> {
     let varname: String;
     if part.next.contains(".") {
         let dot_ind: usize = part.next.find('.').unwrap();
         varname = part.next[..dot_ind].to_string();
 
-        return Some(varname);
+        return Ok(varname);
     }
-    return None;
+    if !no_err {
+        _ = errmsg(
+            part.ln_no,
+            &format!("Unable to get variable name from method call."),
+        );
+    }
+    return Err(VError::Handled);
 }
 
-pub fn get_method_name(part: &LinePart) -> Option<String> {
+pub fn get_method_name(part: &LinePart, no_err: bool) -> Result<String, VError> {
     let method_name: String;
     if part.next.contains(".") {
         let dot_ind: usize = part.next.find('.').unwrap();
         let paren_ind: usize = part.next.find('(').unwrap();
         method_name = part.next[dot_ind + 1..paren_ind].to_string();
 
-        return Some(method_name);
+        return Ok(method_name);
     }
-    return None;
+    if !no_err {
+        _ = errmsg(
+            part.ln_no,
+            &format!("Unable to get method name from method call."),
+        );
+    }
+    return Err(VError::Handled);
 }
 
-pub fn get_method_may_fail(part: &LinePart) -> Option<bool> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return None;
-        }
-    };
-
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return None;
-        }
-    };
+pub fn get_method_may_fail(part: &LinePart) -> Result<bool, VError> {
+    let method_name = get_method_name(&part, false)?;
+    let vname = get_variable_name(&part, false)?;
 
     let vtype: String = match outputs::get_vartype(&vname) {
         Some(t) => t,
         None => {
-            errmsg(
+            _ = errmsg(
                 part.ln_no,
                 &format!("Unable to get variable type from method call."),
             );
-            return None;
+            return Err(VError::Handled);
         }
     };
 
@@ -185,43 +179,28 @@ pub fn get_method_may_fail(part: &LinePart) -> Option<bool> {
                 continue;
             }
 
-            return Some(proto.may_fail);
+            return Ok(proto.may_fail);
         }
     }
-    return None;
+    _ = errmsg(
+        part.ln_no,
+        &format!("Unable to determine if method `{}` can fail.", part.next),
+    );
+    return Err(VError::Handled);
 }
 
-pub fn get_method_mut_required(part: &LinePart) -> Option<bool> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return None;
-        }
-    };
-
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return None;
-        }
-    };
+pub fn get_method_mut_required(part: &LinePart) -> Result<bool, VError> {
+    let method_name = get_method_name(&part, false)?;
+    let vname = get_variable_name(&part, false)?;
 
     let vtype: String = match outputs::get_vartype(&vname) {
         Some(t) => t,
         None => {
-            errmsg(
+            _ = errmsg(
                 part.ln_no,
                 &format!("Unable to get variable type from method call."),
             );
-            return None;
+            return Err(VError::Handled);
         }
     };
 
@@ -240,102 +219,41 @@ pub fn get_method_mut_required(part: &LinePart) -> Option<bool> {
                 continue;
             }
 
-            return Some(proto.mut_req);
+            return Ok(proto.mut_req);
         }
     }
-    return None;
+    _ = errmsg(
+        part.ln_no,
+        &format!(
+            "Unable to determine if method `{}` requires mut.",
+            part.next
+        ),
+    );
+    return Err(VError::Handled);
 }
 
-pub fn linepart_is_method(part: &LinePart) -> bool {
-    if get_variable_name(part).is_none() {
+pub fn linepart_is_method(part: &LinePart, no_err: bool) -> bool {
+    if get_variable_name(part, no_err).is_err() {
         return false;
     }
-    if get_method_name(part).is_none() {
+    if get_method_name(part, no_err).is_err() {
         return false;
     }
     return true;
 }
 
-// pub fn get_required_arg_count(part: &LinePart) -> Option<u8> {
-//     let method_name: String = match get_method_name(&part) {
-//         Some(m) => m,
-//         None => {
-//             errmsg(part.ln_no, &format!(
-//                 "Unable to get method name from method call."));
-//             return None;
-//         }
-//     };
-
-//     let vname: String = match get_variable_name(&part) {
-//         Some(v) => v,
-//         None => {
-//             errmsg(part.ln_no, &format!(
-//                 "Unable to get variable name from method call."));
-//             return None;
-//         }
-//     };
-
-//     let vtype: String = match outputs::get_vartype(&vname) {
-//         Some(t) => t,
-//         None => {
-//             errmsg(part.ln_no, &format!(
-//                 "Unable to get variable type from method call."));
-//             return None;
-//         }
-//     };
-
-//     unsafe {
-//         for proto in PROTOTYPES.iter() {
-//             if proto.datatype.starts_with("^") {
-//                 let typestart: String = proto.datatype[1..].to_string();
-
-//                 if !vtype.starts_with(&typestart) {
-//                     continue;
-//                 }
-//             } else if proto.datatype != vtype {
-//                 continue;
-//             }
-//             if proto.meth_name != method_name {
-//                 continue;
-//             }
-
-//             return Some(proto.req_args);
-//         }
-//     }
-//     return None;
-// }
-
-pub fn get_required_rets_count(part: &LinePart) -> Option<u8> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return None;
-        }
-    };
-
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return None;
-        }
-    };
+pub fn get_required_rets_count(part: &LinePart) -> Result<u8, VError> {
+    let method_name = get_method_name(&part, false)?;
+    let vname = get_variable_name(&part, false)?;
 
     let vtype: String = match outputs::get_vartype(&vname) {
         Some(t) => t,
         None => {
-            errmsg(
+            _ = errmsg(
                 part.ln_no,
                 &format!("Unable to get variable type from method call."),
             );
-            return None;
+            return Err(VError::Handled);
         }
     };
 
@@ -354,43 +272,28 @@ pub fn get_required_rets_count(part: &LinePart) -> Option<u8> {
                 continue;
             }
 
-            return Some(proto.ret_vals.len().try_into().unwrap());
+            return Ok(proto.ret_vals.len().try_into().unwrap());
         }
     }
-    return None;
+    _ = errmsg(
+        part.ln_no,
+        &format!("Unable to get return variable count from method call."),
+    );
+    return Err(VError::Handled);
 }
 
-pub fn get_retvar_base_str(part: &LinePart) -> Option<String> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return None;
-        }
-    };
-
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return None;
-        }
-    };
+pub fn get_retvar_base_str(part: &LinePart) -> Result<String, VError> {
+    let method_name = get_method_name(&part, false)?;
+    let vname = get_variable_name(&part, false)?;
 
     let vtype: String = match outputs::get_vartype(&vname) {
         Some(t) => t,
         None => {
-            errmsg(
+            _ = errmsg(
                 part.ln_no,
                 &format!("Unable to get variable type from method call."),
             );
-            return None;
+            return Err(VError::Handled);
         }
     };
 
@@ -409,13 +312,17 @@ pub fn get_retvar_base_str(part: &LinePart) -> Option<String> {
                 continue;
             }
 
-            return Some(proto.ret_base.clone());
+            return Ok(proto.ret_base.clone());
         }
     }
-    return None;
+    _ = errmsg(
+        part.ln_no,
+        &format!("Unable to get return variable from method call."),
+    );
+    return Err(VError::Handled);
 }
 
-pub fn get_method_args(part: &LinePart) -> Option<Vec<String>> {
+pub fn get_method_args(part: &LinePart) -> Result<Vec<String>, VError> {
     let mut next: LinePart;
     let mut nextarg: String = "".to_string();
     let mut rd_mode: String = "methcall".to_string();
@@ -459,7 +366,7 @@ pub fn get_method_args(part: &LinePart) -> Option<Vec<String>> {
         }
     }
 
-    next = part.get_next();
+    next = part.get_next()?;
 
     while rd_mode != "done" {
         for c in next.next.chars() {
@@ -493,102 +400,35 @@ pub fn get_method_args(part: &LinePart) -> Option<Vec<String>> {
                 _ => {}
             }
         }
-        next = next.get_next();
+        next = next.get_next()?;
     }
 
     if nextarg.len() > 0 {
         methargs.push(nextarg);
     }
     if methargs.len() > 0 {
-        return Some(methargs);
+        return Ok(methargs);
     }
 
-    return None;
+    _ = errmsg(
+        part.ln_no,
+        &format!("Unable to retrieve arguments for method."),
+    );
+    return Err(VError::Handled);
 }
 
-// pub fn get_fn_arg_type_by_pos(
-//     part: &LinePart,
-//     arg_pos: usize
-// ) -> Option<String> {
-//     let method_name: String = match get_method_name(&part) {
-//         Some(m) => m,
-//         None => {
-//             errmsg(part.ln_no, &format!(
-//                 "Unable to get method name from method call."));
-//             return None;
-//         }
-//     };
-
-//     let vname: String = match get_variable_name(&part) {
-//         Some(v) => v,
-//         None => {
-//             errmsg(part.ln_no, &format!(
-//                 "Unable to get variable name from method call."));
-//             return None;
-//         }
-//     };
-
-//     let vtype: String = match outputs::get_vartype(&vname) {
-//         Some(t) => t,
-//         None => {
-//             errmsg(part.ln_no, &format!(
-//                 "Unable to get variable type from method call."));
-//             return None;
-//         }
-//     };
-
-//     unsafe {
-//         for proto in PROTOTYPES.iter() {
-//             if proto.datatype.starts_with("^") {
-//                 let typestart: String = proto.datatype[1..].to_string();
-
-//                 if !vtype.starts_with(&typestart) {
-//                     continue;
-//                 }
-//             } else if proto.datatype != vtype {
-//                 continue;
-//             }
-//             if proto.meth_name != method_name {
-//                 continue;
-//             }
-
-//             return Some(proto.arg_types[arg_pos].clone());
-//         }
-//     }
-//     return None;
-// }
-
-pub fn get_ret_type_by_pos(part: &LinePart, arg_pos: usize) -> Option<String> {
-    let method_name: String = match get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return None;
-        }
-    };
-
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return None;
-        }
-    };
+pub fn get_ret_type_by_pos(part: &LinePart, arg_pos: usize) -> Result<String, VError> {
+    let method_name = get_method_name(&part, false)?;
+    let vname = get_variable_name(&part, false)?;
 
     let vtype: String = match outputs::get_vartype(&vname) {
         Some(t) => t,
         None => {
-            errmsg(
+            _ = errmsg(
                 part.ln_no,
                 &format!("Unable to get variable type from method call."),
             );
-            return None;
+            return Err(VError::Handled);
         }
     };
 
@@ -607,83 +447,19 @@ pub fn get_ret_type_by_pos(part: &LinePart, arg_pos: usize) -> Option<String> {
                 continue;
             }
 
-            return Some(proto.ret_vals[arg_pos].ArgType.clone());
+            return Ok(proto.ret_vals[arg_pos].ArgType.clone());
         }
     }
-    return None;
+    _ = errmsg(
+        part.ln_no,
+        &format!("Unable to determine return type for position {}.", arg_pos),
+    );
+    return Err(VError::Handled);
 }
 
-// pub fn get_fn_arg_type_by_name(
-//     datatype: &str,
-//     method_name: &str,
-//     arg_name: &str
-// ) -> Option<String> {
-
-//     unsafe {
-//         for proto in PROTOTYPES.iter() {
-//             if proto.datatype != datatype {
-//                 continue;
-//             }
-//             if proto.meth_name != method_name {
-//                 continue;
-//             }
-
-//             let mut arg_ind: usize = 0;
-//             for this_arg in proto.arg_names.iter() {
-//                 if this_arg == arg_name {
-//                     return Some(proto.arg_names[arg_ind].clone());
-//                 }
-
-//                 arg_ind += 1;
-//             }
-//         }
-//     }
-//     return None;
-// }
-
-// pub fn get_fn_arg_varname_by_pos(
-//     datatype: &str,
-//     method_name: &str,
-//     arg_pos: usize
-// ) -> Option<String> {
-
-//     unsafe {
-//         for proto in PROTOTYPES.iter() {
-//             if proto.datatype != datatype {
-//                 continue;
-//             }
-//             if proto.meth_name != method_name {
-//                 continue;
-//             }
-
-//             return Some(proto.arg_names[arg_pos].clone());
-//         }
-//     }
-//     return None;
-// }
-
-fn perform_checks(part: &LinePart, line: &str) -> bool {
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return true;
-        }
-    };
-
-    let meth_name: String = match get_method_name(part) {
-        Some(name) => name,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to determine method name for method call."),
-            );
-            return true;
-        }
-    };
+fn perform_checks(part: &LinePart, line: &str) -> Result<(), VError> {
+    let vname = get_variable_name(&part, false)?;
+    let meth_name = get_method_name(part, false)?;
 
     //------------------------------------------------------------------------//
     // Check if a mutable variable is required and subsequently provided.     //
@@ -691,35 +467,24 @@ fn perform_checks(part: &LinePart, line: &str) -> bool {
     let var_is_mut: bool = match outputs::get_var_is_mut(&vname) {
         Some(ismut) => ismut,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Unable to determine if variable is mut for method call."),
             );
-            return true;
         }
     };
-    let mut_req: bool = match get_method_mut_required(part) {
-        Some(req) => req,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to determine if mut required for method call."),
-            );
-            return true;
-        }
-    };
+    let mut_req = get_method_mut_required(part)?;
     if mut_req {
         if var_is_mut {
             outputs::push_var_bind_event(&vname, part.ln_no, "def");
         } else {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Method `{}` requires a mutable variable, but `{}` is not mutable.",
                     meth_name, vname
                 ),
             );
-            return true;
         }
     }
 
@@ -728,48 +493,33 @@ fn perform_checks(part: &LinePart, line: &str) -> bool {
     //------------------------------------------------------------------------//
     let active_fn: String = outputs::get_active_fn();
 
-    let meth_may_fail = match get_method_may_fail(part) {
-        Some(may_fail) => may_fail,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!(
-                    "Unable to determine `may-fail` status of method `{}`.",
-                    meth_name
-                ),
-            );
-            return true;
-        }
-    };
+    let meth_may_fail = get_method_may_fail(part)?;
 
     // Check for a valid line terminator. `;/?`
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Statements must end with a terminator; generally a `;`."),
             );
-            return true;
         }
     };
     if meth_may_fail {
         if !ln_term.starts_with("?") {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement may-fail; must use a `?-type` terminator."),
             );
-            return true;
         }
         match &ln_term[..] {
             "?" => {}
             "?^" => {
                 if active_fn == "main" {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!("Throw-error terminator `?^` not allowed within main function."),
                     );
-                    return true;
                 }
             }
             "?!" | "?!,1" => {
@@ -800,83 +550,62 @@ fn perform_checks(part: &LinePart, line: &str) -> bool {
                 outputs::set_on_fail_terminate(9);
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Unhandled may-fail terminator `{}`.", ln_term),
                 );
-                return true;
             }
         }
     } else {
         if !ln_term.starts_with(";") {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement can't fail; must use a `;` terminator."),
             );
-            return true;
         }
     }
 
-    return false;
+    return Ok(());
 }
 
-pub fn process(part: &LinePart, line: &str, suppress_echo: bool) -> bool {
+pub fn process(part: &LinePart, line: &str, suppress_echo: bool) -> Result<(), VError> {
     // Make sure variable-type returns are unset before processing methods.
     clear_star_types();
 
-    let vname: String = match get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return true;
-        }
-    };
+    let vname = get_variable_name(&part, false)?;
 
     let vtype: String = match outputs::get_vartype(&vname) {
         Some(t) => t,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Unable to get variable type from method call."),
             );
-            return true;
         }
     };
 
-    if perform_checks(part, line) {
-        return true;
-    }
+    perform_checks(part, line)?;
 
     //------------------------------------------------------------------------//
     // Pass off method processing to the appropriate source module.           //
     //------------------------------------------------------------------------//
     if vtype.starts_with("str,") || vtype == "str" || vtype == "slice,str" {
-        if process_methods_string::now(part.clone(), &line) {
-            return true;
-        }
+        process_methods_string::now(part.clone(), &line)?;
     } else if vtype.starts_with("array,") || vtype.starts_with("[]") || vtype.starts_with("slice,")
     {
-        if process_methods_array::now(part.clone(), &line, suppress_echo) {
-            return true;
-        }
+        process_methods_array::now(part.clone(), &line, suppress_echo)?;
     } else {
         match &vtype[..] {
             "file" => {
-                if process_methods_file::now(part.clone(), &line) {
-                    return true;
-                }
+                process_methods_file::now(part.clone(), &line)?;
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Method calls not supported for type `{}`.", vtype),
                 );
-                return true;
             }
         }
     }
-    return false;
+    return Ok(());
 }

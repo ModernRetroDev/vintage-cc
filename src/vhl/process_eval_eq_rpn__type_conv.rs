@@ -2,12 +2,13 @@ use crate::vhl::check;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 
-pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
+pub fn as_type_conversion(part: &LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let ln_no: u64 = part.ln_no;
     let as_pt: LinePart;
@@ -19,19 +20,18 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
 
     let lhs_vars = match get_lhs_vars(line, ln_no) {
         Some(vars) => vars,
-        None => return true,
+        None => return Err(VError::Handled),
     };
     let req_rets = lhs_vars.len();
     if req_rets > 1 {
-        errmsg(
+        return errmsg(
             ln_no,
             "Type conversions return only a single value; not multiple.",
         );
-        return true;
     }
     lhsvar_name = lhs_vars[0].clone();
 
-    next = part.get_next();
+    next = part.get_next()?;
     loop {
         let mut is_lhs_var: bool = false;
         for lhsvar in &lhs_vars {
@@ -42,21 +42,20 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
             }
         }
         if is_lhs_var {
-            next = next.get_next();
+            next = next.get_next()?;
             continue;
         }
 
         match &next.next[..] {
             "=" => {}
             _ => {
-                errmsg(
+                return errmsg(
                     ln_no,
                     &format!(
                         "Type conversions can only be used with an `=`, not `{}`.",
                         next.next
                     ),
                 );
-                return true;
             }
         }
         break;
@@ -68,11 +67,10 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement may-fail; must end with a `?-type` terminator."),
             );
-            return true;
         }
     };
 
@@ -80,11 +78,10 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
     // Type conversions may fail; so make sure the correct term is used.      //
     //------------------------------------------------------------------------//
     if !ln_term.starts_with("?") {
-        errmsg(
+        return errmsg(
             part.ln_no,
             &format!("This statement may-fail; must use a `?-type` terminator."),
         );
-        return true;
     }
     match &ln_term[..] {
         "?" => {}
@@ -117,20 +114,19 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
             outputs::set_on_fail_terminate(9);
         }
         _ => {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!("Unhandled may-fail terminator `{}`.", ln_term),
             );
-            return true;
         }
     }
 
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
-    convar_pt = next.get_next();
-    as_pt = convar_pt.get_next();
-    type_to_pt = as_pt.get_next();
+    convar_pt = next.get_next()?;
+    as_pt = convar_pt.get_next()?;
+    type_to_pt = as_pt.get_next()?;
 
     convar = convar_pt.next.clone();
     type_to = match type_to_pt.next.find('?') {
@@ -141,20 +137,16 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
     let lhsvar_type = match outputs::get_vartype(&lhsvar_name) {
         Some(vtype) => vtype.to_string(),
         None => {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!(
                     "Cannot store values to undeclared variable `{}`.",
                     lhsvar_name
                 ),
             );
-            return true;
         }
     };
     let rhsvar_type: String = outputs::get_vartype(&convar).unwrap();
-
-    // println!("[{}] converting `{}` ({}) into ({}) for `{}` ({})",
-    //     ln_no, convar, rhsvar_type, type_to, lhsvar_name, lhsvar_type);
 
     //------------------------------------------------------------------------//
     // Make sure what we are converting to is a supported type.               //
@@ -162,11 +154,10 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
     match &type_to[..] {
         "bool" | "char" | "u8" | "u16" | "u24" | "ptr" | "i8" | "i16" | "i24" => {}
         _ => {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!("Unsupported type `{}` in type conversion.", type_to),
             );
-            return true;
         }
     }
 
@@ -174,26 +165,19 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
     // Make sure what we are converting to matches the LHS variable.          //
     //------------------------------------------------------------------------//
     if type_to != lhsvar_type {
-        errmsg(
+        return errmsg(
             part.ln_no,
             &format!(
                 "Expected type conversion to `{}`; got `{}`.",
                 lhsvar_type, type_to
             ),
         );
-        return true;
     }
 
-    if evalpart::check(ln_no, &convar) {
-        return true;
-    }
+    evalpart::check(ln_no, &convar)?;
 
-    if check::set_bind_def(&lhsvar_name, ln_no) {
-        return true;
-    }
-    if check::indexable_elems_are_mut(&lhsvar_name, ln_no) {
-        return true;
-    }
+    check::set_bind_def(&lhsvar_name, ln_no)?;
+    check::indexable_elems_are_mut(&lhsvar_name, ln_no)?;
 
     // we will need a `._error` var if doing a type conversion
     outputs::set_error_in_active_fn();
@@ -224,14 +208,13 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> bool {
         },
         //--------------------------------------------------------------------//
         _ => {
-            errmsg(part.ln_no, &format!(
+            return errmsg(part.ln_no, &format!(
                 "Unsupported type conversion (from `{}` to `{}`).",
                 rhsvar_type, lhsvar_type));
-            return true;
         },
     }
 
     outputs::lines_main_push("");
 
-    return false;
+    return Ok(());
 }

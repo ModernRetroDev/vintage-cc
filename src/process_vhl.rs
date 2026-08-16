@@ -29,6 +29,7 @@ use crate::vhl::process_throw;
 use crate::vhl::process_todo;
 use crate::vhl::process_while_rpn;
 
+use crate::vhl::errmsg::VError;
 use crate::vhl::outputs;
 
 pub fn init() {
@@ -106,7 +107,10 @@ fn strip_continue(line: &str) -> String {
 
 fn line_is_eval_eq_rpn(ln_no: u64, line: &str) -> bool {
     let varname: LinePart = line_get_first(ln_no, line);
-    let rpn_eq: LinePart = varname.get_next();
+    let rpn_eq = match varname.get_next() {
+        Ok(res) => res,
+        Err(_) => return false,
+    };
 
     if varname.next.starts_with('(') {
         if line.contains('=') {
@@ -160,7 +164,7 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
 }
 
 // returns true if it exits for an abnormal reason
-fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool {
+fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Result<(), VError> {
     let lines = s.lines();
     let mut line: String;
     let mut next_ln_no: u64 = 0;
@@ -220,27 +224,15 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         if outputs::defblk_is_active() {
             next = line_get_first(ln_no, &line);
             if next.is_endblk() {
-                if process_endblk::now(next, &line) {
-                    return true;
-                }
+                process_endblk::now(next, &line)?;
                 continue;
             }
 
-            if preproc::load_def(ln_no, &line) {
-                return true;
-            }
+            preproc::load_def(ln_no, &line)?;
             continue;
         }
 
-        let res_line: String;
-        match preproc::resolve_line(ln_no, &line) {
-            Some(res) => {
-                res_line = res.clone();
-            }
-            None => {
-                return true;
-            }
-        }
+        let res_line = preproc::resolve_line(ln_no, &line)?;
 
         next = line_get_first(ln_no, &res_line);
 
@@ -251,120 +243,86 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
 
         if next.is__asm() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process__asm::now(next, &res_line) {
-                return true;
-            }
+            process__asm::now(next, &res_line)?;
             continue;
         }
 
         if next.is_break() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_break::now(next, &res_line) {
-                return true;
-            }
+            process_break::now(next, &res_line)?;
             continue;
         }
         if next.is_def() {
-            if process_def::now(next, &res_line) {
-                return true;
-            }
+            process_def::now(next, &res_line)?;
             continue;
         }
         if next.is_continue() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_continue::now(next) {
-                return true;
-            }
+            process_continue::now(next)?;
             continue;
         }
         if line_is_eval_eq_rpn(ln_no, &res_line) {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_eval_eq_rpn::now(next, &res_line) {
-                return true;
-            }
+            process_eval_eq_rpn::now(next, &res_line)?;
             continue;
         }
 
         if next.is_endblk() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_endblk::now(next, &res_line) {
-                return true;
-            }
+            process_endblk::now(next, &res_line)?;
             continue;
         }
         if next.is_let() {
-            if process_let::now(next, &res_line) {
-                return true;
-            }
+            process_let::now(next, &res_line)?;
             continue;
         }
         if next.is_loop() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_loop::now(next) {
-                return true;
-            }
+            process_loop::now(next)?;
             continue;
         }
         if next.is_fn() {
-            if process_fn::now(next, &res_line) {
-                return true;
-            }
+            process_fn::now(next, &res_line)?;
             continue;
         }
         if next.is_for() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_for::now(next) {
-                return true;
-            }
+            process_for::now(next)?;
             continue;
         }
         if next.is_if_rpn() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_if_rpn::now(next, &res_line) {
-                return true;
-            }
+            process_if_rpn::now(next, &res_line)?;
             continue;
         }
         if next.is_return() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_return::now(next, &res_line) {
-                return true;
-            }
+            process_return::now(next, &res_line)?;
             continue;
         }
         if next.is_panic() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_panic::now(next, &res_line) {
-                return true;
-            }
+            process_panic::now(next, &res_line)?;
             continue;
         }
         if next.is_println() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_println::now(next, &res_line, None) {
-                return true;
-            }
+            process_println::now(next, &res_line, None)?;
             continue;
         }
         if next.is_throw() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_throw::now(next, &res_line) {
-                return true;
-            }
+            process_throw::now(next, &res_line)?;
             continue;
         }
         if next.is_todo() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_todo::now(next, &res_line) {
-                return true;
-            }
+            process_todo::now(next, &res_line)?;
             continue;
         }
         if next.is_while() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_while_rpn::now(next, &res_line) {
-                return true;
-            }
+            process_while_rpn::now(next, &res_line)?;
             continue;
         }
 
@@ -373,17 +331,13 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
         //--------------------------------------------------------------------//
         if next.is_fn_call() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
-            if process_fn_call::now(next, &res_line) {
-                return true;
-            }
+            process_fn_call::now(next, &res_line)?;
             continue;
         }
-        if next.is_method() {
+        if next.is_method(true) {
             outputs::set_fn_nondef_lns_started_in_active_fn();
             let suppress_echo: bool = false;
-            if methods::process(&next, &res_line, suppress_echo) {
-                return true;
-            }
+            methods::process(&next, &res_line, suppress_echo)?;
             continue;
         }
 
@@ -391,7 +345,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> bool 
     }
 
     outputs::write();
-    return false;
+    return Ok(());
 }
 
 pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
@@ -409,12 +363,22 @@ pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
 
     let srcfile: String = cfg.srcfile.clone().unwrap();
     source = load_source_file(&srcfile);
-    match source {
-        None => {
-            failed = true;
-        }
-        Some(source) => failed = process_source(&srcfile, source, cfg.debug, cfg.debug_lvl),
+
+    if source.is_none() {
+        return true;
     }
+    failed = match process_source(&srcfile, source.unwrap(), cfg.debug, cfg.debug_lvl) {
+        Ok(()) => false,
+        Err(e) => {
+            match e {
+                VError::Handled => {}
+                _ => {
+                    println!("{}", e);
+                }
+            }
+            true
+        }
+    };
 
     return failed;
 }

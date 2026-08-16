@@ -1,5 +1,6 @@
 use crate::vhl::array;
 use crate::vhl::check;
+use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::get;
 use crate::vhl::line_part;
@@ -7,9 +8,10 @@ use crate::vhl::outputs;
 use crate::vhl::type_strings;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
-fn as_type_newline(altmode: &Option<String>) -> bool {
+fn as_type_newline(altmode: &Option<String>) {
     outputs::lines_main_push("    print__endl");
     match altmode {
         Some(amode) => {
@@ -20,274 +22,186 @@ fn as_type_newline(altmode: &Option<String>) -> bool {
         None => {}
     }
     outputs::lines_main_push("");
-
-    return false;
 }
 
-fn as_type_bool(bool_arg: &str) -> bool {
+fn as_type_bool(bool_arg: &str) {
     outputs::lines_main_push(&format!("    print__bool {}", bool_arg));
-
-    return false;
 }
 
-fn as_type_char(char_arg: &str) -> bool {
+fn as_type_char(char_arg: &str) {
     outputs::lines_main_push(&format!("    print__char {}", char_arg));
-
-    return false;
 }
 
-fn as_type_file(file_arg: &str) -> bool {
+fn as_type_file(file_arg: &str) {
     outputs::lines_main_push(&format!("    print__file {}", file_arg));
-
-    return false;
 }
 
-fn as_type_ptr(ptr_arg: &str) -> bool {
+fn as_type_ptr(ptr_arg: &str) {
     outputs::lines_main_push(&format!("    print__ptr {}", ptr_arg));
-
-    return false;
 }
 
-fn as_type_str(str_arg: &str) -> bool {
+fn as_type_str(str_arg: &str) {
     outputs::lines_main_push(&format!("    print__str {}", str_arg));
-
-    return false;
 }
 
-fn as_type_i8(i8_arg: &str) -> bool {
+fn as_type_i8(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8 {}", i8_arg));
-
-    return false;
 }
 
-fn as_type_i8_b(i8_arg: &str) -> bool {
+fn as_type_i8_b(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8_b {}", i8_arg));
-
-    return false;
 }
 
-fn as_type_i8ptr(i8_arg: &str) -> bool {
+fn as_type_i8ptr(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8ptr {}", i8_arg));
-
-    return false;
 }
 
-fn as_type_i8ptr_b(i8_arg: &str) -> bool {
+fn as_type_i8ptr_b(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8ptr_b {}", i8_arg));
-
-    return false;
 }
 
-fn as_type_i16(i16_arg: &str) -> bool {
+fn as_type_i16(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16 {}", i16_arg));
-
-    return false;
 }
 
-fn as_type_i16_b(i16_arg: &str) -> bool {
+fn as_type_i16_b(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16_b {}", i16_arg));
-
-    return false;
 }
 
-fn as_type_i16ptr(i16_arg: &str) -> bool {
+fn as_type_i16ptr(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16ptr {}", i16_arg));
-
-    return false;
 }
 
-fn as_type_i16ptr_b(i16_arg: &str) -> bool {
+fn as_type_i16ptr_b(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16ptr_b {}", i16_arg));
-
-    return false;
 }
 
-fn as_type_i24(i24_arg: &str) -> bool {
+fn as_type_i24(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24 {}", i24_arg));
-
-    return false;
 }
 
-fn as_type_i24_b(i24_arg: &str) -> bool {
+fn as_type_i24_b(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24_b {}", i24_arg));
-
-    return false;
 }
 
-fn as_type_i24ptr(i24_arg: &str) -> bool {
+fn as_type_i24ptr(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24ptr {}", i24_arg));
-
-    return false;
 }
 
-fn as_type_i24ptr_b(i24_arg: &str) -> bool {
+fn as_type_i24ptr_b(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24ptr_b {}", i24_arg));
-
-    return false;
 }
 
-fn as_type_u8(u8_arg: &str) -> bool {
+fn as_type_u8(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8 {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8_b(u8_arg: &str) -> bool {
+fn as_type_u8_b(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8_b {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8_x(u8_arg: &str) -> bool {
+fn as_type_u8_x(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8_x {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8_xx(u8_arg: &str) -> bool {
+fn as_type_u8_xx(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8_xx {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8ptr(u8_arg: &str) -> bool {
+fn as_type_u8ptr(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8ptr {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8ptr_b(u8_arg: &str) -> bool {
+fn as_type_u8ptr_b(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8ptr_b {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8ptr_x(u8_arg: &str) -> bool {
+fn as_type_u8ptr_x(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8ptr_x {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u8ptr_xx(u8_arg: &str) -> bool {
+fn as_type_u8ptr_xx(u8_arg: &str) {
     outputs::lines_main_push(&format!("    print__u8ptr_xx {}", u8_arg));
-
-    return false;
 }
 
-fn as_type_u16(u16_arg: &str) -> bool {
+fn as_type_u16(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16 {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16_b(u16_arg: &str) -> bool {
+fn as_type_u16_b(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16_b {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16_x(u16_arg: &str) -> bool {
+fn as_type_u16_x(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16_x {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16_xx(u16_arg: &str) -> bool {
+fn as_type_u16_xx(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16_xx {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16ptr(u16_arg: &str) -> bool {
+fn as_type_u16ptr(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16ptr {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16ptr_b(u16_arg: &str) -> bool {
+fn as_type_u16ptr_b(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16ptr_b {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16ptr_x(u16_arg: &str) -> bool {
+fn as_type_u16ptr_x(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16ptr_x {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u16ptr_xx(u16_arg: &str) -> bool {
+fn as_type_u16ptr_xx(u16_arg: &str) {
     outputs::lines_main_push(&format!("    print__u16ptr_xx {}", u16_arg));
-
-    return false;
 }
 
-fn as_type_u24(u24_arg: &str) -> bool {
+fn as_type_u24(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24 {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24_b(u24_arg: &str) -> bool {
+fn as_type_u24_b(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24_b {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24_x(u24_arg: &str) -> bool {
+fn as_type_u24_x(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24_x {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24_xx(u24_arg: &str) -> bool {
+fn as_type_u24_xx(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24_xx {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24ptr(u24_arg: &str) -> bool {
+fn as_type_u24ptr(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24ptr {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24ptr_b(u24_arg: &str) -> bool {
+fn as_type_u24ptr_b(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24ptr_b {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24ptr_x(u24_arg: &str) -> bool {
+fn as_type_u24ptr_x(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24ptr_x {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_u24ptr_xx(u24_arg: &str) -> bool {
+fn as_type_u24ptr_xx(u24_arg: &str) {
     outputs::lines_main_push(&format!("    print__u24ptr_xx {}", u24_arg));
-
-    return false;
 }
 
-fn as_type_str8(str8_arg: &str) -> bool {
+fn as_type_str8(str8_arg: &str) {
     if str8_arg.starts_with("\"") {
         outputs::lines_main_push(&format!("    print__str8 {}", str8_arg));
     } else {
         outputs::lines_main_push(&format!("    print__str8 {}", str8_arg));
     }
-
-    return false;
 }
 
-fn as_type_str16(str16_arg: &str) -> bool {
+fn as_type_str16(str16_arg: &str) {
     if str16_arg.starts_with("\"") {
         outputs::lines_main_push(&format!("    print__str16 {}", str16_arg));
     } else {
         outputs::lines_main_push(&format!("    print__str16 {}", str16_arg));
     }
-
-    return false;
 }
 
 fn wrapup_call(incl_endl: bool, altmode: &Option<String>) {
@@ -317,71 +231,22 @@ fn get_variable_name(part: &LinePart) -> Option<String> {
     return None;
 }
 
-fn check_supplied_arg(ln_no: u64, supplied: &str) -> bool {
+fn check_supplied_arg(ln_no: u64, supplied: &str) -> Result<(), VError> {
     let varname: String;
 
     if array::arg_is_array(&supplied) {
-        varname = match array::get_array_name(ln_no, &supplied) {
-            Some(vname) => vname,
-            None => {
-                errmsg(
-                    ln_no,
-                    &format!("Unable to isolate array name from `{}`.", supplied),
-                );
-                return true;
-            }
-        }
+        varname = array::get_array_name(ln_no, &supplied)?;
     } else if type_strings::arg_is_strings_index(&supplied) {
-        return false;
+        return Ok(());
     } else if outputs::get_vartype(supplied).is_some() {
         varname = supplied.to_string();
     } else {
-        return false;
+        return Ok(());
     }
 
-    if check::variable(ln_no, &varname) {
-        return true;
-    }
+    check::variable(ln_no, &varname)?;
 
-    return false;
-}
-
-fn get_supplied_basetype(ln_no: u64, supplied: &str) -> Option<String> {
-    let mut basetype: String = "".to_string();
-
-    if array::arg_is_array(supplied) {
-        match array::get_arraytype_basetype(ln_no, supplied) {
-            Some(btype) => {
-                basetype = btype.clone();
-            }
-            None => {}
-        }
-    } else if type_strings::arg_is_strings_index(supplied) {
-        basetype = "char".to_string();
-    } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        basetype = outputs::get_fn_arg_type_by_name(&outputs::get_active_fn(), supplied)
-            .unwrap()
-            .clone();
-    } else {
-        match outputs::get_vartype(supplied) {
-            Some(vtype) => {
-                basetype = vtype.clone();
-            }
-            None => {}
-        }
-    }
-
-    if basetype != "" {
-        return Some(basetype);
-    }
-
-    if supplied.parse::<u8>().is_ok() {
-        return Some("u8".to_string());
-    } else if supplied.parse::<u16>().is_ok() {
-        return Some("u16".to_string());
-    }
-
-    return None;
+    return Ok(());
 }
 
 fn load_print_groups(
@@ -390,7 +255,7 @@ fn load_print_groups(
     part: &LinePart,
     line: &str,
     altmode: &Option<String>,
-) -> bool {
+) -> Result<(), VError> {
     //
     let fn_args;
     let search: String;
@@ -405,14 +270,14 @@ fn load_print_groups(
         Some(amode) => {
             if amode == "writeln" {
                 if part.next.ends_with(".writeln();") {
-                    return false;
+                    return Ok(());
                 }
             }
             search = ".writeln(".to_string();
         }
         None => {
             if part.next == "println();" {
-                return false;
+                return Ok(());
             }
             search = "println(".to_string();
         }
@@ -426,7 +291,7 @@ fn load_print_groups(
         }
         None => {
             println!("Skipping!!!");
-            return true;
+            return Err(VError::Skipping);
         }
     }
 
@@ -437,11 +302,10 @@ fn load_print_groups(
                 break;
             }
             if c != '"' {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("First arg of println must be format string literal."),
                 );
-                return true;
             } else {
                 is_first = false;
             }
@@ -513,7 +377,7 @@ fn load_print_groups(
     }
 
     *resume = start_at;
-    return false;
+    return Ok(());
 }
 
 fn load_follow_args(
@@ -522,7 +386,7 @@ fn load_follow_args(
     line: &str,
     resume: usize,
     _altmode: &Option<String>,
-) -> bool {
+) -> Result<(), VError> {
     let fn_args: String = (line[resume..]).to_string();
     let mut first: bool = true;
     // let mut expect_another: bool = false;
@@ -552,11 +416,10 @@ fn load_follow_args(
             } else if c == '?' {
                 break;
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Function call is missing a line termination."),
                 );
-                return true;
             }
         }
 
@@ -574,8 +437,7 @@ fn load_follow_args(
                 arg_next = "".to_string();
                 // expect_another = true;
             } else if c == ';' {
-                errmsg(part.ln_no, &format!("Unexpected semicolon within arg."));
-                return true;
+                return errmsg(part.ln_no, &format!("Unexpected semicolon within arg."));
             } else {
                 arg_next.push(c);
             }
@@ -585,23 +447,20 @@ fn load_follow_args(
                 // skip over ws between args
                 continue;
             } else if c == ')' {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Expected another arg; got `{}` instead.", c),
                 );
-                return true;
             } else if c == ',' {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Expected another arg; got `{}` instead.", c),
                 );
-                return true;
             } else if c == ';' {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Expected another arg; got `{}` instead.", c),
                 );
-                return true;
             } else {
                 in_arg = true;
                 arg_next.push(c);
@@ -609,10 +468,10 @@ fn load_follow_args(
         }
     }
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
+pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VError> {
     let varname: String;
     let mut resume: usize = 0;
     let mut fmt_grps: Vec<String> = Vec::new();
@@ -633,28 +492,15 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                         varname = vname.clone();
                     }
                     None => {
-                        errmsg(
+                        return errmsg(
                             part.ln_no,
                             &format!("Unable to get variable name from method call."),
                         );
-                        return true;
                     }
                 }
 
-                let varname_res: String;
-                match fn_args::resolve_varname(part.ln_no, &varname) {
-                    Some(res) => {
-                        varname_res = res.clone();
-                    }
-                    None => {
-                        errmsg(
-                            part.ln_no,
-                            &format!("Unable to resolve variable name for {}.", varname),
-                        );
-                        return true;
-                    }
-                }
-                outputs::lines_main_push(&format!("    setout__file .{}", varname_res));
+                let varname_res = fn_args::resolve_varname(&varname);
+                outputs::lines_main_push(&format!("    setout__file {}", varname_res));
             }
         }
         None => {
@@ -662,30 +508,24 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             let ln_term: String = match line_part::get_line_terminator(line) {
                 Some(t) => t,
                 None => {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!("Statements must end with a terminator; generally a `;`."),
                     );
-                    return true;
                 }
             };
 
             if ln_term != ";" {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("This statement can't fail; must use a `;` terminator."),
                 );
-                return true;
             }
         }
     }
 
-    if load_print_groups(&mut fmt_grps, &mut resume, &part, line, &altmode) {
-        return true;
-    }
-    if load_follow_args(&mut flw_args, &part, line, resume, &altmode) {
-        return true;
-    }
+    load_print_groups(&mut fmt_grps, &mut resume, &part, line, &altmode)?;
+    load_follow_args(&mut flw_args, &part, line, resume, &altmode)?;
 
     vars_provided = flw_args.len();
     for arg in &flw_args {
@@ -693,16 +533,16 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             include_endl = false;
             vars_provided -= 1;
         } else if !include_endl {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Normal arguments not allowed after optional ones (e.g., endl=false)."),
             );
-            return true;
         }
     }
 
     if fmt_grps.len() == 0 {
-        return as_type_newline(&altmode);
+        as_type_newline(&altmode);
+        return Ok(());
     }
 
     for grp in fmt_grps {
@@ -711,9 +551,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             let str_lit_raw: String = format!("\"{}\"", (grp[1..]).to_string());
             let str_lit_len = str_lit_raw.len() - 2;
             if str_lit_len <= 255 {
-                if as_type_str8(&str_lit_raw) {
-                    return true;
-                }
+                as_type_str8(&str_lit_raw);
             } else {
                 println!("[TODO] ^^^ SUPER SIMPLE (STR16)");
             }
@@ -721,387 +559,253 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
             // print out some sort of variable
             vars_expected += 1;
             if flw_arg_ctr >= flw_args.len() {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Println expected more follow on arguments."),
                 );
-                return true;
             }
 
             let mut single_arg: String = flw_args[flw_arg_ctr].clone();
             flw_arg_ctr += 1;
 
-            if check_supplied_arg(part.ln_no, &single_arg) {
-                return true;
-            }
+            check_supplied_arg(part.ln_no, &single_arg)?;
 
-            match get::resolved_arg(part.ln_no, &single_arg) {
-                Some(resolved) => {
-                    resolved_arg = resolved;
-                }
-                None => {
-                    errmsg(
-                        part.ln_no,
-                        &format!("Println: Unable to resolve `{}`.", single_arg),
-                    );
-                    return true;
-                }
-            };
+            resolved_arg = get::resolved_arg(part.ln_no, &single_arg)?;
 
             let var_is_ref: bool;
             if single_arg.starts_with("@") {
                 var_is_ref = true;
                 single_arg = single_arg[1..].to_string();
 
-                match get::resolved_arg(part.ln_no, &single_arg) {
-                    Some(resolved) => {
-                        resolved_arg = resolved;
-                    }
-                    None => {
-                        errmsg(
-                            part.ln_no,
-                            &format!("Println: Unable to resolve `{}`.", single_arg),
-                        );
-                        return true;
-                    }
-                };
+                resolved_arg = get::resolved_arg(part.ln_no, &single_arg)?
             } else {
                 var_is_ref = false;
                 single_arg = single_arg.clone();
             }
 
             if var_is_ref {
-                match get_supplied_basetype(part.ln_no, &single_arg) {
-                    Some(vartype) => {
-                        if !vartype.ends_with(":ptr") {
-                            errmsg(
-                                part.ln_no,
-                                &format!(
-                                    "Reference addresses `@{}`can only be grabbed from pointers.",
-                                    single_arg
-                                ),
-                            );
-                            return true;
-                        }
-                        if as_type_ptr(&resolved_arg) {
-                            return true;
-                        }
-                    }
-                    None => {
-                        errmsg(
-                            part.ln_no,
-                            &format!("Unknown variable `{}` passed to println().", single_arg),
-                        );
-                        return true;
-                    }
+                let vartype = evalpart::get_basetype(part.ln_no, &single_arg, true, false)?;
+                if !vartype.ends_with(":ptr") {
+                    return errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Reference addresses `@{}`can only be grabbed from pointers.",
+                            single_arg
+                        ),
+                    );
                 }
+                as_type_ptr(&resolved_arg);
             } else {
-                match get_supplied_basetype(part.ln_no, &single_arg) {
-                    Some(vartype) => {
+                match evalpart::get_basetype(part.ln_no, &single_arg, true, false) {
+                    Ok(vartype) => {
                         if vartype.starts_with("str,8") {
-                            if as_type_str8(&resolved_arg) {
-                                return true;
-                            }
+                            as_type_str8(&resolved_arg);
                         } else if vartype.starts_with("str,16") || vartype == "slice,str" {
-                            if as_type_str16(&resolved_arg) {
-                                return true;
-                            }
+                            as_type_str16(&resolved_arg);
                         } else {
                             match &vartype[..] {
                                 "bool" => {
-                                    if as_type_bool(&resolved_arg) {
-                                        return true;
-                                    }
+                                    as_type_bool(&resolved_arg);
                                 }
                                 "char" => {
-                                    if as_type_char(&resolved_arg) {
-                                        return true;
-                                    }
+                                    as_type_char(&resolved_arg);
                                 }
                                 "file" => {
-                                    if as_type_file(&resolved_arg) {
-                                        return true;
-                                    }
+                                    as_type_file(&resolved_arg);
                                 }
                                 "str" => {
-                                    if as_type_str(&resolved_arg) {
-                                        return true;
-                                    }
+                                    as_type_str(&resolved_arg);
                                 }
                                 "i8" => match &grp[..] {
                                     "$" => {
-                                        if as_type_i8(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i8(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_i8_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i8_b(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i8 `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "i8:ptr" => match &grp[..] {
                                     "$" => {
-                                        if as_type_i8ptr(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i8ptr(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_i8ptr_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i8ptr_b(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i8ptr `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "i16" => match &grp[..] {
                                     "$" => {
-                                        if as_type_i16(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i16(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_i16_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i16_b(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i16 `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "i16:ptr" => match &grp[..] {
                                     "$" => {
-                                        if as_type_i16ptr(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i16ptr(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_i16ptr_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i16ptr_b(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i16ptr `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "i24" => match &grp[..] {
                                     "$" => {
-                                        if as_type_i24(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i24(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_i24_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i24_b(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i24 `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "i24:ptr" => match &grp[..] {
                                     "$" => {
-                                        if as_type_i24ptr(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i24ptr(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_i24ptr_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_i24ptr_b(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i24ptr `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "u8" => match &grp[..] {
                                     "$" => {
-                                        if as_type_u8(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_u8_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8_b(&resolved_arg);
                                     }
                                     "$:x" => {
-                                        if as_type_u8_x(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8_x(&resolved_arg);
                                     }
                                     "$:X" => {
-                                        if as_type_u8_xx(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8_xx(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a u8 `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "u8:ptr" => match &grp[..] {
                                     "$" => {
-                                        if as_type_u8ptr(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8ptr(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_u8ptr_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8ptr_b(&resolved_arg);
                                     }
                                     "$:x" => {
-                                        if as_type_u8ptr_x(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8ptr_x(&resolved_arg);
                                     }
                                     "$:X" => {
-                                        if as_type_u8ptr_xx(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u8ptr_xx(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a u8ptr `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "u16" => match &grp[..] {
                                     "$" => {
-                                        if as_type_u16(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_u16_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16_b(&resolved_arg);
                                     }
                                     "$:x" => {
-                                        if as_type_u16_x(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16_x(&resolved_arg);
                                     }
                                     "$:X" => {
-                                        if as_type_u16_xx(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16_xx(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a u16 `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "u16:ptr" => match &grp[..] {
                                     "$" => {
-                                        if as_type_u16ptr(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16ptr(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_u16ptr_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16ptr_b(&resolved_arg);
                                     }
                                     "$:x" => {
-                                        if as_type_u16ptr_x(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16ptr_x(&resolved_arg);
                                     }
                                     "$:X" => {
-                                        if as_type_u16ptr_xx(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u16ptr_xx(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a u16ptr `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "u24" => match &grp[..] {
                                     "$" => {
-                                        if as_type_u24(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_u24_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24_b(&resolved_arg);
                                     }
                                     "$:x" => {
-                                        if as_type_u24_x(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24_x(&resolved_arg);
                                     }
                                     "$:X" => {
-                                        if as_type_u24_xx(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24_xx(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a u24 `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 "u24:ptr" => match &grp[..] {
                                     "$" => {
-                                        if as_type_u24ptr(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24ptr(&resolved_arg);
                                     }
                                     "$:b" => {
-                                        if as_type_u24ptr_b(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24ptr_b(&resolved_arg);
                                     }
                                     "$:x" => {
-                                        if as_type_u24ptr_x(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24ptr_x(&resolved_arg);
                                     }
                                     "$:X" => {
-                                        if as_type_u24ptr_xx(&resolved_arg) {
-                                            return true;
-                                        }
+                                        as_type_u24ptr_xx(&resolved_arg);
                                     }
                                     _ => {
-                                        errmsg(part.ln_no, &format!(
+                                        return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a u24ptr `{}`.",
                                                 &grp[1..], single_arg));
-                                        return true;
                                     }
                                 },
                                 _ => {
@@ -1113,29 +817,27 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> bool {
                             }
                         }
                     }
-                    None => {
-                        errmsg(
+                    Err(_) => {
+                        return errmsg(
                             part.ln_no,
                             &format!("Unknown variable `{}` passed to println().", single_arg),
                         );
-                        return true;
                     }
                 }
             }
         }
     }
     if vars_expected != vars_provided {
-        errmsg(
+        return errmsg(
             part.ln_no,
             &format!(
                 "println() expected {} follow arguments; got `{}` instead.",
                 vars_expected, vars_provided
             ),
         );
-        return true;
     }
 
     wrapup_call(include_endl, &altmode);
 
-    return false;
+    return Ok(());
 }

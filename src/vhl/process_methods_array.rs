@@ -3,6 +3,7 @@ use crate::vhl::outputs;
 
 use crate::vhl::array;
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::line_part;
@@ -259,28 +260,13 @@ pub fn init() {
     );
 }
 
-fn resolve_varname(supplied: &str) -> String {
-    let resolved_arg: String;
-
-    if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
-    } else if outputs::get_vartype(supplied).is_some() {
-        resolved_arg = format!(".{}", supplied);
-    } else {
-        resolved_arg = supplied.to_string();
-    }
-
-    return resolved_arg;
-}
-
 //----------------------------------------------------------------------------//
 // cap - get array capacity                                                   //
 //----------------------------------------------------------------------------//
-fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> bool {
-    if check::variable(ln_no, varname) {
-        return true;
-    }
-    let varname_res: String = resolve_varname(varname);
+fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
+    check::variable(ln_no, varname)?;
+
+    let varname_res: String = fn_args::resolve_varname(varname);
 
     if vtype.starts_with("array,8,") {
         let retval: String = "_array8__cap__ret_0".to_string();
@@ -294,17 +280,16 @@ fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> bool {
         //
     }
 
-    return false;
+    return Ok(());
 }
 
 //----------------------------------------------------------------------------//
 // len - get array length                                                     //
 //----------------------------------------------------------------------------//
-fn as_len(ln_no: u64, vtype: &str, varname: &str) -> bool {
-    if check::variable(ln_no, varname) {
-        return true;
-    }
-    let varname_res: String = resolve_varname(varname);
+fn as_len(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
+    check::variable(ln_no, varname)?;
+
+    let varname_res: String = fn_args::resolve_varname(varname);
 
     if vtype.starts_with("array,8,") {
         let retval: String = "_array8__len__ret_0".to_string();
@@ -321,7 +306,7 @@ fn as_len(ln_no: u64, vtype: &str, varname: &str) -> bool {
         //
     }
 
-    return false;
+    return Ok(());
 }
 
 //----------------------------------------------------------------------------//
@@ -334,31 +319,17 @@ fn as_pop(
     vtype: &str,
     varname: &str,
     suppress_echo: bool,
-) -> bool {
+) -> Result<(), VError> {
     let meth_name: String;
     let mut basetype: String;
 
-    if check::variable(ln_no, varname) {
-        return true;
-    }
-    if check::indexable_elems_are_mut(varname, ln_no) {
-        return true;
-    }
-    if check::set_bind_def(&varname, ln_no) {
-        return true;
-    }
-    let varname_res: String = resolve_varname(varname);
+    check::variable(ln_no, varname)?;
+    check::indexable_elems_are_mut(varname, ln_no)?;
+    check::set_bind_def(&varname, ln_no)?;
 
-    basetype = match array::get_arraytype_basetype(part.ln_no, varname) {
-        Some(bt) => bt,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to determine basetype of `{vtype}`."),
-            );
-            return true;
-        }
-    };
+    let varname_res: String = fn_args::resolve_varname(varname);
+
+    basetype = array::get_arraytype_basetype(part.ln_no, varname)?;
     if basetype == "" {
         if vtype.starts_with("[]") {
             basetype = vtype[2..].to_string();
@@ -372,14 +343,13 @@ fn as_pop(
         "u24" => 3,
         "ptr" => 2,
         _ => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Unsupported basetype `{}` for array.pop() method.",
                     basetype
                 ),
             );
-            return true;
         }
     };
 
@@ -437,14 +407,13 @@ fn as_pop(
                 ));
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Unsupported array basetype `{}` for array8.pop().",
                         basetype
                     ),
                 );
-                return true;
             }
         }
 
@@ -499,14 +468,13 @@ fn as_pop(
                 ));
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Unsupported array basetype `{}` for array16.pop().",
                         basetype
                     ),
                 );
-                return true;
             }
         }
 
@@ -521,7 +489,7 @@ fn as_pop(
         //
     }
 
-    return false;
+    return Ok(());
 }
 
 //----------------------------------------------------------------------------//
@@ -534,54 +502,30 @@ fn as_push(
     vtype: &str,
     methname: &str,
     varname: &str,
-) -> bool {
+) -> Result<(), VError> {
     let mut basetype: String;
 
-    if check::variable(ln_no, varname) {
-        return true;
-    }
-    if check::indexable_elems_are_mut(varname, ln_no) {
-        return true;
-    }
-    if check::set_bind_def(&varname, ln_no) {
-        return true;
-    }
-    let varname_res: String = resolve_varname(varname);
+    check::variable(ln_no, varname)?;
+    check::indexable_elems_are_mut(varname, ln_no)?;
+    check::set_bind_def(&varname, ln_no)?;
 
-    let methargs: Vec<String> = match methods::get_method_args(&part) {
-        Some(ma) => ma,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to retrieve arguments for method `{vtype}.{methname}`."),
-            );
-            return true;
-        }
-    };
+    let varname_res: String = fn_args::resolve_varname(varname);
+
+    let methargs = methods::get_method_args(&part)?;
 
     if methargs.len() != 1 {
-        errmsg(
+        return errmsg(
             part.ln_no,
             &format!(
-                "Method `array.push()` expects exactly one argument; got {}.",
+                "Method `{vtype}.{methname}()` expects exactly one argument; got {}.",
                 methargs.len()
             ),
         );
-        return true;
     }
     let metharg0: String = methargs[0].clone();
     let metharg: String = metharg0.clone();
 
-    basetype = match array::get_arraytype_basetype(part.ln_no, varname) {
-        Some(bt) => bt,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to determine basetype of `{vtype}`."),
-            );
-            return true;
-        }
-    };
+    basetype = array::get_arraytype_basetype(part.ln_no, varname)?;
     if basetype == "" {
         if vtype.starts_with("[]") {
             basetype = vtype[2..].to_string();
@@ -594,14 +538,13 @@ fn as_push(
         "u24" => 3,
         "ptr" => 2,
         _ => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Unsupported basetype `{}` for array.push() method.",
                     basetype
                 ),
             );
-            return true;
         }
     };
 
@@ -615,14 +558,13 @@ fn as_push(
         2 => "_stk_16".to_string(),
         3 => "_stk_24".to_string(),
         _ => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Stack elements of size `{}` not currently supported.",
                     req_elem_sz
                 ),
             );
-            return true;
         }
     };
 
@@ -634,22 +576,22 @@ fn as_push(
 
     if metharg.chars().nth(0).unwrap().is_digit(10) || metharg == "false" || metharg == "true" {
         // these are non variables; skip them
-    } else if check::variable(ln_no, &metharg) {
-        return true;
+    } else {
+        check::variable(ln_no, &metharg)?;
     }
 
-    let metharg_type: Option<String> = evalpart::get_basetype(part.ln_no, &metharg, true);
+    let metharg_type = evalpart::get_basetype(part.ln_no, &metharg, true, true);
     let metharg_ptr_str = match evalpart::is_direct_deref(&metharg) {
         true => "ptr".to_string(),
         false => match metharg_type {
-            Some(ref arg_type) => {
+            Ok(ref arg_type) => {
                 if arg_type.ends_with(":ptr") {
                     "ptr".to_string()
                 } else {
                     "".to_string()
                 }
             }
-            None => "".to_string(),
+            Err(_) => "".to_string(),
         },
     };
 
@@ -659,16 +601,15 @@ fn as_push(
     let mut dataset_lines: Vec<String> = vec![];
 
     match metharg_type {
-        Some(ref vtype) => {
+        Ok(ref vtype) => {
             let resolved_arg: String;
             if metharg_is_ref {
                 // we are getting a pointer address instead of underlying value
                 if !vtype.ends_with(":ptr") {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!("Unsupported reference of `{}` in method.", metharg0),
                     );
-                    return true;
                 }
                 resolved_arg = metharg.to_string();
 
@@ -683,138 +624,100 @@ fn as_push(
                         stk_basename, resolved_arg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else if vtype == "u8" || vtype == "u8:ptr" || vtype == "char" {
                 if vtype == "u8:ptr" {
                     resolved_arg = metharg.to_string();
                 } else {
-                    match fn_args::get_u8_value_str(part.ln_no, metharg, true) {
-                        Some(u8val) => {
-                            resolved_arg = u8val.clone();
-                        }
-                        None => {
-                            errmsg(
-                                part.ln_no,
-                                &format!("Failed to get u8 value of `{}`.", metharg),
-                            );
-                            return true;
-                        }
-                    }
+                    resolved_arg = fn_args::get_u8_value_str(part.ln_no, metharg, true)?;
                 }
 
                 if req_elem_sz == 1 {
                     dataset_lines.push(format!(
-                        "    equals__u8_u8{} .{}_0 .{}",
+                        "    equals__u8_u8{} .{}_0 {}",
                         metharg_ptr_str, stk_basename, resolved_arg
                     ));
                 } else if req_elem_sz == 2 {
                     dataset_lines.push(format!(
-                        "    equals__u16_u8{} .{}_0 .{}",
+                        "    equals__u16_u8{} .{}_0 {}",
                         metharg_ptr_str, stk_basename, resolved_arg
                     ));
                 } else if req_elem_sz == 3 {
                     dataset_lines.push(format!(
-                        "    equals__u24_u8{} .{}_0 .{}",
+                        "    equals__u24_u8{} .{}_0 {}",
                         metharg_ptr_str, stk_basename, resolved_arg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (2).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else if vtype == "u16" || vtype == "u16:ptr" {
                 if vtype == "u16:ptr" {
                     resolved_arg = metharg.to_string();
                 } else {
-                    match fn_args::get_u16_value_str(part.ln_no, metharg, true) {
-                        Some(u16val) => {
-                            resolved_arg = u16val.clone();
-                        }
-                        None => {
-                            errmsg(
-                                part.ln_no,
-                                &format!("Failed to get u16 value of `{}`.", metharg),
-                            );
-                            return true;
-                        }
-                    }
+                    resolved_arg = fn_args::get_u16_value_str(part.ln_no, metharg, true)?;
                 }
 
                 if req_elem_sz == 2 {
                     dataset_lines.push(format!(
-                        "    equals__u16_u16{} .{}_0 .{}",
+                        "    equals__u16_u16{} .{}_0 {}",
                         metharg_ptr_str, stk_basename, resolved_arg
                     ));
                 } else if req_elem_sz == 3 {
                     dataset_lines.push(format!(
-                        "    equals__u24_u16{} .{}_0 .{}",
+                        "    equals__u24_u16{} .{}_0 {}",
                         metharg_ptr_str, stk_basename, resolved_arg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else if vtype == "u24" || vtype == "u24:ptr" {
                 if vtype == "u24:ptr" {
                     resolved_arg = metharg.to_string();
                 } else {
-                    match fn_args::get_u24_value_str(part.ln_no, metharg, true) {
-                        Some(u24val) => {
-                            resolved_arg = u24val.clone();
-                        }
-                        None => {
-                            errmsg(
-                                part.ln_no,
-                                &format!("Failed to get u24 value of `{}`.", metharg),
-                            );
-                            return true;
-                        }
-                    }
+                    resolved_arg = fn_args::get_u24_value_str(part.ln_no, metharg, true)?;
                 }
 
                 if req_elem_sz == 3 {
                     dataset_lines.push(format!(
-                        "    equals__u24_u24{} .{}_0 .{}",
+                        "    equals__u24_u24{} .{}_0 {}",
                         metharg_ptr_str, stk_basename, resolved_arg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Unhandled vartype `{}` for `{}`.", vtype, &metharg),
                 );
-                return true;
             }
         }
-        None => {
+        Err(_) => {
             if fn_args::is_type_u8(part.ln_no, metharg, true) {
                 if req_elem_sz == 1 {
                     dataset_lines
@@ -830,14 +733,13 @@ fn as_push(
                         stk_basename, metharg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (4).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else if fn_args::is_type_u16(part.ln_no, metharg, true) {
                 if req_elem_sz == 2 {
@@ -851,14 +753,13 @@ fn as_push(
                         stk_basename, metharg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else if fn_args::is_type_u24(part.ln_no, metharg, true) {
                 if req_elem_sz == 3 {
@@ -867,21 +768,19 @@ fn as_push(
                         stk_basename, metharg
                     ));
                 } else {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "Stack elements of size `{}` not currently supported (3).",
                             req_elem_sz
                         ),
                     );
-                    return true;
                 }
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Unsupported variable/value `{}` in method call.", metharg),
                 );
-                return true;
             }
         }
     }
@@ -935,14 +834,13 @@ fn as_push(
                 ));
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Unsupported array basetype `{}` for array8.push().",
                         basetype
                     ),
                 );
-                return true;
             }
         }
 
@@ -1007,14 +905,13 @@ fn as_push(
                 ));
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Unsupported array basetype `{}` for array16.push().",
                         basetype
                     ),
                 );
-                return true;
             }
         }
 
@@ -1030,76 +927,43 @@ fn as_push(
         //
     }
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart, line: &str, suppress_echo: bool) -> bool {
+pub fn now(part: LinePart, line: &str, suppress_echo: bool) -> Result<(), VError> {
     let ln_no: u64 = part.ln_no;
 
-    let methname: String = match methods::get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return true;
-        }
-    };
-    let varname: String = match methods::get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return true;
-        }
-    };
+    let methname = methods::get_method_name(&part, false)?;
+    let varname = methods::get_variable_name(&part, false)?;
     let vtype: String = match outputs::get_vartype(&varname) {
         Some(typ) => typ.clone(),
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Unable to determine vartype of `{}`.", &varname),
             );
-            return true;
         }
     };
 
     // Check if this method is one that can fail
-    let method_may_fail = match methods::get_method_may_fail(&part) {
-        Some(may_fail) => may_fail,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!(
-                    "Failed to determine `may-fail` status of Method `{}`.",
-                    methname
-                ),
-            );
-            return true;
-        }
-    };
+    let method_may_fail = methods::get_method_may_fail(&part)?;
 
     // Check for a valid line terminator. `;/?`
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Statements must end with a terminator; generally a `;`."),
             );
-            return true;
         }
     };
     if method_may_fail {
         if !ln_term.starts_with("?") {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement may-fail; must use a `?-type` terminator."),
             );
-            return true;
         }
         match &ln_term[..] {
             "?" => {}
@@ -1132,20 +996,18 @@ pub fn now(part: LinePart, line: &str, suppress_echo: bool) -> bool {
                 outputs::set_on_fail_terminate(9);
             }
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("Unhandled may-fail terminator `{}`.", ln_term),
                 );
-                return true;
             }
         }
     } else {
         if !ln_term.starts_with(";") {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement can't fail; must use a `;` terminator."),
             );
-            return true;
         }
     }
 
@@ -1164,11 +1026,10 @@ pub fn now(part: LinePart, line: &str, suppress_echo: bool) -> bool {
             return as_push(ln_no, &part, line, &vtype, &methname, &varname);
         }
         _ => {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!("Unsupported method `{}` for type array.", methname_str),
             );
-            return true;
         }
     }
 }

@@ -1,0 +1,16 @@
+fn forbidden
+    var__u8 _arg_0__a
+
+endfn
+
+fn main
+    var__u8 a
+
+    equals__u8_u8 .a 5
+
+    # forbidden(a);
+    equals__u8_u8 .forbidden._arg_0__a .a
+    call forbidden
+
+endfn
+

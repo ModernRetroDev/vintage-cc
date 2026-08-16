@@ -2,13 +2,14 @@ use crate::vhl::check;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::fn_args;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 
-fn get_slice_part(slicedef: &LinePart, desired: &str) -> Option<String> {
+fn get_slice_part(slicedef: &LinePart, desired: &str) -> Result<String, VError> {
     let ln_no: u64 = slicedef.ln_no;
     let mut varname: String = "".to_string();
     let mut start: String = "".to_string();
@@ -33,11 +34,11 @@ fn get_slice_part(slicedef: &LinePart, desired: &str) -> Option<String> {
     }
 
     if varname.len() == 0 {
-        errmsg(
+        _ = errmsg(
             ln_no,
             "Slice descriptions must follow a valid variable name.",
         );
-        return None;
+        return Err(VError::Handled);
     }
 
     for (rngind, rngval) in srange.split("..").enumerate() {
@@ -45,92 +46,90 @@ fn get_slice_part(slicedef: &LinePart, desired: &str) -> Option<String> {
             0 => start = rngval.to_string(),
             1 => stop = rngval.to_string(),
             _ => {
-                errmsg(ln_no, "Only a single set of `..` is allowed in a slice.");
-                return None;
+                _ = errmsg(ln_no, "Only a single set of `..` is allowed in a slice.");
+                return Err(VError::Handled);
             }
         }
     }
 
     match desired {
-        "varname" => return Some(varname),
-        "rng_start" => return Some(start),
-        "rng_stop" => return Some(stop),
+        "varname" => return Ok(varname),
+        "rng_start" => return Ok(start),
+        "rng_stop" => return Ok(stop),
         _ => {
-            errmsg(ln_no, "Unsupported desired part of slice `{}`, provided.");
-            return None;
+            _ = errmsg(ln_no, "Unsupported desired part of slice `{}`, provided.");
+            return Err(VError::Handled);
         }
     }
 }
 
-fn get_index_value_str(ln_no: u64, index_val: &str) -> Option<Vec<String>> {
+fn get_index_value_str(ln_no: u64, index_val: &str) -> Result<Vec<String>, VError> {
     let mut val_and_typ: Vec<String> = vec![];
 
     if index_val == "" {
         val_and_typ.push("".to_string());
         val_and_typ.push("".to_string());
-        return Some(val_and_typ);
+        return Ok(val_and_typ);
     }
 
     match outputs::get_vartype(index_val) {
         Some(vtype) => {
-            if check::variable(ln_no, index_val) {
-                return None;
-            }
+            check::variable(ln_no, index_val)?;
 
             match &vtype[..] {
                 "u8" | "u16" | "i8" | "i16" => {}
                 _ => {
-                    errmsg(
+                    _ = errmsg(
                         ln_no,
                         &format!(
                             "Slice index value `{}` is of an unsupported type `{}`.",
                             index_val, vtype
                         ),
                     );
-                    return None;
+                    return Err(VError::Handled);
                 }
             }
 
             val_and_typ.push(format!(".{index_val}"));
             val_and_typ.push(vtype);
-            return Some(val_and_typ);
+            return Ok(val_and_typ);
         }
         None => {
-            if fn_args::get_u8_value_str(ln_no, index_val, false).is_some() {
-                val_and_typ.push(fn_args::get_u8_value_str(ln_no, index_val, false).unwrap());
+            if fn_args::is_type_u8(ln_no, index_val, false) {
+                val_and_typ.push(fn_args::get_u8_value_str(ln_no, index_val, false)?);
                 val_and_typ.push("u8".to_string());
-                return Some(val_and_typ);
+                return Ok(val_and_typ);
                 //
-            } else if fn_args::get_u16_value_str(ln_no, index_val, false).is_some() {
-                val_and_typ.push(fn_args::get_u16_value_str(ln_no, index_val, false).unwrap());
+            } else if fn_args::is_type_u16(ln_no, index_val, false) {
+                val_and_typ.push(fn_args::get_u16_value_str(ln_no, index_val, false)?);
                 val_and_typ.push("u16".to_string());
-                return Some(val_and_typ);
+                return Ok(val_and_typ);
                 //
-            } else if fn_args::get_i8_value_str(ln_no, index_val, false).is_some() {
-                val_and_typ.push(fn_args::get_i8_value_str(ln_no, index_val, false).unwrap());
+            } else if fn_args::is_type_i8(ln_no, index_val, false) {
+                val_and_typ.push(fn_args::get_i8_value_str(ln_no, index_val, false)?);
                 val_and_typ.push("i8".to_string());
-                return Some(val_and_typ);
+                return Ok(val_and_typ);
                 //
-            } else if fn_args::get_i16_value_str(ln_no, index_val, false).is_some() {
-                val_and_typ.push(fn_args::get_i16_value_str(ln_no, index_val, false).unwrap());
+            } else if fn_args::is_type_i16(ln_no, index_val, false) {
+                val_and_typ.push(fn_args::get_i16_value_str(ln_no, index_val, false)?);
                 val_and_typ.push("i16".to_string());
-                return Some(val_and_typ);
+                return Ok(val_and_typ);
                 //
             } else {
-                errmsg(
+                _ = errmsg(
                     ln_no,
                     &format!(
                         "Slice index value `{}`; cannot fit within u16/i16 value range.",
                         index_val
                     ),
                 );
-                return None;
+                return Err(VError::Handled);
             }
         }
     }
 }
 
-pub fn as_slice(part: &LinePart, line: &str) -> bool {
+pub fn as_slice(part: &LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let ln_no: u64 = part.ln_no;
     let lhsvar_name: String;
@@ -139,16 +138,17 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
 
     let lhs_vars = match get_lhs_vars(line, ln_no) {
         Some(vars) => vars,
-        None => return true,
+        None => {
+            return errmsg(ln_no, "Unable to extract LHS variables.");
+        }
     };
     let req_rets = lhs_vars.len();
     if req_rets > 1 {
-        errmsg(ln_no, "Slicing returns only a single value; not multiple.");
-        return true;
+        return errmsg(ln_no, "Slicing returns only a single value; not multiple.");
     }
     lhsvar_name = lhs_vars[0].clone();
 
-    next = part.get_next();
+    next = part.get_next()?;
     loop {
         let mut is_lhs_var: bool = false;
         for lhsvar in &lhs_vars {
@@ -159,18 +159,17 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
             }
         }
         if is_lhs_var {
-            next = next.get_next();
+            next = next.get_next()?;
             continue;
         }
 
         match &next.next[..] {
             "=" => {}
             _ => {
-                errmsg(
+                return errmsg(
                     ln_no,
                     &format!("Slicing can only be used with an `=`, not `{}`.", next.next),
                 );
-                return true;
             }
         }
         break;
@@ -179,46 +178,24 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
-    let slicedef = next.get_next();
+    let slicedef = next.get_next()?;
 
-    let varname = match get_slice_part(&slicedef, "varname") {
-        Some(vname) => vname,
-        None => return true,
-    };
+    let varname = get_slice_part(&slicedef, "varname")?;
+    let mut rng_start = get_slice_part(&slicedef, "rng_start")?;
+    let mut rng_stop = get_slice_part(&slicedef, "rng_stop")?;
 
-    let mut rng_start = match get_slice_part(&slicedef, "rng_start") {
-        Some(s) => s,
-        None => return true,
-    };
-
-    let mut rng_stop = match get_slice_part(&slicedef, "rng_stop") {
-        Some(s) => s,
-        None => return true,
-    };
-
-    if check::set_bind_def(&lhsvar_name, ln_no) {
-        return true;
-    }
+    check::set_bind_def(&lhsvar_name, ln_no)?;
     // Mark slice as a reference of the other value
     outputs::push_var_bind_event(&lhsvar_name, ln_no, &format!("sliceof {varname}"));
-    if check::variable(ln_no, &varname) {
-        return true;
-    }
+    check::variable(ln_no, &varname)?;
 
-    match get_index_value_str(part.ln_no, &rng_start) {
-        Some(val_and_typ) => {
-            rng_start = val_and_typ[0].clone();
-            rng_start_typ = val_and_typ[1].clone();
-        }
-        None => return true,
-    }
-    match get_index_value_str(part.ln_no, &rng_stop) {
-        Some(val_and_typ) => {
-            rng_stop = val_and_typ[0].clone();
-            rng_stop_typ = val_and_typ[1].clone();
-        }
-        None => return true,
-    }
+    let val_and_typ = get_index_value_str(part.ln_no, &rng_start)?;
+    rng_start = val_and_typ[0].clone();
+    rng_start_typ = val_and_typ[1].clone();
+
+    let val_and_typ = get_index_value_str(part.ln_no, &rng_stop)?;
+    rng_stop = val_and_typ[0].clone();
+    rng_stop_typ = val_and_typ[1].clone();
 
     let from_i: String = match &rng_start_typ[..] {
         "i8" | "i16" => "i".to_string(),
@@ -231,41 +208,29 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
 
     let mut slice_may_fail: bool = true;
 
-    let lhs_res = match fn_args::resolve_varname(ln_no, &lhsvar_name) {
-        Some(res) => res,
-        None => {
-            errmsg(ln_no, "Unable to resolve varname `{lhsvar_name}`.");
-            return true;
-        }
-    };
-    let rhs_res = match fn_args::resolve_varname(ln_no, &varname) {
-        Some(res) => res,
-        None => {
-            errmsg(ln_no, "Unable to resolve varname `{varname}`.");
-            return true;
-        }
-    };
+    let lhs_res = fn_args::resolve_varname(&lhsvar_name);
+    let rhs_res = fn_args::resolve_varname(&varname);
 
     match (&rng_start[..], &rng_stop[..]) {
         ("", "") => {
             slice_may_fail = false;
-            outputs::lines_main_push(&format!("    slice_all .{} .{}", lhs_res, rhs_res));
+            outputs::lines_main_push(&format!("    slice_all {} {}", lhs_res, rhs_res));
         }
         (_, "") => {
             outputs::lines_main_push(&format!(
-                "    slice_from{} .{} .{} {}",
+                "    slice_from{} {} {} {}",
                 from_i, lhs_res, rhs_res, rng_start
             ));
         }
         ("", _) => {
             outputs::lines_main_push(&format!(
-                "    slice_to{} .{} .{} {}",
+                "    slice_to{} {} {} {}",
                 to_i, lhs_res, rhs_res, rng_stop
             ));
         }
         (_, _) => {
             outputs::lines_main_push(&format!(
-                "    slice_x{}y{} .{} .{} {} {}",
+                "    slice_x{}y{} {} {} {} {}",
                 from_i, to_i, lhs_res, rhs_res, rng_start, rng_stop
             ));
         }
@@ -277,11 +242,10 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
     let ln_term: String = match line_part::get_line_terminator(line) {
         Some(t) => t,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Statements must end with a terminator; generally a `;`."),
             );
-            return true;
         }
     };
 
@@ -290,11 +254,10 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
         // Slicing may fail; if it does the program will panic.               //
         //--------------------------------------------------------------------//
         if !ln_term.starts_with(";") {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement can't recoverably fail; must use a `;` terminator."),
             );
-            return true;
         }
 
         // we will need a `._error` var for this type of slice
@@ -303,14 +266,13 @@ pub fn as_slice(part: &LinePart, line: &str) -> bool {
         outputs::handle_terminate_on_fail(true, 9, "Slice Index Out of Bounds");
     } else {
         if !ln_term.starts_with(";") {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("This statement can't fail; must use a `;` terminator."),
             );
-            return true;
         }
     }
     outputs::lines_main_push("");
 
-    return false;
+    return Ok(());
 }

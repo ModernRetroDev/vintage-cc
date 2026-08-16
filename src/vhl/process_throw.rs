@@ -2,26 +2,25 @@ use crate::vhl::line_part;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
-pub fn now(part: LinePart, line: &str) -> bool {
+pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     // Check for a valid line terminator. `;`
     match line_part::get_line_terminator(line) {
         Some(ln_term) => {
             if ln_term != ";" {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!("This statement can't fail; must use a `;` terminator."),
                 );
-                return true;
             }
         }
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Statements must end with a terminator; generally a `;`."),
             );
-            return true;
         }
     };
 
@@ -29,18 +28,16 @@ pub fn now(part: LinePart, line: &str) -> bool {
     let fn_name = outputs::get_active_fn();
     match &fn_name[..] {
         "" => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Keyword `throw` can only be used within a function."),
             );
-            return true;
         }
         "main" => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Keyword `throw` not allowed within main function."),
             );
-            return true;
         }
         _ => {}
     }
@@ -49,31 +46,28 @@ pub fn now(part: LinePart, line: &str) -> bool {
     let fn_may_fail = match outputs::get_fn_may_fail(&fn_name) {
         Some(mf) => mf,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Unable to determine if function `may-fail`."),
             );
-            return true;
         }
     };
 
     let fn_def_ln_no = match outputs::get_fn_def_ln_no(&fn_name) {
         Some(mf) => mf,
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Unable to determine def line of function `{fn_name}`."),
             );
-            return true;
         }
     };
 
     if !fn_may_fail {
-        errmsg(
+        return errmsg(
             fn_def_ln_no,
             &format!("Function `{fn_name}` may fail; define using `fn?` instead of `fn`."),
         );
-        return true;
     }
 
     // mark the function as one that can fail
@@ -85,5 +79,5 @@ pub fn now(part: LinePart, line: &str) -> bool {
     outputs::lines_main_push(&format!("    return"));
     outputs::lines_main_push("");
 
-    return false;
+    return Ok(());
 }

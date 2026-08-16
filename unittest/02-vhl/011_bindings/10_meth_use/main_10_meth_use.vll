@@ -1,0 +1,44 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 used
+    arr8__u8,5 arr
+    var__bool _cmpres
+    var__bool _error
+    var__ptr _temp_ptr
+    var__u8 _array8__cap__ret_0
+    var__u8 _array8__len__ret_0
+    var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
+    equals__u8_u8 .used 5
+    set_length__arr8 .arr 0
+
+    # arr.push(used)?
+    get_alloc__arr8 ._array8__cap__ret_0 .arr
+    get_length__arr8 ._array8__len__ret_0 .arr
+    eval_lt__u8 ._cmpres ._array8__len__ret_0 ._array8__cap__ret_0
+    if ._cmpres
+        equals__u8_u8 ._stk_8_0 .used
+        ref__arr8__unsafe ._temp_ptr .arr ._array8__len__ret_0
+        equals__u8ptr_u8 ._temp_ptr ._stk_8_0
+        increment__u8 ._array8__len__ret_0
+        set_length__arr8 .arr ._array8__len__ret_0
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+
+    # shutdown();
+    call shutdown
+
+endfn
+

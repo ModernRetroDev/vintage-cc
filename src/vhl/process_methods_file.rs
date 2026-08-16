@@ -1,9 +1,10 @@
+use crate::vhl::check;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
-// use crate::vhl::methods::ProtoArg;
 use crate::vhl::process_println;
 
 pub fn init() {
@@ -55,33 +56,6 @@ pub fn init() {
         // ret_vals
         vec![],
     );
-}
-
-fn check_variable(ln_no: u64, epart: &str) -> bool {
-    match outputs::get_var_state(&epart) {
-        Some(var_state) => {
-            if var_state.maybe_def {
-                errmsg(
-                    ln_no,
-                    &format!(
-                        "Cannot use value of possibly undefined variable `{}`.",
-                        epart
-                    ),
-                );
-                return true;
-            } else if !var_state.defined {
-                errmsg(
-                    ln_no,
-                    &format!("Cannot use value of undefined variable `{}`.", epart),
-                );
-                return true;
-            }
-            // else; everything is okay; mark as used...
-            outputs::push_var_bind_event(epart, ln_no, "use");
-        }
-        None => {}
-    }
-    return false;
 }
 
 fn get_string_arg(line: &str, _ln_no: u64, start: usize) -> Option<String> {
@@ -153,31 +127,11 @@ fn get_string_arg(line: &str, _ln_no: u64, start: usize) -> Option<String> {
     return None;
 }
 
-pub fn now(part: LinePart, line: &str) -> bool {
-    let methname: String = match methods::get_method_name(&part) {
-        Some(m) => m,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get method name from method call."),
-            );
-            return true;
-        }
-    };
-    let varname: String = match methods::get_variable_name(&part) {
-        Some(v) => v,
-        None => {
-            errmsg(
-                part.ln_no,
-                &format!("Unable to get variable name from method call."),
-            );
-            return true;
-        }
-    };
+pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
+    let methname = methods::get_method_name(&part, false)?;
+    let varname = methods::get_variable_name(&part, false)?;
 
-    if check_variable(part.ln_no, &varname) {
-        return true;
-    }
+    check::variable(part.ln_no, &varname)?;
 
     match &methname[..] {
         "close" => {
@@ -201,11 +155,10 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     fname_arg = str_arg.clone();
                 }
                 None => {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!("Failed to get leading string argument."),
                     );
-                    return true;
                 }
             }
 
@@ -235,8 +188,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                         ));
                     }
                     _ => {
-                        errmsg(part.ln_no, &format!("Unsupported platform."));
-                        return true;
+                        return errmsg(part.ln_no, &format!("Unsupported platform."));
                     }
                 }
                 outputs::lines_main_push(&format!("    open__file .{}", varname));
@@ -246,7 +198,7 @@ pub fn now(part: LinePart, line: &str) -> bool {
                     "TODO: ln:{} file.{}() Load file from string argument.",
                     part.ln_no, methname
                 );
-                return true;
+                return Err(crate::vhl::errmsg::VError::Skipping);
             }
         }
         "writeln" => {
@@ -256,12 +208,11 @@ pub fn now(part: LinePart, line: &str) -> bool {
             return process_println::now(part, line, Some("writeln".to_string()));
         }
         _ => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!("Unsupported method `{}` for type file.", methname),
             );
-            return true;
         }
     }
-    return false;
+    return Ok(());
 }

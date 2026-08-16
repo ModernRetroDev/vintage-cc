@@ -2,9 +2,10 @@ use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
-pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
+pub fn as_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let mut is_elif: bool = false;
     let ln_no: u64 = part.ln_no;
@@ -15,8 +16,8 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     if next.next == "if" {
         outputs::blktypes_push("if");
     } else if next.next == "}" {
-        next = next.get_next();
-        next = next.get_next();
+        next = next.get_next()?;
+        next = next.get_next()?;
 
         outputs::blktypes_push("elif");
         is_elif = true;
@@ -33,21 +34,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
-    next = next.get_next();
+    next = next.get_next()?;
     if process_fn_call::is_simple_fn_call(&next) {
-        if process_fn_call::as_simple_fn_call(&next, line, false, as_cond) {
-            return true;
-        }
+        process_fn_call::as_simple_fn_call(&next, line, false, as_cond)?;
     } else if process_fn_call::is_fn_call_with_args(&next) {
-        match process_fn_call::as_fn_call_with_args(line, ln_no, true, false, as_cond) {
-            Some(_) => {}
-            None => {
-                return true;
-            }
-        }
+        process_fn_call::as_fn_call_with_args(line, ln_no, true, false, as_cond)?;
     } else {
-        errmsg(ln_no, &format!("Unsupported type of function call."));
-        return true;
+        return errmsg(ln_no, &format!("Unsupported type of function call."));
     }
 
     let mut fn_name: String = next.next.to_string();
@@ -58,7 +51,7 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         }
         None => {
             println!("Skipping!!!");
-            return true;
+            return Err(VError::Handled);
         }
     }
 
@@ -67,54 +60,49 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         Some(provided_rets_count) => {
             let u8_count: u8 = provided_rets_count.into();
             if u8_count != 1 {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Expecting a single return value; function `{}` returns {}.",
                         fn_name, provided_rets_count
                     ),
                 );
-                return true;
             }
         }
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "EVAL: Failed to determine return vars for Function `{}`.",
                     fn_name
                 ),
             );
-            return true;
         }
     }
 
     // get the type of the return value from the function
     let ret_type = outputs::get_fn_ret_type_by_pos(&fn_name, 0).unwrap();
     if ret_type != "bool" {
-        errmsg(
+        return errmsg(
             ln_no,
             &format!(
                 "Incorrect return value. Expected a `bool`; got `{}`.",
                 ret_type,
             ),
         );
-        return true;
     }
 
     // Make sure the line ends with a `{`
     let tline = line.trim();
     if !tline.ends_with("{") {
-        errmsg(ln_no, "if/else-if statements must end with a `{`.");
-        return true;
+        return errmsg(ln_no, "if/else-if statements must end with a `{`.");
     }
 
     // Check for a trailing not-equal
     let post_call: String = match (&tline).rfind(')') {
         Some(rind) => tline[rind + 1..].trim().to_string(),
         None => {
-            errmsg(ln_no, "Function call missing a `)`.");
-            return true;
+            return errmsg(ln_no, "Function call missing a `)`.");
         }
     };
 
@@ -122,11 +110,10 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         as_not_equal = true;
         let post_call_rem = post_call[2..].trim();
         if post_call_rem != "{" {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!("Expected a trailing `{{`; got `{}`.", post_call_rem),
             );
-            return true;
         }
     }
 
@@ -140,5 +127,5 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     outputs::lines_main_push("    if ._cmpres");
     outputs::lines_main_push("");
 
-    return false;
+    return Ok(());
 }

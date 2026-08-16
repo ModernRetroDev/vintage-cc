@@ -3,22 +3,23 @@ use crate::vhl::process_fn_call;
 
 use crate::vhl::binding::BindingState;
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
 use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 
-pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
+pub fn as_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let ln_no: u64 = part.ln_no;
     let mut fn_args: Vec<String> = vec![];
 
     let lhs_vars = match get_lhs_vars(line, part.ln_no) {
         Some(vars) => vars,
-        None => return true,
+        None => return Err(VError::Handled),
     };
     let req_rets = lhs_vars.len();
 
-    next = part.get_next();
+    next = part.get_next()?;
     loop {
         let mut is_lhs_var: bool = false;
         for lhsvar in &lhs_vars {
@@ -29,21 +30,20 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
             }
         }
         if is_lhs_var {
-            next = next.get_next();
+            next = next.get_next()?;
             continue;
         }
 
         match &next.next[..] {
             "=" => {}
             _ => {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Eval RPN with fn returns only supports `=`, not `{}`.",
                         next.next
                     ),
                 );
-                return true;
             }
         }
         break;
@@ -52,24 +52,16 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
 
-    next = next.get_next();
+    next = next.get_next()?;
     if process_fn_call::is_simple_fn_call(&next) {
-        if process_fn_call::as_simple_fn_call(&next, line, false, false) {
-            return true;
-        }
+        process_fn_call::as_simple_fn_call(&next, line, false, false)?;
     } else if process_fn_call::is_fn_call_with_args(&next) {
-        match process_fn_call::as_fn_call_with_args(line, part.ln_no, true, false, false) {
-            Some(fargs) => fn_args = fargs,
-            None => {
-                return true;
-            }
-        }
+        fn_args = process_fn_call::as_fn_call_with_args(line, part.ln_no, true, false, false)?
     } else {
-        errmsg(
+        return errmsg(
             part.ln_no,
             &format!("EVAL: Unsupported type of function call."),
         );
-        return true;
     }
 
     let mut fn_name: String = next.next.to_string();
@@ -80,7 +72,7 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
         }
         None => {
             println!("Skipping!!!");
-            return true;
+            return Err(VError::Skipping);
         }
     }
 
@@ -88,25 +80,23 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
     match outputs::get_required_fn_rets_count(&fn_name) {
         Some(provided_rets_count) => {
             if req_rets != provided_rets_count.into() {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL: Expecting {} return value(s); function `{}` returns {}.",
                         req_rets, fn_name, provided_rets_count
                     ),
                 );
-                return true;
             }
         }
         None => {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "EVAL: Failed to determine return vars for Function `{}`.",
                     fn_name
                 ),
             );
-            return true;
         }
     }
 
@@ -126,28 +116,26 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                 "i16" | "u16" | "ptr" => 2,
                 "i24" | "u24" => 3,
                 _ => {
-                    errmsg(
+                    return errmsg(
                         part.ln_no,
                         &format!(
                             "EVAL: Unsupported vartype `{}` in LHS of return.",
                             lhsvar_type
                         ),
                     );
-                    return true;
                 }
             };
         }
         let var_is_mut: bool = outputs::get_var_is_mut(&lhsvar_name).unwrap();
         let var_state: BindingState = outputs::get_var_state(&lhsvar_name).unwrap();
         if var_state.defined && !var_is_mut {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Cannot reassign the value of immutable variable `{}`.",
                     lhsvar_name
                 ),
             );
-            return true;
         }
 
         outputs::push_var_bind_event(&lhsvar_name, ln_no, "def");
@@ -168,24 +156,22 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                 _ => true,
             };
             if slice_failed {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "Incorrect return value for `{}`. Expected `{}`; got `{}`.",
                         lhsvar_name, lhsvar_type, ret_type,
                     ),
                 );
-                return true;
             }
         } else if ret_type != lhsvar_type {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Incorrect return value for `{}`. Expected `{}`; got `{}`.",
                     lhsvar_name, lhsvar_type, ret_type,
                 ),
             );
-            return true;
         }
 
         if ret_type.starts_with("~") {
@@ -197,14 +183,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                 match outputs::get_fn_ret_slice_of_arg_no_by_pos(&fn_name, retvar_pos) {
                     Some(arg_no) => arg_no,
                     None => {
-                        errmsg(
+                        return errmsg(
                             part.ln_no,
                             &format!(
                                 "Unable to get arg# for the slice_of for arg #{}.",
                                 retvar_pos,
                             ),
                         );
-                        return true;
                     }
                 };
             let slice_origin_arg = fn_args[slice_of_arg_no as usize].clone();
@@ -252,14 +237,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "i8" || ret_type == "i8:ptr" {
             // if ret_type == "i8:ptr" {
@@ -293,14 +277,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "i16" || ret_type == "i16:ptr" {
             // if ret_type == "i16:ptr" {
@@ -329,14 +312,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "i24" || ret_type == "i24:ptr" {
             // if ret_type == "i24:ptr" {
@@ -360,14 +342,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "u8" || ret_type == "u8:ptr" || ret_type == "char" {
             // if ret_type == "u8:ptr" {
@@ -401,14 +382,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "u16" || ret_type == "u16:ptr" {
             // if ret_type == "u16:ptr" {
@@ -437,14 +417,13 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else if ret_type == "u24" || ret_type == "u24:ptr" {
             // if ret_type == "u24:ptr" {
@@ -468,29 +447,27 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> bool {
                     lhsvar_name, fn_name, retvar_pos
                 ));
             } else {
-                errmsg(
+                return errmsg(
                     part.ln_no,
                     &format!(
                         "EVAL of element size `{}` not currently supported.",
                         req_elem_sz
                     ),
                 );
-                return true;
             }
         } else {
-            errmsg(
+            return errmsg(
                 part.ln_no,
                 &format!(
                     "Unhandled vartype `{}` for return value {}.",
                     ret_type, retvar_pos
                 ),
             );
-            return true;
         }
         retvar_pos += 1;
     }
 
     outputs::lines_main_push("");
 
-    return false;
+    return Ok(());
 }

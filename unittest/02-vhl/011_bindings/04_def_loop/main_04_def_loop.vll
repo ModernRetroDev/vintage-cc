@@ -1,0 +1,51 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 a
+    var__u8 ctr
+    var__bool _cmpres
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # vardef lines
+    equals__u8_u8 .a 30
+    equals__u8_u8 .ctr 0
+
+    # while ctr 3 < {
+    loop
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 3
+    eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    equals_not__bool_bool ._cmpres ._cmpres
+    if ._cmpres
+        break
+    endif
+
+    # println("loop[{}] {}", ctr, a);
+    print__str8 "loop["
+    print__u8 .ctr
+    print__str8 "] "
+    print__u8 .a
+    print__endl
+
+    # ctr += 1;
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 1
+    plus_equals__u8_u8 ._stk_8_0 ._stk_8_1
+    equals__u8_u8 .ctr ._stk_8_0
+
+    endloop
+
+    # shutdown();
+    call shutdown
+
+endfn
+

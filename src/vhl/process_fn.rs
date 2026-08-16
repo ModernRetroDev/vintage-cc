@@ -2,9 +2,10 @@ use crate::vhl::binding;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
-fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
+fn get_fn_args(line: &str, ln_no: u64) -> Result<Vec<outputs::FnArg>, VError> {
     let mut fn_args: Vec<outputs::FnArg> = Vec::new();
 
     let mut arg_ind: u8 = 0;
@@ -36,8 +37,8 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
         if capture == "arg_name" {
             if c == ':' {
                 if next_arg_name == "" {
-                    errmsg(ln_no, &format!("Function argument provided with no name."));
-                    return None;
+                    errmsg(ln_no, &format!("Function argument provided with no name."))?;
+                    return Err(VError::Handled);
                 }
                 // else
                 capture = "arg_type".to_string();
@@ -56,14 +57,14 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                     errmsg(
                         ln_no,
                         &format!("Unexpected space within function argument type."),
-                    );
-                    return None;
+                    )?;
+                    return Err(VError::Handled);
                 }
             }
             if c == ',' {
                 if next_arg_type == "" {
-                    errmsg(ln_no, &format!("Function argument provided with no type."));
-                    return None;
+                    errmsg(ln_no, &format!("Function argument provided with no type."))?;
+                    return Err(VError::Handled);
                 }
                 // else
                 fn_args.push(outputs::new_fn_arg(
@@ -79,8 +80,8 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 next_arg_mutable = false;
             } else if c == ')' {
                 if next_arg_type == "" {
-                    errmsg(ln_no, &format!("Function argument provided with no type."));
-                    return None;
+                    errmsg(ln_no, &format!("Function argument provided with no type."))?;
+                    return Err(VError::Handled);
                 }
                 // else
                 fn_args.push(outputs::new_fn_arg(
@@ -96,10 +97,10 @@ fn get_fn_args(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
         }
     }
 
-    return Some(fn_args);
+    return Ok(fn_args);
 }
 
-fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
+fn get_fn_returns(line: &str, ln_no: u64) -> Result<Vec<outputs::FnArg>, VError> {
     let mut fn_rets: Vec<outputs::FnArg> = Vec::new();
     let mut arg_ind: u8 = 0;
     let mut multi: bool = false;
@@ -122,7 +123,7 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
             if c == ' ' || c == '\t' {
                 continue;
             } else if c == '{' {
-                return Some(fn_rets);
+                return Ok(fn_rets);
             }
             // else
             first = false;
@@ -133,8 +134,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 errmsg(
                     ln_no,
                     &format!("Function return start after `->`; got `{}`.", c),
-                );
-                return None;
+                )?;
+                return Err(VError::Handled);
             }
             capture = "arrow2".to_string();
             continue;
@@ -143,8 +144,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                 errmsg(
                     ln_no,
                     &format!("Function return start after `->`; got `-{}`.", c),
-                );
-                return None;
+                )?;
+                return Err(VError::Handled);
             }
             capture = "arg_type".to_string();
             first = true;
@@ -170,8 +171,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                         ln_no,
                         &format!(
                         "FN: Multi-return values must be separated by a `,` between each value."),
-                    );
-                    return None;
+                    )?;
+                    return Err(VError::Handled);
                 }
             } else if c == '(' {
                 multi = true;
@@ -179,8 +180,8 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                     errmsg(
                         ln_no,
                         &format!("FN: For multi-return values; the `(` must occur first."),
-                    );
-                    return None;
+                    )?;
+                    return Err(VError::Handled);
                 }
                 continue;
             } else if c == ',' {
@@ -188,11 +189,11 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                     errmsg(
                         ln_no,
                         &format!("FN: Unexpected comma; multi-return values start with a `(`."),
-                    );
-                    return None;
+                    )?;
+                    return Err(VError::Handled);
                 } else if next_arg_type == "" {
-                    errmsg(ln_no, &format!("FN: Empty/blank argument type provided."));
-                    return None;
+                    errmsg(ln_no, &format!("FN: Empty/blank argument type provided."))?;
+                    return Err(VError::Handled);
                 } else {
                     // this should be a fine variable type
                     fn_rets.push(outputs::new_fn_arg(
@@ -210,11 +211,11 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
                     errmsg(
                         ln_no,
                         &format!("FN: Unexpected `)`; only used for multi-return values."),
-                    );
-                    return None;
+                    )?;
+                    return Err(VError::Handled);
                 } else if next_arg_type == "" {
-                    errmsg(ln_no, &format!("FN: Empty/blank argument type provided."));
-                    return None;
+                    errmsg(ln_no, &format!("FN: Empty/blank argument type provided."))?;
+                    return Err(VError::Handled);
                 } else {
                     // the final type of a multi-return function
                     fn_rets.push(outputs::new_fn_arg(
@@ -232,17 +233,17 @@ fn get_fn_returns(line: &str, ln_no: u64) -> Option<Vec<outputs::FnArg>> {
             }
         } else if capture == "open_curly" {
             if c != '{' {
-                errmsg(ln_no, &format!("FN: Expected `{{`; got `{}`.", c));
-                return None;
+                errmsg(ln_no, &format!("FN: Expected `{{`; got `{}`.", c))?;
+                return Err(VError::Handled);
             }
             break;
         }
     }
 
-    return Some(fn_rets);
+    return Ok(fn_rets);
 }
 
-fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
+fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> Result<(), VError> {
     for fn_arg in fn_args {
         let is_mut: bool = fn_arg.arg_mutable;
 
@@ -255,43 +256,46 @@ fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> bool {
             match &fn_arg.arg_type[..] {
                 "bool" | "u8" | "u16" | "u24" => {
                     // these are pass by value; an error.
-                    errmsg(
+                    return errmsg(
                         ln_no,
                         &format!(
                             "Fn args with pass-by-value types such as `{}`, cannot be mutable.",
                             fn_arg.arg_type
                         ),
                     );
-                    return true;
                 }
                 "file" | "str" => {} // these are pass by reference; okay.
                 _ => {
-                    errmsg(
+                    return errmsg(
                         ln_no,
                         &format!(
                             "Unhandled vartype `{}` provided as fn argument.",
                             fn_arg.arg_type
                         ),
                     );
-                    return true;
                 }
             }
         }
     }
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart, line: &str) -> bool {
+pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let ln_no: u64 = part.ln_no;
     let fn_name: String;
-    let fn_name_raw = part.get_next().next;
+    let fn_name_raw = part.get_next()?.next;
     let fn_may_fail: bool;
 
     match fn_name_raw.find("(") {
         Some(index) => {
             fn_name = (fn_name_raw[0..index]).to_string();
         }
-        None => return true,
+        None => {
+            return errmsg(
+                ln_no,
+                "FN declaration has invalid format; expected a `(` following fn name.",
+            );
+        }
     }
 
     if part.next.ends_with("?") {
@@ -302,203 +306,186 @@ pub fn now(part: LinePart, line: &str) -> bool {
 
     if outputs::fn_is_defined(&fn_name) {
         let prev_def_ln = outputs::get_fn_def_ln_no(&fn_name).unwrap();
-        errmsg(
+        return errmsg(
             ln_no,
             &format!(
                 "Function `{}` previously defined on ln {}; cannot be redefined.",
                 fn_name, prev_def_ln
             ),
         );
-        return true;
     }
     if binding::bind_name_is_reserved(&fn_name) {
-        errmsg(
+        return errmsg(
             ln_no,
             &format!(
                 "Reserved word `{}` cannot be used as a function name.",
                 fn_name
             ),
         );
-        return true;
     }
 
     outputs::set_active_fn(&fn_name, ln_no, fn_may_fail);
     outputs::blktypes_push("fn");
 
-    match get_fn_args(line, ln_no) {
-        Some(fn_args) => {
-            if check_fn_args(ln_no, &fn_args) {
-                return true;
+    let fn_args = get_fn_args(line, ln_no)?;
+    check_fn_args(ln_no, &fn_args)?;
+
+    for fn_arg in &fn_args {
+        // fn_arg.show();
+        let mut mutable_elems: bool = false;
+
+        match &fn_arg.arg_type[..] {
+            "bool" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__bool _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
             }
-
-            for fn_arg in &fn_args {
-                // fn_arg.show();
-                let mut mutable_elems: bool = false;
-
-                match &fn_arg.arg_type[..] {
-                    "bool" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__bool _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "u8" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__u8 _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "u16" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__u16 _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "u24" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__u24 _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "file" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__file _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "str" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__str _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "[]u8" => {
-                        if fn_arg.arg_mutable {
-                            mutable_elems = true;
-                        }
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__arr16__u8 _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "[]u16" => {
-                        if fn_arg.arg_mutable {
-                            mutable_elems = true;
-                        }
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__arr16__u16 _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    "[]u24" => {
-                        if fn_arg.arg_mutable {
-                            mutable_elems = true;
-                        }
-                        outputs::lines_vardecl_push(&format!(
-                            "    ptr__arr16__u24 _arg_{}__{}",
-                            fn_arg.arg_pos, fn_arg.arg_name
-                        ));
-                    }
-                    _ => {
-                        errmsg(
-                            ln_no,
-                            &format!(
-                                "FN: Unhandled vartype `{}` as fn argument.",
-                                fn_arg.arg_type
-                            ),
-                        );
-                        return true;
-                    }
+            "u8" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__u8 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "u16" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__u16 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "u24" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__u24 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "file" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__file _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "str" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__str _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "[]u8" => {
+                if fn_arg.arg_mutable {
+                    mutable_elems = true;
                 }
-
-                if outputs::push_binding(
-                    &fn_arg.arg_name,
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__arr16__u8 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "[]u16" => {
+                if fn_arg.arg_mutable {
+                    mutable_elems = true;
+                }
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__arr16__u16 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "[]u24" => {
+                if fn_arg.arg_mutable {
+                    mutable_elems = true;
+                }
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__arr16__u24 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            _ => {
+                return errmsg(
                     ln_no,
-                    &fn_arg.arg_type[..],
-                    fn_arg.arg_mutable,
-                    mutable_elems,
-                    false,
-                ) {
-                    return true;
-                }
-                outputs::push_var_bind_event(&fn_arg.arg_name, ln_no, "decl/def");
+                    &format!(
+                        "FN: Unhandled vartype `{}` as fn argument.",
+                        fn_arg.arg_type
+                    ),
+                );
             }
+        }
 
-            outputs::set_fn_args_in_active_fn(fn_args);
-        }
-        None => {
-            return true;
-        }
+        outputs::push_binding(
+            &fn_arg.arg_name,
+            ln_no,
+            &fn_arg.arg_type[..],
+            fn_arg.arg_mutable,
+            mutable_elems,
+            false,
+        )?;
+        outputs::push_var_bind_event(&fn_arg.arg_name, ln_no, "decl/def");
     }
+    outputs::set_fn_args_in_active_fn(fn_args);
 
-    match get_fn_returns(line, ln_no) {
-        Some(fn_returns) => {
-            for ret_arg in &fn_returns {
-                if ret_arg.arg_type.starts_with("[]") {
-                    // arrays are pass by reference; not allowed as a return value
-                    errmsg(
-                        ln_no,
-                        &format!(
+    let fn_returns = get_fn_returns(line, ln_no)?;
+
+    for ret_arg in &fn_returns {
+        if ret_arg.arg_type.starts_with("[]") {
+            // arrays are pass by reference; not allowed as a return value
+            return errmsg(
+                ln_no,
+                &format!(
+                    "Fn args with pass-by-reference types such as `{}`, cannot be returned.",
+                    ret_arg.arg_type
+                ),
+            );
+        }
+
+        match &ret_arg.arg_type[..] {
+            "bool" | "char" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__{} _ret_{}",
+                    ret_arg.arg_type, ret_arg.arg_pos
+                ));
+            }
+            "i8" | "i16" | "i24" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__{} _ret_{}",
+                    ret_arg.arg_type, ret_arg.arg_pos
+                ));
+            }
+            "u8" | "u16" | "u24" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__{} _ret_{}",
+                    ret_arg.arg_type, ret_arg.arg_pos
+                ));
+            }
+            "~str" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__slice16__str _ret_{}",
+                    ret_arg.arg_pos
+                ));
+            }
+            "~[]u8" | "~[]u16" | "~[]u24" => {
+                let slice_type = ret_arg.arg_type[3..].to_string();
+                outputs::lines_vardecl_push(&format!(
+                    "    var__slice16__{} _ret_{}",
+                    slice_type, ret_arg.arg_pos
+                ));
+            }
+            "file" | "str" => {
+                return errmsg(
+                    ln_no,
+                    &format!(
                         "Fn args with pass-by-reference types such as `{}`, cannot be returned.",
-                        ret_arg.arg_type),
-                    );
-                    return true;
-                }
-
-                match &ret_arg.arg_type[..] {
-                    "bool" | "char" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__{} _ret_{}",
-                            ret_arg.arg_type, ret_arg.arg_pos
-                        ));
-                    }
-                    "i8" | "i16" | "i24" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__{} _ret_{}",
-                            ret_arg.arg_type, ret_arg.arg_pos
-                        ));
-                    }
-                    "u8" | "u16" | "u24" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__{} _ret_{}",
-                            ret_arg.arg_type, ret_arg.arg_pos
-                        ));
-                    }
-                    "~str" => {
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__slice16__str _ret_{}",
-                            ret_arg.arg_pos
-                        ));
-                    }
-                    "~[]u8" | "~[]u16" | "~[]u24" => {
-                        let slice_type = ret_arg.arg_type[3..].to_string();
-                        outputs::lines_vardecl_push(&format!(
-                            "    var__slice16__{} _ret_{}",
-                            slice_type, ret_arg.arg_pos
-                        ));
-                    }
-                    "file" | "str" => {
-                        errmsg(ln_no, &format!(
-                            "Fn args with pass-by-reference types such as `{}`, cannot be returned.",
-                            ret_arg.arg_type));
-                        return true;
-                    }
-                    _ => {
-                        errmsg(
-                            ln_no,
-                            &format!("FN: Unhandled vartype `{}` as fn return.", ret_arg.arg_type),
-                        );
-                        return true;
-                    }
-                }
+                        ret_arg.arg_type
+                    ),
+                );
             }
-
-            outputs::set_fn_returns_in_active_fn(fn_returns);
-        }
-        None => {
-            return true;
+            _ => {
+                return errmsg(
+                    ln_no,
+                    &format!("FN: Unhandled vartype `{}` as fn return.", ret_arg.arg_type),
+                );
+            }
         }
     }
 
-    return false;
+    outputs::set_fn_returns_in_active_fn(fn_returns);
+
+    return Ok(());
 }

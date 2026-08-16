@@ -1,0 +1,26 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 a
+    var__u8 _stk_8_0
+
+    # a = 30;
+    equals__u8_u8 ._stk_8_0 30
+    equals__u8_u8 .a ._stk_8_0
+
+    # println("{}", a);
+    print__u8 .a
+    print__endl
+
+    # shutdown();
+    call shutdown
+
+endfn
+

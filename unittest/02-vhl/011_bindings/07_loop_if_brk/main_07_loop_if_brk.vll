@@ -1,0 +1,80 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 val
+    var__u8 ctr
+    var__bool _cmpres
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # vardef lines
+    equals__u8_u8 .ctr 0
+
+    # loop {
+    loop
+
+    # if' ctr 10 == {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 10
+    eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # val = 5;
+    equals__u8_u8 ._stk_8_0 5
+    equals__u8_u8 .val ._stk_8_0
+
+    # break 
+    break
+
+    # } else if ... {
+    else
+    # } else if ctr 5 == {
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 5
+    eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # val = 6;
+    equals__u8_u8 ._stk_8_0 6
+    equals__u8_u8 .val ._stk_8_0
+
+    # break 
+    break
+
+    else
+    # } else {
+    # val = 7;
+    equals__u8_u8 ._stk_8_0 7
+    equals__u8_u8 .val ._stk_8_0
+
+    # break 
+    break
+
+    endif 2
+
+    # ctr += 1;
+    equals__u8_u8 ._stk_8_0 .ctr
+    equals__u8_u8 ._stk_8_1 1
+    plus_equals__u8_u8 ._stk_8_0 ._stk_8_1
+    equals__u8_u8 .ctr ._stk_8_0
+
+    endloop
+
+    # println("{}", val);
+    print__u8 .val
+    print__endl
+
+    # shutdown();
+    call shutdown
+
+endfn
+

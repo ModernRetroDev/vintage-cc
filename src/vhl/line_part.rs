@@ -1,3 +1,4 @@
+use crate::vhl::errmsg::VError;
 use crate::vhl::methods::linepart_is_method;
 
 #[derive(Clone)]
@@ -8,7 +9,42 @@ pub struct LinePart {
 }
 
 impl LinePart {
-    pub fn get_next(&self) -> LinePart {
+    pub fn get_next_str(&self) -> Result<LinePart, VError> {
+        let mut next: String = "".to_string();
+        let mut rem: String = "".to_string();
+        let mut first: bool = true;
+        let mut in_str: bool = true;
+        let part: LinePart;
+
+        let trimmed = self.rem.trim();
+        let ln_no = self.ln_no;
+
+        for c in trimmed.chars() {
+            if first {
+                // make sure the string starts with a double quote mark.
+                if c != '"' {
+                    return Err(VError::GetNextFail);
+                }
+                first = false;
+                in_str = true;
+                next.push(c);
+            } else if in_str {
+                // continue reading till the second double quote mark.
+                next.push(c);
+                if c == '"' {
+                    in_str = false;
+                    continue;
+                }
+            } else {
+                rem.push(c);
+            }
+        }
+
+        part = LinePart { ln_no, next, rem };
+        return Ok(part);
+    }
+
+    pub fn get_next(&self) -> Result<LinePart, VError> {
         let mut next: String = "".to_string();
         let mut rem: String = "".to_string();
         let mut first: bool = true;
@@ -17,6 +53,12 @@ impl LinePart {
 
         let trimmed = self.rem.trim();
         let ln_no = self.ln_no;
+
+        if trimmed.len() > 0 {
+            if trimmed.starts_with("\"") {
+                return self.get_next_str();
+            }
+        }
 
         for c in trimmed.chars() {
             if first {
@@ -39,7 +81,7 @@ impl LinePart {
         }
 
         part = LinePart { ln_no, next, rem };
-        return part;
+        return Ok(part);
     }
 
     pub fn is__asm(&self) -> bool {
@@ -177,8 +219,8 @@ impl LinePart {
         }
         return false;
     }
-    pub fn is_method(&self) -> bool {
-        return linepart_is_method(&self);
+    pub fn is_method(&self, no_err: bool) -> bool {
+        return linepart_is_method(&self, no_err);
     }
 }
 

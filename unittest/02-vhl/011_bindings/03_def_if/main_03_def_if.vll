@@ -1,0 +1,58 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__u8 a
+    var__bool _cmpres
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+
+    # vardef lines
+    equals__u8_u8 .a 30
+
+    # if' a 10 > {
+    equals__u8_u8 ._stk_8_0 .a
+    equals__u8_u8 ._stk_8_1 10
+    eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # println("if: {}", a);
+    print__str8 "if: "
+    print__u8 .a
+    print__endl
+
+    # } else if ... {
+    else
+    # } else if a 11 > {
+    equals__u8_u8 ._stk_8_0 .a
+    equals__u8_u8 ._stk_8_1 11
+    eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
+    eval_nzero__u8 ._cmpres ._stk_8_0
+    if ._cmpres
+
+    # println("elif: {}", a);
+    print__str8 "elif: "
+    print__u8 .a
+    print__endl
+
+    else
+    # } else {
+    # println("else: {}", a);
+    print__str8 "else: "
+    print__u8 .a
+    print__endl
+
+    endif 2
+
+    # shutdown();
+    call shutdown
+
+endfn
+

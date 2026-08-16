@@ -1,26 +1,19 @@
 use crate::vhl::array;
 use crate::vhl::outputs;
 use crate::vhl::process_fn_call;
+use crate::vhl::type_strings;
 
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
 
-pub fn check(ln_no: u64, epart: &str) -> bool {
+pub fn check(ln_no: u64, epart: &str) -> Result<(), VError> {
     let varname: String;
 
     if array::arg_is_array(epart) {
-        varname = match array::get_array_name(ln_no, epart) {
-            Some(vname) => vname,
-            None => {
-                errmsg(
-                    ln_no,
-                    &format!("Unable to isolate array name from `{}`.", epart),
-                );
-                return true;
-            }
-        }
+        varname = array::get_array_name(ln_no, epart)?;
     } else if epart.contains("@:") {
-        return false;
+        return Ok(());
     } else {
         if epart.starts_with("@") {
             varname = epart[1..].to_string();
@@ -34,20 +27,18 @@ pub fn check(ln_no: u64, epart: &str) -> bool {
     match outputs::get_var_state(&varname) {
         Some(var_state) => {
             if var_state.maybe_def {
-                errmsg(
+                return errmsg(
                     ln_no,
                     &format!(
                         "Cannot use value of possibly undefined variable `{}`.",
                         varname
                     ),
                 );
-                return true;
             } else if !var_state.defined {
-                errmsg(
+                return errmsg(
                     ln_no,
                     &format!("Cannot use value of undefined variable `{}`.", varname),
                 );
-                return true;
             }
             // else; everything is okay; mark as used...
             outputs::push_var_bind_event(&varname, ln_no, "use");
@@ -55,37 +46,49 @@ pub fn check(ln_no: u64, epart: &str) -> bool {
         None => {}
     }
 
-    return false;
+    return Ok(());
 }
 
-pub fn get_basetype(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_basetype(
+    ln_no: u64,
+    epart: &str,
+    deref_okay: bool,
+    no_err: bool,
+) -> Result<String, VError> {
     if array::arg_is_array(epart) {
-        match array::get_arraytype_basetype(ln_no, epart) {
-            Some(btype) => {
-                return Some(btype);
-            }
-            None => {
-                return None;
-            }
-        }
+        return array::get_arraytype_basetype(ln_no, epart);
+    } else if type_strings::arg_is_strings_index(epart) {
+        return Ok("char".to_string());
     } else if deref_okay && epart.contains("@:") {
         match epart.find("@:") {
             Some(stop_ind) => {
-                return Some(epart[..stop_ind].to_string());
+                return Ok(epart[..stop_ind].to_string());
             }
             None => {
-                return None;
+                if !no_err {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Unable to process dereference `{}`.", epart),
+                    );
+                }
+                return Err(VError::Handled);
             }
         }
     } else if epart.starts_with("@") {
-        return Some("ptr".to_string());
+        return Ok("ptr".to_string());
     } else {
         match outputs::get_vartype(epart) {
             Some(vtype) => {
-                return Some(vtype);
+                return Ok(vtype);
             }
             None => {
-                return None;
+                if !no_err {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Unable to determine the vartype of `{}`.", epart),
+                    );
+                }
+                return Err(VError::Handled);
             }
         }
     }
@@ -133,8 +136,8 @@ pub fn is_fn_call(part: &LinePart) -> bool {
     }
 }
 
-pub fn is_method(part: &LinePart) -> bool {
-    if part.is_method() {
+pub fn is_method(part: &LinePart, no_err: bool) -> bool {
+    if part.is_method(no_err) {
         return true;
     } else {
         return false;
@@ -145,7 +148,7 @@ pub fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
 }
 
-pub fn is_increment(part: LinePart) -> bool {
+pub fn is_increment(part: LinePart) -> Result<bool, VError> {
     // Look for `1 +;` on the RHS of a `x =`
     let varname: String;
     let mut eval_parts: Vec<String> = Vec::new();
@@ -153,10 +156,10 @@ pub fn is_increment(part: LinePart) -> bool {
 
     varname = part.next.clone();
 
-    next = part.get_next();
+    next = part.get_next()?;
 
     loop {
-        next = next.get_next();
+        next = next.get_next()?;
         if next.next == "" {
             break;
         }
@@ -173,20 +176,20 @@ pub fn is_increment(part: LinePart) -> bool {
 
     if eval_parts.len() == 3 {
         if eval_parts[0] != varname {
-            return false;
+            return Ok(false);
         }
         if eval_parts[1] != "1" {
-            return false;
+            return Ok(false);
         }
         if eval_parts[2] != "+" {
-            return false;
+            return Ok(false);
         }
-        return true;
+        return Ok(true);
     }
-    return false;
+    return Ok(false);
 }
 
-pub fn is_decrement(part: LinePart) -> bool {
+pub fn is_decrement(part: LinePart) -> Result<bool, VError> {
     // Look for `1 -;` on the RHS of a `x =`
     let varname: String;
     let mut eval_parts: Vec<String> = Vec::new();
@@ -194,10 +197,10 @@ pub fn is_decrement(part: LinePart) -> bool {
 
     varname = part.next.clone();
 
-    next = part.get_next();
+    next = part.get_next()?;
 
     loop {
-        next = next.get_next();
+        next = next.get_next()?;
         if next.next == "" {
             break;
         }
@@ -214,17 +217,17 @@ pub fn is_decrement(part: LinePart) -> bool {
 
     if eval_parts.len() == 3 {
         if eval_parts[0] != varname {
-            return false;
+            return Ok(false);
         }
         if eval_parts[1] != "1" {
-            return false;
+            return Ok(false);
         }
         if eval_parts[2] != "-" {
-            return false;
+            return Ok(false);
         }
-        return true;
+        return Ok(true);
     }
-    return false;
+    return Ok(false);
 }
 
 pub fn is_slice(part: &LinePart) -> bool {

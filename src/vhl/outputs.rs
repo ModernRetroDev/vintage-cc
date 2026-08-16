@@ -7,6 +7,7 @@ use crate::vhl::builtins;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::errmsg_nofile;
 use crate::vhl::errmsg::warnmsg;
+use crate::vhl::errmsg::VError;
 
 use crate::vhl::binding;
 use crate::vhl::binding::Binding;
@@ -604,7 +605,7 @@ impl FnBlock {
         let mut had_error: bool = false;
 
         if self.fn_may_fail != self.fn_can_fail {
-            errmsg(
+            _ = errmsg(
                 self.fn_def_ln_no,
                 &format!(
                     "Function `{}` can't fail; define using `fn` instead of `fn?`.",
@@ -637,7 +638,7 @@ impl FnBlock {
             // Check for multiple assignments to immutable variables.         //
             //----------------------------------------------------------------//
             if state.multi_def && !var_is_mut {
-                errmsg(
+                _ = errmsg(
                     decl_ln,
                     &format!(
                         "Immutable {} `{}` has it's value reassigned.",
@@ -1624,7 +1625,7 @@ pub fn lines_main_push(ln: &str) {
     }
 }
 
-fn check_binding(bname: &str, ln_no: u64) -> bool {
+fn check_binding(bname: &str, ln_no: u64) -> Result<(), VError> {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
 
@@ -1632,11 +1633,10 @@ fn check_binding(bname: &str, ln_no: u64) -> bool {
         // Check if the binding is for a reserved word.                       //
         //--------------------------------------------------------------------//
         if binding::bind_name_is_reserved(&bname) {
-            errmsg(
+            return errmsg(
                 ln_no,
                 &format!("Reserved word `{}` cannot have a value bound to it.", bname),
             );
-            return true;
         }
 
         //--------------------------------------------------------------------//
@@ -1644,7 +1644,7 @@ fn check_binding(bname: &str, ln_no: u64) -> bool {
         //--------------------------------------------------------------------//
         for bind in &FN_BLOCKS[last_ind].bindings {
             if bname == &bind.GetName() {
-                errmsg(
+                return errmsg(
                     ln_no,
                     &format!(
                         "Binding `{}` previously declared on ln {}; cannot be redeclared.",
@@ -1652,11 +1652,10 @@ fn check_binding(bname: &str, ln_no: u64) -> bool {
                         &bind.GetDeclLn().unwrap()
                     ),
                 );
-                return true;
             }
         }
     }
-    return false;
+    return Ok(());
 }
 
 pub fn push_binding(
@@ -1666,10 +1665,8 @@ pub fn push_binding(
     bmut: bool,
     bmut_elems: bool,
     bundef: bool,
-) -> bool {
-    if check_binding(bname, ln_no) {
-        return true;
-    }
+) -> Result<(), VError> {
+    check_binding(bname, ln_no)?;
 
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
@@ -1681,7 +1678,7 @@ pub fn push_binding(
             .push(binding::new_binding(bname, btype, bmut, bmut_elems, bundef));
         FN_BLOCKS[last_ind].push_var_bind_event(bname, &esrcfile, fn_def_ln, "fn");
     }
-    return false;
+    return Ok(());
 }
 
 pub fn get_slice_origin_var(varname: &str) -> String {
