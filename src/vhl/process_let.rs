@@ -63,6 +63,7 @@ fn as_type_array(
     let mut is_undef: bool = false;
     let mutable_elems: bool = true;
     let in_main_fn: bool;
+    let mut ival_ss: String = "".to_string();
 
     if outputs::get_active_fn() == "main" {
         in_main_fn = true;
@@ -98,9 +99,10 @@ fn as_type_array(
                         &format!("Undefined arrays must have a length specified"),
                     );
                 } else {
-                    let ival_ss = ival[1..ival.len() - 1].to_string();
+                    ival_ss = ival[1..ival.len() - 1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
+                    ival_ss = ival_ss_trim.clone();
                     initlen = count_array_init_len(&ival_ss_trim);
                 }
             }
@@ -117,9 +119,10 @@ fn as_type_array(
         match init_val {
             Some(ref ival) => {
                 if ival != "undef" {
-                    let ival_ss = ival[1..ival.len() - 1].to_string();
+                    ival_ss = ival[1..ival.len() - 1].to_string();
                     // strip out any contained spaces within the array values
                     let ival_ss_trim = ival_ss.replace(" ", "");
+                    ival_ss = ival_ss_trim.clone();
                     initlen = count_array_init_len(&ival_ss_trim);
                 }
             }
@@ -128,14 +131,51 @@ fn as_type_array(
     }
     let basetype_str = &btype[..];
     match basetype_str {
-        "u8" => {}
-        "u16" => {}
-        "u24" => {}
+        "i8" | "i16" | "i24" => {}
+        "u8" | "u16" | "u24" => {}
         _ => {
             return errmsg(
                 ln_no,
                 &format!("Unsupported base type `{}` in array.", btype),
             );
+        }
+    }
+
+    println!("ival_ss = `{}`", ival_ss);
+    if ival_ss != "" {
+        let mut ival_revised: Vec<String> = vec![];
+        for ival_elem in ival_ss.split(',') {
+            let valstr: String;
+            match basetype_str {
+                "i8" => {
+                    valstr = fn_args::get_i8_value_str(ln_no, ival_elem, false)?;
+                }
+                "i16" => {
+                    valstr = fn_args::get_i16_value_str(ln_no, ival_elem, false)?;
+                }
+                "i24" => {
+                    valstr = fn_args::get_i24_value_str(ln_no, ival_elem, false)?;
+                }
+                "u8" => {
+                    valstr = fn_args::get_u8_value_str(ln_no, ival_elem, false)?;
+                }
+                "u16" => {
+                    valstr = fn_args::get_u16_value_str(ln_no, ival_elem, false)?;
+                }
+                "u24" => {
+                    valstr = fn_args::get_u24_value_str(ln_no, ival_elem, false)?;
+                }
+                _ => {
+                    return errmsg(
+                        ln_no,
+                        &format!("Unsupported base type `{}` in array.", btype),
+                    );
+                }
+            }
+            ival_revised.push(valstr);
+        }
+        if ival_revised.len() > 0 {
+            ival_ss = ival_revised.join(",");
         }
     }
 
@@ -151,15 +191,10 @@ fn as_type_array(
                     ));
                     outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", varname));
                 } else {
-                    let ival_ss = ival[1..ival.len() - 1].to_string();
-                    // strip out any contained spaces within the array values
-                    let ival_ss_trim = ival_ss.replace(" ", "");
-                    // let ival_len = count_array_init_len(&ival_ss_trim);
-
                     if !in_main_fn {
                         outputs::lines_vardecl_push(&format!(
                             "    arr8__{},{} _init_{} = {}",
-                            btype, initlen, varname, ival_ss_trim
+                            btype, initlen, varname, ival_ss
                         ));
                         outputs::lines_vardef_push(&format!(
                             "    clone__arr8 .{} ._init_{}",
@@ -168,7 +203,7 @@ fn as_type_array(
                     }
                     outputs::lines_vardecl_push(&format!(
                         "    arr8__{},{} {} = {}",
-                        btype, alen, varname, ival_ss_trim
+                        btype, alen, varname, ival_ss
                     ));
                 }
                 assigned = true;
@@ -192,15 +227,10 @@ fn as_type_array(
                     ));
                     outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", varname));
                 } else {
-                    let ival_ss = ival[1..ival.len() - 1].to_string();
-                    // strip out any contained spaces within the array values
-                    let ival_ss_trim = ival_ss.replace(" ", "");
-                    // let ival_len = count_array_init_len(&ival_ss_trim);
-
                     if !in_main_fn {
                         outputs::lines_vardecl_push(&format!(
                             "    arr16__{},{} _init_{} = {}",
-                            btype, initlen, varname, ival_ss_trim
+                            btype, initlen, varname, ival_ss
                         ));
                         outputs::lines_vardef_push(&format!(
                             "    clone__arr16 .{} ._init_{}",
@@ -209,7 +239,7 @@ fn as_type_array(
                     }
                     outputs::lines_vardecl_push(&format!(
                         "    arr16__{},{} {} = {}",
-                        btype, alen, varname, ival_ss_trim
+                        btype, alen, varname, ival_ss
                     ));
                 }
                 assigned = true;

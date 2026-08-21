@@ -28,6 +28,8 @@ pub fn arg_is_array(arg: &str) -> bool {
 
     if vartype.starts_with("array,") {
         return true;
+    } else if vartype.starts_with("[]") {
+        return true;
     }
     return false;
 }
@@ -137,6 +139,16 @@ fn get_arraytype_size(ln_no: u64, arg: &str) -> Result<u8, VError> {
 
 pub fn get_arraytype_basetype(ln_no: u64, arg: &str) -> Result<String, VError> {
     let base_type: String;
+
+    match outputs::get_vartype(arg) {
+        Some(vtype) => {
+            if vtype.starts_with("[]") {
+                // this is a slice
+                return Ok(vtype[2..].to_string());
+            }
+        }
+        _ => {}
+    }
 
     base_type = get_arraytype_part(ln_no, arg, "basetype")?;
 
@@ -516,6 +528,15 @@ pub fn store_value(ln_no: u64, arg: &str, val: &str) -> Result<(), VError> {
     match &base_type[..] {
         "bool" => {
             outputs::lines_main_push(&format!("    equals__boolptr_bool ._temp_ptr {}", val));
+        }
+        "i8" => {
+            outputs::lines_main_push(&format!("    equals__i8ptr_i8 ._temp_ptr {}", val));
+        }
+        "i16" => {
+            outputs::lines_main_push(&format!("    equals__i16ptr_i16 ._temp_ptr {}", val));
+        }
+        "i24" => {
+            outputs::lines_main_push(&format!("    equals__i24ptr_i24 ._temp_ptr {}", val));
         }
         "u8" => {
             outputs::lines_main_push(&format!("    equals__u8ptr_u8 ._temp_ptr {}", val));

@@ -22,7 +22,7 @@ fn is_str_var(varname: &str) -> bool {
     return false;
 }
 
-fn is_slice_var(varname: &str) -> bool {
+pub fn is_slice_var(varname: &str) -> bool {
     match outputs::get_vartype(varname) {
         Some(vtype) => {
             if vtype.starts_with("slice,") {
@@ -567,6 +567,9 @@ fn as_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
 
     let lpvar_eq_fn: String = match &basetype_loopable[..] {
         "char" => "equals__u8_u8ptr".to_string(),
+        "i8" => "equals__i8_i8ptr".to_string(),
+        "i16" => "equals__i16_i16ptr".to_string(),
+        "i24" => "equals__i24_i24ptr".to_string(),
         "u8" => "equals__u8_u8ptr".to_string(),
         "u16" => "equals__u16_u16ptr".to_string(),
         "u24" => "equals__u24_u24ptr".to_string(),
@@ -627,16 +630,16 @@ fn as_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
             "char" => {
                 outputs::lines_main_push(&format!("        increment__ptr .{}", resolved_arg));
             }
-            "u8" => {
+            "i8" | "u8" => {
                 outputs::lines_main_push(&format!("        increment__ptr .{}", resolved_arg));
             }
-            "u16" => {
+            "i16" | "u16" => {
                 outputs::lines_main_push(&format!(
                     "        plus_equals__ptr_u8 .{} 2",
                     resolved_arg
                 ));
             }
-            "u24" => {
+            "i24" | "u24" => {
                 outputs::lines_main_push(&format!(
                     "        plus_equals__ptr_u8 .{} 3",
                     resolved_arg
@@ -913,6 +916,9 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
 
     let lpvar_eq_fn: String = match &basetype_loopable[..] {
         "char" => "equals__u8_u8ptr".to_string(),
+        "i8" => "equals__i8_i8ptr".to_string(),
+        "i16" => "equals__i16_i16ptr".to_string(),
+        "i24" => "equals__i24_i24ptr".to_string(),
         "u8" => "equals__u8_u8ptr".to_string(),
         "u16" => "equals__u16_u16ptr".to_string(),
         "u24" => "equals__u24_u24ptr".to_string(),
@@ -976,16 +982,16 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
             "char" => {
                 outputs::lines_main_push(&format!("        increment__ptr .{}", resolved_arg));
             }
-            "u8" => {
+            "i8" | "u8" => {
                 outputs::lines_main_push(&format!("        increment__ptr .{}", resolved_arg));
             }
-            "u16" => {
+            "i16" | "u16" => {
                 outputs::lines_main_push(&format!(
                     "        plus_equals__ptr_u8 .{} 2",
                     resolved_arg
                 ));
             }
-            "u24" => {
+            "i24" | "u24" => {
                 outputs::lines_main_push(&format!(
                     "        plus_equals__ptr_u8 .{} 3",
                     resolved_arg

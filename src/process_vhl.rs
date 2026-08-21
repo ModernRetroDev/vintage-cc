@@ -91,6 +91,10 @@ fn line_is_continued(line: &str) -> bool {
         return true;
     } else if s.chars().nth(slen - 1) == Some('(') {
         return true;
+    } else if s.chars().nth(slen - 1) == Some('[') {
+        return true;
+    } else if s.chars().nth(slen - 1) == Some('=') {
+        return true;
     }
     return false;
 }

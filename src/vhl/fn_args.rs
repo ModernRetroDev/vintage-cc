@@ -39,14 +39,14 @@ pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Resul
     let resolved_arg: String;
 
     if no_deref {
-        if array::arg_is_array(&supplied) {
+        if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if array::arg_is_array(&supplied) {
             resolved_arg = format!(".{}", supplied);
         } else if type_strings::arg_is_strings_index(&supplied) {
             check::variable(ln_no, &supplied)?;
             let temp_var = type_strings::get_value(ln_no, &supplied)?;
             resolved_arg = format!(".{}", temp_var);
-        } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
         } else if outputs::get_vartype(supplied).is_some() {
             check::variable(ln_no, &supplied)?;
             resolved_arg = format!(".{}", supplied);
@@ -54,12 +54,12 @@ pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Resul
             resolved_arg = supplied.to_string();
         }
     } else {
-        if array::arg_is_array(&supplied) {
+        if outputs::varname_is_fn_arg_in_active_fn(supplied) {
+            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if array::arg_is_array(&supplied) {
             check::variable(ln_no, &supplied)?;
             let temp_var = array::get_value(ln_no, &supplied)?;
             resolved_arg = format!(".{}", temp_var);
-        } else if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-            resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
         } else if outputs::get_vartype(supplied).is_some() {
             check::variable(ln_no, &supplied)?;
             resolved_arg = format!(".{}", supplied);

@@ -229,6 +229,8 @@ fn get_eval_type(part: &LinePart, line: &str) -> Result<String, VError> {
         retval_btype = "char".to_string();
     } else if retval_btype.starts_with("slice,") {
         retval_btype = retval_btype[6..].to_string();
+    } else if retval_btype.starts_with("[]") {
+        retval_btype = retval_btype[2..].to_string();
     }
     if retval_btype.starts_with("str,") {
         retval_btype = "char".to_string();

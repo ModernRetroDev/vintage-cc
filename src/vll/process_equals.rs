@@ -189,6 +189,66 @@ fn as_types_ptr_arr16(part: LinePart) -> bool {
     return false;
 }
 
+fn as_types_ptr_ptr(part: LinePart) -> bool {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let rhs_part = lhs_part.get_next();
+    let lhs_res: String;
+    let rhs_res: String;
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    if !rhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, rhs);
+        return true;
+    }
+    rhs_res = get::var_fullname(&rhs);
+
+    let vartype_rhs: String;
+    match outputs::get_vartype(&rhs_res) {
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
+            return true;
+        }
+    }
+    // _ = vartype_rhs;
+    if !vartype_rhs.ends_with(":ptr") {
+        println!(
+            "WARNING: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
+            part.ln_no, rhs, vartype_rhs
+        )
+    }
+
+    outputs::mainfn_append(&format!("   ; equals__ptr_ptr {} {}", lhs, rhs));
+
+    if rhs_res.starts_with("#") {
+        outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+        outputs::mainfn_append(&format!("   lda #>{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+    } else {
+        outputs::mainfn_append(&format!("   lda {rhs_res}"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+        outputs::mainfn_append(&format!("   lda {rhs_res}+1"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+    }
+
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 fn as_types_slice16_slice16(part: LinePart) -> bool {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
@@ -353,6 +413,9 @@ pub fn now(part: LinePart) -> bool {
         "equals__u8_u8ptr" => {
             return process_equals__u8::as_types_u8_u8ptr(part);
         }
+        "equals__u8_u16" => {
+            return process_equals__u8::as_types_u8_u16(part);
+        }
         "equals__u8ptr_u8" => {
             return process_equals__u8::as_types_u8ptr_u8(part);
         }
@@ -444,6 +507,9 @@ pub fn now(part: LinePart) -> bool {
         "equals__u16ptr_u16" => {
             return process_equals__u16::as_types_u16ptr_u16(part);
         }
+        "equals__u16_u24" => {
+            return process_equals__u16::as_types_u16_u24(part);
+        }
         //--------------------------------------------------------------------//
         "equals__u24_char" => {
             return process_equals__u24::as_types_u24_char(part);
@@ -481,6 +547,9 @@ pub fn now(part: LinePart) -> bool {
         }
         "equals__ptr_arr16" => {
             return as_types_ptr_arr16(part);
+        }
+        "equals__ptr_ptr" => {
+            return as_types_ptr_ptr(part);
         }
         "equals__slice16_slice16" => {
             return as_types_slice16_slice16(part);

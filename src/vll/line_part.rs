@@ -420,6 +420,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_modulus_equals(&self) -> bool {
+        if self.next.starts_with("modulus_equals__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_open(&self) -> bool {
         if self.next.starts_with("open__") {
             return true;

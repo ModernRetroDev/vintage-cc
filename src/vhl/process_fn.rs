@@ -371,6 +371,33 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
                     fn_arg.arg_pos, fn_arg.arg_name
                 ));
             }
+            "[]i8" => {
+                if fn_arg.arg_mutable {
+                    mutable_elems = true;
+                }
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__arr16__i8 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "[]i16" => {
+                if fn_arg.arg_mutable {
+                    mutable_elems = true;
+                }
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__arr16__i16 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "[]i24" => {
+                if fn_arg.arg_mutable {
+                    mutable_elems = true;
+                }
+                outputs::lines_vardecl_push(&format!(
+                    "    ptr__arr16__i24 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
             "[]u8" => {
                 if fn_arg.arg_mutable {
                     mutable_elems = true;

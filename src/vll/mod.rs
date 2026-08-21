@@ -55,6 +55,7 @@ pub mod process_lang_asm;
 pub mod process_loop;
 pub mod process_lshift;
 pub mod process_minus_equals;
+pub mod process_modulus_equals;
 pub mod process_open;
 pub mod process_panic;
 pub mod process_plus_equals;

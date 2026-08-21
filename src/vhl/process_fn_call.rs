@@ -688,45 +688,117 @@ pub fn as_fn_call_with_args(
         let mut supplied_arr_type: String = "".to_string();
         let supplied_type: String;
 
-        if array::arg_is_array(arg) {
-            let btype = evalpart::get_basetype(ln_no, arg, true, false)?;
-            supplied_arr_type = format!("[]{btype}");
-
-            let sz = array::get_array_index_size(ln_no, arg)?;
-            supplied_type = match &sz[..] {
-                "u8" => "arr8".to_string(),
-                "u16" => "arr16".to_string(),
-                _ => {
-                    _ = errmsg(
-                        ln_no,
-                        &format!("Unsupported array size of `{}` for arg `{}`.", sz, arg),
-                    );
-                    return Err(VError::Handled);
-                }
-            }
-        } else {
-            let btype = evalpart::get_basetype(ln_no, arg, true, true)?;
-            if btype.starts_with("str,8") {
-                supplied_type = "str".to_string();
-            } else if btype.starts_with("str,16") {
-                supplied_type = "str".to_string();
-            } else if btype == "slice,str" {
-                supplied_type = "str".to_string();
-            } else {
-                supplied_type = btype;
-            }
-        }
-        let supplied_is_mut = match outputs::get_var_is_mut(arg) {
-            Some(is_mut) => is_mut,
-            None => false,
-        };
-
         let fn_argname: String =
             outputs::get_fn_arg_varname_by_pos(&fn_call_name, arg_ctr).unwrap();
         let mut next_argtype: String =
             outputs::get_fn_arg_type_by_pos(&fn_call_name, arg_ctr).unwrap();
         let next_mutable: bool =
             outputs::get_fn_arg_mutable_by_pos(&fn_call_name, arg_ctr).unwrap();
+
+        if array::arg_is_array(arg) {
+            let btype = evalpart::get_basetype(ln_no, arg, true, false)?;
+            supplied_arr_type = format!("[]{btype}");
+
+            let arr_vtype = outputs::get_vartype(arg).unwrap();
+
+            if arr_vtype.starts_with("[]") {
+                supplied_type = "ptr".to_string();
+            } else {
+                let sz = array::get_array_index_size(ln_no, arg)?;
+                supplied_type = match &sz[..] {
+                    "u8" => "arr8".to_string(),
+                    "u16" => "arr16".to_string(),
+                    _ => {
+                        _ = errmsg(
+                            ln_no,
+                            &format!("Unsupported array size of `{}` for arg `{}`.", sz, arg),
+                        );
+                        return Err(VError::Handled);
+                    }
+                }
+            }
+        } else {
+            supplied_type = match evalpart::get_basetype(ln_no, arg, true, true) {
+                Ok(bt) => {
+                    if bt.starts_with("str,8") {
+                        "str".to_string()
+                    } else if bt.starts_with("str,16") {
+                        "str".to_string()
+                    } else if bt == "slice,str" {
+                        "str".to_string()
+                    } else {
+                        bt
+                    }
+                }
+                Err(_) => {
+                    match &next_argtype[..] {
+                        "i8" => {
+                            if fn_args::is_type_i8(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_i8_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        "i16" => {
+                            if fn_args::is_type_i16(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_i16_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        "i24" => {
+                            if fn_args::is_type_i24(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_i24_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        //----------------------------------------------------//
+                        "u8" => {
+                            if fn_args::is_type_u8(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_u8_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        "u16" => {
+                            if fn_args::is_type_u16(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_u16_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        "u24" => {
+                            if fn_args::is_type_u24(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_u24_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        _ => {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Arg #{} of fn `{}` expected type `{}`; got value `{}`.",
+                                    arg_ctr, fn_call_name, next_argtype, arg
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                    }
+                }
+            };
+        }
+        let supplied_is_mut = match outputs::get_var_is_mut(arg) {
+            Some(is_mut) => is_mut,
+            None => false,
+        };
 
         if next_mutable {
             if !supplied_is_mut {

@@ -68,6 +68,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         "=" => {}
         "+=" => sugar = Some("+=".to_string()),
         "-=" => sugar = Some("-=".to_string()),
+        "%=" => sugar = Some("%=".to_string()),
         "|=" => sugar = Some("|=".to_string()),
         "&=" => sugar = Some("&=".to_string()),
         "<<=" => sugar = Some("<<=".to_string()),
@@ -410,20 +411,24 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     };
     let eq_fn: String = match req_elem_sz {
         1 => {
-            format!("equals__u8{}_u8", ptr_suffix)
+            if retval_btype == "ptr" {
+                format!("equals__ptr_u8")
+            } else {
+                format!("equals__{}{}_u8", retval_btype, ptr_suffix)
+            }
         }
         2 => {
             if retval_btype == "ptr" {
                 format!("equals__ptr_u16")
             } else {
-                format!("equals__u16{}_u16", ptr_suffix)
+                format!("equals__{}{}_u16", retval_btype, ptr_suffix)
             }
         }
         3 => {
             if retval_btype == "ptr" {
                 format!("equals__ptr_u24")
             } else {
-                format!("equals__u24{}_u24", ptr_suffix)
+                format!("equals__{}{}_u24", retval_btype, ptr_suffix)
             }
         }
         _ => {
@@ -495,6 +500,32 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
                     } else if req_elem_sz == 3 {
                         outputs::lines_main_push(&format!(
                             "    minus_equals__u24_u24 .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else {
+                        return errmsg(
+                            ln_no,
+                            &format!(
+                                "Stack elements of size `{}` not currently supported (2*).",
+                                req_elem_sz
+                            ),
+                        );
+                    }
+                }
+                "%" => {
+                    if req_elem_sz == 1 {
+                        outputs::lines_main_push(&format!(
+                            "    modulus_equals__u8 .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else if req_elem_sz == 2 {
+                        outputs::lines_main_push(&format!(
+                            "    modulus_equals__u16 .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else if req_elem_sz == 3 {
+                        outputs::lines_main_push(&format!(
+                            "    modulus_equals__u24 .{}_{} .{}_{}",
                             stk_basename, stk_prev, stk_basename, stk_cur
                         ));
                     } else {
@@ -594,6 +625,11 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
                     } else if req_elem_sz == 2 {
                         outputs::lines_main_push(&format!(
                             "    rshift__u16_n .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else if req_elem_sz == 3 {
+                        outputs::lines_main_push(&format!(
+                            "    rshift__u24_n .{}_{} .{}_{}",
                             stk_basename, stk_prev, stk_basename, stk_cur
                         ));
                     } else {

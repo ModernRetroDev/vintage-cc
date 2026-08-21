@@ -79,7 +79,12 @@ pub fn get_basetype(
     } else {
         match outputs::get_vartype(epart) {
             Some(vtype) => {
-                return Ok(vtype);
+                if vtype.starts_with("[]") {
+                    // this is a slice
+                    return Ok(vtype[2..].to_string());
+                } else {
+                    return Ok(vtype);
+                }
             }
             None => {
                 if !no_err {
@@ -98,6 +103,7 @@ pub fn is_op(part: &str) -> bool {
     match part {
         "+" => return true,
         "-" => return true,
+        "%" => return true,
         "|" => return true,
         "&" => return true,
         "<<" => return true,
@@ -110,6 +116,7 @@ pub fn is_compare_op(part: &str) -> bool {
     match part {
         "+" => return true,
         "-" => return true,
+        "%" => return true,
         "|" => return true,
         "&" => return true,
         "<<" => return true,

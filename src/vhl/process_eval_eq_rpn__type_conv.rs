@@ -146,6 +146,8 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> Result<(), VError> {
             );
         }
     };
+
+    check::variable(ln_no, &convar)?;
     let rhsvar_type: String = outputs::get_vartype(&convar).unwrap();
 
     //------------------------------------------------------------------------//

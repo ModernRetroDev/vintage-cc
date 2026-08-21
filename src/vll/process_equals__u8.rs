@@ -312,6 +312,75 @@ pub fn as_types_u8_u8ptr(part: LinePart) -> bool {
     return false;
 }
 
+pub fn as_types_u8_u16(part: LinePart) -> bool {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let rhs_part = lhs_part.get_next();
+    let lhs_res: String;
+    let rhs_res: String;
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => {
+            vartype = vtype;
+        }
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
+            return true;
+        }
+    }
+    if vartype != "u8" {
+        println!(
+            "WARNING: ln:{} EQUALS: Expected a u8 type; got `{}`, which is type `{}`",
+            part.ln_no, lhs, vartype
+        );
+    }
+
+    if !fn_args::is_type_u16(&rhs_part) {
+        println!(
+            "ERROR: ln:{} EQUALS: Expected a u16 type; got `{}` instead.",
+            part.ln_no, rhs
+        );
+        return true;
+    }
+    match fn_args::get_u16_value_str(&rhs_part) {
+        Some(val_str) => {
+            rhs_res = val_str;
+        }
+        None => {
+            println!(
+                "ERROR: ln:{} Failed to get u16 value of `{}`",
+                part.ln_no, rhs_part.next
+            );
+            return true;
+        }
+    };
+
+    outputs::mainfn_append(&format!("   ; equals__u8_u16 {} {}", lhs, rhs));
+
+    if rhs_res.starts_with("#") {
+        outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+    } else {
+        outputs::mainfn_append(&format!("   lda {rhs_res}"));
+        outputs::mainfn_append(&format!("   sta {lhs_res}"));
+    }
+
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 pub fn as_types_u8ptr_u8(part: LinePart) -> bool {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();

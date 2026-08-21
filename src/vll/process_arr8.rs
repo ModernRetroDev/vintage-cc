@@ -1,6 +1,297 @@
+use crate::vll::fn_args;
 use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
+
+fn as_type_i8(part: LinePart) -> bool {
+    let globname: String;
+    let len_sz: usize;
+    let arr8_decl = part.next.clone();
+    let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
+    let init_len: u8;
+    let mut i8_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+
+    // `arr8__i8,` <- clip off first 9 chars
+    let len_str = &arr8_decl[9..];
+    match len_str.parse::<usize>() {
+        Ok(sz) => {
+            len_sz = sz;
+        }
+        Err(_) => {
+            println!(
+                "ERROR: ln:{} arr8__i8 provided invalid length `{}`.",
+                part.ln_no, len_str
+            );
+            return true;
+        }
+    }
+    if len_sz > 0xFF {
+        println!(
+            "ERROR: ln:{} arr8__i8 with excessive length (i.e., > 0xFF); got `{}`.",
+            part.ln_no, len_str
+        );
+        return true;
+    }
+
+    if subsequent.next != "=" {
+        init_len = 0;
+        for _ in 0..len_sz {
+            i8_bytes.push(0);
+        }
+    } else {
+        init_len = len_sz as u8;
+        let values = subsequent.get_next().next;
+        let values_split = values.split(',');
+        for value_str in values_split {
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            if !fn_args::is_type_i8(&value_part) {
+                println!(
+                    "ERROR: ln:{} Expected an i8 type; got `{}` instead.",
+                    part.ln_no, value_str
+                );
+                return true;
+            }
+            match fn_args::get_i8_value_str(&value_part) {
+                Some(val_str) => {
+                    let i8_byte: u8;
+                    if val_str.starts_with("#") {
+                        i8_byte = val_str[1..].parse().unwrap();
+                    } else {
+                        println!(
+                            "ERROR: ln:{} Initialization must be done using literals; got `{}`",
+                            part.ln_no, value_str
+                        );
+                        return true;
+                    }
+                    i8_bytes.push(i8_byte);
+                }
+                None => {
+                    println!(
+                        "ERROR: ln:{} Failed to get i8 value of `{}`",
+                        part.ln_no, value_str
+                    );
+                    return true;
+                }
+            };
+        }
+        if i8_bytes.len() != len_sz {
+            println!(
+                "ERROR/TODO: ln:{} arr8__i8 value length mismatch; expected `{}` values, got `{}`.",
+                part.ln_no,
+                len_sz,
+                i8_bytes.len()
+            );
+            return true;
+        }
+    }
+
+    outputs::set_arr8_index(&globname);
+    outputs::arr8names_append(&globname);
+    outputs::arr8types_append("u8");
+    outputs::arr8values_append(i8_bytes);
+    outputs::arr8len0_append(init_len);
+
+    return false;
+}
+
+fn as_type_i16(part: LinePart) -> bool {
+    let globname: String;
+    let len_sz: usize;
+    let arr8_decl = part.next.clone();
+    let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
+    let init_len: u8;
+    let mut i16_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+
+    // `arr8__i16,` <- clip off first 10 chars
+    let len_str = &arr8_decl[10..];
+    match len_str.parse::<usize>() {
+        Ok(sz) => {
+            len_sz = sz;
+        }
+        Err(_) => {
+            println!(
+                "ERROR: ln:{} arr8__i16 provided invalid length `{}`.",
+                part.ln_no, len_str
+            );
+            return true;
+        }
+    }
+    if len_sz > 0xFF {
+        println!(
+            "ERROR: ln:{} arr8__i16 with excessive length (i.e., > 0xFF); got `{}`.",
+            part.ln_no, len_str
+        );
+        return true;
+    }
+
+    if subsequent.next != "=" {
+        init_len = 0;
+        for _ in 0..len_sz {
+            i16_bytes.push(0); // lo-byte
+            i16_bytes.push(0); // hi-byte
+        }
+    } else {
+        init_len = len_sz as u8;
+        let values = subsequent.get_next().next;
+        let values_split = values.split(',');
+        for value_str in values_split {
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            if !fn_args::is_type_i16(&value_part) {
+                println!(
+                    "ERROR: ln:{} Expected a i16 type; got `{}` instead.",
+                    part.ln_no, value_str
+                );
+                return true;
+            }
+            match fn_args::get_i16_value_str(&value_part) {
+                Some(val_str) => {
+                    if val_str.starts_with("#") {
+                        let u16_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
+                        let u16_btye_hi: u8 = u8::from_str_radix(&val_str[3..], 16).unwrap();
+                        i16_bytes.push(u16_btye_lo);
+                        i16_bytes.push(u16_btye_hi);
+                    } else {
+                        println!(
+                            "ERROR: ln:{} Initialization must be done using literals; got `{}`",
+                            part.ln_no, value_str
+                        );
+                        return true;
+                    }
+                }
+                None => {
+                    println!(
+                        "ERROR: ln:{} Failed to get i16 value of `{}`",
+                        part.ln_no, value_str
+                    );
+                    return true;
+                }
+            };
+        }
+    }
+
+    outputs::set_arr8_index(&globname);
+    outputs::arr8names_append(&globname);
+    outputs::arr8types_append("u16");
+    outputs::arr8values_append(i16_bytes);
+    outputs::arr8len0_append(init_len);
+
+    return false;
+}
+
+fn as_type_i24(part: LinePart) -> bool {
+    let globname: String;
+    let len_sz: usize;
+    let arr8_decl = part.next.clone();
+    let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
+    let init_len: u8;
+    let mut i24_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+
+    // `arr8__i24,` <- clip off first 10 chars
+    let len_str = &arr8_decl[10..];
+    match len_str.parse::<usize>() {
+        Ok(sz) => {
+            len_sz = sz;
+        }
+        Err(_) => {
+            println!(
+                "ERROR: ln:{} arr8__i24 provided invalid length `{}`.",
+                part.ln_no, len_str
+            );
+            return true;
+        }
+    }
+    if len_sz > 0xFF {
+        println!(
+            "ERROR: ln:{} arr8__i24 with excessive length (i.e., > 0xFF); got `{}`.",
+            part.ln_no, len_str
+        );
+        return true;
+    }
+
+    if subsequent.next != "=" {
+        init_len = 0;
+        for _ in 0..len_sz {
+            i24_bytes.push(0); // lo-byte
+            i24_bytes.push(0); // mid-byte
+            i24_bytes.push(0); // hi-byte
+        }
+    } else {
+        init_len = len_sz as u8;
+        let values = subsequent.get_next().next;
+        let values_split = values.split(',');
+        for value_str in values_split {
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            if !fn_args::is_type_i24(&value_part) {
+                println!(
+                    "ERROR: ln:{} Expected a i24 type; got `{}` instead.",
+                    part.ln_no, value_str
+                );
+                return true;
+            }
+            match fn_args::get_i24_value_str(&value_part) {
+                Some(val_str) => {
+                    if val_str.starts_with("#") {
+                        let u24_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
+                        let u24_btye_mid: u8 = u8::from_str_radix(&val_str[3..5], 16).unwrap();
+                        let u24_btye_hi: u8 = u8::from_str_radix(&val_str[5..], 16).unwrap();
+                        i24_bytes.push(u24_btye_lo);
+                        i24_bytes.push(u24_btye_mid);
+                        i24_bytes.push(u24_btye_hi);
+                    } else {
+                        println!(
+                            "ERROR: ln:{} Initialization must be done using literals; got `{}`",
+                            part.ln_no, value_str
+                        );
+                        return true;
+                    }
+                }
+                None => {
+                    println!(
+                        "ERROR: ln:{} Failed to get i24 value of `{}`",
+                        part.ln_no, value_str
+                    );
+                    return true;
+                }
+            };
+        }
+
+        if i24_bytes.len() / 3 != len_sz {
+            println!(
+                    "ERROR/TODO: ln:{} arr8__i24 value length mismatch; expected `{}` values, got `{}`.",
+                    part.ln_no, len_sz, i24_bytes.len());
+            return true;
+        }
+    }
+
+    outputs::set_arr8_index(&globname);
+    outputs::arr8names_append(&globname);
+    outputs::arr8types_append("u24");
+    outputs::arr8values_append(i24_bytes);
+    outputs::arr8len0_append(init_len);
+
+    return false;
+}
 
 fn as_type_u8(part: LinePart) -> bool {
     let globname: String;
@@ -45,18 +336,40 @@ fn as_type_u8(part: LinePart) -> bool {
         let values = subsequent.get_next().next;
         let values_split = values.split(',');
         for value_str in values_split {
-            match value_str.parse::<u8>() {
-                Ok(value) => {
-                    u8_bytes.push(value);
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            if !fn_args::is_type_u8(&value_part) {
+                println!(
+                    "ERROR: ln:{} Expected a u8 type; got `{}` instead.",
+                    part.ln_no, value_str
+                );
+                return true;
+            }
+            match fn_args::get_u8_value_str(&value_part) {
+                Some(val_str) => {
+                    let u8_byte: u8;
+                    if val_str.starts_with("#") {
+                        u8_byte = val_str[1..].parse().unwrap();
+                    } else {
+                        println!(
+                            "ERROR: ln:{} Initialization must be done using literals; got `{}`",
+                            part.ln_no, value_str
+                        );
+                        return true;
+                    }
+                    u8_bytes.push(u8_byte);
                 }
-                Err(_) => {
+                None => {
                     println!(
-                        "ERROR: ln:{} arr8__u8 invalid value provided `{}`.",
+                        "ERROR: ln:{} Failed to get u8 value of `{}`",
                         part.ln_no, value_str
                     );
                     return true;
                 }
-            }
+            };
         }
         if u8_bytes.len() != len_sz {
             println!(
@@ -122,27 +435,42 @@ fn as_type_u16(part: LinePart) -> bool {
         let values = subsequent.get_next().next;
         let values_split = values.split(',');
         for value_str in values_split {
-            match value_str.parse::<u16>() {
-                Ok(value) => {
-                    let u16_btye_lo: u8 = (value & 0x00FF).try_into().unwrap();
-                    let u16_btye_hi: u8 = ((value & 0xFF00) >> 8).try_into().unwrap();
-                    u16_bytes.push(u16_btye_lo);
-                    u16_bytes.push(u16_btye_hi);
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            if !fn_args::is_type_u16(&value_part) {
+                println!(
+                    "ERROR: ln:{} Expected a u16 type; got `{}` instead.",
+                    part.ln_no, value_str
+                );
+                return true;
+            }
+            match fn_args::get_u16_value_str(&value_part) {
+                Some(val_str) => {
+                    if val_str.starts_with("#") {
+                        let value: u16 = val_str[1..].parse().unwrap();
+                        let u16_btye_lo: u8 = (value & 0x00FF).try_into().unwrap();
+                        let u16_btye_hi: u8 = ((value & 0xFF00) >> 8).try_into().unwrap();
+                        u16_bytes.push(u16_btye_lo);
+                        u16_bytes.push(u16_btye_hi);
+                    } else {
+                        println!(
+                            "ERROR: ln:{} Initialization must be done using literals; got `{}`",
+                            part.ln_no, value_str
+                        );
+                        return true;
+                    }
                 }
-                Err(_) => {
+                None => {
                     println!(
-                        "ERROR: ln:{} arr8__u16 invalid value provided `{}`.",
+                        "ERROR: ln:{} Failed to get u16 value of `{}`",
                         part.ln_no, value_str
                     );
                     return true;
                 }
-            }
-        }
-        if u16_bytes.len() >> 1 != len_sz {
-            println!(
-                "ERROR/TODO: ln:{} arr8__u16 value length mismatch; expected `{}` values, got `{}`.",
-                part.ln_no, len_sz, u16_bytes.len());
-            return true;
+            };
         }
     }
 
@@ -200,32 +528,46 @@ fn as_type_u24(part: LinePart) -> bool {
         let values = subsequent.get_next().next;
         let values_split = values.split(',');
         for value_str in values_split {
-            match value_str.parse::<u32>() {
-                Ok(value) => {
-                    if value > 0xFFFFFF {
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            if !fn_args::is_type_u24(&value_part) {
+                println!(
+                    "ERROR: ln:{} Expected a u24 type; got `{}` instead.",
+                    part.ln_no, value_str
+                );
+                return true;
+            }
+            match fn_args::get_u24_value_str(&value_part) {
+                Some(val_str) => {
+                    if val_str.starts_with("#") {
+                        let value: u32 = val_str[1..].parse().unwrap();
+                        let u24_btye_lo: u8 = (value & 0x0000FF).try_into().unwrap();
+                        let u24_btye_mid: u8 = ((value & 0x00FF00) >> 8).try_into().unwrap();
+                        let u24_btye_hi: u8 = ((value & 0xFF0000) >> 16).try_into().unwrap();
+                        u24_bytes.push(u24_btye_lo);
+                        u24_bytes.push(u24_btye_mid);
+                        u24_bytes.push(u24_btye_hi);
+                    } else {
                         println!(
-                            "ERROR: ln:{} arr8__u24 invalid value provided `{}`.",
+                            "ERROR: ln:{} Initialization must be done using literals; got `{}`",
                             part.ln_no, value_str
                         );
                         return true;
                     }
-
-                    let u24_btye_lo: u8 = (value & 0x0000FF).try_into().unwrap();
-                    let u24_btye_mid: u8 = ((value & 0x00FF00) >> 8).try_into().unwrap();
-                    let u24_btye_hi: u8 = ((value & 0xFF0000) >> 16).try_into().unwrap();
-                    u24_bytes.push(u24_btye_lo);
-                    u24_bytes.push(u24_btye_mid);
-                    u24_bytes.push(u24_btye_hi);
                 }
-                Err(_) => {
+                None => {
                     println!(
-                        "ERROR: ln:{} arr8__u24 invalid value provided `{}`.",
+                        "ERROR: ln:{} Failed to get u24 value of `{}`",
                         part.ln_no, value_str
                     );
                     return true;
                 }
-            }
+            };
         }
+
         if u24_bytes.len() / 3 != len_sz {
             println!(
                 "ERROR/TODO: ln:{} arr8__u24 value length mismatch; expected `{}` values, got `{}`.",
@@ -252,7 +594,13 @@ pub fn now(part: LinePart) -> bool {
         return true;
     }
 
-    if part.next.starts_with("arr8__u8,") {
+    if part.next.starts_with("arr8__i8,") {
+        return as_type_i8(part);
+    } else if part.next.starts_with("arr8__i16,") {
+        return as_type_i16(part);
+    } else if part.next.starts_with("arr8__i24,") {
+        return as_type_i24(part);
+    } else if part.next.starts_with("arr8__u8,") {
         return as_type_u8(part);
     } else if part.next.starts_with("arr8__u16,") {
         return as_type_u16(part);

@@ -464,6 +464,32 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
                         );
                     }
                 }
+                "%" => {
+                    if req_elem_sz == 1 {
+                        outputs::lines_main_push(&format!(
+                            "    modulus_equals__i8 .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else if req_elem_sz == 2 {
+                        outputs::lines_main_push(&format!(
+                            "    modulus_equals__i16 .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else if req_elem_sz == 3 {
+                        outputs::lines_main_push(&format!(
+                            "    modulus_equals__i24 .{}_{} .{}_{}",
+                            stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    } else {
+                        return errmsg(
+                            ln_no,
+                            &format!(
+                                "Stack elements of size `{}` not currently supported (2*).",
+                                req_elem_sz
+                            ),
+                        );
+                    }
+                }
                 _ => {
                     return errmsg(ln_no, &format!("Unhandled operation type `{}`.", epart0));
                 }

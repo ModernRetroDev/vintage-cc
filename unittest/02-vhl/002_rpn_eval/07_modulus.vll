@@ -1,0 +1,525 @@
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn test_unsigned
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__u8 a8
+    var__u8 b8
+    var__u8 res8
+    var__u16 a16
+    var__u16 b16
+    var__u16 res16
+    var__u24 a24
+    var__u24 b24
+    var__u24 res24
+    var__bool _error
+    var__u8 _stk_8_0
+    var__u8 _stk_8_1
+    var__u16 _stk_16_0
+    var__u16 _stk_16_1
+    var__u24 _stk_24_0
+    var__u24 _stk_24_1
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # a8 = 105;
+    equals__u8_u8 ._stk_8_0 105
+    equals__u8_u8 .a8 ._stk_8_0
+
+    # b8 = 10;
+    equals__u8_u8 ._stk_8_0 10
+    equals__u8_u8 .b8 ._stk_8_0
+
+    # res8 = a8 b8 %;
+    equals__u8_u8 ._stk_8_0 .a8
+    equals__u8_u8 ._stk_8_1 .b8
+    modulus_equals__u8 ._stk_8_0 ._stk_8_1
+    equals__u8_u8 .res8 ._stk_8_0
+
+    # outfile.writeln("(u8): 105 % 10 = 5; got {}", res8)?
+    setout__file ._arg_0__outfile
+    print__str8 "(u8): 105 % 10 = 5; got "
+    print__u8 .res8
+    print__endl
+    setout__default
+
+    # a16 = 1050;
+    equals__u16_u16 ._stk_16_0 1050
+    equals__u16_u16 .a16 ._stk_16_0
+
+    # b16 = 100;
+    equals__u16_u8 ._stk_16_0 100
+    equals__u16_u16 .b16 ._stk_16_0
+
+    # res16 = a16 b16 %;
+    equals__u16_u16 ._stk_16_0 .a16
+    equals__u16_u16 ._stk_16_1 .b16
+    modulus_equals__u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .res16 ._stk_16_0
+
+    # outfile.writeln("(u16): 1050 % 100 = 50; got {}", res16)?
+    setout__file ._arg_0__outfile
+    print__str8 "(u16): 1050 % 100 = 50; got "
+    print__u16 .res16
+    print__endl
+    setout__default
+
+    # res16 = a16 b8 %;
+    equals__u16_u16 ._stk_16_0 .a16
+    equals__u16_u8 ._stk_16_1 .b8
+    modulus_equals__u16 ._stk_16_0 ._stk_16_1
+    equals__u16_u16 .res16 ._stk_16_0
+
+    # outfile.writeln("(u16/u8): 1050 % 10 = 0; got {}", res16)?
+    setout__file ._arg_0__outfile
+    print__str8 "(u16/u8): 1050 % 10 = 0; got "
+    print__u16 .res16
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # a24 = 100000;
+    equals__u24_u24 ._stk_24_0 100000
+    equals__u24_u24 .a24 ._stk_24_0
+
+    # b24 = 30000;
+    equals__u24_u16 ._stk_24_0 30000
+    equals__u24_u24 .b24 ._stk_24_0
+
+    # res24 = a24 b24 %;
+    equals__u24_u24 ._stk_24_0 .a24
+    equals__u24_u24 ._stk_24_1 .b24
+    modulus_equals__u24 ._stk_24_0 ._stk_24_1
+    equals__u24_u24 .res24 ._stk_24_0
+
+    # outfile.writeln("(u24): 100000 % 30000 = 10000; got {}", res24)?
+    setout__file ._arg_0__outfile
+    print__str8 "(u24): 100000 % 30000 = 10000; got "
+    print__u24 .res24
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i8
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i8 sa8
+    var__i8 sb8
+    var__i8 sres8
+    var__bool _error
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # sa8 = 105;
+    equals__i8_i8 ._sstk_8_0 105
+    equals__i8_i8 .sa8 ._sstk_8_0
+
+    # sb8 = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .sb8 ._sstk_8_0
+
+    # sres8 = sa8 sb8 %;
+    equals__i8_i8 ._sstk_8_0 .sa8
+    equals__i8_i8 ._sstk_8_1 .sb8
+    modulus_equals__i8 ._sstk_8_0 ._sstk_8_1
+    equals__i8_i8 .sres8 ._sstk_8_0
+
+    # outfile.writeln("(i8): 105 % 10 = 5; got {}", sres8)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i8): 105 % 10 = 5; got "
+    print__i8 .sres8
+    print__endl
+    setout__default
+
+    # sa8 = -105;
+    equals__i8_i8 ._sstk_8_0 -105
+    equals__i8_i8 .sa8 ._sstk_8_0
+
+    # sb8 = 10;
+    equals__i8_i8 ._sstk_8_0 10
+    equals__i8_i8 .sb8 ._sstk_8_0
+
+    # sres8 = sa8 sb8 %;
+    equals__i8_i8 ._sstk_8_0 .sa8
+    equals__i8_i8 ._sstk_8_1 .sb8
+    modulus_equals__i8 ._sstk_8_0 ._sstk_8_1
+    equals__i8_i8 .sres8 ._sstk_8_0
+
+    # outfile.writeln("(i8): (-105) % 10 = -5; got {}", sres8)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i8): (-105) % 10 = -5; got "
+    print__i8 .sres8
+    print__endl
+    setout__default
+
+    # sa8 = 105;
+    equals__i8_i8 ._sstk_8_0 105
+    equals__i8_i8 .sa8 ._sstk_8_0
+
+    # sb8 = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .sb8 ._sstk_8_0
+
+    # sres8 = sa8 sb8 %;
+    equals__i8_i8 ._sstk_8_0 .sa8
+    equals__i8_i8 ._sstk_8_1 .sb8
+    modulus_equals__i8 ._sstk_8_0 ._sstk_8_1
+    equals__i8_i8 .sres8 ._sstk_8_0
+
+    # outfile.writeln("(i8): 105 % (-10) = -5; got {}", sres8)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i8): 105 % (-10) = -5; got "
+    print__i8 .sres8
+    print__endl
+    setout__default
+
+    # sa8 = -105;
+    equals__i8_i8 ._sstk_8_0 -105
+    equals__i8_i8 .sa8 ._sstk_8_0
+
+    # sb8 = -10;
+    equals__i8_i8 ._sstk_8_0 -10
+    equals__i8_i8 .sb8 ._sstk_8_0
+
+    # sres8 = sa8 sb8 %;
+    equals__i8_i8 ._sstk_8_0 .sa8
+    equals__i8_i8 ._sstk_8_1 .sb8
+    modulus_equals__i8 ._sstk_8_0 ._sstk_8_1
+    equals__i8_i8 .sres8 ._sstk_8_0
+
+    # outfile.writeln("(i8): (-105) % (-10) = 5; got {}", sres8)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i8): (-105) % (-10) = 5; got "
+    print__i8 .sres8
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i16
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i16 sa16
+    var__i16 sb16
+    var__i16 sres16
+    var__bool _error
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # sa16 = 1050;
+    equals__i16_i16 ._sstk_16_0 1050
+    equals__i16_i16 .sa16 ._sstk_16_0
+
+    # sb16 = 100;
+    equals__i16_i8 ._sstk_16_0 100
+    equals__i16_i16 .sb16 ._sstk_16_0
+
+    # sres16 = sa16 sb16 %;
+    equals__i16_i16 ._sstk_16_0 .sa16
+    equals__i16_i16 ._sstk_16_1 .sb16
+    modulus_equals__i16 ._sstk_16_0 ._sstk_16_1
+    equals__i16_i16 .sres16 ._sstk_16_0
+
+    # outfile.writeln("(i16): 1050 % 100 = 50; got {}", sres16)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i16): 1050 % 100 = 50; got "
+    print__i16 .sres16
+    print__endl
+    setout__default
+
+    # sa16 = -1050;
+    equals__i16_i16 ._sstk_16_0 -1050
+    equals__i16_i16 .sa16 ._sstk_16_0
+
+    # sb16 = 100;
+    equals__i16_i8 ._sstk_16_0 100
+    equals__i16_i16 .sb16 ._sstk_16_0
+
+    # sres16 = sa16 sb16 %;
+    equals__i16_i16 ._sstk_16_0 .sa16
+    equals__i16_i16 ._sstk_16_1 .sb16
+    modulus_equals__i16 ._sstk_16_0 ._sstk_16_1
+    equals__i16_i16 .sres16 ._sstk_16_0
+
+    # outfile.writeln("(i16): (-1050) % 100 = -50; got {}", sres16)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i16): (-1050) % 100 = -50; got "
+    print__i16 .sres16
+    print__endl
+    setout__default
+
+    # sa16 = 1050;
+    equals__i16_i16 ._sstk_16_0 1050
+    equals__i16_i16 .sa16 ._sstk_16_0
+
+    # sb16 = -100;
+    equals__i16_i8 ._sstk_16_0 -100
+    equals__i16_i16 .sb16 ._sstk_16_0
+
+    # sres16 = sa16 sb16 %;
+    equals__i16_i16 ._sstk_16_0 .sa16
+    equals__i16_i16 ._sstk_16_1 .sb16
+    modulus_equals__i16 ._sstk_16_0 ._sstk_16_1
+    equals__i16_i16 .sres16 ._sstk_16_0
+
+    # outfile.writeln("(i16): 1050 % (-100) = -50; got {}", sres16)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i16): 1050 % (-100) = -50; got "
+    print__i16 .sres16
+    print__endl
+    setout__default
+
+    # sa16 = -1050;
+    equals__i16_i16 ._sstk_16_0 -1050
+    equals__i16_i16 .sa16 ._sstk_16_0
+
+    # sb16 = -100;
+    equals__i16_i8 ._sstk_16_0 -100
+    equals__i16_i16 .sb16 ._sstk_16_0
+
+    # sres16 = sa16 sb16 %;
+    equals__i16_i16 ._sstk_16_0 .sa16
+    equals__i16_i16 ._sstk_16_1 .sb16
+    modulus_equals__i16 ._sstk_16_0 ._sstk_16_1
+    equals__i16_i16 .sres16 ._sstk_16_0
+
+    # outfile.writeln("(i16): (-1050) % (-100) = 50; got {}", sres16)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i16): (-1050) % (-100) = 50; got "
+    print__i16 .sres16
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn test_i24
+    # vardecl lines
+    ptr__file _arg_0__outfile
+    var__i24 a
+    var__i24 b
+    var__i24 res
+    var__bool _error
+    var__i8 _sstk_8_0
+    var__i8 _sstk_8_1
+    var__i16 _sstk_16_0
+    var__i16 _sstk_16_1
+    var__i24 _sstk_24_0
+    var__i24 _sstk_24_1
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # a = 100000;
+    equals__i24_i24 ._sstk_24_0 100000
+    equals__i24_i24 .a ._sstk_24_0
+
+    # b = 30000;
+    equals__i24_i16 ._sstk_24_0 30000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # res = a b %;
+    equals__i24_i24 ._sstk_24_0 .a
+    equals__i24_i24 ._sstk_24_1 .b
+    modulus_equals__i24 ._sstk_24_0 ._sstk_24_1
+    equals__i24_i24 .res ._sstk_24_0
+
+    # outfile.writeln("(i24): 100000 % 30000 = 10000; got {}", res)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i24): 100000 % 30000 = 10000; got "
+    print__i24 .res
+    print__endl
+    setout__default
+
+    # a = -100000;
+    equals__i24_i24 ._sstk_24_0 -100000
+    equals__i24_i24 .a ._sstk_24_0
+
+    # b = 30000;
+    equals__i24_i16 ._sstk_24_0 30000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # res = a b %;
+    equals__i24_i24 ._sstk_24_0 .a
+    equals__i24_i24 ._sstk_24_1 .b
+    modulus_equals__i24 ._sstk_24_0 ._sstk_24_1
+    equals__i24_i24 .res ._sstk_24_0
+
+    # outfile.writeln("(i24): (-100000) % 30000 = -10000; got {}", res)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i24): (-100000) % 30000 = -10000; got "
+    print__i24 .res
+    print__endl
+    setout__default
+
+    # a = 100000;
+    equals__i24_i24 ._sstk_24_0 100000
+    equals__i24_i24 .a ._sstk_24_0
+
+    # b = -30000;
+    equals__i24_i16 ._sstk_24_0 -30000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # res = a b %;
+    equals__i24_i24 ._sstk_24_0 .a
+    equals__i24_i24 ._sstk_24_1 .b
+    modulus_equals__i24 ._sstk_24_0 ._sstk_24_1
+    equals__i24_i24 .res ._sstk_24_0
+
+    # outfile.writeln("(i24): 100000 % (-30000) = -10000; got {}", res)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i24): 100000 % (-30000) = -10000; got "
+    print__i24 .res
+    print__endl
+    setout__default
+
+    # a = -100000;
+    equals__i24_i24 ._sstk_24_0 -100000
+    equals__i24_i24 .a ._sstk_24_0
+
+    # b = -30000;
+    equals__i24_i16 ._sstk_24_0 -30000
+    equals__i24_i24 .b ._sstk_24_0
+
+    # res = a b %;
+    equals__i24_i24 ._sstk_24_0 .a
+    equals__i24_i24 ._sstk_24_1 .b
+    modulus_equals__i24 ._sstk_24_0 ._sstk_24_1
+    equals__i24_i24 .res ._sstk_24_0
+
+    # outfile.writeln("(i24): (-100000) % (-30000) = 10000; got {}", res)?
+    setout__file ._arg_0__outfile
+    print__str8 "(i24): (-100000) % (-30000) = 10000; got "
+    print__i24 .res
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file ._arg_0__outfile
+    print__endl
+    setout__default
+
+endfn
+
+fn main
+    # vardecl lines
+    var__file outfile
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # outfile.create("07_modulus.utest")?
+    setup__file .outfile 'w' "@:07_modulus.utest"
+    open__file .outfile
+
+    # outfile.writeln("#-----------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-----------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln("# TEST MODULUS OF U8/U16/U24 VALUES #")?
+    setout__file .outfile
+    print__str8 "# TEST MODULUS OF U8/U16/U24 VALUES #"
+    print__endl
+    setout__default
+
+    # outfile.writeln("#-----------------------------------#")?
+    setout__file .outfile
+    print__str8 "#-----------------------------------#"
+    print__endl
+    setout__default
+
+    # outfile.writeln()?
+    setout__file .outfile
+    print__endl
+    setout__default
+
+    # outfile.writeln("Unsigned Values")?
+    setout__file .outfile
+    print__str8 "Unsigned Values"
+    print__endl
+    setout__default
+
+    # outfile.writeln("===============")?
+    setout__file .outfile
+    print__str8 "==============="
+    print__endl
+    setout__default
+
+    # test_unsigned(outfile);
+    equals__file_file .test_unsigned._arg_0__outfile .outfile
+    call test_unsigned
+
+    # outfile.writeln("Signed Values")?
+    setout__file .outfile
+    print__str8 "Signed Values"
+    print__endl
+    setout__default
+
+    # outfile.writeln("=============")?
+    setout__file .outfile
+    print__str8 "============="
+    print__endl
+    setout__default
+
+    # test_i8(outfile);
+    equals__file_file .test_i8._arg_0__outfile .outfile
+    call test_i8
+
+    # test_i16(outfile);
+    equals__file_file .test_i16._arg_0__outfile .outfile
+    call test_i16
+
+    # test_i24(outfile);
+    equals__file_file .test_i24._arg_0__outfile .outfile
+    call test_i24
+
+    # outfile.close()? 
+    close__file .outfile
+
+    # shutdown();
+    call shutdown
+
+endfn
+

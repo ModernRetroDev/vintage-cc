@@ -43,6 +43,7 @@ use crate::vll::process_lang_asm;
 use crate::vll::process_loop;
 use crate::vll::process_lshift;
 use crate::vll::process_minus_equals;
+use crate::vll::process_modulus_equals;
 use crate::vll::process_open;
 use crate::vll::process_panic;
 use crate::vll::process_plus_equals;
@@ -364,6 +365,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_minus_equals() {
             if process_minus_equals::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_modulus_equals() {
+            if process_modulus_equals::now(next) {
                 return true;
             }
             continue;
