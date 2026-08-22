@@ -158,17 +158,10 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> Result<(), VError> {
             let stk_cur: u8 = cur_stk_sz - 1;
             match &epart0[..] {
                 "+" => {
-                    let math_fn: String;
-                    match req_elem_sz {
-                        1 => {
-                            math_fn = "plus_equals__i8_i8".to_string();
-                        }
-                        2 => {
-                            math_fn = "plus_equals__i16_i16".to_string();
-                        }
-                        3 => {
-                            math_fn = "plus_equals__i24_i24".to_string();
-                        }
+                    let math_fn = match req_elem_sz {
+                        1 => "plus_equals__i8_i8".to_string(),
+                        2 => "plus_equals__i16_i16".to_string(),
+                        3 => "plus_equals__i24_i24".to_string(),
                         _ => {
                             return errmsg(
                                 part.ln_no,
@@ -178,24 +171,17 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> Result<(), VError> {
                                 ),
                             );
                         }
-                    }
+                    };
                     outputs::lines_main_push(&format!(
                         "    {} .{}_{} .{}_{}",
                         math_fn, stk_basename, stk_prev, stk_basename, stk_cur
                     ));
                 }
                 "-" => {
-                    let math_fn: String;
-                    match req_elem_sz {
-                        1 => {
-                            math_fn = "minus_equals__i8_i8".to_string();
-                        }
-                        2 => {
-                            math_fn = "minus_equals__i16_i16".to_string();
-                        }
-                        3 => {
-                            math_fn = "minus_equals__i24_i24".to_string();
-                        }
+                    let math_fn = match req_elem_sz {
+                        1 => "minus_equals__i8_i8".to_string(),
+                        2 => "minus_equals__i16_i16".to_string(),
+                        3 => "minus_equals__i24_i24".to_string(),
                         _ => {
                             return errmsg(
                                 part.ln_no,
@@ -205,7 +191,27 @@ pub fn as_int_eval_if(part: LinePart, _line: &str) -> Result<(), VError> {
                                 ),
                             );
                         }
-                    }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
+                }
+                "%" => {
+                    let math_fn = match req_elem_sz {
+                        1 => "modulus_equals__i8".to_string(),
+                        2 => "modulus_equals__i16".to_string(),
+                        3 => "modulus_equals__i24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
                     outputs::lines_main_push(&format!(
                         "    {} .{}_{} .{}_{}",
                         math_fn, stk_basename, stk_prev, stk_basename, stk_cur
