@@ -461,186 +461,144 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             let stk_cur: u8 = cur_stk_sz - 1;
             match &epart0[..] {
                 "+" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    plus_equals__u8_u8 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    plus_equals__u16_u16 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    plus_equals__u24_u24 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "plus_equals__u8_u8".to_string(),
+                        2 => "plus_equals__u16_u16".to_string(),
+                        3 => "plus_equals__u24_u24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 "-" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    minus_equals__u8_u8 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    minus_equals__u16_u16 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    minus_equals__u24_u24 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "minus_equals__u8_u8".to_string(),
+                        2 => "minus_equals__u16_u16".to_string(),
+                        3 => "minus_equals__u24_u24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 "%" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    modulus_equals__u8 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    modulus_equals__u16 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    modulus_equals__u24 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "modulus_equals__u8".to_string(),
+                        2 => "modulus_equals__u16".to_string(),
+                        3 => "modulus_equals__u24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 "|" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    bitwise_or__u8 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    bitwise_or__u16 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    bitwise_or__u24 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "bitwise_or__u8".to_string(),
+                        2 => "bitwise_or__u16".to_string(),
+                        3 => "bitwise_or__u24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 "&" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    bitwise_and__u8 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    bitwise_and__u16 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    bitwise_and__u24 .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "bitwise_and__u8".to_string(),
+                        2 => "bitwise_and__u16".to_string(),
+                        3 => "bitwise_and__u24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 "<<" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    lshift__u8_n .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    lshift__u16_n .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    lshift__u24_n .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "lshift__u8_n".to_string(),
+                        2 => "lshift__u16_n".to_string(),
+                        3 => "lshift__u24_n".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 ">>" => {
-                    if req_elem_sz == 1 {
-                        outputs::lines_main_push(&format!(
-                            "    rshift__u8_n .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 2 {
-                        outputs::lines_main_push(&format!(
-                            "    rshift__u16_n .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else if req_elem_sz == 3 {
-                        outputs::lines_main_push(&format!(
-                            "    rshift__u24_n .{}_{} .{}_{}",
-                            stk_basename, stk_prev, stk_basename, stk_cur
-                        ));
-                    } else {
-                        return errmsg(
-                            ln_no,
-                            &format!(
-                                "Stack elements of size `{}` not currently supported (2*).",
-                                req_elem_sz
-                            ),
-                        );
-                    }
+                    let math_fn = match req_elem_sz {
+                        1 => "rshift__u8_n".to_string(),
+                        2 => "rshift__u16_n".to_string(),
+                        3 => "rshift__u24_n".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
                 }
                 _ => {
                     return errmsg(ln_no, &format!("Unhandled operation type `{}`.", epart0));

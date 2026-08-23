@@ -141,7 +141,6 @@ fn as_type_array(
         }
     }
 
-    println!("ival_ss = `{}`", ival_ss);
     if ival_ss != "" {
         let mut ival_revised: Vec<String> = vec![];
         for ival_elem in ival_ss.split(',') {

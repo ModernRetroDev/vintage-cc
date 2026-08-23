@@ -228,6 +228,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_bitwise_xor(&self) -> bool {
+        if self.next.starts_with("bitwise_xor__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_break(&self) -> bool {
         if self.next == "break" {
             return true;

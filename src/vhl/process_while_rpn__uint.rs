@@ -239,6 +239,26 @@ pub fn as_while_uint_eval(part: LinePart, _line: &str) -> Result<(), VError> {
                         math_fn, stk_basename, stk_prev, stk_basename, stk_cur
                     ));
                 }
+                "^" => {
+                    let math_fn = match req_elem_sz {
+                        1 => "bitwise_xor__u8".to_string(),
+                        2 => "bitwise_xor__u16".to_string(),
+                        3 => "bitwise_xor__u24".to_string(),
+                        _ => {
+                            return errmsg(
+                                part.ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                        }
+                    };
+                    outputs::lines_main_push(&format!(
+                        "    {} .{}_{} .{}_{}",
+                        math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                    ));
+                }
                 "|" => {
                     let math_fn = match req_elem_sz {
                         1 => "bitwise_or__u8".to_string(),

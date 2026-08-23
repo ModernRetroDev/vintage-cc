@@ -7,6 +7,7 @@ pub mod process_arr16;
 pub mod process_arr8;
 pub mod process_bitwise_and;
 pub mod process_bitwise_or;
+pub mod process_bitwise_xor;
 pub mod process_break;
 pub mod process_call;
 pub mod process_clone;

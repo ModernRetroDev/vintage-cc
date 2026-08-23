@@ -12,6 +12,7 @@ use crate::vll::process_arr16;
 use crate::vll::process_arr8;
 use crate::vll::process_bitwise_and;
 use crate::vll::process_bitwise_or;
+use crate::vll::process_bitwise_xor;
 use crate::vll::process_break;
 use crate::vll::process_call;
 use crate::vll::process_clone;
@@ -175,6 +176,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_bitwise_or() {
             if process_bitwise_or::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_bitwise_xor() {
+            if process_bitwise_xor::now(next) {
                 return true;
             }
             continue;
