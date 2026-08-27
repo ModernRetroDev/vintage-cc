@@ -3,6 +3,7 @@ pub mod fn_args;
 pub mod get;
 pub mod str_literals;
 
+pub mod process_append;
 pub mod process_arr16;
 pub mod process_arr8;
 pub mod process_bitwise_and;
@@ -13,6 +14,7 @@ pub mod process_call;
 pub mod process_clone;
 pub mod process_close;
 pub mod process_continue;
+pub mod process_copy;
 pub mod process_decrement;
 pub mod process_else;
 pub mod process_endif;

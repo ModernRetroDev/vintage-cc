@@ -10,6 +10,68 @@ use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
 
 pub fn init() {
+    // append - append the contents of a supplied string to the end of another
+    methods::declare_prototype(
+        "^str,8",
+        "append",
+        "_str8__append",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+    methods::declare_prototype(
+        "^str,16",
+        "append",
+        "_str16__append",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+    methods::declare_prototype(
+        "str",
+        "append",
+        "_str16__append",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+    methods::declare_prototype(
+        "slice,str",
+        "append",
+        "_str16__append",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+
     // cap - get string capacity
     methods::declare_prototype(
         "^str,8",
@@ -70,6 +132,68 @@ pub fn init() {
         vec![],
         // ret_vals
         vec![methods::new_proto_arg("", "u16", false, false)],
+    );
+
+    // copy - copy the contents of a supplied string into a string
+    methods::declare_prototype(
+        "^str,8",
+        "copy",
+        "_str8__copy",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+    methods::declare_prototype(
+        "^str,16",
+        "copy",
+        "_str16__copy",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+    methods::declare_prototype(
+        "str",
+        "copy",
+        "_str16__copy",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
+    );
+    methods::declare_prototype(
+        "slice,str",
+        "copy",
+        "_str16__copy",
+        // may_fail
+        true,
+        // mut_req
+        true,
+        //
+        //
+        // meth_args
+        vec![methods::new_proto_arg("", "str", false, false)],
+        // ret_vals
+        vec![],
     );
 
     // len - get string length
@@ -260,6 +384,77 @@ pub fn init() {
 }
 
 //----------------------------------------------------------------------------//
+// append - append the contents of one string to the end of another           //
+//----------------------------------------------------------------------------//
+fn as_append(
+    ln_no: u64,
+    part: &LinePart,
+    line: &str,
+    vtype: &str,
+    methname: &str,
+    varname: &str,
+) -> Result<(), VError> {
+    check::variable(ln_no, varname)?;
+    check::indexable_elems_are_mut(varname, ln_no)?;
+    check::set_bind_def(&varname, ln_no)?;
+
+    let resolved_vname = fn_args::resolve_supplied_arg(ln_no, &varname, false)?;
+
+    let methargs: Vec<String> = methods::get_method_args(&part)?;
+
+    if methargs.len() != 1 {
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Method `{}.{}()` expects exactly one argument; got {}.",
+                vtype,
+                methname,
+                methargs.len()
+            ),
+        );
+    }
+    let paren_ind: usize = line.find('(').unwrap();
+
+    // we will need an `._error` var
+    outputs::set_error_in_active_fn();
+
+    let mut combined = line[paren_ind + 1..].to_string();
+    if !combined.starts_with("\"") {
+        match combined.find(")") {
+            Some(ind) => {
+                combined = combined[..ind].to_string();
+                combined = combined.trim().to_string();
+            }
+            None => {
+                return errmsg(
+                    part.ln_no,
+                    &format!("Method `{}.{}()` is missing trailing `)`.", vtype, methname),
+                );
+            }
+        }
+    }
+    let srcstr_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
+
+    let trimmed: String = line.trim().to_string();
+    outputs::lines_main_push(&format!("    # {}", trimmed));
+
+    if vtype.starts_with("str,8") {
+        outputs::lines_main_push(&format!("    append__str8 {resolved_vname} {srcstr_arg}"));
+        outputs::lines_main_push("");
+    } else if vtype.starts_with("str,16") || vtype == "str" {
+        outputs::lines_main_push(&format!("    append__str16 {resolved_vname} {srcstr_arg}"));
+        outputs::lines_main_push("");
+    } else if vtype == "slice,str" {
+        return errmsg(
+            part.ln_no,
+            &format!("Method `{}.{}()` is missing trailing `)`.", vtype, methname),
+        );
+    }
+
+    return Ok(());
+}
+
+//----------------------------------------------------------------------------//
 // cap - get string capacity                                                  //
 //----------------------------------------------------------------------------//
 fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
@@ -282,264 +477,76 @@ fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
     return Ok(());
 }
 
-// //----------------------------------------------------------------------------//
-// // copy - copy the contents of one string into another                        //
-// //----------------------------------------------------------------------------//
-// fn as_copy(
-//     ln_no: u64,
-//     part: &LinePart,
-//     line: &str,
-//     vtype: &str,
-//     methname: &str,
-//     varname: &str,
-// ) -> bool {
-//     // if check::variable(ln_no, varname) {
-//     //     return true;
-//     // }
-//     // if check::indexable_elems_are_mut(varname, ln_no) {
-//     //     return true;
-//     // }
-//     // if check::set_bind_def(&varname, ln_no) {
-//     //     return true;
-//     // }
+//----------------------------------------------------------------------------//
+// copy - copy the contents of one string into another                        //
+//----------------------------------------------------------------------------//
+fn as_copy(
+    ln_no: u64,
+    part: &LinePart,
+    line: &str,
+    vtype: &str,
+    methname: &str,
+    varname: &str,
+) -> Result<(), VError> {
+    check::variable(ln_no, varname)?;
+    check::indexable_elems_are_mut(varname, ln_no)?;
+    check::set_bind_def(&varname, ln_no)?;
 
-//     // let resolved_vname: String = match fn_args::resolve_supplied_arg(part.ln_no, &varname) {
-//     //     Some(resolved) => resolved,
-//     //     None => {
-//     //         return errmsg(
-//     //             part.ln_no,
-//     //             &format!("Println: Unable to resolve `{}`.", varname),
-//     //         );
-//     //         return true;
-//     //     }
-//     // };
+    let resolved_vname = fn_args::resolve_supplied_arg(ln_no, &varname, false)?;
 
-//     // let methargs: Vec<String> = match methods::get_method_args(&part) {
-//     //     Some(ma) => ma,
-//     //     None => {
-//     //         return errmsg(
-//     //             part.ln_no,
-//     //             &format!("Unable to retrieve arguments for method `{vtype}.{methname}`."),
-//     //         );
-//     //         return true;
-//     //     }
-//     // };
+    let methargs: Vec<String> = methods::get_method_args(&part)?;
 
-//     // if methargs.len() != 1 {
-//     //     return errmsg(
-//     //         part.ln_no,
-//     //         &format!(
-//     //             "Method `string.copy()` expects exactly one argument; got {}.",
-//     //             methargs.len()
-//     //         ),
-//     //     );
-//     //     return true;
-//     // }
-//     // let metharg0: String = methargs[0].clone();
-//     // let metharg: String = metharg0.clone();
+    if methargs.len() != 1 {
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Method `{}.{}()` expects exactly one argument; got {}.",
+                vtype,
+                methname,
+                methargs.len()
+            ),
+        );
+    }
+    let paren_ind: usize = line.find('(').unwrap();
 
-//     // outputs::update_active_fn_stack(1, 1);
+    // we will need an `._error` var
+    outputs::set_error_in_active_fn();
 
-//     //     //------------------------------------------------------------------------//
-//     //     // Create the evaluation operations (in order)                            //
-//     //     //------------------------------------------------------------------------//
-//     //     let stk_basename: String = "_stk_8".to_string();
+    let mut combined = line[paren_ind + 1..].to_string();
+    if !combined.starts_with("\"") {
+        match combined.find(")") {
+            Some(ind) => {
+                combined = combined[..ind].to_string();
+                combined = combined.trim().to_string();
+            }
+            None => {
+                return errmsg(
+                    part.ln_no,
+                    &format!("Method `{}.{}()` is missing trailing `)`.", vtype, methname),
+                );
+            }
+        }
+    }
+    let srcstr_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 
-//     //     let metharg_is_ref: bool = metharg.starts_with("@");
-//     //     let metharg = match metharg_is_ref {
-//     //         true => &metharg[1..],
-//     //         false => &metharg,
-//     //     };
+    let trimmed: String = line.trim().to_string();
+    outputs::lines_main_push(&format!("    # {}", trimmed));
 
-//     //     if metharg.starts_with("'") && metharg.ends_with("'") {
-//     //         // not a variable; don't do a variable check...
-//     //     } else if check::variable(ln_no, &metharg) {
-//     //         return true;
-//     //     }
+    if vtype.starts_with("str,8") {
+        outputs::lines_main_push(&format!("    copy__str8 {resolved_vname} {srcstr_arg}"));
+        outputs::lines_main_push("");
+    } else if vtype.starts_with("str,16") || vtype == "str" {
+        outputs::lines_main_push(&format!("    copy__str16 {resolved_vname} {srcstr_arg}"));
+        outputs::lines_main_push("");
+    } else if vtype == "slice,str" {
+        return errmsg(
+            part.ln_no,
+            &format!("Method `{}.{}()` is missing trailing `)`.", vtype, methname),
+        );
+    }
 
-//     //     let metharg_type: Option<String> = evalpart::get_basetype(part.ln_no, &metharg, true);
-//     //     let metharg_ptr_str = match evalpart::is_direct_deref(&metharg) {
-//     //         true => "ptr".to_string(),
-//     //         false => match metharg_type {
-//     //             Some(ref arg_type) => {
-//     //                 if arg_type.ends_with(":ptr") {
-//     //                     "ptr".to_string()
-//     //                 } else {
-//     //                     "".to_string()
-//     //                 }
-//     //             }
-//     //             None => "".to_string(),
-//     //         },
-//     //     };
-
-//     //     let trimmed: String = line.trim().to_string();
-//     //     outputs::lines_main_push(&format!("    # {}", trimmed));
-
-//     // //     let mut dataset_lines: Vec<String> = vec![];
-
-//     //     match metharg_type {
-//     //         Some(ref vtype) => {
-//     //             let resolved_arg: String;
-//     //             if metharg_is_ref {
-//     //                 // we are getting a pointer address instead of underlying value
-//     //                 if !vtype.ends_with(":ptr") {
-//     //                     return errmsg(
-//     //                         part.ln_no,
-//     //                         &format!("Unsupported reference of `{}` in method.", metharg0),
-//     //                     );
-//     //                     return true;
-//     //                 }
-//     //                 // resolved_arg = metharg.to_string();
-//     //             // } else if vtype == "u8" || vtype == "u8:ptr" || vtype == "char" || vtype == "char:ptr" {
-//     //             //     if vtype == "u8:ptr" || vtype == "char:ptr" {
-//     //             //         resolved_arg = metharg.to_string();
-//     //             //     } else {
-//     //             //         match fn_args::get_u8_value_str(part.ln_no, metharg, true) {
-//     //             //             Some(u8val) => {
-//     //             //                 resolved_arg = u8val.clone();
-//     //             //             }
-//     //             //             None => {
-//     //             //                 return errmsg(
-//     //             //                     part.ln_no,
-//     //             //                     &format!("Failed to get u8 value of `{}`.", metharg),
-//     //             //                 );
-//     //             //                 return true;
-//     //             //             }
-//     //             //         }
-//     //             //     }
-
-//     //             //     dataset_lines.push(format!(
-//     //             //         "    equals__u8_u8{} .{}_0 .{}",
-//     //             //         metharg_ptr_str, stk_basename, resolved_arg
-//     //             //     ));
-//     //             // } else {
-//     //             //     return errmsg(
-//     //             //         part.ln_no,
-//     //             //         &format!("Unhandled vartype `{}` for `{}`.", vtype, &metharg),
-//     //             //     );
-//     //             //     return true;
-//     //             // }
-//     //         }
-//     //         None => {
-//     //             // if fn_args::is_type_char(part.ln_no, metharg, true) {
-//     //             //     dataset_lines.push(format!(
-//     //             //         "    equals__char_char .{}_0 {}",
-//     //             //         stk_basename, metharg
-//     //             //     ));
-//     //             // } else {
-//     //             //     return errmsg(
-//     //             //         part.ln_no,
-//     //             //         &format!("Unsupported variable/value `{}` in method call.", metharg),
-//     //             //     );
-//     //             //     return true;
-//     //             // }
-//     //         }
-//     //     }
-
-//     // //     if vtype.starts_with("str,8") {
-//     // //         let cap_retval: String = "_str8__cap__ret_0".to_string();
-//     // //         let len_retval: String = "_str8__len__ret_0".to_string();
-
-//     // //         //--------------------------------------------------------------------//
-//     // //         // Mark required local variables.                                     //
-//     // //         //--------------------------------------------------------------------//
-//     // //         outputs::set_cmpres_in_active_fn();
-//     // //         outputs::set_error_in_active_fn();
-//     // //         outputs::set_array_ptr_in_active_fn();
-//     // //         outputs::mark_temptype_in_active_fn(&format!("var__u8 {}", cap_retval));
-//     // //         outputs::mark_temptype_in_active_fn(&format!("var__u8 {}", len_retval));
-
-//     // //         //--------------------------------------------------------------------//
-//     // //         // Check if current string length is less than allocated.             //
-//     // //         //--------------------------------------------------------------------//
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "    get_alloc__str8 .{cap_retval} {resolved_vname}"
-//     // //         ));
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "    get_length__str8 .{len_retval} {resolved_vname}"
-//     // //         ));
-
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "    eval_lt__u8 ._cmpres .{len_retval} .{cap_retval}"
-//     // //         ));
-//     // //         outputs::lines_main_push("    if ._cmpres");
-
-//     // //         for dataset_ln in dataset_lines {
-//     // //             outputs::lines_main_push(&format!("    {dataset_ln}"));
-//     // //         }
-
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "        ref__str8__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
-//     // //         ));
-
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "        equals__u8ptr_u8 ._temp_ptr .{stk_basename}_0"
-//     // //         ));
-
-//     // //         outputs::lines_main_push(&format!("        increment__u8 .{len_retval}"));
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "        set_length__str8 {resolved_vname} .{len_retval}"
-//     // //         ));
-//     // //         outputs::lines_main_push(&format!("        equals__bool_bool ._error false"));
-//     // //         outputs::lines_main_push("    else");
-//     // //         outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
-//     // //         outputs::lines_main_push("    endif");
-//     // //         outputs::lines_main_push("");
-//     // //         //
-//     // //     } else if vtype.starts_with("str,16") || vtype == "str" || vtype == "slice,str" {
-//     // //         let cap_retval: String = "_str16__cap__ret_0".to_string();
-//     // //         let len_retval: String = "_str16__len__ret_0".to_string();
-
-//     // //         //--------------------------------------------------------------------//
-//     // //         // Mark required local variables.                                     //
-//     // //         //--------------------------------------------------------------------//
-//     // //         outputs::set_cmpres_in_active_fn();
-//     // //         outputs::set_error_in_active_fn();
-//     // //         outputs::set_array_ptr_in_active_fn();
-//     // //         outputs::mark_temptype_in_active_fn(&format!("var__u16 {}", cap_retval));
-//     // //         outputs::mark_temptype_in_active_fn(&format!("var__u16 {}", len_retval));
-
-//     // //         //--------------------------------------------------------------------//
-//     // //         // Check if current string length is less than allocated.             //
-//     // //         //--------------------------------------------------------------------//
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "    get_alloc__str16 .{cap_retval} {resolved_vname}"
-//     // //         ));
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "    get_length__str16 .{len_retval} {resolved_vname}"
-//     // //         ));
-
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "    eval_lt__u16 ._cmpres .{len_retval} .{cap_retval}"
-//     // //         ));
-//     // //         outputs::lines_main_push("    if ._cmpres");
-
-//     // //         for dataset_ln in dataset_lines {
-//     // //             outputs::lines_main_push(&format!("    {dataset_ln}"));
-//     // //         }
-
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "        ref__str16__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
-//     // //         ));
-
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "        equals__u8ptr_u8 ._temp_ptr .{stk_basename}_0"
-//     // //         ));
-
-//     // //         outputs::lines_main_push(&format!("        increment__u16 .{len_retval}"));
-//     // //         outputs::lines_main_push(&format!(
-//     // //             "        set_length__str16 {resolved_vname} .{len_retval}"
-//     // //         ));
-//     // //         outputs::lines_main_push(&format!("        equals__bool_bool ._error false"));
-//     // //         outputs::lines_main_push("    else");
-//     // //         outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
-//     // //         outputs::lines_main_push("    endif");
-//     // //         outputs::lines_main_push("");
-//     // //         //
-//     // //     }
-
-//     return false;
-// }
+    return Ok(());
+}
 
 //----------------------------------------------------------------------------//
 // len - get string length                                                    //
@@ -973,8 +980,14 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     let methname_str = &methname[..];
     match methname_str {
+        "append" => {
+            return as_append(ln_no, &part, line, &vtype, &methname, &varname);
+        }
         "cap" => {
             return as_cap(ln_no, &vtype, &varname);
+        }
+        "copy" => {
+            return as_copy(ln_no, &part, line, &vtype, &methname, &varname);
         }
         "len" => {
             return as_len(ln_no, &vtype, &varname);

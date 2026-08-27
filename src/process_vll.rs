@@ -8,6 +8,7 @@ use crate::vll::line_part::LinePart;
 
 use crate::vll::builtins;
 use crate::vll::outputs;
+use crate::vll::process_append;
 use crate::vll::process_arr16;
 use crate::vll::process_arr8;
 use crate::vll::process_bitwise_and;
@@ -18,6 +19,7 @@ use crate::vll::process_call;
 use crate::vll::process_clone;
 use crate::vll::process_close;
 use crate::vll::process_continue;
+use crate::vll::process_copy;
 use crate::vll::process_decrement;
 use crate::vll::process_else;
 use crate::vll::process_endif;
@@ -156,6 +158,12 @@ fn process_source(s: String, is_final: bool) -> bool {
 
         next = line_get_first(ln_no, line);
 
+        if next.is_append() {
+            if process_append::now(next) {
+                return true;
+            }
+            continue;
+        }
         if next.is_arr8() {
             if process_arr8::now(next) {
                 return true;
@@ -212,6 +220,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_continue() {
             if process_continue::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_copy() {
+            if process_copy::now(next) {
                 return true;
             }
             continue;

@@ -289,49 +289,134 @@ fn get_char_literal_value(epart: &str) -> String {
     return char_lit;
 }
 
-fn get_str_literal_value(_epart: &str) -> bool {
-    // fn load_panic_msg(part: LinePart) -> Option<String> {
-    //     //----------------------------------------------------------------//
-    //     // Walk through the line finding the start and end quote location //
-    //     //----------------------------------------------------------------//
-    //     let mut escaped_char: bool = false;
-    //     let mut start_copy: bool = true;
-    //     let mut copy_chars: bool = false;
-    //     let mut value_str: String = "".to_string();
+fn is_str_literal(epart: &str) -> bool {
+    //------------------------------------------------------------------------//
+    // Walk through the line finding the start and end quote location         //
+    //------------------------------------------------------------------------//
+    let mut escaped_char: bool = false;
+    let mut start_copy: bool = true;
+    let mut has_end_quote: bool = false;
 
-    //     for c in part.rem.chars() {
-    //         if start_copy {
-    //             if c == '"' {
-    //                 copy_chars = true;
-    //                 start_copy = false;
-    //                 continue;
-    //             }
-    //         } else {
-    //             if !escaped_char {
-    //                 match c {
-    //                     '\\' => {
-    //                         escaped_char = true;
-    //                     }
-    //                     '"' => {
-    //                         // end of the string
-    //                         break;
-    //                     }
-    //                     _ => {}
-    //                 }
-    //                 if c == '\\' {
-    //                     escaped_char = true;
-    //                 }
-    //             }
-    //         }
+    for c in epart.chars() {
+        if start_copy {
+            if c == '"' {
+                start_copy = false;
+                continue;
+            }
+        } else {
+            if !escaped_char {
+                match c {
+                    '\\' => {
+                        escaped_char = true;
+                    }
+                    '"' => {
+                        // end of the string
+                        has_end_quote = true;
+                        break;
+                    }
+                    _ => {}
+                }
+                if c == '\\' {
+                    escaped_char = true;
+                }
+            }
+        }
+    }
 
-    //         if copy_chars {
-    //             value_str.push(c)
-    //         }
-    //     }
+    if !has_end_quote {
+        return false;
+    }
 
-    //     return Some(value_str);
-    // }
+    return true;
+}
+
+pub fn is_type_str(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
+    match evalpart::get_basetype(ln_no, epart, deref_okay, true) {
+        Ok(btype) => {
+            if btype == "str" {
+                return true;
+            } else if btype == "slice,str" {
+                return true;
+            } else if btype.starts_with("str,") {
+                return true;
+            }
+            return false;
+        }
+        Err(_) => {}
+    }
+
+    if is_str_literal(epart) {
+        return true;
+    }
+
     return false;
+}
+
+fn get_str_literal_value(ln_no: u64, epart: &str) -> Result<String, VError> {
+    //------------------------------------------------------------------------//
+    // Walk through the line finding the start and end quote location         //
+    //------------------------------------------------------------------------//
+    let mut escaped_char: bool = false;
+    let mut start_copy: bool = true;
+    let mut copy_chars: bool = false;
+    let mut value_str: String = "".to_string();
+    let mut has_end_quote: bool = false;
+    let mut breakout: bool = false;
+
+    for c in epart.chars() {
+        if start_copy {
+            if c == '"' {
+                copy_chars = true;
+                start_copy = false;
+            }
+        } else {
+            if !escaped_char {
+                match c {
+                    '\\' => {
+                        escaped_char = true;
+                    }
+                    '"' => {
+                        // end of the string
+                        has_end_quote = true;
+                        breakout = true;
+                    }
+                    _ => {}
+                }
+                if c == '\\' {
+                    escaped_char = true;
+                }
+            }
+        }
+
+        if copy_chars {
+            value_str.push(c)
+        }
+        if breakout {
+            break;
+        }
+    }
+    if !has_end_quote {
+        _ = errmsg(
+            ln_no,
+            "Unable to locate trailing `\"` indicating end of string literal.",
+        );
+        return Err(VError::Handled);
+    }
+
+    return Ok(value_str);
+}
+
+pub fn get_str_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
+    if !is_type_str(ln_no, epart, deref_okay) {
+        _ = errmsg(ln_no, &format!("Failed to get str value of `{}`.", epart));
+        return Err(VError::Handled);
+    }
+
+    if is_str_literal(epart) {
+        return get_str_literal_value(ln_no, epart);
+    } else {
+        return get::resolved_arg(ln_no, epart);
+    }
 }
 
 pub fn is_type_char(ln_no: u64, epart: &str, deref_okay: bool) -> bool {

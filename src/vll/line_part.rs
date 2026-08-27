@@ -204,6 +204,12 @@ impl LinePart {
         return Some(part);
     }
 
+    pub fn is_append(&self) -> bool {
+        if self.next.starts_with("append__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_arr8(&self) -> bool {
         if self.next.starts_with("arr8__") {
             return true;
@@ -260,6 +266,12 @@ impl LinePart {
     }
     pub fn is_continue(&self) -> bool {
         if self.next == "continue" {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_copy(&self) -> bool {
+        if self.next.starts_with("copy__") {
             return true;
         }
         return false;

@@ -1,4 +1,5 @@
 use crate::vhl::check;
+use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
@@ -58,75 +59,6 @@ pub fn init() {
     );
 }
 
-fn get_string_arg(line: &str, _ln_no: u64, start: usize) -> Option<String> {
-    let mut escaped: bool = false;
-    let mut expect_var: bool = false;
-    let mut is_first: bool = true;
-    let mut str_arg: String = "".to_string();
-
-    for c in line[start..].chars() {
-        if is_first {
-            if c != '"' {
-                expect_var = true;
-                break;
-            }
-            str_arg.push(c);
-            is_first = false;
-            continue;
-        }
-        if escaped {
-            str_arg.push('\\');
-            str_arg.push(c);
-            escaped = false;
-            continue;
-        }
-
-        if c == '\\' {
-            escaped = true;
-            continue;
-        } else if c == '"' {
-            str_arg.push(c);
-            return Some(str_arg);
-        } else {
-            str_arg.push(c);
-        }
-    }
-
-    if expect_var {
-        for c in line[start..].chars() {
-            let var_stop: bool = match c {
-                ' ' => true,
-                ',' => true,
-                ')' => true,
-                '\t' => true,
-                _ => false,
-            };
-            if var_stop {
-                return Some(str_arg);
-            }
-
-            if escaped {
-                str_arg.push('\\');
-                str_arg.push(c);
-                escaped = false;
-                continue;
-            }
-
-            if c == '\\' {
-                escaped = true;
-                continue;
-            } else if c == '"' {
-                str_arg.push(c);
-                return Some(str_arg);
-            } else {
-                str_arg.push(c);
-            }
-        }
-    }
-
-    return None;
-}
-
 pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let methname = methods::get_method_name(&part, false)?;
     let varname = methods::get_variable_name(&part, false)?;
@@ -135,7 +67,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     match &methname[..] {
         "close" => {
-            // we will need a `._error` var
+            // we will need an `._error` var
             outputs::set_error_in_active_fn();
 
             outputs::lines_main_push(&format!("    # {} {}", part.next, part.rem));
@@ -145,22 +77,12 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
         "create" => {
             let all_text: String = format!("{}{}", part.next, part.rem);
             let paren_ind: usize = all_text.find('(').unwrap();
-            let fname_arg: String;
 
-            // we will need a `._error` var
+            // we will need an `._error` var
             outputs::set_error_in_active_fn();
 
-            match get_string_arg(&all_text, part.ln_no, paren_ind + 1) {
-                Some(str_arg) => {
-                    fname_arg = str_arg.clone();
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get leading string argument."),
-                    );
-                }
-            }
+            let combined = all_text[paren_ind + 1..].to_string();
+            let fname_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 
             if fname_arg.starts_with("\"") {
                 outputs::lines_main_push(&format!("    # {}", line.trim()));
@@ -202,7 +124,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             }
         }
         "writeln" => {
-            // we will need a `._error` var
+            // we will need an `._error` var
             outputs::set_error_in_active_fn();
 
             return process_println::now(part, line, Some("writeln".to_string()));

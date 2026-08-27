@@ -1,55 +1,10 @@
+use crate::vhl::fn_args;
 use crate::vhl::line_part;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::line_part::LinePart;
-
-fn load_panic_msg(part: LinePart) -> Result<String, VError> {
-    //----------------------------------------------------------------//
-    // Walk through the line finding the start and end quote location //
-    //----------------------------------------------------------------//
-    let mut escaped_char: bool = false;
-    let mut start_copy: bool = true;
-    let mut copy_chars: bool = false;
-    let mut value_str: String = "".to_string();
-
-    if part.next == "panic;" {
-        return Ok("".to_string());
-    }
-
-    for c in part.rem.chars() {
-        if start_copy {
-            if c == '"' {
-                copy_chars = true;
-                start_copy = false;
-                continue;
-            }
-        } else {
-            if !escaped_char {
-                match c {
-                    '\\' => {
-                        escaped_char = true;
-                    }
-                    '"' => {
-                        // end of the string
-                        break;
-                    }
-                    _ => {}
-                }
-                if c == '\\' {
-                    escaped_char = true;
-                }
-            }
-        }
-
-        if copy_chars {
-            value_str.push(c)
-        }
-    }
-
-    return Ok(value_str);
-}
 
 pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     // Check for a valid line terminator. `;/?`
@@ -71,7 +26,12 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 
-    let panic_msg = load_panic_msg(part)?;
+    let str_part = part.get_next_str()?;
+    let mut panic_msg = fn_args::get_str_value_str(part.ln_no, &str_part.next, false)?;
+    if panic_msg.starts_with("\"") {
+        let msg_len = panic_msg.len();
+        panic_msg = panic_msg[1..msg_len - 1].to_string();
+    }
 
     outputs::set_can_term_in_active_fn();
     outputs::set_on_fail_terminate(9);
