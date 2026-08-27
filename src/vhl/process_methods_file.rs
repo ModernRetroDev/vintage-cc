@@ -70,7 +70,6 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             // we will need an `._error` var
             outputs::set_error_in_active_fn();
 
-            outputs::lines_main_push(&format!("    # {} {}", part.next, part.rem));
             outputs::lines_main_push(&format!("    close__file .{}", varname));
             outputs::lines_main_push("");
         }
@@ -85,7 +84,6 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             let fname_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 
             if fname_arg.starts_with("\"") {
-                outputs::lines_main_push(&format!("    # {}", line.trim()));
                 match &outputs::get_platform()[..] {
                     "c64" => {
                         let fname_len = fname_arg.len();

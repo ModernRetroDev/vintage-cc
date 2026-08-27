@@ -574,7 +574,7 @@ fn as_len(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
 //----------------------------------------------------------------------------//
 // pop - pop and return a char off the end of a string                        //
 //----------------------------------------------------------------------------//
-fn as_pop(ln_no: u64, line: &str, vtype: &str, varname: &str) -> Result<(), VError> {
+fn as_pop(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
     let meth_name: String;
 
     check::variable(ln_no, varname)?;
@@ -591,9 +591,6 @@ fn as_pop(ln_no: u64, line: &str, vtype: &str, varname: &str) -> Result<(), VErr
     outputs::set_cmpres_in_active_fn();
     outputs::set_error_in_active_fn();
     outputs::set_array_ptr_in_active_fn();
-
-    let trimmed: String = line.trim().to_string();
-    outputs::lines_main_push(&format!("    # {}", trimmed));
 
     if vtype.starts_with("str,8") {
         meth_name = "str8__pop".to_string();
@@ -683,7 +680,7 @@ fn as_pop(ln_no: u64, line: &str, vtype: &str, varname: &str) -> Result<(), VErr
 fn as_push(
     ln_no: u64,
     part: &LinePart,
-    line: &str,
+    _line: &str,
     vtype: &str,
     methname: &str,
     varname: &str,
@@ -741,9 +738,6 @@ fn as_push(
             Err(_) => "".to_string(),
         },
     };
-
-    let trimmed: String = line.trim().to_string();
-    outputs::lines_main_push(&format!("    # {}", trimmed));
 
     let mut dataset_lines: Vec<String> = vec![];
 
@@ -993,7 +987,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             return as_len(ln_no, &vtype, &varname);
         }
         "pop" => {
-            return as_pop(ln_no, line, &vtype, &varname);
+            return as_pop(ln_no, &vtype, &varname);
         }
         "push" => {
             return as_push(ln_no, &part, line, &vtype, &methname, &varname);

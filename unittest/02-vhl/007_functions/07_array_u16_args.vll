@@ -307,7 +307,7 @@ fn main
     equals__file_file .print_array._arg_1__outfile .outfile
     call print_array
 
-    # outfile.close()? 
+    # outfile.close()?
     close__file .outfile
 
     # shutdown();

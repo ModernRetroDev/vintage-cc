@@ -1967,7 +1967,7 @@ fn main
     equals__file_file .test_if_lteq_i8._arg_0__outfile .outfile
     call test_if_lteq_i8
 
-    # outfile.close()? 
+    # outfile.close()?
     close__file .outfile
 
     # shutdown();

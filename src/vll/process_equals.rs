@@ -404,6 +404,9 @@ pub fn now(part: LinePart) -> bool {
         "equals__char_char" => {
             return process_equals__u8::as_types_char_char(part);
         }
+        "equals__char_u8" => {
+            return process_equals__u8::as_types_char_u8(part);
+        }
         "equals__u8_char" => {
             return process_equals__u8::as_types_u8_char(part);
         }

@@ -77,7 +77,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.close()? 
+    # outfile.close()?
     close__file .outfile
 
     # shutdown();

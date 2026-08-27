@@ -2045,7 +2045,7 @@ fn main
     equals__file_file .test_if_lteq_i24._arg_0__outfile .outfile
     call test_if_lteq_i24
 
-    # outfile.close()? 
+    # outfile.close()?
     close__file .outfile
 
     # shutdown();

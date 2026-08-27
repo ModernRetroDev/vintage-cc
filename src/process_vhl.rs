@@ -341,6 +341,10 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         if next.is_method(true) {
             outputs::set_fn_nondef_lns_started_in_active_fn();
             let suppress_echo: bool = false;
+
+            let trimmed: String = line.trim().to_string();
+            outputs::lines_main_push(&format!("    # {}", trimmed));
+
             methods::process(&next, &res_line, suppress_echo)?;
             continue;
         }

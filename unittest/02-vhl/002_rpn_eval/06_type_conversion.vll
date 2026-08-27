@@ -2086,7 +2086,7 @@ fn main
     equals__file_file .test_i24_to_u24_conversions._arg_0__outfile .outfile
     call test_i24_to_u24_conversions
 
-    # outfile.close()? 
+    # outfile.close()?
     close__file .outfile
 
     # shutdown();

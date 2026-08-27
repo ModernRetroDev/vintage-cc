@@ -315,10 +315,10 @@ fn as_len(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
 fn as_pop(
     ln_no: u64,
     part: &LinePart,
-    line: &str,
+    _line: &str,
     vtype: &str,
     varname: &str,
-    suppress_echo: bool,
+    _suppress_echo: bool,
 ) -> Result<(), VError> {
     let meth_name: String;
     let mut basetype: String;
@@ -354,11 +354,6 @@ fn as_pop(
     };
 
     outputs::update_active_fn_stack(1, req_elem_sz);
-
-    if !suppress_echo {
-        let trimmed: String = line.trim().to_string();
-        outputs::lines_main_push(&format!("    # {}", trimmed));
-    }
 
     //------------------------------------------------------------------------//
     // Mark required local variables.                                         //
@@ -498,7 +493,7 @@ fn as_pop(
 fn as_push(
     ln_no: u64,
     part: &LinePart,
-    line: &str,
+    _line: &str,
     vtype: &str,
     methname: &str,
     varname: &str,
@@ -594,9 +589,6 @@ fn as_push(
             Err(_) => "".to_string(),
         },
     };
-
-    let trimmed: String = line.trim().to_string();
-    outputs::lines_main_push(&format!("    # {}", trimmed));
 
     let mut dataset_lines: Vec<String> = vec![];
 

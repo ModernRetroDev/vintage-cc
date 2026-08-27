@@ -482,7 +482,9 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
     let mut vars_provided: usize;
     let mut resolved_arg: String;
 
-    outputs::lines_main_push(&format!("    # {}", line.trim()));
+    if altmode.is_none() {
+        outputs::lines_main_push(&format!("    # {}", line.trim()));
+    }
 
     match &altmode {
         Some(amode) => {

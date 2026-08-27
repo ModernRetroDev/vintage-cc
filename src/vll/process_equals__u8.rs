@@ -124,6 +124,68 @@ pub fn as_types_char_char(part: LinePart) -> bool {
     return false;
 }
 
+pub fn as_types_char_u8(part: LinePart) -> bool {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let rhs_part = lhs_part.get_next();
+    let lhs_res: String;
+    let rhs_res: String;
+
+    if !lhs_part.is_varname() {
+        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
+        return true;
+    }
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => {
+            vartype = vtype;
+        }
+        None => {
+            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
+            return true;
+        }
+    }
+    if !(vartype == "u8" || vartype == "char") {
+        println!(
+            "WARNING: ln:{} EQUALS: Expected a char type; got `{}`, which is type `{}`",
+            part.ln_no, lhs, vartype
+        );
+    }
+
+    if !fn_args::is_type_char(&rhs_part) {
+        println!(
+            "ERROR: ln:{} EQUALS: Expected a char type; got `{}` instead.",
+            part.ln_no, rhs
+        );
+        return true;
+    }
+    match fn_args::get_char_value_str(&rhs_part) {
+        Some(val_str) => {
+            rhs_res = val_str;
+        }
+        None => {
+            println!(
+                "ERROR: ln:{} Failed to get u8 value of `{}`",
+                part.ln_no, rhs_part.next
+            );
+            return true;
+        }
+    };
+
+    outputs::mainfn_append(&format!("   ; equals__char_u8 {} {}", lhs, rhs));
+    outputs::mainfn_append(&format!("   lda {}", rhs_res));
+    outputs::mainfn_append(&format!("   sta {}", lhs_res));
+    outputs::mainfn_append("");
+
+    return false;
+}
+
 pub fn as_types_u8_char(part: LinePart) -> bool {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();

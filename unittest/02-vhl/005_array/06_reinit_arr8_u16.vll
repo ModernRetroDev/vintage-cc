@@ -222,7 +222,7 @@ fn main
     equals__file_file .arr_mod_fn._arg_0__outfile .outfile
     call arr_mod_fn
 
-    # outfile.close()? 
+    # outfile.close()?
     close__file .outfile
 
     # shutdown();
