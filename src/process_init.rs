@@ -12,9 +12,14 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     let mut final_lang: String = "".to_string();
     let mut final_step: String = "".to_string();
     let mut emulator: String = "".to_string();
+    let mut emulator_opt_args: String = "".to_string();
 
     let binname: String = match &platform[..] {
         "c64" => {
+            emulator_opt_args = match std::env::var("VINTAGECC_DEFAULT_C64_EMULATOR_OPT_ARGS") {
+                Ok(v) => v.clone(),
+                Err(_) => "".to_string(),
+            };
             arch = "6510".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
@@ -22,6 +27,10 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
             format!("{}.PRG", project_name.to_uppercase())
         }
         "f256k" => {
+            emulator_opt_args = match std::env::var("VINTAGECC_DEFAULT_F256K_EMULATOR_OPT_ARGS") {
+                Ok(v) => v.clone(),
+                Err(_) => "".to_string(),
+            };
             arch = "6502".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
@@ -29,6 +38,10 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
             format!("{}.pgx", project_name)
         }
         "x16" => {
+            emulator_opt_args = match std::env::var("VINTAGECC_DEFAULT_X16_EMULATOR_OPT_ARGS") {
+                Ok(v) => v.clone(),
+                Err(_) => "".to_string(),
+            };
             arch = "6502".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
@@ -55,7 +68,7 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     file.write(b"\n")?;
     file.write(b"# The following options are used with `vintagecc --run`:\n")?;
     file.write(format!("emulator           = \"{}\"\n", emulator).as_bytes())?;
-    file.write(format!("emulator_opt_args  = []\n").as_bytes())?;
+    file.write(format!("emulator_opt_args  = [{}]\n", emulator_opt_args).as_bytes())?;
     file.write(format!("emulator_kill_time = 0\n").as_bytes())?;
     file.write(b"\n")?;
     file.write(b"# NOTE: Order of source files is very important.\n")?;
