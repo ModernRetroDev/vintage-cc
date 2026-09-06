@@ -71,6 +71,9 @@ pub mod process_methods_array;
 pub mod process_methods_file;
 pub mod process_methods_string;
 
+#[allow(non_snake_case)]
+pub mod rpn__uint;
+
 pub mod type_strings;
 
 pub mod outputs;
