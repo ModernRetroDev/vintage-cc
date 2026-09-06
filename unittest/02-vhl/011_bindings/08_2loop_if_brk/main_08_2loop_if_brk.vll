@@ -25,7 +25,7 @@ fn main
     # loop {
     loop
 
-    # if' ctr 10 == {
+    # if ctr 10 == {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 10
     eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1

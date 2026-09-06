@@ -47,7 +47,7 @@ fn main
     print__endl
     setout__default
 
-    # bnk_u8 = 55;
+    # bnk_u8  = 55;
     equals__u8_u8 ._stk_8_0 55
     equals__u8ptr_u8 .bnk_u8 ._stk_8_0
 
@@ -90,7 +90,7 @@ fn main
     equals__u16_u16 ._stk_16_0 0xA003
     equals__ptr_u16 .bnk_u8 ._stk_16_0
 
-    # bnk_u8 = 0xFF;
+    # bnk_u8  = 0xFF;
     equals__u8_u8 ._stk_8_0 0xFF
     equals__u8ptr_u8 .bnk_u8 ._stk_8_0
 
@@ -115,7 +115,7 @@ fn main
     print__endl
     setout__default
 
-    # bnk_u8 = 0b10101010;
+    # bnk_u8  = 0b10101010;
     equals__u8_u8 ._stk_8_0 0b10101010
     equals__u8ptr_u8 .bnk_u8 ._stk_8_0
 
@@ -140,7 +140,7 @@ fn main
     print__endl
     setout__default
 
-    # bnk_u16 = 0b1111000011110000;
+    # bnk_u16  = 0b1111000011110000;
     equals__u16_u16 ._stk_16_0 0b1111000011110000
     equals__u16ptr_u16 .bnk_u16 ._stk_16_0
 

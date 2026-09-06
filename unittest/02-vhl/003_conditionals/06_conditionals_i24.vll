@@ -55,7 +55,7 @@ fn test_if_eq_i24
     print__str8 "(1000000) == 500000 ==> "
     setout__default
 
-    # if' b 500000 == {
+    # if b 500000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -84,7 +84,7 @@ fn test_if_eq_i24
     print__str8 "(1000000) == 1000000 ==> "
     setout__default
 
-    # if' b 1000000 == {
+    # if b 1000000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1000000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -113,7 +113,7 @@ fn test_if_eq_i24
     print__str8 "(1000000) == 1500000 ==> "
     setout__default
 
-    # if' b 1500000 == {
+    # if b 1500000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1500000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -151,7 +151,7 @@ fn test_if_eq_i24
     print__str8 "(-1000000) == -500000 ==> "
     setout__default
 
-    # if' b -500000 == {
+    # if b -500000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -180,7 +180,7 @@ fn test_if_eq_i24
     print__str8 "(-1000000) == -1000000 ==> "
     setout__default
 
-    # if' b -1000000 == {
+    # if b -1000000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1000000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -209,7 +209,7 @@ fn test_if_eq_i24
     print__str8 "(-1000000) == -1500000 ==> "
     setout__default
 
-    # if' b -1500000 == {
+    # if b -1500000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1500000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -247,7 +247,7 @@ fn test_if_eq_i24
     print__str8 "(0) == -500000 ==> "
     setout__default
 
-    # if' b -500000 == {
+    # if b -500000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -276,7 +276,7 @@ fn test_if_eq_i24
     print__str8 "(0) == 0 ==> "
     setout__default
 
-    # if' b 0 == {
+    # if b 0 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i8 ._sstk_24_1 0
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -305,7 +305,7 @@ fn test_if_eq_i24
     print__str8 "(0) == 500000 ==> "
     setout__default
 
-    # if' b 500000 == {
+    # if b 500000 == {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_eq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -385,7 +385,7 @@ fn test_if_neq_i24
     print__str8 "(1000000) != 500000 ==> "
     setout__default
 
-    # if' b 500000 != {
+    # if b 500000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -414,7 +414,7 @@ fn test_if_neq_i24
     print__str8 "(1000000) != 1000000 ==> "
     setout__default
 
-    # if' b 1000000 != {
+    # if b 1000000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1000000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -443,7 +443,7 @@ fn test_if_neq_i24
     print__str8 "(1000000) != 1500000 ==> "
     setout__default
 
-    # if' b 1500000 != {
+    # if b 1500000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1500000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -481,7 +481,7 @@ fn test_if_neq_i24
     print__str8 "(-1000000) != -500000 ==> "
     setout__default
 
-    # if' b -500000 != {
+    # if b -500000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -510,7 +510,7 @@ fn test_if_neq_i24
     print__str8 "(-1000000) != -1000000 ==> "
     setout__default
 
-    # if' b -1000000 != {
+    # if b -1000000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1000000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -539,7 +539,7 @@ fn test_if_neq_i24
     print__str8 "(-1000000) != -1500000 ==> "
     setout__default
 
-    # if' b -1500000 != {
+    # if b -1500000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1500000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -577,7 +577,7 @@ fn test_if_neq_i24
     print__str8 "(0) != -500000 ==> "
     setout__default
 
-    # if' b -500000 != {
+    # if b -500000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -606,7 +606,7 @@ fn test_if_neq_i24
     print__str8 "(0) != 0 ==> "
     setout__default
 
-    # if' b 0 != {
+    # if b 0 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i8 ._sstk_24_1 0
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -635,7 +635,7 @@ fn test_if_neq_i24
     print__str8 "(0) != 500000 ==> "
     setout__default
 
-    # if' b 500000 != {
+    # if b 500000 != {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_neq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -715,7 +715,7 @@ fn test_if_gt_i24
     print__str8 "(1000000) > 500000 ==> "
     setout__default
 
-    # if' b 500000 > {
+    # if b 500000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -744,7 +744,7 @@ fn test_if_gt_i24
     print__str8 "(1000000) > 1000000 ==> "
     setout__default
 
-    # if' b 1000000 > {
+    # if b 1000000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1000000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -773,7 +773,7 @@ fn test_if_gt_i24
     print__str8 "(1000000) > 1500000 ==> "
     setout__default
 
-    # if' b 1500000 > {
+    # if b 1500000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1500000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -811,7 +811,7 @@ fn test_if_gt_i24
     print__str8 "(-1000000) > -500000 ==> "
     setout__default
 
-    # if' b -500000 > {
+    # if b -500000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -840,7 +840,7 @@ fn test_if_gt_i24
     print__str8 "(-1000000) > -1000000 ==> "
     setout__default
 
-    # if' b -1000000 > {
+    # if b -1000000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1000000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -869,7 +869,7 @@ fn test_if_gt_i24
     print__str8 "(-1000000) > -1500000 ==> "
     setout__default
 
-    # if' b -1500000 > {
+    # if b -1500000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1500000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -907,7 +907,7 @@ fn test_if_gt_i24
     print__str8 "(0) > -500000 ==> "
     setout__default
 
-    # if' b -500000 > {
+    # if b -500000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -936,7 +936,7 @@ fn test_if_gt_i24
     print__str8 "(0) > 0 ==> "
     setout__default
 
-    # if' b 0 > {
+    # if b 0 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i8 ._sstk_24_1 0
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -965,7 +965,7 @@ fn test_if_gt_i24
     print__str8 "(0) > 500000 ==> "
     setout__default
 
-    # if' b 500000 > {
+    # if b 500000 > {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_gt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1045,7 +1045,7 @@ fn test_if_gteq_i24
     print__str8 "(1000000) >= 500000 ==> "
     setout__default
 
-    # if' b 500000 >= {
+    # if b 500000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1074,7 +1074,7 @@ fn test_if_gteq_i24
     print__str8 "(1000000) >= 1000000 ==> "
     setout__default
 
-    # if' b 1000000 >= {
+    # if b 1000000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1000000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1103,7 +1103,7 @@ fn test_if_gteq_i24
     print__str8 "(1000000) >= 1500000 ==> "
     setout__default
 
-    # if' b 1500000 >= {
+    # if b 1500000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1500000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1141,7 +1141,7 @@ fn test_if_gteq_i24
     print__str8 "(-1000000) >= -500000 ==> "
     setout__default
 
-    # if' b -500000 >= {
+    # if b -500000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1170,7 +1170,7 @@ fn test_if_gteq_i24
     print__str8 "(-1000000) >= -1000000 ==> "
     setout__default
 
-    # if' b -1000000 >= {
+    # if b -1000000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1000000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1199,7 +1199,7 @@ fn test_if_gteq_i24
     print__str8 "(-1000000) >= -1500000 ==> "
     setout__default
 
-    # if' b -1500000 >= {
+    # if b -1500000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1500000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1237,7 +1237,7 @@ fn test_if_gteq_i24
     print__str8 "(0) >= -500000 ==> "
     setout__default
 
-    # if' b -500000 >= {
+    # if b -500000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1266,7 +1266,7 @@ fn test_if_gteq_i24
     print__str8 "(0) >= 0 ==> "
     setout__default
 
-    # if' b 0 >= {
+    # if b 0 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i8 ._sstk_24_1 0
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1295,7 +1295,7 @@ fn test_if_gteq_i24
     print__str8 "(0) >= 500000 ==> "
     setout__default
 
-    # if' b 500000 >= {
+    # if b 500000 >= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_gteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1375,7 +1375,7 @@ fn test_if_lt_i24
     print__str8 "(1000000) < 500000 ==> "
     setout__default
 
-    # if' b 500000 < {
+    # if b 500000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1404,7 +1404,7 @@ fn test_if_lt_i24
     print__str8 "(1000000) < 1000000 ==> "
     setout__default
 
-    # if' b 1000000 < {
+    # if b 1000000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1000000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1433,7 +1433,7 @@ fn test_if_lt_i24
     print__str8 "(1000000) < 1500000 ==> "
     setout__default
 
-    # if' b 1500000 < {
+    # if b 1500000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1500000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1471,7 +1471,7 @@ fn test_if_lt_i24
     print__str8 "(-1000000) < -500000 ==> "
     setout__default
 
-    # if' b -500000 < {
+    # if b -500000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1500,7 +1500,7 @@ fn test_if_lt_i24
     print__str8 "(-1000000) < -1000000 ==> "
     setout__default
 
-    # if' b -1000000 < {
+    # if b -1000000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1000000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1529,7 +1529,7 @@ fn test_if_lt_i24
     print__str8 "(-1000000) < -1500000 ==> "
     setout__default
 
-    # if' b -1500000 < {
+    # if b -1500000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1500000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1567,7 +1567,7 @@ fn test_if_lt_i24
     print__str8 "(0) < -500000 ==> "
     setout__default
 
-    # if' b -500000 < {
+    # if b -500000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1596,7 +1596,7 @@ fn test_if_lt_i24
     print__str8 "(0) < 0 ==> "
     setout__default
 
-    # if' b 0 < {
+    # if b 0 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i8 ._sstk_24_1 0
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1625,7 +1625,7 @@ fn test_if_lt_i24
     print__str8 "(0) < 500000 ==> "
     setout__default
 
-    # if' b 500000 < {
+    # if b 500000 < {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_lt__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1705,7 +1705,7 @@ fn test_if_lteq_i24
     print__str8 "(1000000) <= 500000 ==> "
     setout__default
 
-    # if' b 500000 <= {
+    # if b 500000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1734,7 +1734,7 @@ fn test_if_lteq_i24
     print__str8 "(1000000) <= 1000000 ==> "
     setout__default
 
-    # if' b 1000000 <= {
+    # if b 1000000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1000000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1763,7 +1763,7 @@ fn test_if_lteq_i24
     print__str8 "(1000000) <= 1500000 ==> "
     setout__default
 
-    # if' b 1500000 <= {
+    # if b 1500000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 1500000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1801,7 +1801,7 @@ fn test_if_lteq_i24
     print__str8 "(-1000000) <= -500000 ==> "
     setout__default
 
-    # if' b -500000 <= {
+    # if b -500000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1830,7 +1830,7 @@ fn test_if_lteq_i24
     print__str8 "(-1000000) <= -1000000 ==> "
     setout__default
 
-    # if' b -1000000 <= {
+    # if b -1000000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1000000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1859,7 +1859,7 @@ fn test_if_lteq_i24
     print__str8 "(-1000000) <= -1500000 ==> "
     setout__default
 
-    # if' b -1500000 <= {
+    # if b -1500000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -1500000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1897,7 +1897,7 @@ fn test_if_lteq_i24
     print__str8 "(0) <= -500000 ==> "
     setout__default
 
-    # if' b -500000 <= {
+    # if b -500000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 -500000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1926,7 +1926,7 @@ fn test_if_lteq_i24
     print__str8 "(0) <= 0 ==> "
     setout__default
 
-    # if' b 0 <= {
+    # if b 0 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i8 ._sstk_24_1 0
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1
@@ -1955,7 +1955,7 @@ fn test_if_lteq_i24
     print__str8 "(0) <= 500000 ==> "
     setout__default
 
-    # if' b 500000 <= {
+    # if b 500000 <= {
     equals__i24_i24 ._sstk_24_0 .b
     equals__i24_i24 ._sstk_24_1 500000
     eval_lteq__i24 ._cmpres ._sstk_24_0 ._sstk_24_1

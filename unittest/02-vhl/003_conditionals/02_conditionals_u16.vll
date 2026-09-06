@@ -57,7 +57,7 @@ fn main
     print__str8 "if 500 < 300: "
     setout__default
 
-    # if' 500  300  < {
+    # if 500  300  < {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 300
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -91,7 +91,7 @@ fn main
     print__str8 "if 2000 - 1000 < 1500: "
     setout__default
 
-    # if' 2000  1000 - 1500 < {
+    # if 2000  1000 - 1500 < {
     equals__u16_u16 ._stk_16_0 2000
     equals__u16_u16 ._stk_16_1 1000
     minus_equals__u16_u16 ._stk_16_0 ._stk_16_1
@@ -144,7 +144,7 @@ fn main
     print__str8 "if 2000 - 1000 < 1500: "
     setout__default
 
-    # if' a  b - c < {
+    # if a  b - c < {
     equals__u16_u16 ._stk_16_0 .a
     equals__u16_u16 ._stk_16_1 .b
     minus_equals__u16_u16 ._stk_16_0 ._stk_16_1
@@ -197,7 +197,7 @@ fn main
     print__str8 "if 500 < 300; elif 300 < 500; else: "
     setout__default
 
-    # if' 500 300 < {
+    # if 500 300 < {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 300
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -247,7 +247,7 @@ fn main
     print__str8 "if 300 < 500; elif 500 < 300; else: "
     setout__default
 
-    # if' 300 500 < {
+    # if 300 500 < {
     equals__u16_u16 ._stk_16_0 300
     equals__u16_u16 ._stk_16_1 500
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -297,7 +297,7 @@ fn main
     print__str8 "if 300 < 300; elif 300 < 300; else: "
     setout__default
 
-    # if' 300 300 < {
+    # if 300 300 < {
     equals__u16_u16 ._stk_16_0 300
     equals__u16_u16 ._stk_16_1 300
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -364,7 +364,7 @@ fn main
     print__str8 "if 500 > 300: "
     setout__default
 
-    # if' 500 300 > {
+    # if 500 300 > {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 300
     eval_gt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -398,7 +398,7 @@ fn main
     print__str8 "if 300 > 500: "
     setout__default
 
-    # if' 300 500 > {
+    # if 300 500 > {
     equals__u16_u16 ._stk_16_0 300
     equals__u16_u16 ._stk_16_1 500
     eval_gt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -432,7 +432,7 @@ fn main
     print__str8 "if 500 == 500: "
     setout__default
 
-    # if' 500 500 == {
+    # if 500 500 == {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 500
     eval_eq__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -466,7 +466,7 @@ fn main
     print__str8 "if 500 == 300: "
     setout__default
 
-    # if' 500 300 == {
+    # if 500 300 == {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 300
     eval_eq__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -500,7 +500,7 @@ fn main
     print__str8 "if 500 != 500: "
     setout__default
 
-    # if' 500 500 != {
+    # if 500 500 != {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 500
     eval_neq__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -534,7 +534,7 @@ fn main
     print__str8 "if 500 != 300: "
     setout__default
 
-    # if' 500 300 != {
+    # if 500 300 != {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 300
     eval_neq__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -568,7 +568,7 @@ fn main
     print__str8 "if 500 >= 300: "
     setout__default
 
-    # if' 500 300 >= {
+    # if 500 300 >= {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 300
     eval_gteq__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -602,7 +602,7 @@ fn main
     print__str8 "if 500 >= 500: "
     setout__default
 
-    # if' 500 500 >= {
+    # if 500 500 >= {
     equals__u16_u16 ._stk_16_0 500
     equals__u16_u16 ._stk_16_1 500
     eval_gteq__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -636,7 +636,7 @@ fn main
     print__str8 "if 300 >= 500: "
     setout__default
 
-    # if' 300 500 >= {
+    # if 300 500 >= {
     equals__u16_u16 ._stk_16_0 300
     equals__u16_u16 ._stk_16_1 500
     eval_gteq__u16 ._cmpres ._stk_16_0 ._stk_16_1

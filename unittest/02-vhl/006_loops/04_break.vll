@@ -56,7 +56,7 @@ fn main
     print__endl
     setout__default
 
-    # ctr = 0;
+    # ctr  = 0;
     equals__u8_u8 ._stk_8_0 0
     equals__u8_u8 .ctr ._stk_8_0
 
@@ -90,7 +90,7 @@ fn main
     print__u8 .ctr2
     setout__default
 
-    # if' ctr 8 ==   ctr2 3 ==   && {
+    # if ctr 8 ==   ctr2 3 ==   && {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 8
     eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -182,7 +182,7 @@ fn main
     print__u8 .ctr2
     setout__default
 
-    # if' ctr 8 ==   ctr2 3 ==   && {
+    # if ctr 8 ==   ctr2 3 ==   && {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 8
     eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -270,7 +270,7 @@ fn main
     print__u8 .ctr2
     setout__default
 
-    # if' ctr 8 ==   ctr2 3 ==   && {
+    # if ctr 8 ==   ctr2 3 ==   && {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 8
     eval_eq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1

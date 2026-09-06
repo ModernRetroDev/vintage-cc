@@ -53,7 +53,7 @@ fn test_if_eq_i16
     print__str8 "(1000) == 500 ==> "
     setout__default
 
-    # if' b 500 == {
+    # if b 500 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -82,7 +82,7 @@ fn test_if_eq_i16
     print__str8 "(1000) == 1000 ==> "
     setout__default
 
-    # if' b 1000 == {
+    # if b 1000 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1000
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -111,7 +111,7 @@ fn test_if_eq_i16
     print__str8 "(1000) == 1500 ==> "
     setout__default
 
-    # if' b 1500 == {
+    # if b 1500 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1500
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -149,7 +149,7 @@ fn test_if_eq_i16
     print__str8 "(-1000) == -500 ==> "
     setout__default
 
-    # if' b -500 == {
+    # if b -500 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -178,7 +178,7 @@ fn test_if_eq_i16
     print__str8 "(-1000) == -1000 ==> "
     setout__default
 
-    # if' b -1000 == {
+    # if b -1000 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1000
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -207,7 +207,7 @@ fn test_if_eq_i16
     print__str8 "(-1000) == -1500 ==> "
     setout__default
 
-    # if' b -1500 == {
+    # if b -1500 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1500
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -245,7 +245,7 @@ fn test_if_eq_i16
     print__str8 "(0) == -500 ==> "
     setout__default
 
-    # if' b -500 == {
+    # if b -500 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -274,7 +274,7 @@ fn test_if_eq_i16
     print__str8 "(0) == 0 ==> "
     setout__default
 
-    # if' b 0 == {
+    # if b 0 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i8 ._sstk_16_1 0
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -303,7 +303,7 @@ fn test_if_eq_i16
     print__str8 "(0) == 500 ==> "
     setout__default
 
-    # if' b 500 == {
+    # if b 500 == {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_eq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -381,7 +381,7 @@ fn test_if_neq_i16
     print__str8 "(1000) != 500 ==> "
     setout__default
 
-    # if' b 500 != {
+    # if b 500 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -410,7 +410,7 @@ fn test_if_neq_i16
     print__str8 "(1000) != 1000 ==> "
     setout__default
 
-    # if' b 1000 != {
+    # if b 1000 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1000
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -439,7 +439,7 @@ fn test_if_neq_i16
     print__str8 "(1000) != 1500 ==> "
     setout__default
 
-    # if' b 1500 != {
+    # if b 1500 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1500
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -477,7 +477,7 @@ fn test_if_neq_i16
     print__str8 "(-1000) != -500 ==> "
     setout__default
 
-    # if' b -500 != {
+    # if b -500 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -506,7 +506,7 @@ fn test_if_neq_i16
     print__str8 "(-1000) != -1000 ==> "
     setout__default
 
-    # if' b -1000 != {
+    # if b -1000 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1000
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -535,7 +535,7 @@ fn test_if_neq_i16
     print__str8 "(-1000) != -1500 ==> "
     setout__default
 
-    # if' b -1500 != {
+    # if b -1500 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1500
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -573,7 +573,7 @@ fn test_if_neq_i16
     print__str8 "(0) != -500 ==> "
     setout__default
 
-    # if' b -500 != {
+    # if b -500 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -602,7 +602,7 @@ fn test_if_neq_i16
     print__str8 "(0) != 0 ==> "
     setout__default
 
-    # if' b 0 != {
+    # if b 0 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i8 ._sstk_16_1 0
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -631,7 +631,7 @@ fn test_if_neq_i16
     print__str8 "(0) != 500 ==> "
     setout__default
 
-    # if' b 500 != {
+    # if b 500 != {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_neq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -709,7 +709,7 @@ fn test_if_gt_i16
     print__str8 "(1000) > 500 ==> "
     setout__default
 
-    # if' b 500 > {
+    # if b 500 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -738,7 +738,7 @@ fn test_if_gt_i16
     print__str8 "(1000) > 1000 ==> "
     setout__default
 
-    # if' b 1000 > {
+    # if b 1000 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1000
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -767,7 +767,7 @@ fn test_if_gt_i16
     print__str8 "(1000) > 1500 ==> "
     setout__default
 
-    # if' b 1500 > {
+    # if b 1500 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1500
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -805,7 +805,7 @@ fn test_if_gt_i16
     print__str8 "(-1000) > -500 ==> "
     setout__default
 
-    # if' b -500 > {
+    # if b -500 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -834,7 +834,7 @@ fn test_if_gt_i16
     print__str8 "(-1000) > -1000 ==> "
     setout__default
 
-    # if' b -1000 > {
+    # if b -1000 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1000
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -863,7 +863,7 @@ fn test_if_gt_i16
     print__str8 "(-1000) > -1500 ==> "
     setout__default
 
-    # if' b -1500 > {
+    # if b -1500 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1500
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -901,7 +901,7 @@ fn test_if_gt_i16
     print__str8 "(0) > -500 ==> "
     setout__default
 
-    # if' b -500 > {
+    # if b -500 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -930,7 +930,7 @@ fn test_if_gt_i16
     print__str8 "(0) > 0 ==> "
     setout__default
 
-    # if' b 0 > {
+    # if b 0 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i8 ._sstk_16_1 0
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -959,7 +959,7 @@ fn test_if_gt_i16
     print__str8 "(0) > 500 ==> "
     setout__default
 
-    # if' b 500 > {
+    # if b 500 > {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_gt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1037,7 +1037,7 @@ fn test_if_gteq_i16
     print__str8 "(1000) >= 500 ==> "
     setout__default
 
-    # if' b 500 >= {
+    # if b 500 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1066,7 +1066,7 @@ fn test_if_gteq_i16
     print__str8 "(1000) >= 1000 ==> "
     setout__default
 
-    # if' b 1000 >= {
+    # if b 1000 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1000
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1095,7 +1095,7 @@ fn test_if_gteq_i16
     print__str8 "(1000) >= 1500 ==> "
     setout__default
 
-    # if' b 1500 >= {
+    # if b 1500 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1500
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1133,7 +1133,7 @@ fn test_if_gteq_i16
     print__str8 "(-1000) >= -500 ==> "
     setout__default
 
-    # if' b -500 >= {
+    # if b -500 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1162,7 +1162,7 @@ fn test_if_gteq_i16
     print__str8 "(-1000) >= -1000 ==> "
     setout__default
 
-    # if' b -1000 >= {
+    # if b -1000 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1000
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1191,7 +1191,7 @@ fn test_if_gteq_i16
     print__str8 "(-1000) >= -1500 ==> "
     setout__default
 
-    # if' b -1500 >= {
+    # if b -1500 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1500
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1229,7 +1229,7 @@ fn test_if_gteq_i16
     print__str8 "(0) >= -500 ==> "
     setout__default
 
-    # if' b -500 >= {
+    # if b -500 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1258,7 +1258,7 @@ fn test_if_gteq_i16
     print__str8 "(0) >= 0 ==> "
     setout__default
 
-    # if' b 0 >= {
+    # if b 0 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i8 ._sstk_16_1 0
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1287,7 +1287,7 @@ fn test_if_gteq_i16
     print__str8 "(0) >= 500 ==> "
     setout__default
 
-    # if' b 500 >= {
+    # if b 500 >= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_gteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1365,7 +1365,7 @@ fn test_if_lt_i16
     print__str8 "(1000) < 500 ==> "
     setout__default
 
-    # if' b 500 < {
+    # if b 500 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1394,7 +1394,7 @@ fn test_if_lt_i16
     print__str8 "(1000) < 1000 ==> "
     setout__default
 
-    # if' b 1000 < {
+    # if b 1000 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1000
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1423,7 +1423,7 @@ fn test_if_lt_i16
     print__str8 "(1000) < 1500 ==> "
     setout__default
 
-    # if' b 1500 < {
+    # if b 1500 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1500
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1461,7 +1461,7 @@ fn test_if_lt_i16
     print__str8 "(-1000) < -500 ==> "
     setout__default
 
-    # if' b -500 < {
+    # if b -500 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1490,7 +1490,7 @@ fn test_if_lt_i16
     print__str8 "(-1000) < -1000 ==> "
     setout__default
 
-    # if' b -1000 < {
+    # if b -1000 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1000
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1519,7 +1519,7 @@ fn test_if_lt_i16
     print__str8 "(-1000) < -1500 ==> "
     setout__default
 
-    # if' b -1500 < {
+    # if b -1500 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1500
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1557,7 +1557,7 @@ fn test_if_lt_i16
     print__str8 "(0) < -500 ==> "
     setout__default
 
-    # if' b -500 < {
+    # if b -500 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1586,7 +1586,7 @@ fn test_if_lt_i16
     print__str8 "(0) < 0 ==> "
     setout__default
 
-    # if' b 0 < {
+    # if b 0 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i8 ._sstk_16_1 0
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1615,7 +1615,7 @@ fn test_if_lt_i16
     print__str8 "(0) < 500 ==> "
     setout__default
 
-    # if' b 500 < {
+    # if b 500 < {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_lt__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1693,7 +1693,7 @@ fn test_if_lteq_i16
     print__str8 "(1000) <= 500 ==> "
     setout__default
 
-    # if' b 500 <= {
+    # if b 500 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1722,7 +1722,7 @@ fn test_if_lteq_i16
     print__str8 "(1000) <= 1000 ==> "
     setout__default
 
-    # if' b 1000 <= {
+    # if b 1000 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1000
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1751,7 +1751,7 @@ fn test_if_lteq_i16
     print__str8 "(1000) <= 1500 ==> "
     setout__default
 
-    # if' b 1500 <= {
+    # if b 1500 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 1500
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1789,7 +1789,7 @@ fn test_if_lteq_i16
     print__str8 "(-1000) <= -500 ==> "
     setout__default
 
-    # if' b -500 <= {
+    # if b -500 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1818,7 +1818,7 @@ fn test_if_lteq_i16
     print__str8 "(-1000) <= -1000 ==> "
     setout__default
 
-    # if' b -1000 <= {
+    # if b -1000 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1000
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1847,7 +1847,7 @@ fn test_if_lteq_i16
     print__str8 "(-1000) <= -1500 ==> "
     setout__default
 
-    # if' b -1500 <= {
+    # if b -1500 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -1500
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1885,7 +1885,7 @@ fn test_if_lteq_i16
     print__str8 "(0) <= -500 ==> "
     setout__default
 
-    # if' b -500 <= {
+    # if b -500 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 -500
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1914,7 +1914,7 @@ fn test_if_lteq_i16
     print__str8 "(0) <= 0 ==> "
     setout__default
 
-    # if' b 0 <= {
+    # if b 0 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i8 ._sstk_16_1 0
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1
@@ -1943,7 +1943,7 @@ fn test_if_lteq_i16
     print__str8 "(0) <= 500 ==> "
     setout__default
 
-    # if' b 500 <= {
+    # if b 500 <= {
     equals__i16_i16 ._sstk_16_0 .b
     equals__i16_i16 ._sstk_16_1 500
     eval_lteq__i16 ._cmpres ._sstk_16_0 ._sstk_16_1

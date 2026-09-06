@@ -34,7 +34,7 @@ fn returns_is_gt_5
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # if' val 5 > {
+    # if val 5 > {
     equals__u8_u8 ._stk_8_0 ._arg_0__val
     equals__u8_u8 ._stk_8_1 5
     eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1

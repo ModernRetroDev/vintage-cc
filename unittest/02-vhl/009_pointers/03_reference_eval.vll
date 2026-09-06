@@ -94,7 +94,7 @@ fn main
     print__str8 "if @bnk_u8 0xA500 > ;  =>  "
     setout__default
 
-    # if' @bnk_u8 0xA500 > {
+    # if @bnk_u8 0xA500 > {
     equals__u16_ptr ._stk_16_0 .bnk_u8
     equals__u16_u16 ._stk_16_1 0xA500
     eval_gt__u16 ._cmpres ._stk_16_0 ._stk_16_1
@@ -123,7 +123,7 @@ fn main
     print__str8 "if @bnk_u8 0xA500 < ;  =>  "
     setout__default
 
-    # if' @bnk_u8 0xA500 < {
+    # if @bnk_u8 0xA500 < {
     equals__u16_ptr ._stk_16_0 .bnk_u8
     equals__u16_u16 ._stk_16_1 0xA500
     eval_lt__u16 ._cmpres ._stk_16_0 ._stk_16_1

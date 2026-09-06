@@ -34,7 +34,7 @@ fn returns_is_lt_3
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # if' val 3 < {
+    # if val 3 < {
     equals__u8_u8 ._stk_8_0 ._arg_0__val
     equals__u8_u8 ._stk_8_1 3
     eval_lt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -61,7 +61,7 @@ fn returns_is_gt_3
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
-    # if' val 3 > {
+    # if val 3 > {
     equals__u8_u8 ._stk_8_0 ._arg_0__val
     equals__u8_u8 ._stk_8_1 3
     eval_gt__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -138,7 +138,7 @@ fn main
         break
     endif
 
-    # if' ctr 5 >= {
+    # if ctr 5 >= {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 5
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -186,7 +186,7 @@ fn main
         break
     endif
 
-    # if' ctr 3 >= {
+    # if ctr 3 >= {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 3
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1

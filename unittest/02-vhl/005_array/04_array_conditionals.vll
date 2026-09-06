@@ -79,7 +79,7 @@ fn main
     print__str8 "if 5 < 3: "
     setout__default
 
-    # if' a[0]  a[1]  < {
+    # if a[0]  a[1]  < {
     ref__arr8 ._temp_ptr .a 0
     panic__on_err ._terminate "04_array_conditionals.vnt" 23 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr
@@ -117,7 +117,7 @@ fn main
     print__str8 "if 20 - 10 < 15: "
     setout__default
 
-    # if' a[2]  a[3] - a[4] < {
+    # if a[2]  a[3] - a[4] < {
     ref__arr8 ._temp_ptr .a 2
     panic__on_err ._terminate "04_array_conditionals.vnt" 31 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_u8 ._temp_ptr

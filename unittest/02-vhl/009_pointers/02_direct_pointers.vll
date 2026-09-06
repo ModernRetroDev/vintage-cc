@@ -73,7 +73,7 @@ fn main
     print__endl
     setout__default
 
-    # bnk_u8 = 55;
+    # bnk_u8  = 55;
     equals__u8_u8 ._stk_8_0 55
     equals__u8ptr_u8 .bnk_u8 ._stk_8_0
 
@@ -285,7 +285,7 @@ fn main
     print__str8 "IS u8@0xA000 == 55: ... "
     setout__default
 
-    # if' u8@:0xA000 55 == {
+    # if u8@:0xA000 55 == {
     equals__ptr_u16 ._temp_ptr_u8 0xA000
     equals__u8_u8ptr ._stk_8_0 ._temp_ptr_u8
     equals__u8_u8 ._stk_8_1 55
@@ -314,7 +314,7 @@ fn main
     print__str8 "IS u16@0xA001 == 1337: ... "
     setout__default
 
-    # if' u16@:0xA001 1337 == {
+    # if u16@:0xA001 1337 == {
     equals__ptr_u16 ._temp_ptr_u16 0xA001
     equals__u16_u16ptr ._stk_16_0 ._temp_ptr_u16
     equals__u16_u16 ._stk_16_1 1337

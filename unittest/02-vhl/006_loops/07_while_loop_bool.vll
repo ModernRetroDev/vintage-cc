@@ -65,7 +65,7 @@ fn main
         break
     endif
 
-    # if' ctr 5 >= {
+    # if ctr 5 >= {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 5
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -111,7 +111,7 @@ fn main
         break
     endif
 
-    # if' ctr 3 >= {
+    # if ctr 3 >= {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 3
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -158,7 +158,7 @@ fn main
         break
     endif
 
-    # if' ctr 5 >= {
+    # if ctr 5 >= {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 5
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
@@ -204,7 +204,7 @@ fn main
         break
     endif
 
-    # if' ctr 3 >= {
+    # if ctr 3 >= {
     equals__u8_u8 ._stk_8_0 .ctr
     equals__u8_u8 ._stk_8_1 3
     eval_gteq__u8 ._stk_8_0 ._stk_8_0 ._stk_8_1
