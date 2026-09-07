@@ -71,6 +71,25 @@ fn get_index_str(arg: &str) -> (String, bool) {
     return (elem_index_str.clone(), is_unsafe);
 }
 
+pub fn subbyte_no(epart: &str, ln_no: u64) -> Result<u8, VError> {
+    if epart.ends_with("._b0") {
+        return Ok(0);
+    } else if epart.ends_with("._b1") {
+        return Ok(1);
+    } else if epart.ends_with("._b2") {
+        return Ok(2);
+    } else if epart.ends_with("._b3") {
+        return Ok(3);
+    } else {
+        _ = errmsg(ln_no, &format!("Unsupported subbyte_no in `{}`", epart));
+        return Err(VError::Handled);
+    }
+}
+
+pub fn subbyte_varname(epart: &str) -> String {
+    return epart[..epart.len() - 4].to_string();
+}
+
 pub fn indexable_base_type(ln_no: u64, arg: &str) -> Result<String, VError> {
     let base_type: String;
     let indexed_name: String = get_indexed_name(arg);

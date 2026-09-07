@@ -290,6 +290,8 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);
         array::store_value(ln_no, &varname, &eval_final)?;
+        check::set_bind_def(&varname, ln_no)?;
+        check::indexable_elems_are_mut(&varname, ln_no)?;
     } else if var_is_deref {
         let tempptr: String;
         let deref_eq_fn: String;
@@ -343,6 +345,8 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             "    {} {} .{}_0",
             eq_fn, resolved_var, stk_basename
         ));
+        check::set_bind_def(&varname, ln_no)?;
+        check::indexable_elems_are_mut(&varname, ln_no)?;
     } else {
         outputs::lines_main_push(&format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
         check::set_bind_def(&varname, ln_no)?;

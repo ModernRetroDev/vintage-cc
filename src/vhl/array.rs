@@ -352,6 +352,8 @@ pub fn get_reference(
             //----------------------------------------------------------------//
             // The array is being indexed by a variable.                      //
             //----------------------------------------------------------------//
+            outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+
             let vtype_str = &vtype[..];
             match vtype_str {
                 "u8" => {

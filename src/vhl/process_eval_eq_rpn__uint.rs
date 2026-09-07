@@ -317,6 +317,8 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);
         array::store_value(ln_no, &varname, &eval_final)?;
+        check::set_bind_def(&varname, ln_no)?;
+        check::indexable_elems_are_mut(&varname, ln_no)?;
     } else if type_strings::arg_is_strings_index(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);
         type_strings::store_value(ln_no, &varname, &eval_final)?;
@@ -373,6 +375,8 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             "    {} {} .{}_0",
             eq_fn, resolved_var, stk_basename
         ));
+        check::set_bind_def(&varname, ln_no)?;
+        check::indexable_elems_are_mut(&varname, ln_no)?;
     } else {
         outputs::lines_main_push(&format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
         check::set_bind_def(&varname, ln_no)?;

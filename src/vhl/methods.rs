@@ -135,7 +135,19 @@ pub fn get_method_name(part: &LinePart, no_err: bool) -> Result<String, VError> 
     let method_name: String;
     if part.next.contains(".") {
         let dot_ind: usize = part.next.find('.').unwrap();
-        let paren_ind: usize = part.next.find('(').unwrap();
+
+        let paren_ind: usize = match part.next.find('(') {
+            Some(ind) => ind,
+            None => {
+                if !no_err {
+                    _ = errmsg(
+                        part.ln_no,
+                        &format!("Unable to get method name from method call."),
+                    );
+                }
+                return Err(VError::Handled);
+            }
+        };
         method_name = part.next[dot_ind + 1..paren_ind].to_string();
 
         return Ok(method_name);
@@ -237,6 +249,9 @@ pub fn linepart_is_method(part: &LinePart, no_err: bool) -> bool {
         return false;
     }
     if get_method_name(part, no_err).is_err() {
+        return false;
+    }
+    if !part.next.contains('(') {
         return false;
     }
     return true;

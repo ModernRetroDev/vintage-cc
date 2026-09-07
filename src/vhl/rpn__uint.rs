@@ -1,5 +1,6 @@
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
+use crate::vhl::get;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
@@ -797,36 +798,97 @@ pub fn eval_rpn_uint(
                 } else if vtype == "u8" || vtype == "u8:ptr" {
                     if vtype == "u8:ptr" {
                         resolved_arg = format!(".{epart}");
+                    } else if evalpart::is_subbyte_access(epart) {
+                        resolved_arg = format!(".{}", get::subbyte_varname(epart));
                     } else {
                         resolved_arg = fn_args::get_u8_value_str(ln_no, epart, true)?;
                     }
 
-                    let eq_fn: String;
-                    match req_elem_sz {
-                        1 => {
-                            eq_fn = format!("equals__u8_u8{epart_ptr_str}");
+                    if evalpart::is_subbyte_access(epart) {
+                        let eq_fn = match req_elem_sz {
+                            1 => format!("equals__u8_sb{epart_ptr_str}"),
+                            2 => format!("equals__u16_sb{epart_ptr_str}"),
+                            3 => format!("equals__u24_sb{epart_ptr_str}"),
+                            _ => {
+                                _ = errmsg(
+                                    ln_no,
+                                    &format!(
+                                        "Stack elements of size `{}` not currently supported.",
+                                        req_elem_sz
+                                    ),
+                                );
+                                return Err(VError::Handled);
+                            }
+                        };
+                        let subbyte_no = get::subbyte_no(epart, ln_no)?;
+                        let subbyte_vname = get::subbyte_varname(epart);
+
+                        //----------------------------------------------------------------------//
+                        // Check to make sure we aren't accessing beyond the range of the value //
+                        //----------------------------------------------------------------------//
+                        let subbyte_vtype =
+                            evalpart::get_basetype(ln_no, &subbyte_vname, true, true)?;
+                        match subbyte_no {
+                            0 => {}
+                            1 => match &subbyte_vtype[..] {
+                                "u8" | "i8" | "char" | "bool" => {
+                                    _ = errmsg(
+                                        ln_no,
+                                        &format!(
+                                            "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                                            subbyte_no, subbyte_vname, subbyte_vtype,
+                                        ),
+                                    );
+                                    return Err(VError::Handled);
+                                }
+                                _ => {}
+                            },
+                            2 => match &subbyte_vtype[..] {
+                                "u8" | "i8" | "u16" | "i16" | "char" | "bool" => {
+                                    _ = errmsg(
+                                        ln_no,
+                                        &format!(
+                                            "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                                            subbyte_no, subbyte_vname, subbyte_vtype,
+                                        ),
+                                    );
+                                    return Err(VError::Handled);
+                                }
+                                _ => {}
+                            },
+                            _ => {
+                                todo!()
+                            }
                         }
-                        2 => {
-                            eq_fn = format!("equals__u16_u8{epart_ptr_str}");
-                        }
-                        3 => {
-                            eq_fn = format!("equals__u24_u8{epart_ptr_str}");
-                        }
-                        _ => {
-                            _ = errmsg(
-                                ln_no,
-                                &format!(
-                                    "Stack elements of size `{}` not currently supported.",
-                                    req_elem_sz
-                                ),
-                            );
-                            return Err(VError::Handled);
-                        }
+
+                        outputs::push_var_bind_event(&subbyte_vname, ln_no, "use");
+
+                        outputs::lines_main_push(&format!(
+                            "    {} .{}_{} {} {}",
+                            eq_fn, stk_basename, cur_stk_sz, resolved_arg, subbyte_no,
+                        ));
+                        //
+                    } else {
+                        let eq_fn = match req_elem_sz {
+                            1 => format!("equals__u8_u8{epart_ptr_str}"),
+                            2 => format!("equals__u16_u8{epart_ptr_str}"),
+                            3 => format!("equals__u24_u8{epart_ptr_str}"),
+                            _ => {
+                                _ = errmsg(
+                                    ln_no,
+                                    &format!(
+                                        "Stack elements of size `{}` not currently supported.",
+                                        req_elem_sz
+                                    ),
+                                );
+                                return Err(VError::Handled);
+                            }
+                        };
+                        outputs::lines_main_push(&format!(
+                            "    {} .{}_{} {}",
+                            eq_fn, stk_basename, cur_stk_sz, resolved_arg
+                        ));
                     }
-                    outputs::lines_main_push(&format!(
-                        "    {} .{}_{} {}",
-                        eq_fn, stk_basename, cur_stk_sz, resolved_arg
-                    ));
                 } else if vtype == "u16" || vtype == "u16:ptr" {
                     if vtype == "u16:ptr" {
                         resolved_arg = format!(".{epart}");
@@ -834,14 +896,9 @@ pub fn eval_rpn_uint(
                         resolved_arg = fn_args::get_u16_value_str(ln_no, epart, true)?;
                     }
 
-                    let eq_fn: String;
-                    match req_elem_sz {
-                        2 => {
-                            eq_fn = format!("equals__u16_u16{epart_ptr_str}");
-                        }
-                        3 => {
-                            eq_fn = format!("equals__u24_u16{epart_ptr_str}");
-                        }
+                    let eq_fn = match req_elem_sz {
+                        2 => format!("equals__u16_u16{epart_ptr_str}"),
+                        3 => format!("equals__u24_u16{epart_ptr_str}"),
                         _ => {
                             _ = errmsg(
                                 ln_no,
@@ -852,7 +909,7 @@ pub fn eval_rpn_uint(
                             );
                             return Err(VError::Handled);
                         }
-                    }
+                    };
                     outputs::lines_main_push(&format!(
                         "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, resolved_arg
@@ -892,17 +949,10 @@ pub fn eval_rpn_uint(
             }
             Err(_) => {
                 if fn_args::is_type_u8(ln_no, epart, true) {
-                    let eq_fn: String;
-                    match req_elem_sz {
-                        1 => {
-                            eq_fn = "equals__u8_u8".to_string();
-                        }
-                        2 => {
-                            eq_fn = "equals__u16_u8".to_string();
-                        }
-                        3 => {
-                            eq_fn = "equals__u24_u8".to_string();
-                        }
+                    let eq_fn = match req_elem_sz {
+                        1 => "equals__u8_u8".to_string(),
+                        2 => "equals__u16_u8".to_string(),
+                        3 => "equals__u24_u8".to_string(),
                         _ => {
                             _ = errmsg(
                                 ln_no,
@@ -913,7 +963,7 @@ pub fn eval_rpn_uint(
                             );
                             return Err(VError::Handled);
                         }
-                    }
+                    };
                     outputs::lines_main_push(&format!(
                         "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, epart
@@ -946,14 +996,9 @@ pub fn eval_rpn_uint(
                         return Err(VError::Handled);
                     }
                 } else if fn_args::is_type_u16(ln_no, epart, true) {
-                    let eq_fn: String;
-                    match req_elem_sz {
-                        2 => {
-                            eq_fn = "equals__u16_u16".to_string();
-                        }
-                        3 => {
-                            eq_fn = "equals__u24_u16".to_string();
-                        }
+                    let eq_fn = match req_elem_sz {
+                        2 => "equals__u16_u16".to_string(),
+                        3 => "equals__u24_u16".to_string(),
                         _ => {
                             _ = errmsg(
                                 ln_no,
@@ -964,7 +1009,7 @@ pub fn eval_rpn_uint(
                             );
                             return Err(VError::Handled);
                         }
-                    }
+                    };
                     outputs::lines_main_push(&format!(
                         "    {} .{}_{} {}",
                         eq_fn, stk_basename, cur_stk_sz, epart

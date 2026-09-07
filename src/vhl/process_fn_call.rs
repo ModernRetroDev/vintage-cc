@@ -833,6 +833,8 @@ pub fn as_fn_call_with_args(
         }
         outputs::push_var_bind_event(arg, ln_no, "use");
         if next_mutable {
+            // mark as defined twice; to ingnore `set only once` warnings.
+            outputs::push_var_bind_event(arg, ln_no, "def");
             outputs::push_var_bind_event(arg, ln_no, "def");
         }
 

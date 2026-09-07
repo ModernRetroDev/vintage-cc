@@ -59,6 +59,8 @@ pub fn get_basetype(
         return array::get_arraytype_basetype(ln_no, epart);
     } else if type_strings::arg_is_strings_index(epart) {
         return Ok("char".to_string());
+    } else if is_subbyte_access(epart) {
+        return Ok("u8".to_string());
     } else if deref_okay && epart.contains("@:") {
         match epart.find("@:") {
             Some(stop_ind) => {
@@ -153,6 +155,19 @@ pub fn is_method(part: &LinePart, no_err: bool) -> bool {
 
 pub fn is_direct_deref(epart: &str) -> bool {
     return epart.contains("@:");
+}
+
+pub fn is_subbyte_access(epart: &str) -> bool {
+    if epart.ends_with("._b0") {
+        return true;
+    } else if epart.ends_with("._b1") {
+        return true;
+    } else if epart.ends_with("._b2") {
+        return true;
+    } else if epart.ends_with("._b3") {
+        return true;
+    }
+    return false;
 }
 
 pub fn is_increment(part: LinePart) -> Result<bool, VError> {

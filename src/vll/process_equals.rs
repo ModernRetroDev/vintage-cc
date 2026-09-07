@@ -416,6 +416,12 @@ pub fn now(part: LinePart) -> bool {
         "equals__u8_u8ptr" => {
             return process_equals__u8::as_types_u8_u8ptr(part);
         }
+        "equals__u8_sb" => {
+            return process_equals__u8::as_types_u8_sb(part);
+        }
+        "equals__u8_sbptr" => {
+            return process_equals__u8::as_types_u8_sbptr(part);
+        }
         "equals__u8_u16" => {
             return process_equals__u8::as_types_u8_u16(part);
         }
