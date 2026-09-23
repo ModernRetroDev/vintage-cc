@@ -969,15 +969,8 @@ impl Binding {
                 }
                 "forloop" => {
                     let next_start: usize = step_start + 1;
-                    let next_stop: usize;
-
-                    if next_start > step_stop {
-                        next_stop = next_start;
-                    } else {
-                        next_stop = step_stop;
-                    }
-
                     let mut sublevels: Vec<String> = levels0.clone();
+
                     sublevels.push("forloop".to_string());
                     loopblk_state = self.eval_block_state(
                         level + 1,
@@ -1026,15 +1019,8 @@ impl Binding {
                 }
                 "loop" => {
                     let next_start: usize = step_start + 1;
-                    let next_stop: usize;
-
-                    if next_start > step_stop {
-                        next_stop = next_start;
-                    } else {
-                        next_stop = step_stop;
-                    }
-
                     let mut sublevels: Vec<String> = levels0.clone();
+
                     sublevels.push("loop".to_string());
                     loopblk_state = self.eval_block_state(
                         level + 1,
@@ -1117,15 +1103,8 @@ impl Binding {
                 }
                 "whileloop" => {
                     let next_start: usize = step_start + 1;
-                    let next_stop: usize;
-
-                    if next_start > step_stop {
-                        next_stop = next_start;
-                    } else {
-                        next_stop = step_stop;
-                    }
-
                     let mut sublevels: Vec<String> = levels0.clone();
+
                     sublevels.push("forloop".to_string());
                     loopblk_state = self.eval_block_state(
                         level + 1,

@@ -10,7 +10,7 @@ use crate::vll::get;
 
 struct GlobalBlock {
     blk_name: String,
-    module_name: Option<String>,
+    _module_name: Option<String>,
     //
     arr8_indices: LazyLock<Mutex<HashMap<String, usize>>>,
     arr16_indices: LazyLock<Mutex<HashMap<String, usize>>>,
@@ -45,14 +45,14 @@ struct GlobalBlock {
     var_values: Vec<Vec<u8>>,
     //
     lines_vardefs: Vec<String>,
-    lines_ptr_init: Vec<String>,
+    _lines_ptr_init: Vec<String>,
     lines_main: Vec<String>,
 }
 
 fn new_global_block(blk_name: &str) -> GlobalBlock {
     return GlobalBlock {
         blk_name: blk_name.to_string(),
-        module_name: None,
+        _module_name: None,
         //
         arr8_indices: LazyLock::new(|| Mutex::new(HashMap::new())),
         arr16_indices: LazyLock::new(|| Mutex::new(HashMap::new())),
@@ -87,7 +87,7 @@ fn new_global_block(blk_name: &str) -> GlobalBlock {
         var_values: Vec::new(),
         //
         lines_vardefs: Vec::new(),
-        lines_ptr_init: Vec::new(),
+        _lines_ptr_init: Vec::new(),
         lines_main: Vec::new(),
     };
 }
@@ -2244,7 +2244,7 @@ pub fn var_is_ptr(blk_name: &str, varname: &str) -> bool {
     unsafe {
         for global_blk in GLOBAL_BLOCKS.iter() {
             if global_blk.blk_name == blk_name {
-                return global_blk.var_is_ptr(&ptrname);
+                return global_blk.var_is_ptr(&gptrname);
             }
         }
 

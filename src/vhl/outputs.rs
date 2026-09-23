@@ -53,7 +53,7 @@ impl DefBlock {
 }
 
 struct GlobalBlock {
-    global_def_ln_no: u64,
+    _global_def_ln_no: u64,
     blk_name: String,
     source_name: String,
     module_name: Option<String>,
@@ -65,7 +65,7 @@ struct GlobalBlock {
 
 fn new_global_block(globalblk_name: &str, def_ln_no: u64) -> GlobalBlock {
     return GlobalBlock {
-        global_def_ln_no: def_ln_no,
+        _global_def_ln_no: def_ln_no,
         blk_name: globalblk_name.to_string(),
         source_name: get_source_filename(),
         module_name: None,

@@ -38,8 +38,6 @@ pub fn arg_is_array(arg: &str) -> bool {
 }
 
 fn get_arraytype(arg: &str) -> String {
-    let vartype: String;
-
     match outputs::get_vartype(&arg) {
         Some(vtype) => {
             return vtype.clone();
