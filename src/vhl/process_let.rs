@@ -61,6 +61,7 @@ fn as_type_array(
     let mut uval: usize = 0;
     let mut initlen: usize = 0;
     let mut is_undef: bool = false;
+    let global_ref: bool = false;
     let mutable_elems: bool = true;
     let in_main_fn: bool;
     let mut ival_ss: String = "".to_string();
@@ -284,6 +285,8 @@ fn as_type_array(
         &format!("array,{},{},{}", array_sz, btype, alen),
         is_mutable,
         mutable_elems,
+        global_ref,
+        None,
         is_undef,
     )?;
 
@@ -305,6 +308,7 @@ fn as_type_slice(
 ) -> Result<(), VError> {
     let btype: String;
     let mutable_elems: bool = false;
+    let global_ref: bool = false;
     let is_undef: bool = false;
 
     btype = get_slice_basetype(arrtype);
@@ -338,6 +342,8 @@ fn as_type_slice(
         &format!("slice,{}", btype),
         is_mutable,
         mutable_elems,
+        global_ref,
+        None,
         is_undef,
     )?;
 
@@ -363,6 +369,7 @@ fn as_type_str(
     let mut uval: usize = 0;
     let mut initlen: usize = 0;
     let mut is_undef: bool = false;
+    let global_ref: bool = false;
     let mutable_elems: bool = true;
     let in_main_fn: bool;
 
@@ -522,6 +529,8 @@ fn as_type_str(
         &format!("str,{},{}", array_sz, alen),
         is_mutable,
         mutable_elems,
+        global_ref,
+        None,
         is_undef,
     )?;
 
@@ -542,6 +551,7 @@ fn as_type_bool(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__bool {}", varname));
@@ -576,7 +586,16 @@ fn as_type_bool(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "bool", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "bool",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -595,10 +614,20 @@ fn as_type_file(
 ) -> Result<(), VError> {
     let is_undef: bool = true;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__file {}", varname));
 
-    outputs::push_binding(varname, ln_no, "file", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "file",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = "decl/def".to_string();
 
@@ -628,6 +657,7 @@ fn as_type_ptr(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     let ptrtype = match get_ptr_basetype(ptrtype_str) {
@@ -665,6 +695,8 @@ fn as_type_ptr(
         &format!("{}:ptr", &ptrtype),
         is_mutable,
         mutable_elems,
+        global_ref,
+        None,
         is_undef,
     )?;
 
@@ -685,6 +717,7 @@ fn as_type_char(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__char {}", varname));
@@ -706,7 +739,16 @@ fn as_type_char(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "char", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "char",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -725,6 +767,7 @@ fn as_type_i8(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__i8 {}", varname));
@@ -746,7 +789,16 @@ fn as_type_i8(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "i8", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "i8",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -765,6 +817,7 @@ fn as_type_i16(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__i16 {}", varname));
@@ -786,7 +839,16 @@ fn as_type_i16(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "i16", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "i16",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -805,6 +867,7 @@ fn as_type_i24(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__i24 {}", varname));
@@ -826,7 +889,16 @@ fn as_type_i24(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "i24", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "i24",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -845,6 +917,7 @@ fn as_type_u8(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u8 {}", varname));
@@ -866,7 +939,16 @@ fn as_type_u8(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "u8", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "u8",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -885,6 +967,7 @@ fn as_type_u16(
 ) -> Result<(), VError> {
     let assigned: bool;
     let mutable_elems: bool = true;
+    let global_ref: bool = false;
     let mut is_undef: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u16 {}", varname));
@@ -906,7 +989,16 @@ fn as_type_u16(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "u16", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "u16",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -926,6 +1018,7 @@ fn as_type_u24(
     let assigned: bool;
     let mutable_elems: bool = true;
     let mut is_undef: bool = false;
+    let global_ref: bool = false;
 
     outputs::lines_vardecl_push(&format!("    var__u24 {}", varname));
 
@@ -946,7 +1039,16 @@ fn as_type_u24(
         }
     }
 
-    outputs::push_binding(varname, ln_no, "u24", is_mutable, mutable_elems, is_undef)?;
+    outputs::push_binding(
+        varname,
+        ln_no,
+        "u24",
+        is_mutable,
+        mutable_elems,
+        global_ref,
+        None,
+        is_undef,
+    )?;
 
     let evtype: String = match assigned {
         false => "decl".to_string(),
@@ -999,7 +1101,7 @@ fn init_is_undef(init_part: &LinePart) -> Result<bool, VError> {
     return Ok(false);
 }
 
-pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
+pub fn now(part: LinePart, line: &str, as_global: bool) -> Result<(), VError> {
     //
     let defined: bool;
     let varname: String;
@@ -1021,11 +1123,13 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     let init_value: Option<String>;
 
-    if outputs::get_fn_nondef_lns_started_in_active_fn() {
-        return errmsg(
-            part.ln_no,
-            &format!("Let statements cannot follow non-let statements within a function."),
-        );
+    if !as_global {
+        if outputs::get_fn_nondef_lns_started_in_active_fn() {
+            return errmsg(
+                part.ln_no,
+                &format!("Let statements cannot follow non-let statements within a function."),
+            );
+        }
     }
 
     // Check for a valid line terminator. `;/?`

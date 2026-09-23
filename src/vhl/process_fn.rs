@@ -285,6 +285,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let fn_name: String;
     let fn_name_raw = part.get_next()?.next;
     let fn_may_fail: bool;
+    let global_ref: bool = false;
 
     match fn_name_raw.find("(") {
         Some(index) => {
@@ -442,6 +443,8 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             &fn_arg.arg_type[..],
             fn_arg.arg_mutable,
             mutable_elems,
+            global_ref,
+            None,
             false,
         )?;
         outputs::push_var_bind_event(&fn_arg.arg_name, ln_no, "decl/def");

@@ -52,6 +52,165 @@ impl DefBlock {
     }
 }
 
+struct GlobalBlock {
+    global_def_ln_no: u64,
+    blk_name: String,
+    source_name: String,
+    module_name: Option<String>,
+    bindings: Vec<Binding>,
+    //
+    lines_vardecls: Vec<String>,
+    lines_vardefs: Vec<String>,
+}
+
+fn new_global_block(globalblk_name: &str, def_ln_no: u64) -> GlobalBlock {
+    return GlobalBlock {
+        global_def_ln_no: def_ln_no,
+        blk_name: globalblk_name.to_string(),
+        source_name: get_source_filename(),
+        module_name: None,
+        bindings: Vec::new(),
+        //
+        lines_vardecls: Vec::new(),
+        lines_vardefs: Vec::new(),
+    };
+}
+
+impl GlobalBlock {
+    pub fn push_var_bind_event(
+        &mut self,
+        varname: &str,
+        esrcfile: &str,
+        eln_no: u64,
+        etype: &str,
+    ) -> bool {
+        let vname: &str;
+
+        if varname.starts_with("_temp_") {
+            return true;
+        } else if varname.starts_with("_loop_ctr_") {
+            return true;
+        } else if varname.contains("[") {
+            let stop = varname.find("[").unwrap();
+            vname = &varname[..stop];
+        } else {
+            vname = varname;
+        }
+
+        for bind in &mut self.bindings {
+            if vname == &bind.GetName() {
+                bind.PushEvent(esrcfile, eln_no, etype);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    fn get_vartype(&self, vname: &str) -> String {
+        let mut vtype: String = "".to_string();
+
+        for binding in &self.bindings {
+            if binding.GetName() == vname {
+                vtype = binding.GetVartype();
+                break;
+            }
+        }
+        return vtype;
+    }
+
+    pub fn lines_vardecls_push(&mut self, decl_ln: &str) {
+        self.lines_vardecls.push(decl_ln.to_string());
+    }
+
+    pub fn perform_checks(&self) -> bool {
+        let had_error: bool = false;
+
+        for bind in &self.bindings {
+            let state: BindingState = bind.GetState(false);
+            let varname: String = bind.GetName();
+            let decl_ln: u64 = match bind.GetDeclLn() {
+                Some(ln_no) => ln_no,
+                None => {
+                    errmsg_nofile(&format!("Unable to determine decl ln_no of `{}`.", varname));
+                    return true;
+                }
+            };
+
+            if !state.is_used {
+                //------------------------------------------------------------//
+                // Check for multiple assignments to immutable variables.     //
+                //------------------------------------------------------------//
+                warnmsg(
+                    decl_ln,
+                    &format!("Global variable `{}` is unused.", varname),
+                );
+                //
+            }
+        }
+
+        return had_error;
+    }
+
+    pub fn write_output(&self, outfile: &mut File) {
+        //--------------------------------------------------------------------//
+        // Write out the contents of the global block.                        //
+        //--------------------------------------------------------------------//
+        let mut out_lines: Vec<String> = Vec::new();
+
+        match &self.module_name {
+            Some(mod_name) => {
+                out_lines.push(format!("global _m_{}__{}", mod_name, self.blk_name));
+            }
+            None => {
+                out_lines.push(format!("global {}", self.blk_name));
+            }
+        }
+
+        // Check if variable declaration lines need to be written
+        let write_vardecl_lns: bool;
+
+        if self.lines_vardecls.len() > 0 {
+            write_vardecl_lns = true;
+        } else {
+            write_vardecl_lns = false;
+        }
+
+        if write_vardecl_lns {
+            out_lines.push("    # vardecl lines".to_string());
+
+            for ln in self.lines_vardecls.iter() {
+                out_lines.push(ln.to_string());
+            }
+            out_lines.push("".to_string());
+        }
+
+        // Check if variable definition lines need to be written
+        let write_vardef_lns: bool;
+
+        if self.lines_vardefs.len() > 0 {
+            write_vardef_lns = true;
+        } else {
+            write_vardef_lns = false;
+        }
+
+        if write_vardef_lns {
+            out_lines.push("    # vardef lines".to_string());
+
+            for ln in self.lines_vardefs.iter() {
+                out_lines.push(ln.to_string());
+            }
+            out_lines.push("".to_string());
+        }
+
+        out_lines.push("endglobal".to_string());
+        out_lines.push("".to_string());
+
+        for ln in out_lines.iter() {
+            writeln!(outfile, "{}", ln).unwrap();
+        }
+    }
+}
+
 struct FnBlock {
     fn_def_ln_no: u64,
     fn_name: String,
@@ -151,6 +310,35 @@ impl FnBlock {
             }
         }
         return false;
+    }
+
+    fn varname_is_global_ref(&self, vname: &str) -> bool {
+        let varname = match vname.contains("[") {
+            true => {
+                let stop = vname.find("[").unwrap();
+                &vname[..stop]
+            }
+            false => vname,
+        };
+
+        for binding in &self.bindings {
+            if binding.GetName() == varname {
+                return binding.GetGlobalRef();
+            }
+        }
+        return false;
+    }
+
+    fn get_global_blk_name_from_varname(&self, vname: &str) -> String {
+        for binding in &self.bindings {
+            if binding.GetName() == vname {
+                match binding.GetGlobalBlkName() {
+                    Some(n) => return n,
+                    None => return "".to_string(),
+                }
+            }
+        }
+        return "".to_string();
     }
 
     pub fn get_error_in_fn(&self) -> bool {
@@ -642,6 +830,7 @@ impl FnBlock {
             let state: BindingState = bind.GetState(false);
             let varname: String = bind.GetName();
             let var_is_mut: bool = self.get_var_is_mut(&varname).unwrap();
+            let is_global_ref: bool = self.varname_is_global_ref(&varname);
             let decl_ln: u64 = match bind.GetDeclLn() {
                 Some(ln_no) => ln_no,
                 None => {
@@ -650,10 +839,14 @@ impl FnBlock {
                 }
             };
 
-            let bindtype = match self.varname_is_fn_arg(&varname) {
+            let mut bindtype = match self.varname_is_fn_arg(&varname) {
                 true => "Fn Arg".to_string(),
                 false => "Variable".to_string(),
             };
+
+            if is_global_ref {
+                bindtype = "Global reference".to_string();
+            }
 
             //----------------------------------------------------------------//
             // Check for multiple assignments to immutable variables.         //
@@ -673,7 +866,13 @@ impl FnBlock {
                 //------------------------------------------------------------//
                 // Check for multiple assignments to immutable variables.     //
                 //------------------------------------------------------------//
-                warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
+                if is_global_ref {
+                    if !bind.GetState(false).multi_def {
+                        warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
+                    }
+                } else {
+                    warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
+                }
                 //
             } else if var_is_mut && !state.defined {
                 //----------------------------------------------------------------//
@@ -926,10 +1125,12 @@ impl FnBlock {
 
 static mut ACTIVE_FN: String = String::new();
 static mut ACTIVE_DEFBLK: String = String::new();
+static mut ACTIVE_GLOBALBLK: String = String::new();
 static mut PLATFORM: String = String::new();
 static mut SRC_FILENAME: String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS: Vec<DefBlock> = Vec::new();
+static mut GLOBAL_BLOCKS: Vec<GlobalBlock> = Vec::new();
 static mut FN_BLOCKS: Vec<FnBlock> = Vec::new();
 static mut BUILTIN_LINES: Vec<String> = Vec::new();
 //
@@ -1095,6 +1296,26 @@ pub fn defblk_is_active() -> bool {
     return false;
 }
 
+pub fn globalblk_is_defined(globalblk_name: &str) -> bool {
+    unsafe {
+        for global_blk in GLOBAL_BLOCKS.iter() {
+            if global_blk.blk_name == globalblk_name {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+pub fn globalblk_is_active() -> bool {
+    unsafe {
+        if ACTIVE_GLOBALBLK != "~" {
+            return true;
+        }
+    }
+    return false;
+}
+
 pub fn fn_is_defined(fn_name: &str) -> bool {
     unsafe {
         for fn_blk in FN_BLOCKS.iter() {
@@ -1166,6 +1387,20 @@ pub fn varname_is_fn_arg_in_active_fn(arg_name: &str) -> bool {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         return FN_BLOCKS[last_ind].varname_is_fn_arg(arg_name);
+    }
+}
+
+pub fn varname_is_global_ref_in_active_fn(arg_name: &str) -> bool {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        return FN_BLOCKS[last_ind].varname_is_global_ref(arg_name);
+    }
+}
+
+pub fn get_global_blk_name_from_varname_in_active_fn(arg_name: &str) -> String {
+    unsafe {
+        let last_ind = FN_BLOCKS.len() - 1;
+        return FN_BLOCKS[last_ind].get_global_blk_name_from_varname(arg_name);
     }
 }
 
@@ -1266,6 +1501,37 @@ pub fn get_fn_arg_varname_in_active_fn(arg_name: &str) -> String {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
         return FN_BLOCKS[last_ind].get_fn_arg_varname(arg_name);
+    }
+}
+
+pub fn get_global_vartype(blk_name: &str, vname: &str) -> Option<String> {
+    let varname = match vname.contains("[") {
+        true => {
+            let stop = vname.find("[").unwrap();
+            &vname[..stop]
+        }
+        false => vname,
+    };
+
+    unsafe {
+        for global_blk in GLOBAL_BLOCKS.iter() {
+            if global_blk.blk_name == blk_name {
+                return Some(global_blk.get_vartype(varname).clone());
+            }
+        }
+        return None;
+    }
+}
+
+pub fn mark_global_as_used(ln_no: u64, blk_name: &str, varname: &str) {
+    unsafe {
+        let esrcfile: String = SRC_FILENAME.clone();
+
+        for global_blk in GLOBAL_BLOCKS.iter_mut() {
+            if global_blk.blk_name == blk_name {
+                global_blk.push_var_bind_event(varname, &esrcfile, ln_no, "use");
+            }
+        }
     }
 }
 
@@ -1432,6 +1698,16 @@ pub fn set_active_defblk(defblk_name: &str) {
     }
 }
 
+pub fn set_active_globalblk(globalblk_name: &str, def_ln_no: u64) {
+    unsafe {
+        ACTIVE_GLOBALBLK = globalblk_name.to_string();
+
+        if globalblk_name != "~" {
+            GLOBAL_BLOCKS.push(new_global_block(globalblk_name, def_ln_no));
+        }
+    }
+}
+
 pub fn get_platform() -> String {
     unsafe {
         return PLATFORM.clone();
@@ -1552,6 +1828,15 @@ pub fn increment_warning_count() {
 pub fn get_vartype(varname: &str) -> Option<String> {
     unsafe {
         let last_ind = FN_BLOCKS.len() - 1;
+
+        if FN_BLOCKS[last_ind].varname_is_global_ref(varname) {
+            if varname.contains(".") {
+                todo!();
+            }
+            let gvartype = get_global_vartype("_", varname);
+            return gvartype;
+        }
+
         return FN_BLOCKS[last_ind].get_vartype(varname);
     }
 }
@@ -1620,9 +1905,16 @@ pub fn blktypes_has_named_loop(loopname: &str) -> bool {
 }
 
 pub fn lines_vardecl_push(decl_ln: &str) {
-    unsafe {
-        let last_ind = FN_BLOCKS.len() - 1;
-        return FN_BLOCKS[last_ind].lines_vardecls_push(decl_ln);
+    if globalblk_is_active() {
+        unsafe {
+            let last_ind = GLOBAL_BLOCKS.len() - 1;
+            return GLOBAL_BLOCKS[last_ind].lines_vardecls_push(decl_ln);
+        }
+    } else {
+        unsafe {
+            let last_ind = FN_BLOCKS.len() - 1;
+            return FN_BLOCKS[last_ind].lines_vardecls_push(decl_ln);
+        }
     }
 }
 
@@ -1647,35 +1939,62 @@ pub fn lines_main_push(ln: &str) {
 }
 
 fn check_binding(bname: &str, ln_no: u64) -> Result<(), VError> {
+    let in_global_blk = globalblk_is_active();
+    let last_ind: usize;
+
     unsafe {
-        let last_ind = FN_BLOCKS.len() - 1;
+        last_ind = match in_global_blk {
+            true => GLOBAL_BLOCKS.len() - 1,
+            false => FN_BLOCKS.len() - 1,
+        };
+    }
 
-        //--------------------------------------------------------------------//
-        // Check if the binding is for a reserved word.                       //
-        //--------------------------------------------------------------------//
-        if binding::bind_name_is_reserved(&bname) {
-            return errmsg(
-                ln_no,
-                &format!("Reserved word `{}` cannot have a value bound to it.", bname),
-            );
-        }
+    //--------------------------------------------------------------------//
+    // Check if the binding is for a reserved word.                       //
+    //--------------------------------------------------------------------//
+    if binding::bind_name_is_reserved(&bname) {
+        return errmsg(
+            ln_no,
+            &format!("Reserved word `{}` cannot have a value bound to it.", bname),
+        );
+    }
 
-        //--------------------------------------------------------------------//
-        // Check if the binding was already defined.                          //
-        //--------------------------------------------------------------------//
-        for bind in &FN_BLOCKS[last_ind].bindings {
-            if bname == &bind.GetName() {
-                return errmsg(
-                    ln_no,
-                    &format!(
-                        "Binding `{}` previously declared on ln {}; cannot be redeclared.",
-                        bname,
-                        &bind.GetDeclLn().unwrap()
-                    ),
-                );
+    //--------------------------------------------------------------------//
+    // Check if the binding was already defined.                          //
+    //--------------------------------------------------------------------//
+    unsafe {
+        match in_global_blk {
+            true => {
+                for bind in &GLOBAL_BLOCKS[last_ind].bindings {
+                    if bname == &bind.GetName() {
+                        return errmsg(
+                            ln_no,
+                            &format!(
+                                "Binding `{}` previously declared on ln {}; cannot be redeclared.",
+                                bname,
+                                &bind.GetDeclLn().unwrap()
+                            ),
+                        );
+                    }
+                }
+            }
+            false => {
+                for bind in &FN_BLOCKS[last_ind].bindings {
+                    if bname == &bind.GetName() {
+                        return errmsg(
+                            ln_no,
+                            &format!(
+                                "Binding `{}` previously declared on ln {}; cannot be redeclared.",
+                                bname,
+                                &bind.GetDeclLn().unwrap()
+                            ),
+                        );
+                    }
+                }
             }
         }
     }
+
     return Ok(());
 }
 
@@ -1685,19 +2004,44 @@ pub fn push_binding(
     btype: &str,
     bmut: bool,
     bmut_elems: bool,
+    bglobal_ref: bool,
+    bglobal_blk_name: Option<&str>,
     bundef: bool,
 ) -> Result<(), VError> {
+    let in_global_blk = globalblk_is_active();
+
     check_binding(bname, ln_no)?;
 
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
-        let last_ind = FN_BLOCKS.len() - 1;
-        let fn_def_ln = FN_BLOCKS[last_ind].fn_def_ln_no;
 
-        FN_BLOCKS[last_ind]
-            .bindings
-            .push(binding::new_binding(bname, btype, bmut, bmut_elems, bundef));
-        FN_BLOCKS[last_ind].push_var_bind_event(bname, &esrcfile, fn_def_ln, "fn");
+        if in_global_blk {
+            let last_ind = GLOBAL_BLOCKS.len() - 1;
+
+            GLOBAL_BLOCKS[last_ind].bindings.push(binding::new_binding(
+                bname,
+                btype,
+                bmut,
+                bmut_elems,
+                bglobal_ref,
+                bglobal_blk_name,
+                bundef,
+            ));
+        } else {
+            let last_ind = FN_BLOCKS.len() - 1;
+            let fn_def_ln = FN_BLOCKS[last_ind].fn_def_ln_no;
+
+            FN_BLOCKS[last_ind].bindings.push(binding::new_binding(
+                bname,
+                btype,
+                bmut,
+                bmut_elems,
+                bglobal_ref,
+                bglobal_blk_name,
+                bundef,
+            ));
+            FN_BLOCKS[last_ind].push_var_bind_event(bname, &esrcfile, fn_def_ln, "fn");
+        }
     }
     return Ok(());
 }
@@ -1717,10 +2061,18 @@ pub fn get_slices_of_var_bind(varname: &str) -> Vec<String> {
 }
 
 pub fn push_var_bind_event(varname: &str, eln_no: u64, etype: &str) {
+    let in_global_blk = globalblk_is_active();
+
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
-        let last_ind = FN_BLOCKS.len() - 1;
-        FN_BLOCKS[last_ind].push_var_bind_event(varname, &esrcfile, eln_no, etype);
+
+        if in_global_blk {
+            let last_ind = GLOBAL_BLOCKS.len() - 1;
+            GLOBAL_BLOCKS[last_ind].push_var_bind_event(varname, &esrcfile, eln_no, etype);
+        } else {
+            let last_ind = FN_BLOCKS.len() - 1;
+            FN_BLOCKS[last_ind].push_var_bind_event(varname, &esrcfile, eln_no, etype);
+        }
     }
 }
 
@@ -1765,6 +2117,14 @@ pub fn write() -> bool {
     builtins::process();
 
     unsafe {
+        for global_blk in &GLOBAL_BLOCKS {
+            if global_blk.source_name != get_source_filename() {
+                continue;
+            }
+            if global_blk.perform_checks() {
+                had_error = true;
+            }
+        }
         for fn_blk in &FN_BLOCKS {
             if fn_blk.source_name != get_source_filename() {
                 continue;
@@ -1778,6 +2138,9 @@ pub fn write() -> bool {
             writeln!(outfile, "{}", ln).unwrap();
         }
 
+        for global_blk in &mut GLOBAL_BLOCKS {
+            global_blk.write_output(&mut outfile);
+        }
         for fn_blk in &mut FN_BLOCKS {
             fn_blk.write_output(&mut outfile);
         }

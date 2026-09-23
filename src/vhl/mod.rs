@@ -38,6 +38,8 @@ pub mod process_def;
 pub mod process_fn;
 pub mod process_fn_call;
 pub mod process_for;
+pub mod process_glob;
+pub mod process_global;
 pub mod process_let;
 pub mod process_loop;
 

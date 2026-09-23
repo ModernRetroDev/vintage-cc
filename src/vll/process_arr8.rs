@@ -12,7 +12,7 @@ fn as_type_i8(part: LinePart) -> bool {
     let init_len: u8;
     let mut i8_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
 
     // `arr8__i8,` <- clip off first 9 chars
     let len_str = &arr8_decl[9..];
@@ -110,7 +110,7 @@ fn as_type_i16(part: LinePart) -> bool {
     let init_len: u8;
     let mut i16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
 
     // `arr8__i16,` <- clip off first 10 chars
     let len_str = &arr8_decl[10..];
@@ -201,7 +201,7 @@ fn as_type_i24(part: LinePart) -> bool {
     let init_len: u8;
     let mut i24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
 
     // `arr8__i24,` <- clip off first 10 chars
     let len_str = &arr8_decl[10..];
@@ -302,7 +302,7 @@ fn as_type_u8(part: LinePart) -> bool {
     let init_len: u8;
     let mut u8_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
 
     // `arr8__u8,` <- clip off first 9 chars
     let len_str = &arr8_decl[9..];
@@ -400,7 +400,7 @@ fn as_type_u16(part: LinePart) -> bool {
     let init_len: u8;
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
 
     // `arr8__u16,` <- clip off first 10 chars
     let len_str = &arr8_decl[10..];
@@ -492,7 +492,7 @@ fn as_type_u24(part: LinePart) -> bool {
     let init_len: u8;
     let mut u24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr8__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
 
     // `arr8__u24,` <- clip off first 10 chars
     let len_str = &arr8_decl[10..];
@@ -586,11 +586,19 @@ fn as_type_u24(part: LinePart) -> bool {
 }
 
 pub fn now(part: LinePart) -> bool {
+    let active_blk: String;
     let active_fn: String;
 
+    active_blk = outputs::get_active_global_blk();
     active_fn = outputs::get_active_fn();
-    if active_fn.len() == 0 {
-        println!("ERROR: ln:{} arr8 set outside of function.", part.ln_no);
+
+    if active_blk.len() != 0 {
+    } else if active_fn.len() != 0 {
+    } else {
+        println!(
+            "ERROR: ln:{} arr8 set outside of function/global.",
+            part.ln_no
+        );
         return true;
     }
 

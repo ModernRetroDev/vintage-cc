@@ -17,7 +17,7 @@ fn as_type_u8(part: LinePart) -> bool {
             }
         }
         None => {
-            globname_arr = format!("arr8__{}__{}", outputs::get_active_fn(), &array_name[1..]);
+            globname_arr = get::arr8_fullname(&array_name);
         }
     }
 
@@ -55,7 +55,7 @@ fn as_type_u16(part: LinePart) -> bool {
             }
         }
         None => {
-            globname_arr = format!("arr16__{}__{}", outputs::get_active_fn(), &array_name[1..]);
+            globname_arr = get::arr16_fullname(&array_name);
         }
     }
 

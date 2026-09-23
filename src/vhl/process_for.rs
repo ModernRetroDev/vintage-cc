@@ -224,8 +224,8 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
         errmsg(
             part.ln_no,
             &format!(
-                "FOR: Expected index variable or `_`; got `{}`.",
-                eval_parts[0]
+                "Undeclared-variable `{}` as index.",
+                ind_var
             ),
         )?;
         return Err(VError::Handled);
@@ -323,8 +323,8 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
         errmsg(
             part.ln_no,
             &format!(
-                "FOR: Expected index variable or `_`; got `{}`.",
-                eval_parts[0]
+                "Undeclared-variable `{}` as index.",
+                ind_var
             ),
         )?;
         return Err(VError::Handled);

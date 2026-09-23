@@ -24,6 +24,9 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     if outputs::defblk_is_active() {
         outputs::set_active_defblk("~");
         return Ok(());
+    } else if outputs::globalblk_is_active() {
+        outputs::set_active_globalblk("~", 0);
+        return Ok(());
     }
 
     match outputs::blktypes_pop() {

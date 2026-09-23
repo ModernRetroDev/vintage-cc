@@ -11,7 +11,7 @@ fn as_type_u8(part: LinePart) -> bool {
     let init_len: u16;
     let mut u8_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("arr16__{}__{}", outputs::get_active_fn(), varname);
+    globname = format!("arr16__{}__{}", outputs::get_active_block(), varname);
 
     // `arr16__u8,` <- clip off first 10 chars
     let len_str = &arr16_decl[10..];

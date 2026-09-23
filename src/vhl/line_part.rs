@@ -113,6 +113,18 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_glob(&self) -> bool {
+        if self.next == "glob" {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_global(&self) -> bool {
+        if self.next == "global" {
+            return true;
+        }
+        return false;
+    }
     pub fn is_showbindhistory(&self) -> bool {
         if self.next.starts_with("showbindhistory") {
             return true;

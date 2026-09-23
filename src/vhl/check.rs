@@ -103,7 +103,15 @@ fn mark_sliceof_invalid(varname: &str, ln_no: u64) {
     }
 }
 
-pub fn set_bind_def(varname: &str, ln_no: u64) -> Result<(), VError> {
+pub fn set_bind_def(varname_raw: &str, ln_no: u64) -> Result<(), VError> {
+    let varname: String;
+    if varname_raw.contains("[") {
+        let split_pos = varname_raw.find("[").unwrap();
+        varname = varname_raw[..split_pos].to_string();
+    } else {
+        varname = varname_raw.to_string();
+    }
+
     let var_is_mut: bool = outputs::get_var_is_mut(&varname).unwrap();
     let var_state: BindingState = outputs::get_var_state(&varname).unwrap();
     if var_state.defined && !var_is_mut {

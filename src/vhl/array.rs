@@ -7,6 +7,9 @@ fn resolve_varname(supplied: &str) -> String {
 
     if outputs::varname_is_fn_arg_in_active_fn(supplied) {
         resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+    } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
+        let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
+        resolved_arg = format!("..{}.{}", global_blk_name, supplied);
     } else if outputs::get_vartype(supplied).is_some() {
         resolved_arg = format!(".{}", supplied);
     } else {
@@ -37,9 +40,14 @@ pub fn arg_is_array(arg: &str) -> bool {
 fn get_arraytype(arg: &str) -> String {
     let vartype: String;
 
-    vartype = outputs::get_vartype(&arg).unwrap();
-
-    return vartype.clone();
+    match outputs::get_vartype(&arg) {
+        Some(vtype) => {
+            return vtype.clone();
+        }
+        None => {
+            return "".to_string();
+        }
+    }
 }
 
 fn get_arraytype_part(ln_no: u64, arg: &str, desired: &str) -> Result<String, VError> {

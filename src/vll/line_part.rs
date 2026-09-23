@@ -294,6 +294,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_endglobal(&self) -> bool {
+        if self.next == "endglobal" {
+            return true;
+        }
+        return false;
+    }
     pub fn is_endif(&self) -> bool {
         if self.next == "endif" {
             return true;
@@ -380,6 +386,12 @@ impl LinePart {
     }
     pub fn is_get_length(&self) -> bool {
         if self.next.starts_with("get_length__") {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_global(&self) -> bool {
+        if self.next == "global" {
             return true;
         }
         return false;

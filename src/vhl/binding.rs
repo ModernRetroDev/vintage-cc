@@ -315,12 +315,14 @@ fn get_final_loop_type(levels: &Vec<String>) -> String {
 }
 
 pub struct Binding {
-    Name: String,        // name of the binding
-    Type: String,        // type of the underlying binding
-    Mutable: bool,       // binding declared as mutable?
-    MutableElems: bool,  // does type support element (e.g. list) mutation?
-    _Undef: bool,        // declared as undefined?
-    History: Vec<Event>, // Tracks changes to the binding
+    Name: String,                  // name of the binding
+    Type: String,                  // type of the underlying binding
+    Mutable: bool,                 // binding declared as mutable?
+    MutableElems: bool,            // does type support element (e.g. list) mutation?
+    GlobalRef: bool,               // is binding a reference to a global
+    GlobalBlkName: Option<String>, // name of the global block
+    _Undef: bool,                  // declared as undefined?
+    History: Vec<Event>,           // Tracks changes to the binding
 }
 
 pub fn new_binding(
@@ -328,17 +330,26 @@ pub fn new_binding(
     btype: &str,
     bmut: bool,
     bmut_elems: bool,
+    bglobal_ref: bool,
+    bglobal_blk_name: Option<&str>,
     bundef: bool,
 ) -> Binding {
     //
-    return Binding {
+    let blkname = match bglobal_blk_name {
+        Some(n) => Some(n.to_string()),
+        None => None,
+    };
+
+    Binding {
         Name: bname.to_string(),
         Type: btype.to_string(),
         Mutable: bmut,
         MutableElems: bmut_elems,
+        GlobalRef: bglobal_ref,
+        GlobalBlkName: blkname,
         _Undef: bundef,
         History: vec![],
-    };
+    }
 }
 
 impl Binding {
@@ -373,6 +384,14 @@ impl Binding {
 
     pub fn GetMutableElems(&self) -> bool {
         return self.MutableElems;
+    }
+
+    pub fn GetGlobalRef(&self) -> bool {
+        return self.GlobalRef;
+    }
+
+    pub fn GetGlobalBlkName(&self) -> Option<String> {
+        return self.GlobalBlkName.clone();
     }
 
     fn eval_block_state(
@@ -900,8 +919,10 @@ impl Binding {
                     } else if some_def_break {
                         if state.defined {
                             state.multi_def = true;
+                            state.maybe_def = false;
+                        } else {
+                            state.maybe_def = true;
                         }
-                        state.maybe_def = true;
                     } else if all_def {
                         if state.defined {
                             state.multi_def = true;
@@ -963,7 +984,7 @@ impl Binding {
                         state.clone(),
                         sublevels,
                         next_start,
-                        next_stop,
+                        stop,
                         debug,
                     );
 
@@ -981,9 +1002,11 @@ impl Binding {
                     if loopblk_state.loop_def {
                         if state.defined {
                             state.multi_def = true;
+                            state.maybe_def = false;
                         } else {
                             if loopblk_state.multi_def {
                                 state.multi_def = true;
+                                state.maybe_def = false;
                             } else if loopblk_state.loop_multi {
                                 state.multi_def = true;
                             }
@@ -992,6 +1015,7 @@ impl Binding {
                             }
                         }
                         state.defined = true;
+                        state.maybe_def = false;
                         state.valid = true;
                         state.maybe_valid = false;
                     }
@@ -1017,7 +1041,7 @@ impl Binding {
                         state.clone(),
                         sublevels,
                         next_start,
-                        next_stop,
+                        stop,
                         debug,
                     );
 
@@ -1050,6 +1074,8 @@ impl Binding {
                                 }
                             }
                             state.defined = true;
+                            state.maybe_def = false;
+                            loopblk_state.maybe_def = false;
                             state.valid = true;
                             state.maybe_valid = false;
                         }
@@ -1065,10 +1091,14 @@ impl Binding {
                                 state.multi_def = true;
                             }
                             state.defined = true;
+                            state.maybe_def = false;
+                            loopblk_state.maybe_def = false;
                             state.valid = true;
                             state.maybe_valid = false;
                         } else if loopblk_state.defined {
                             state.defined = true;
+                            state.maybe_def = false;
+                            loopblk_state.maybe_def = false;
                             state.valid = true;
                             state.maybe_valid = false;
                         }
@@ -1102,7 +1132,7 @@ impl Binding {
                         state.clone(),
                         sublevels,
                         next_start,
-                        next_stop,
+                        stop,
                         debug,
                     );
 

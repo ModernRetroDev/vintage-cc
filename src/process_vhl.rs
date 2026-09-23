@@ -19,6 +19,8 @@ use crate::vhl::process_eval_eq_rpn;
 use crate::vhl::process_fn;
 use crate::vhl::process_fn_call;
 use crate::vhl::process_for;
+use crate::vhl::process_glob;
+use crate::vhl::process_global;
 use crate::vhl::process_if_rpn;
 use crate::vhl::process_let;
 use crate::vhl::process_loop;
@@ -184,6 +186,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
 
     // make sure defblock is initially inactive
     outputs::set_active_defblk("~");
+    outputs::set_active_globalblk("~", 0);
 
     for nextline in lines {
         next_ln_no += 1;
@@ -194,6 +197,8 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         if line_is_comment(&nextline) {
             continue;
         }
+
+        // println!("{}: `{}`", next_ln_no, &nextline);
 
         match line_is_continued(&nextline) {
             true => {
@@ -234,6 +239,20 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
 
             preproc::load_def(ln_no, &line)?;
             continue;
+        } else if outputs::globalblk_is_active() {
+            next = line_get_first(ln_no, &line);
+            if next.is_endblk() {
+                process_endblk::now(next, &line)?;
+                continue;
+            }
+
+            let res_line = preproc::resolve_line(ln_no, &line)?;
+            if next.is_let() {
+                process_let::now(next, &res_line, true)?;
+                continue;
+            }
+            println!("!!![UNHANDLED] {}: {}", ln_no, &res_line);
+            continue;
         }
 
         let res_line = preproc::resolve_line(ln_no, &line)?;
@@ -260,6 +279,14 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
             process_def::now(next, &res_line)?;
             continue;
         }
+        if next.is_glob() {
+            process_glob::now(next, &res_line)?;
+            continue;
+        }
+        if next.is_global() {
+            process_global::now(next, &res_line)?;
+            continue;
+        }
         if next.is_continue() {
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_continue::now(next)?;
@@ -272,12 +299,11 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         }
 
         if next.is_endblk() {
-            outputs::set_fn_nondef_lns_started_in_active_fn();
             process_endblk::now(next, &res_line)?;
             continue;
         }
         if next.is_let() {
-            process_let::now(next, &res_line)?;
+            process_let::now(next, &res_line, false)?;
             continue;
         }
         if next.is_loop() {

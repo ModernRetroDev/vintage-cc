@@ -240,6 +240,10 @@ fn value_reference(
         }
     };
 
+    if !as_unsafe {
+        outputs::set_error_in_active_fn();
+    }
+
     if indexed_type.starts_with("array,") {
         return array::get_reference(ln_no, arg, &base_type, unique, as_unsafe);
     } else if indexed_type.starts_with("slice,") {

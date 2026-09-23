@@ -37,6 +37,7 @@ use crate::vll::process_eval_nzero;
 use crate::vll::process_fn;
 use crate::vll::process_get_alloc;
 use crate::vll::process_get_length;
+use crate::vll::process_global;
 use crate::vll::process_goto;
 use crate::vll::process_if;
 use crate::vll::process_ifnot;
@@ -243,7 +244,12 @@ fn process_source(s: String, is_final: bool) -> bool {
             continue;
         }
         if next.is_endfn() {
+            outputs::set_active_fn("");
             // println!("  ^^^^^ endfn");
+            continue;
+        }
+        if next.is_endglobal() {
+            outputs::set_active_global_blk("");
             continue;
         }
         if next.is_endif() {
@@ -332,6 +338,12 @@ fn process_source(s: String, is_final: bool) -> bool {
         }
         if next.is_get_length() {
             if process_get_length::now(next) {
+                return true;
+            }
+            continue;
+        }
+        if next.is_global() {
+            if process_global::now(next) {
                 return true;
             }
             continue;

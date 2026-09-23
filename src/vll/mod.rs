@@ -49,6 +49,7 @@ pub mod outputs;
 pub mod process_fn;
 pub mod process_get_alloc;
 pub mod process_get_length;
+pub mod process_global;
 pub mod process_goto;
 pub mod process_if;
 pub mod process_ifnot;

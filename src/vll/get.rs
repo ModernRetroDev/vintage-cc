@@ -6,6 +6,25 @@ static mut UNIQUE_LOOPBLK_CTR: u32 = 0;
 static mut UNIQUE_STR8_CTR: u32 = 0;
 
 pub fn arr8_fullname(v: &str) -> String {
+    if v.starts_with("..") {
+        let glob_v = v[2..].to_string();
+        let parts = glob_v.split(".");
+        let mut ctr: u8 = 0;
+        let mut gblk_name: String = "".to_string();
+        let mut var_name: String = "".to_string();
+
+        for part in parts.clone().into_iter() {
+            if ctr == 0 {
+                gblk_name = part.to_string();
+            } else if ctr == 1 {
+                var_name = part.to_string();
+            }
+
+            ctr += 1;
+        }
+        return format!(
+            "arr8____GLOB__{}__{}", gblk_name, var_name);
+    }
     return format!(
         "arr8__{}__{}",
         outputs::get_active_fn(),
@@ -52,43 +71,69 @@ pub fn terminate_fullname() -> String {
 }
 
 pub fn var_fullname(v: &str) -> String {
-    match v.matches(".").count() {
-        1 => {
-            let active_fn = outputs::get_active_fn();
-            let varname: String = v.trim_start_matches(".").to_string();
+    if v.starts_with("..") {
+        let glob_v = v[2..].to_string();
+        let parts = glob_v.split(".");
+        let mut ctr: u8 = 0;
+        let mut gblk_name: String = "".to_string();
+        let mut var_name: String = "".to_string();
 
-            let vtype: String = match outputs::var_is_ptr(&active_fn, &varname) {
-                true => "ptr".to_string(),
-                false => "var".to_string(),
-            };
-            return format!("{}__{}__{}", vtype, active_fn, varname);
-        }
-        2 => {
-            let mut fn_name: String = "".to_string();
-            let mut var_name: String = "".to_string();
-            let mut ctr: u8 = 0;
-            let parts = v.split(".");
-
-            for part in parts.clone().into_iter() {
-                if ctr == 1 {
-                    fn_name = part.to_string();
-                } else if ctr == 2 {
-                    var_name = part.to_string();
-                }
-
-                ctr += 1;
+        for part in parts.clone().into_iter() {
+            if ctr == 0 {
+                gblk_name = part.to_string();
+            } else if ctr == 1 {
+                var_name = part.to_string();
             }
-            let vtype: String = match outputs::var_is_ptr(&fn_name, &var_name) {
-                true => "ptr".to_string(),
-                false => "var".to_string(),
-            };
 
-            return format!("{}__{}__{}", vtype, fn_name, var_name);
+            ctr += 1;
         }
-        _ => {
-            return "".to_string();
+        let vtype: String = match outputs::var_is_ptr(&gblk_name, &var_name) {
+            true => "ptr".to_string(),
+            false => "var".to_string(),
+        };
+
+        return format!("{}____GLOB__{}__{}", vtype, gblk_name, var_name);
+
+    } else {
+        match v.matches(".").count() {
+            1 => {
+                let active_fn = outputs::get_active_fn();
+                let varname: String = v.trim_start_matches(".").to_string();
+
+                let vtype: String = match outputs::var_is_ptr(&active_fn, &varname) {
+                    true => "ptr".to_string(),
+                    false => "var".to_string(),
+                };
+                return format!("{}__{}__{}", vtype, active_fn, varname);
+            }
+            2 => {
+                let mut fn_name: String = "".to_string();
+                let mut var_name: String = "".to_string();
+                let mut ctr: u8 = 0;
+                let parts = v.split(".");
+
+                for part in parts.clone().into_iter() {
+                    if ctr == 1 {
+                        fn_name = part.to_string();
+                    } else if ctr == 2 {
+                        var_name = part.to_string();
+                    }
+
+                    ctr += 1;
+                }
+                let vtype: String = match outputs::var_is_ptr(&fn_name, &var_name) {
+                    true => "ptr".to_string(),
+                    false => "var".to_string(),
+                };
+
+                return format!("{}__{}__{}", vtype, fn_name, var_name);
+            }
+            _ => {
+                return "".to_string();
+            }
         }
     }
+
 }
 
 pub fn unique_eval_label() -> String {

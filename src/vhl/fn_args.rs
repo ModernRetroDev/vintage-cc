@@ -28,6 +28,9 @@ fn get_direct_deref_str(epart: &str) -> String {
 pub fn resolve_varname(supplied: &str) -> String {
     if outputs::varname_is_fn_arg_in_active_fn(supplied) {
         return format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+    } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
+        let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
+        return format!("..{}.{}", global_blk_name, supplied);
     } else if outputs::get_vartype(supplied).is_some() {
         return format!(".{}", supplied);
     } else {
@@ -41,6 +44,9 @@ pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Resul
     if no_deref {
         if outputs::varname_is_fn_arg_in_active_fn(supplied) {
             resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
+            let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
+            resolved_arg = format!("..{}.{}", global_blk_name, supplied);
         } else if array::arg_is_array(&supplied) {
             resolved_arg = format!(".{}", supplied);
         } else if type_strings::arg_is_strings_index(&supplied) {
@@ -56,6 +62,9 @@ pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Resul
     } else {
         if outputs::varname_is_fn_arg_in_active_fn(supplied) {
             resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+        } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
+            let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
+            resolved_arg = format!("..{}.{}", global_blk_name, supplied);
         } else if array::arg_is_array(&supplied) {
             check::variable(ln_no, &supplied)?;
             let temp_var = array::get_value(ln_no, &supplied)?;
