@@ -372,6 +372,7 @@ fn as_type_str(
     let global_ref: bool = false;
     let mutable_elems: bool = true;
     let in_main_fn: bool;
+    let in_gblock: bool = outputs::globalblk_is_active();
 
     if outputs::get_active_fn() == "main" {
         in_main_fn = true;
@@ -438,7 +439,7 @@ fn as_type_str(
                     outputs::lines_vardecl_push(&format!("    var__str8,{} {}", alen, varname));
                     outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", varname));
                 } else {
-                    if !in_main_fn {
+                    if !in_gblock && !in_main_fn {
                         outputs::lines_vardecl_push(&format!(
                             "    var__str8,{} _init_{} = {}",
                             initlen, varname, ival
@@ -553,24 +554,23 @@ fn as_type_bool(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__bool {}", varname));
+    decl_ln = format!("    var__bool {}", varname);
 
     match init_val {
         Some(ival) => {
             let ival_str = &ival[..];
             match ival_str {
-                "false" => {
-                    outputs::lines_vardef_push(&format!(
-                        "    equals__bool_bool .{} {}",
-                        varname, ival
-                    ));
-                }
-                "true" => {
-                    outputs::lines_vardef_push(&format!(
-                        "    equals__bool_bool .{} {}",
-                        varname, ival
-                    ));
+                "false" | "true" => {
+                    if in_gblock {
+                        decl_ln = format!("    var__bool {} = {}", varname, ival_str);
+                    } else {
+                        outputs::lines_vardef_push(
+                            &format!("    equals__bool_bool .{} {}",
+                                varname, ival));
+                    }
                 }
                 "undef" => {
                     is_undef = true;
@@ -585,6 +585,8 @@ fn as_type_bool(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -719,14 +721,20 @@ fn as_type_char(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__char {}", varname));
+    decl_ln = format!("    var__char {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_char(ln_no, &ival, false) {
                 let cval = fn_args::get_char_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__char_char .{} {}", varname, cval));
+                if in_gblock {
+                    decl_ln = format!("    var__char {} = {}", varname, cval);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__char_char .{} {}", varname, cval));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -738,6 +746,8 @@ fn as_type_char(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -769,14 +779,20 @@ fn as_type_i8(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__i8 {}", varname));
+    decl_ln = format!("    var__i8 {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_i8(ln_no, &ival, false) {
                 let i8val = fn_args::get_i8_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__i8_i8 .{} {}", varname, i8val));
+                if in_gblock {
+                    decl_ln = format!("    var__i8 {} = {}", varname, i8val);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__i8_i8 .{} {}", varname, i8val));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -788,6 +804,8 @@ fn as_type_i8(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -819,14 +837,20 @@ fn as_type_i16(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__i16 {}", varname));
+    decl_ln = format!("    var__i16 {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_i16(ln_no, &ival, false) {
                 let i16val = fn_args::get_i16_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__i16_i16 .{} {}", varname, i16val));
+                if in_gblock {
+                    decl_ln = format!("    var__i16 {} = {}", varname, i16val);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__i16_i16 .{} {}", varname, i16val));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -838,6 +862,8 @@ fn as_type_i16(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -869,14 +895,20 @@ fn as_type_i24(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__i24 {}", varname));
+    decl_ln = format!("    var__i24 {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_i24(ln_no, &ival, false) {
                 let i24val = fn_args::get_i24_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__i24_i24 .{} {}", varname, i24val));
+                if in_gblock {
+                    decl_ln = format!("    var__i24 {} = {}", varname, i24val);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__i24_i24 .{} {}", varname, i24val));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -888,6 +920,8 @@ fn as_type_i24(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -919,14 +953,20 @@ fn as_type_u8(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__u8 {}", varname));
+    decl_ln = format!("    var__u8 {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_u8(ln_no, &ival, false) {
                 let u8val = fn_args::get_u8_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__u8_u8 .{} {}", varname, u8val));
+                if in_gblock {
+                    decl_ln = format!("    var__u8 {} = {}", varname, u8val);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__u8_u8 .{} {}", varname, u8val));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -938,6 +978,8 @@ fn as_type_u8(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -969,14 +1011,20 @@ fn as_type_u16(
     let mutable_elems: bool = true;
     let global_ref: bool = false;
     let mut is_undef: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__u16 {}", varname));
+    decl_ln = format!("    var__u16 {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_u16(ln_no, &ival, false) {
                 let u16val = fn_args::get_u16_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__u16_u16 .{} {}", varname, u16val));
+                if in_gblock {
+                    decl_ln = format!("    var__u16 {} = {}", varname, u16val);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__u16_u16 .{} {}", varname, u16val));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -988,6 +1036,8 @@ fn as_type_u16(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,
@@ -1019,14 +1069,20 @@ fn as_type_u24(
     let mutable_elems: bool = true;
     let mut is_undef: bool = false;
     let global_ref: bool = false;
+    let in_gblock: bool = outputs::globalblk_is_active();
+    let mut decl_ln: String;
 
-    outputs::lines_vardecl_push(&format!("    var__u24 {}", varname));
+    decl_ln = format!("    var__u24 {}", varname);
 
     match init_val {
         Some(ival) => {
             if fn_args::is_type_u24(ln_no, &ival, false) {
                 let u24val = fn_args::get_u24_value_str(ln_no, &ival, false)?;
-                outputs::lines_vardef_push(&format!("    equals__u24_u24 .{} {}", varname, u24val));
+                if in_gblock {
+                    decl_ln = format!("    var__u24 {} = {}", varname, u24val);
+                } else {
+                    outputs::lines_vardef_push(&format!("    equals__u24_u24 .{} {}", varname, u24val));
+                }
             } else if ival == "undef" {
                 is_undef = true;
             } else {
@@ -1038,6 +1094,8 @@ fn as_type_u24(
             assigned = false;
         }
     }
+
+    outputs::lines_vardecl_push(&decl_ln);
 
     outputs::push_binding(
         varname,

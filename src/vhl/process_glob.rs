@@ -8,7 +8,7 @@ use crate::vhl::line_part::LinePart;
 pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     //
     let global_blk_name: String;
-    let mut varname: String;
+    let varname: String;
     let varname_len: usize;
     let mut varname_raw: LinePart;
     let global_ref: bool = true;
@@ -76,23 +76,48 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
         );
     }
 
+    let mut varname_only = varname.clone();
     if varname.contains("::") {
         let vname_parts: Vec<&str> = varname.split("::").collect();
         global_blk_name = vname_parts[0].to_string();
-        varname = vname_parts[1].to_string();
+        varname_only = vname_parts[1].to_string();
     } else {
         global_blk_name = "_".to_string();
     }
 
-    let glob_vartype = match outputs::get_global_vartype(&global_blk_name, &varname) {
+    let glob_vartype = match outputs::get_global_vartype(&global_blk_name, &varname_only) {
         Some(vt) => vt,
         None => {
             return errmsg(
                 part.ln_no,
-                &format!("Types are not specified when indicating global usage."),
+                &format!("Specified global block `{}` does not exist.", &global_blk_name),
             );
         }
     };
+
+    if glob_vartype == "" {
+        return errmsg(
+            part.ln_no,
+            &format!("Specified global variable `{}` does not exist.", &varname),
+        );
+    }
+
+    let glob_is_mut = match outputs::get_global_is_mutable(&global_blk_name, &varname_only) {
+        Some(vt) => vt,
+        None => {
+            return errmsg(
+                part.ln_no,
+                &format!("Specified global variable `{}` does not exist.", &varname),
+            );
+        }
+    };
+
+    if !glob_is_mut && is_mutable  {
+        return errmsg(
+            part.ln_no,
+            &format!("Cannot create mutable reference to immutable global variable `{}`", &varname),
+        );
+    }
 
     let mutable_elems = is_mutable;
 

@@ -106,20 +106,30 @@ impl GlobalBlock {
         return true;
     }
 
-    fn get_vartype(&self, vname: &str) -> String {
-        let mut vtype: String = "".to_string();
-
+    fn get_vartype(&self, vname: &str) -> Option<String> {
         for binding in &self.bindings {
             if binding.GetName() == vname {
-                vtype = binding.GetVartype();
-                break;
+                return Some(binding.GetVartype());
             }
         }
-        return vtype;
+        return None;
+    }
+
+    fn get_is_mutable(&self, vname: &str) -> Option<bool> {
+        for binding in &self.bindings {
+            if binding.GetName() == vname {
+                return Some(binding.GetMutable());
+            }
+        }
+        return None;
     }
 
     pub fn lines_vardecls_push(&mut self, decl_ln: &str) {
         self.lines_vardecls.push(decl_ln.to_string());
+    }
+
+    pub fn lines_vardef_push(&mut self, def_ln: &str) {
+        self.lines_vardefs.push(def_ln.to_string());
     }
 
     pub fn perform_checks(&self) -> bool {
@@ -1516,7 +1526,26 @@ pub fn get_global_vartype(blk_name: &str, vname: &str) -> Option<String> {
     unsafe {
         for global_blk in GLOBAL_BLOCKS.iter() {
             if global_blk.blk_name == blk_name {
-                return Some(global_blk.get_vartype(varname).clone());
+                return global_blk.get_vartype(varname);
+            }
+        }
+        return None;
+    }
+}
+
+pub fn get_global_is_mutable(blk_name: &str, vname: &str) -> Option<bool> {
+    let varname = match vname.contains("[") {
+        true => {
+            let stop = vname.find("[").unwrap();
+            &vname[..stop]
+        }
+        false => vname,
+    };
+
+    unsafe {
+        for global_blk in GLOBAL_BLOCKS.iter() {
+            if global_blk.blk_name == blk_name {
+                return global_blk.get_is_mutable(varname);
             }
         }
         return None;
@@ -1827,17 +1856,24 @@ pub fn increment_warning_count() {
 
 pub fn get_vartype(varname: &str) -> Option<String> {
     unsafe {
-        let last_ind = FN_BLOCKS.len() - 1;
+        if globalblk_is_active() {
+            let last_ind = GLOBAL_BLOCKS.len() - 1;
+            return GLOBAL_BLOCKS[last_ind].get_vartype(varname);
+        } else {
+            let last_ind = FN_BLOCKS.len() - 1;
 
-        if FN_BLOCKS[last_ind].varname_is_global_ref(varname) {
-            if varname.contains(".") {
-                todo!();
+            if FN_BLOCKS[last_ind].varname_is_global_ref(varname) {
+                if varname.contains("::") {
+                    let vname_parts: Vec<&str> = varname.split("::").collect();
+                    let global_blk_name = vname_parts[0].to_string();
+                    let varname_only = vname_parts[1].to_string();
+                    return get_global_vartype(&global_blk_name, &varname_only);
+                }
+                return get_global_vartype("_", varname);
             }
-            let gvartype = get_global_vartype("_", varname);
-            return gvartype;
-        }
 
-        return FN_BLOCKS[last_ind].get_vartype(varname);
+            return FN_BLOCKS[last_ind].get_vartype(varname);
+        }
     }
 }
 
@@ -1919,9 +1955,16 @@ pub fn lines_vardecl_push(decl_ln: &str) {
 }
 
 pub fn lines_vardef_push(def_ln: &str) {
-    unsafe {
-        let last_ind = FN_BLOCKS.len() - 1;
-        return FN_BLOCKS[last_ind].lines_vardef_push(def_ln);
+    if globalblk_is_active() {
+        unsafe {
+            let last_ind = GLOBAL_BLOCKS.len() - 1;
+            return GLOBAL_BLOCKS[last_ind].lines_vardef_push(def_ln);
+        }
+    } else {
+        unsafe {
+            let last_ind = FN_BLOCKS.len() - 1;
+            return FN_BLOCKS[last_ind].lines_vardef_push(def_ln);
+        }
     }
 }
 

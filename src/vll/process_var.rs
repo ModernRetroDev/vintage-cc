@@ -1,15 +1,42 @@
+use crate::vll::fn_args;
+use crate::vll::get;
 use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
 fn as_type_bool(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut bool_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    bool_byte.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next().next;
+
+        match &value[..] {
+            "false" => {
+                bool_byte.push(0);
+            },
+            "true" => {
+                bool_byte.push(1);
+            },
+            _ => {
+                println!(
+                    "ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
+                    part.ln_no, value
+                );
+                return true;
+            }
+        }
+    } else {
+        // no initial value specified; just allocate space
+        bool_byte.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -20,13 +47,60 @@ fn as_type_bool(part: LinePart) -> bool {
 }
 
 fn as_type_char(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut u8_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    u8_byte.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_char(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected a char type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let char_val_str = match fn_args::get_char_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get u8 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !char_val_str.starts_with("#$") {
+            println!(
+                "ERROR: ln:{} Expected a char literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u8 = match u8::from_str_radix(&char_val_str[2..], 16) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected a u8 value; got `{}`",
+                    part.ln_no, char_val_str
+                );
+                return true;
+            }
+        };
+        u8_byte.push(hval);
+    } else {
+        // no initial value specified; just allocate space
+        u8_byte.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -37,11 +111,14 @@ fn as_type_char(part: LinePart) -> bool {
 }
 
 fn as_type_file(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
     let mut file_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
     file_bytes.push(0); // .ptr_addr[0]
     file_bytes.push(0); // .ptr_addr[1]
@@ -63,14 +140,62 @@ fn as_type_file(part: LinePart) -> bool {
 }
 
 fn as_type_ptr(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    u16_bytes.push(0);
-    u16_bytes.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_u16(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected a u16 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_u16_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get u16 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#") {
+            println!(
+                "ERROR: ln:{} Expected a u16 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u16 = match u16::from_str_radix(&val_str[1..], 10) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected a u16 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        u16_bytes.push((0xFF & hval).try_into().unwrap());
+        u16_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+    } else {
+        // no initial value specified; just allocate space
+        u16_bytes.push(0);
+        u16_bytes.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -81,13 +206,60 @@ fn as_type_ptr(part: LinePart) -> bool {
 }
 
 fn as_type_i8(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut i8_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    i8_byte.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_i8(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected an i8 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_i8_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get i8 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#$") {
+            println!(
+                "ERROR: ln:{} Expected an i8 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u8 = match u8::from_str_radix(&val_str[2..], 16) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected an i8 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        i8_byte.push(hval);
+    } else {
+        // no initial value specified; just allocate space
+        i8_byte.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -98,14 +270,62 @@ fn as_type_i8(part: LinePart) -> bool {
 }
 
 fn as_type_i16(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut i16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    i16_bytes.push(0);
-    i16_bytes.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_i16(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected an i16 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_i16_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get i16 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#$") {
+            println!(
+                "ERROR: ln:{} Expected an i16 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u16 = match u16::from_str_radix(&val_str[2..], 16) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected an i16 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        i16_bytes.push((0xFF & hval).try_into().unwrap());
+        i16_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+    } else {
+        // no initial value specified; just allocate space
+        i16_bytes.push(0);
+        i16_bytes.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -116,15 +336,64 @@ fn as_type_i16(part: LinePart) -> bool {
 }
 
 fn as_type_i24(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut i24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    i24_bytes.push(0);
-    i24_bytes.push(0);
-    i24_bytes.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_i24(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected an i24 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_i24_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get i24 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#$") {
+            println!(
+                "ERROR: ln:{} Expected an i24 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u32 = match u32::from_str_radix(&val_str[2..], 16) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected an i24 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        i24_bytes.push((0xFF & hval).try_into().unwrap());
+        i24_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+        i24_bytes.push(((0xFF0000 & hval)>> 16).try_into().unwrap());
+    } else {
+        // no initial value specified; just allocate space
+        i24_bytes.push(0);
+        i24_bytes.push(0);
+        i24_bytes.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -135,13 +404,60 @@ fn as_type_i24(part: LinePart) -> bool {
 }
 
 fn as_type_u8(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut u8_byte: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    u8_byte.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_u8(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected a u8 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_u8_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get u8 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#") {
+            println!(
+                "ERROR: ln:{} Expected a u8 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u8 = match u8::from_str_radix(&val_str[1..], 10) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected a u8 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        u8_byte.push(hval);
+    } else {
+        // no initial value specified; just allocate space
+        u8_byte.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -152,14 +468,62 @@ fn as_type_u8(part: LinePart) -> bool {
 }
 
 fn as_type_u16(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut u16_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    u16_bytes.push(0);
-    u16_bytes.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_u16(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected a u16 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_u16_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get u16 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#") {
+            println!(
+                "ERROR: ln:{} Expected a u16 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u16 = match u16::from_str_radix(&val_str[1..], 10) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected a u16 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        u16_bytes.push((0xFF & hval).try_into().unwrap());
+        u16_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+    } else {
+        // no initial value specified; just allocate space
+        u16_bytes.push(0);
+        u16_bytes.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -170,15 +534,64 @@ fn as_type_u16(part: LinePart) -> bool {
 }
 
 fn as_type_u24(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
     let mut u24_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
-    u24_bytes.push(0);
-    u24_bytes.push(0);
-    u24_bytes.push(0);
+    if subsequent.next == "=" {
+        let value = subsequent.get_next();
+
+        if !fn_args::is_type_u24(&value) {
+            println!(
+                "ERROR: ln:{} EQUALS: Expected a u24 type; got `{}` instead.",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+        let val_str = match fn_args::get_u24_value_str(&value) {
+            Some(v) => v,
+            None => {
+                println!(
+                    "ERROR: ln:{} Failed to get u24 value of `{}`",
+                    part.ln_no, value.next
+                );
+                return true;
+            }
+        };
+
+        if !val_str.starts_with("#") {
+            println!(
+                "ERROR: ln:{} Expected a u24 literal value; got `{}`",
+                part.ln_no, value.next
+            );
+            return true;
+        }
+
+        let hval: u32 = match u32::from_str_radix(&val_str[1..], 10) {
+            Ok(v) => v,
+            Err(_) => {
+                println!(
+                    "ERROR: ln:{} Expected a u24 value; got `{}`",
+                    part.ln_no, val_str
+                );
+                return true;
+            }
+        };
+        u24_bytes.push((0xFF & hval).try_into().unwrap());
+        u24_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+        u24_bytes.push(((0xFF0000 & hval)>> 16).try_into().unwrap());
+    } else {
+        // no initial value specified; just allocate space
+        u24_bytes.push(0);
+        u24_bytes.push(0);
+        u24_bytes.push(0);
+    }
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
@@ -189,10 +602,13 @@ fn as_type_u24(part: LinePart) -> bool {
 }
 
 fn as_type_slice16(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let varname = part.get_next().next;
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
     let vardef: &str = &part.next;
     let mut basetype: Option<String> = None;
@@ -223,7 +639,7 @@ fn as_type_slice16(part: LinePart) -> bool {
 }
 
 fn as_type_str8(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let len_sz: usize;
     let str8_decl = part.next.clone();
     let strval_part: Option<LinePart>;
@@ -232,7 +648,10 @@ fn as_type_str8(part: LinePart) -> bool {
     let init_len: u8;
     let mut str_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
     // `var__str8,` <- clip off first 10 chars
     let len_str = &str8_decl[10..];
@@ -291,7 +710,7 @@ fn as_type_str8(part: LinePart) -> bool {
 }
 
 fn as_type_str16(part: LinePart) -> bool {
-    let globname: String;
+    let mut globname: String;
     let len_sz: usize;
     let str16_decl = part.next.clone();
     let strval_part: Option<LinePart>;
@@ -300,7 +719,10 @@ fn as_type_str16(part: LinePart) -> bool {
     let init_len: u16;
     let mut str_bytes: Vec<u8> = Vec::new();
 
-    globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    globname = get::var_fullname_opt(&varname, false);
+    if globname == "" {
+        globname = format!("var__{}__{}", outputs::get_active_fn(), varname);
+    }
 
     // `var__str16,` <- clip off first 11 chars
     let len_str = &str16_decl[11..];
@@ -363,10 +785,12 @@ fn as_type_str16(part: LinePart) -> bool {
 }
 
 pub fn now(part: LinePart) -> bool {
-    let active_fn: String;
+    // outputs::init_append()
 
-    active_fn = outputs::get_active_fn();
-    if active_fn.len() == 0 {
+    let active_fn = outputs::get_active_fn();
+    let active_gblk = outputs::get_active_global_blk();
+
+    if active_fn.len() == 0 && active_gblk.len() == 0{
         println!("ERROR: ln:{} var set outside of function.", part.ln_no);
         return true;
     }

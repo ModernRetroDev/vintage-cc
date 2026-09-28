@@ -142,3 +142,15 @@ pub fn set_bind_def(varname_raw: &str, ln_no: u64) -> Result<(), VError> {
 
     return Ok(());
 }
+
+pub fn not_in_global_block(ln_no: u64) -> Result<(), VError> {
+    if outputs::globalblk_is_active() {
+        return errmsg(
+            ln_no,
+            &format!(
+                "Only let statements are allowed within global blocks.",
+            ),
+        );
+    }
+    return Ok(());
+}

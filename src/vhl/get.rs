@@ -10,6 +10,15 @@ fn resolve_varname(supplied: &str) -> String {
 
     if outputs::varname_is_fn_arg_in_active_fn(supplied) {
         resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
+    } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
+        let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
+        if supplied.contains("::") {
+            let vname_parts: Vec<&str> = supplied.split("::").collect();
+            let varname_only = vname_parts[1].to_string();
+            resolved_arg = format!("..{}.{}", global_blk_name, varname_only);
+        } else {
+            resolved_arg = format!("..{}.{}", global_blk_name, supplied);
+        }
     } else if outputs::get_vartype(supplied).is_some() {
         resolved_arg = format!(".{}", supplied);
     } else {
@@ -368,10 +377,8 @@ pub fn resolved_arg(ln_no: u64, arg: &str) -> Result<String, VError> {
         resolved_arg = format!(".{}", value(ln_no, &arg)?);
     } else if outputs::varname_is_fn_arg_in_active_fn(arg) {
         resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(arg));
-    } else if outputs::get_vartype(arg).is_some() {
-        resolved_arg = format!(".{}", arg);
     } else {
-        resolved_arg = arg.to_string();
+        resolved_arg = resolve_varname(arg)
     }
 
     return Ok(resolved_arg);

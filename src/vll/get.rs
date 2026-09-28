@@ -70,7 +70,19 @@ pub fn terminate_fullname() -> String {
     return format!("var__{}__{}", active_fn, varname);
 }
 
-pub fn var_fullname(v: &str) -> String {
+pub fn var_fullname_opt(v: &str, dot_prefix: bool) -> String {
+    if !dot_prefix {
+        let gblk_name = outputs::get_active_global_blk();
+        if gblk_name != "" {
+            let vtype: String = match outputs::var_is_ptr(&gblk_name, &v) {
+                true => "ptr".to_string(),
+                false => "var".to_string(),
+            };
+
+            return format!("{}____GLOB__{}__{}", vtype, gblk_name, v);
+        }
+    }
+
     if v.starts_with("..") {
         let glob_v = v[2..].to_string();
         let parts = glob_v.split(".");
@@ -133,7 +145,10 @@ pub fn var_fullname(v: &str) -> String {
             }
         }
     }
+}
 
+pub fn var_fullname(v: &str) -> String {
+    return var_fullname_opt(v, true);
 }
 
 pub fn unique_eval_label() -> String {
