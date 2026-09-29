@@ -255,9 +255,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
             } else {
                 return errmsg(
                     ln_no,
-                    &format!(
-                        "Only let statements are allowed within global blocks.",
-                    ),
+                    &format!("Only let statements are allowed within global blocks.",),
                 );
             }
         }

@@ -567,9 +567,10 @@ fn as_type_bool(
                     if in_gblock {
                         decl_ln = format!("    var__bool {} = {}", varname, ival_str);
                     } else {
-                        outputs::lines_vardef_push(
-                            &format!("    equals__bool_bool .{} {}",
-                                varname, ival));
+                        outputs::lines_vardef_push(&format!(
+                            "    equals__bool_bool .{} {}",
+                            varname, ival
+                        ));
                     }
                 }
                 "undef" => {
@@ -733,7 +734,10 @@ fn as_type_char(
                 if in_gblock {
                     decl_ln = format!("    var__char {} = {}", varname, cval);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__char_char .{} {}", varname, cval));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__char_char .{} {}",
+                        varname, cval
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;
@@ -791,7 +795,10 @@ fn as_type_i8(
                 if in_gblock {
                     decl_ln = format!("    var__i8 {} = {}", varname, i8val);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__i8_i8 .{} {}", varname, i8val));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__i8_i8 .{} {}",
+                        varname, i8val
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;
@@ -849,7 +856,10 @@ fn as_type_i16(
                 if in_gblock {
                     decl_ln = format!("    var__i16 {} = {}", varname, i16val);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__i16_i16 .{} {}", varname, i16val));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__i16_i16 .{} {}",
+                        varname, i16val
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;
@@ -907,7 +917,10 @@ fn as_type_i24(
                 if in_gblock {
                     decl_ln = format!("    var__i24 {} = {}", varname, i24val);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__i24_i24 .{} {}", varname, i24val));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__i24_i24 .{} {}",
+                        varname, i24val
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;
@@ -965,7 +978,10 @@ fn as_type_u8(
                 if in_gblock {
                     decl_ln = format!("    var__u8 {} = {}", varname, u8val);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__u8_u8 .{} {}", varname, u8val));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__u8_u8 .{} {}",
+                        varname, u8val
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;
@@ -1023,7 +1039,10 @@ fn as_type_u16(
                 if in_gblock {
                     decl_ln = format!("    var__u16 {} = {}", varname, u16val);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__u16_u16 .{} {}", varname, u16val));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__u16_u16 .{} {}",
+                        varname, u16val
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;
@@ -1081,7 +1100,10 @@ fn as_type_u24(
                 if in_gblock {
                     decl_ln = format!("    var__u24 {} = {}", varname, u24val);
                 } else {
-                    outputs::lines_vardef_push(&format!("    equals__u24_u24 .{} {}", varname, u24val));
+                    outputs::lines_vardef_push(&format!(
+                        "    equals__u24_u24 .{} {}",
+                        varname, u24val
+                    ));
                 }
             } else if ival == "undef" {
                 is_undef = true;

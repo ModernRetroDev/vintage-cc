@@ -22,8 +22,7 @@ pub fn arr8_fullname(v: &str) -> String {
 
             ctr += 1;
         }
-        return format!(
-            "arr8____GLOB__{}__{}", gblk_name, var_name);
+        return format!("arr8____GLOB__{}__{}", gblk_name, var_name);
     }
     return format!(
         "arr8__{}__{}",
@@ -105,7 +104,6 @@ pub fn var_fullname_opt(v: &str, dot_prefix: bool) -> String {
         };
 
         return format!("{}____GLOB__{}__{}", vtype, gblk_name, var_name);
-
     } else {
         match v.matches(".").count() {
             1 => {

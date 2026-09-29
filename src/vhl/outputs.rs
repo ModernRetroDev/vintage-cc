@@ -1454,17 +1454,6 @@ pub fn get_fn_arg_type_by_pos(fn_name: &str, arg_pos: usize) -> Option<String> {
     }
 }
 
-pub fn get_fn_arg_type_by_name(fn_name: &str, arg_name: &str) -> Option<String> {
-    unsafe {
-        for fn_blk in FN_BLOCKS.iter() {
-            if fn_blk.fn_name == fn_name {
-                return Some(fn_blk.get_fn_arg_vartype(arg_name).clone());
-            }
-        }
-        return None;
-    }
-}
-
 pub fn get_fn_arg_varname_by_pos(fn_name: &str, arg_pos: usize) -> Option<String> {
     unsafe {
         for fn_blk in FN_BLOCKS.iter() {

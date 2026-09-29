@@ -482,47 +482,60 @@ impl GlobalBlock {
             } else if vartype == "ptr".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}, ${:02X}", varvals[0], varvals[1]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}, ${:02X}", varvals[0], varvals[1]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "bool".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}", varvals[0]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}", varvals[0]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "char".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}", varvals[0]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}", varvals[0]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "i8".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}", varvals[0]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}", varvals[0]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "i16".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}, ${:02X}", varvals[0], varvals[1]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}, ${:02X}", varvals[0], varvals[1]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "i24".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}, ${:02X}, ${:02X}", varvals[0], varvals[1], varvals[2]));
+                self.lines_vardefs.push(format!(
+                    "   .byte ${:02X}, ${:02X}, ${:02X}",
+                    varvals[0], varvals[1], varvals[2]
+                ));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "u8".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}", varvals[0]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}", varvals[0]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "u16".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}, ${:02X}", varvals[0], varvals[1]));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X}, ${:02X}", varvals[0], varvals[1]));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "u24".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
-                self.lines_vardefs.push(format!("   .byte ${:02X}, ${:02X}, ${:02X}", varvals[0], varvals[1], varvals[2]));
+                self.lines_vardefs.push(format!(
+                    "   .byte ${:02X}, ${:02X}, ${:02X}",
+                    varvals[0], varvals[1], varvals[2]
+                ));
                 self.lines_vardefs.push("".to_string());
             } else if vartype == "file".to_string() {
                 self.lines_vardefs
@@ -2419,7 +2432,7 @@ pub fn set_arr8_index(arr8name: &str) {
 pub fn get_arr8type(arr8name: &str) -> Option<String> {
     unsafe {
         if ACTIVE_FN == "" {
-            return None
+            return None;
         }
 
         for global_blk in GLOBAL_BLOCKS.iter() {
@@ -2451,7 +2464,7 @@ pub fn set_arr16_index(arr16name: &str) {
 pub fn get_arr16type(arr16name: &str) -> Option<String> {
     unsafe {
         if ACTIVE_FN == "" {
-            return None
+            return None;
         }
 
         for global_blk in GLOBAL_BLOCKS.iter() {

@@ -147,9 +147,7 @@ pub fn not_in_global_block(ln_no: u64) -> Result<(), VError> {
     if outputs::globalblk_is_active() {
         return errmsg(
             ln_no,
-            &format!(
-                "Only let statements are allowed within global blocks.",
-            ),
+            &format!("Only let statements are allowed within global blocks.",),
         );
     }
     return Ok(());

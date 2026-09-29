@@ -223,10 +223,7 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
     } else {
         errmsg(
             part.ln_no,
-            &format!(
-                "Undeclared-variable `{}` as index.",
-                ind_var
-            ),
+            &format!("Undeclared-variable `{}` as index.", ind_var),
         )?;
         return Err(VError::Handled);
     }
@@ -322,10 +319,7 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
     } else {
         errmsg(
             part.ln_no,
-            &format!(
-                "Undeclared-variable `{}` as index.",
-                ind_var
-            ),
+            &format!("Undeclared-variable `{}` as index.", ind_var),
         )?;
         return Err(VError::Handled);
     }

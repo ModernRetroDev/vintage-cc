@@ -90,7 +90,10 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
         None => {
             return errmsg(
                 part.ln_no,
-                &format!("Specified global block `{}` does not exist.", &global_blk_name),
+                &format!(
+                    "Specified global block `{}` does not exist.",
+                    &global_blk_name
+                ),
             );
         }
     };
@@ -112,10 +115,13 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
         }
     };
 
-    if !glob_is_mut && is_mutable  {
+    if !glob_is_mut && is_mutable {
         return errmsg(
             part.ln_no,
-            &format!("Cannot create mutable reference to immutable global variable `{}`", &varname),
+            &format!(
+                "Cannot create mutable reference to immutable global variable `{}`",
+                &varname
+            ),
         );
     }
 

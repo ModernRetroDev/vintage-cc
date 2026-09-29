@@ -21,10 +21,10 @@ fn as_type_bool(part: LinePart) -> bool {
         match &value[..] {
             "false" => {
                 bool_byte.push(0);
-            },
+            }
             "true" => {
                 bool_byte.push(1);
-            },
+            }
             _ => {
                 println!(
                     "ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
@@ -190,7 +190,7 @@ fn as_type_ptr(part: LinePart) -> bool {
             }
         };
         u16_bytes.push((0xFF & hval).try_into().unwrap());
-        u16_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+        u16_bytes.push(((0xFF00 & hval) >> 8).try_into().unwrap());
     } else {
         // no initial value specified; just allocate space
         u16_bytes.push(0);
@@ -320,7 +320,7 @@ fn as_type_i16(part: LinePart) -> bool {
             }
         };
         i16_bytes.push((0xFF & hval).try_into().unwrap());
-        i16_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+        i16_bytes.push(((0xFF00 & hval) >> 8).try_into().unwrap());
     } else {
         // no initial value specified; just allocate space
         i16_bytes.push(0);
@@ -386,8 +386,8 @@ fn as_type_i24(part: LinePart) -> bool {
             }
         };
         i24_bytes.push((0xFF & hval).try_into().unwrap());
-        i24_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
-        i24_bytes.push(((0xFF0000 & hval)>> 16).try_into().unwrap());
+        i24_bytes.push(((0xFF00 & hval) >> 8).try_into().unwrap());
+        i24_bytes.push(((0xFF0000 & hval) >> 16).try_into().unwrap());
     } else {
         // no initial value specified; just allocate space
         i24_bytes.push(0);
@@ -518,7 +518,7 @@ fn as_type_u16(part: LinePart) -> bool {
             }
         };
         u16_bytes.push((0xFF & hval).try_into().unwrap());
-        u16_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
+        u16_bytes.push(((0xFF00 & hval) >> 8).try_into().unwrap());
     } else {
         // no initial value specified; just allocate space
         u16_bytes.push(0);
@@ -584,8 +584,8 @@ fn as_type_u24(part: LinePart) -> bool {
             }
         };
         u24_bytes.push((0xFF & hval).try_into().unwrap());
-        u24_bytes.push(((0xFF00 & hval)>> 8).try_into().unwrap());
-        u24_bytes.push(((0xFF0000 & hval)>> 16).try_into().unwrap());
+        u24_bytes.push(((0xFF00 & hval) >> 8).try_into().unwrap());
+        u24_bytes.push(((0xFF0000 & hval) >> 16).try_into().unwrap());
     } else {
         // no initial value specified; just allocate space
         u24_bytes.push(0);
@@ -790,7 +790,7 @@ pub fn now(part: LinePart) -> bool {
     let active_fn = outputs::get_active_fn();
     let active_gblk = outputs::get_active_global_blk();
 
-    if active_fn.len() == 0 && active_gblk.len() == 0{
+    if active_fn.len() == 0 && active_gblk.len() == 0 {
         println!("ERROR: ln:{} var set outside of function.", part.ln_no);
         return true;
     }
