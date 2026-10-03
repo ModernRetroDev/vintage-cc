@@ -80,6 +80,8 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             // we will need an `._error` var
             outputs::set_error_in_active_fn();
 
+            outputs::mark_hidden_global_variable("    var__str8,105 _buf_str");
+
             let combined = all_text[paren_ind + 1..].to_string();
             let fname_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 

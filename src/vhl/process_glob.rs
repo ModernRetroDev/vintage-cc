@@ -88,13 +88,23 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let glob_vartype = match outputs::get_global_vartype(&global_blk_name, &varname_only) {
         Some(vt) => vt,
         None => {
-            return errmsg(
-                part.ln_no,
-                &format!(
-                    "Specified global block `{}` does not exist.",
-                    &global_blk_name
-                ),
-            );
+            if global_blk_name == "_" {
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Cannot reference `{}`; no unnamed global block was defined.",
+                        varname_only
+                    ),
+                );
+            } else {
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Specified global block `{}` does not exist.",
+                        &global_blk_name
+                    ),
+                );
+            }
         }
     };
 

@@ -188,6 +188,14 @@ impl GlobalBlock {
         if write_vardecl_lns {
             out_lines.push("    # vardecl lines".to_string());
 
+            if self.blk_name == "_" {
+                unsafe {
+                    for ln in HIDDEN_GLOBALS.iter() {
+                        out_lines.push(ln.to_string());
+                    }
+                }
+            }
+
             for ln in self.lines_vardecls.iter() {
                 out_lines.push(ln.to_string());
             }
@@ -1141,6 +1149,7 @@ static mut SRC_FILENAME: String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS: Vec<DefBlock> = Vec::new();
 static mut GLOBAL_BLOCKS: Vec<GlobalBlock> = Vec::new();
+static mut HIDDEN_GLOBALS: Vec<String> = Vec::new();
 static mut FN_BLOCKS: Vec<FnBlock> = Vec::new();
 static mut BUILTIN_LINES: Vec<String> = Vec::new();
 //
@@ -1627,6 +1636,18 @@ pub fn set_output_filename(outname: &str) {
 pub fn set_source_filename(srcname: &str) {
     unsafe {
         SRC_FILENAME = srcname.to_string();
+    }
+}
+//
+pub fn mark_hidden_global_variable(gv_decl: &str) {
+    unsafe {
+        for hglob in HIDDEN_GLOBALS.iter() {
+            if hglob == gv_decl {
+                return;
+            }
+        }
+
+        HIDDEN_GLOBALS.push(gv_decl.to_string());
     }
 }
 
@@ -2170,8 +2191,25 @@ pub fn write() -> bool {
             writeln!(outfile, "{}", ln).unwrap();
         }
 
+        let mut wrote_unnamed_gblk: bool = false;
         for global_blk in &mut GLOBAL_BLOCKS {
+            if global_blk.blk_name == "_" {
+                wrote_unnamed_gblk = true;
+            }
             global_blk.write_output(&mut outfile);
+        }
+        if !wrote_unnamed_gblk {
+            if HIDDEN_GLOBALS.len() > 0 {
+                writeln!(outfile, "global _").unwrap();
+
+                for ln in HIDDEN_GLOBALS.iter() {
+                    writeln!(outfile, "{}", ln).unwrap();
+                }
+
+                writeln!(outfile, "").unwrap();
+                writeln!(outfile, "endglobal").unwrap();
+                writeln!(outfile, "").unwrap();
+            }
         }
         for fn_blk in &mut FN_BLOCKS {
             fn_blk.write_output(&mut outfile);
