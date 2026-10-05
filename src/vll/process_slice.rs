@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
@@ -37,9 +38,7 @@ fn as_slice_xy(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_xy");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -269,9 +268,7 @@ fn as_slice_xiy(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_xy");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -507,9 +504,7 @@ fn as_slice_xyi(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_xy");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -746,9 +741,7 @@ fn as_slice_xiyi(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_xy");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -982,9 +975,7 @@ fn as_slice_all(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1064,9 +1055,7 @@ fn as_slice_from(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_from");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1222,9 +1211,7 @@ fn as_slice_fromi(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_from");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1386,9 +1373,7 @@ fn as_slice_to(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_to");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1543,9 +1528,7 @@ fn as_slice_toi(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("slice_to");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//

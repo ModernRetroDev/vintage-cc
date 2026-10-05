@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
@@ -20,9 +21,7 @@ pub fn as_types_u8_i8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__8_8");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -94,9 +93,7 @@ pub fn as_types_u8_i16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__8_16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -169,9 +166,7 @@ pub fn as_types_u8_i24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__8_24");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -244,9 +239,7 @@ pub fn as_types_u16_i8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__16_8");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -324,9 +317,7 @@ pub fn as_types_u16_i16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__16_16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -404,9 +395,7 @@ pub fn as_types_u16_i24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__16_24");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -485,9 +474,7 @@ pub fn as_types_u24_i8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__24_8");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -562,9 +549,7 @@ pub fn as_types_u24_i16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__24_16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -639,9 +624,7 @@ pub fn as_types_u24_i24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__24_24");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -718,9 +701,7 @@ pub fn as_types_i8_u8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__8_8");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -792,9 +773,7 @@ pub fn as_types_i8_u16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__8_16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -866,9 +845,7 @@ pub fn as_types_i8_u24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__8_24");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -940,9 +917,7 @@ pub fn as_types_i16_u8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__16_8");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1020,9 +995,7 @@ pub fn as_types_i16_u16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__16_16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1100,9 +1073,7 @@ pub fn as_types_i16_u24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__16_24");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1180,9 +1151,7 @@ pub fn as_types_i24_u8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__24_8");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1257,9 +1226,7 @@ pub fn as_types_i24_u16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__24_16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -1334,9 +1301,7 @@ pub fn as_types_i24_u24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("typeconv__24_24");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//

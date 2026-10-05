@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -23,9 +24,7 @@ fn as_type_file(part: LinePart) -> Result<(), VError> {
     builtins::mark_as_used(&part.next);
 
     // read in the file variable name
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part.clone())?;
     retvar_res = get::var_fullname(&retvar);
 
     // read in the file mode

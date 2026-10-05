@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
@@ -23,9 +24,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     lhs_isvar = lhs_part.is_varname();
@@ -94,9 +93,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     lhs_isvar = lhs_part.is_varname();
@@ -197,9 +194,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     lhs_isvar = lhs_part.is_varname();
@@ -330,9 +325,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let evalname: String;
     let evalname_out: String;
 
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     lhs_isvar = lhs_part.is_varname();
@@ -419,9 +412,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     lhs_isvar = lhs_part.is_varname();
@@ -540,9 +531,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !retvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     lhs_isvar = lhs_part.is_varname();

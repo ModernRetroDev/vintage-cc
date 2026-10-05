@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -21,9 +22,7 @@ fn as_types_file_file(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -95,9 +94,7 @@ fn as_types_ptr_arr8(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -147,9 +144,7 @@ fn as_types_ptr_arr16(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -200,17 +195,13 @@ fn as_types_ptr_ptr(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
     //------------------------------------------------------------------------//
-    if !rhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", rhs));
-    }
+    check::is_varname(rhs_part)?;
     rhs_res = get::var_fullname(&rhs);
 
     let vartype_rhs: String;
@@ -261,9 +252,7 @@ fn as_types_slice16_slice16(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("equals__slice16_slice16");
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -334,9 +323,7 @@ fn as_types_str_str(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//

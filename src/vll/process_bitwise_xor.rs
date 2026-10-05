@@ -1,3 +1,4 @@
+use crate::vll::check;
 use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
@@ -14,9 +15,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let orval_part = varname_part.get_next();
     let resolved: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -68,9 +67,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let orval_part = varname_part.get_next();
     let orval_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -144,9 +141,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let orval_part = varname_part.get_next();
     let orval_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -245,9 +240,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let orval_part = varname_part.get_next();
     let resolved: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -300,9 +293,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let orval_part = varname_part.get_next();
     let orval_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -386,9 +377,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let orval_part = varname_part.get_next();
     let orval_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //

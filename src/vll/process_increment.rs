@@ -1,3 +1,4 @@
+use crate::vll::check;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -13,9 +14,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();
@@ -45,9 +44,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();
@@ -81,9 +78,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();
@@ -121,9 +116,7 @@ fn as_type_ptr(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();
@@ -157,9 +150,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();
@@ -189,9 +180,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();
@@ -225,9 +214,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let thisvar_res: String;
 
     // read in the variable name
-    if !thisvar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", thisvar));
-    }
+    check::is_varname(thisvar_part)?;
     thisvar_res = get::var_fullname(&thisvar);
 
     let vtype = outputs::get_vartype(&thisvar_res).unwrap();

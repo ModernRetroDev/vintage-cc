@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
@@ -13,9 +14,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -53,9 +52,7 @@ fn as_type_i8_n(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("rshift__u8_n");
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -103,9 +100,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let varname_part = part.get_next();
     let varname_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -148,9 +143,7 @@ fn as_type_i16_n(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("rshift__u16_n");
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -218,9 +211,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let varname_part = part.get_next();
     let varname_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -266,9 +257,7 @@ fn as_type_i24_n(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used("rshift__u24_n");
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -351,9 +340,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -391,9 +378,7 @@ fn as_type_u8_n(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -441,9 +426,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let varname_part = part.get_next();
     let varname_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -486,9 +469,7 @@ fn as_type_u16_n(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -557,9 +538,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let varname_part = part.get_next();
     let varname_res: String;
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //
@@ -605,9 +584,7 @@ fn as_type_u24_n(part: LinePart) -> Result<(), VError> {
 
     builtins::mark_as_used(&part.next);
 
-    if !varname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
-    }
+    check::is_varname(varname_part)?;
 
     //------------------------------------------------------------------------//
     // Extract the variable name                                              //

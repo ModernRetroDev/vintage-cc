@@ -1,3 +1,4 @@
+use crate::vll::check;
 use crate::vll::fn_args;
 use crate::vll::get;
 use crate::vll::outputs;
@@ -17,9 +18,7 @@ pub fn as_types_i24_bool(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -79,9 +78,7 @@ pub fn as_types_i24_i8(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -161,9 +158,7 @@ pub fn as_types_i24_i16(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//
@@ -277,9 +272,7 @@ pub fn as_types_i24_i24(part: LinePart) -> Result<(), VError> {
     let lhs_res: String;
     let rhs_res: String;
 
-    if !lhs_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
-    }
+    check::is_varname(lhs_part)?;
     lhs_res = get::var_fullname(&lhs);
 
     //------------------------------------------------------------------------//

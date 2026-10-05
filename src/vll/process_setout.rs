@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -33,9 +34,7 @@ fn as_type_file(part: LinePart) -> Result<(), VError> {
     builtins::mark_as_used(&part.next);
 
     // read in the file variable name
-    if !filevar_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", filevar));
-    }
+    check::is_varname(filevar_part)?;
     filevar_res = get::var_fullname(&filevar);
 
     let errvar_res = get::errvar_fullname();

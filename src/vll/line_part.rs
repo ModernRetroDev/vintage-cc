@@ -1,3 +1,4 @@
+#[derive(Clone)]
 pub struct LinePart {
     pub ln_no: u64,   // number of line containing the part
     pub next: String, // next part of a line

@@ -1,4 +1,5 @@
 use crate::vll::builtins;
+use crate::vll::check;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -26,9 +27,7 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
-    if !ptrname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
-    }
+    check::is_varname(ptrname_part)?;
 
     if !array_part.is_varname() {
         return errmsg(
@@ -172,9 +171,7 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
-    if !ptrname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
-    }
+    check::is_varname(ptrname_part)?;
 
     if !array_part.is_varname() {
         return errmsg(
@@ -339,9 +336,7 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
-    if !ptrname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
-    }
+    check::is_varname(ptrname_part)?;
 
     if !slice_part.is_varname() {
         return errmsg(
@@ -505,9 +500,7 @@ fn as_type_str8(part: LinePart, safe_op: bool) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
-    if !ptrname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
-    }
+    check::is_varname(ptrname_part)?;
 
     if !string_part.is_varname() {
         return errmsg(
@@ -617,9 +610,7 @@ fn as_type_str16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
-    if !ptrname_part.is_varname() {
-        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
-    }
+    check::is_varname(ptrname_part)?;
 
     if !string_part.is_varname() {
         return errmsg(

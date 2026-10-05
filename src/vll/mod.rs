@@ -1,4 +1,5 @@
 pub mod builtins;
+pub mod check;
 pub mod errmsg;
 pub mod fn_args;
 pub mod get;

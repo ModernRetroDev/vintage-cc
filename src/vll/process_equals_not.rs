@@ -1,3 +1,4 @@
+use crate::vll::check;
 use crate::vll::get;
 use crate::vll::outputs;
 
@@ -18,12 +19,7 @@ fn as_types_bool_bool(part: LinePart) -> Result<(), VError> {
     let evalname: String;
     let evalname_out: String;
 
-    if !retvar_part.is_varname() {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected varname, got `{}`", retvar),
-        );
-    }
+    check::is_varname(retvar_part)?;
     retvar_res = get::var_fullname(&retvar);
 
     rhs_isvar = rhs_part.is_varname();
