@@ -4,7 +4,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_arr8(part: LinePart, safe_op: bool) -> Result<(), VError> {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let array = ptrname_part.get_next().next;
@@ -24,19 +27,14 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
     if !ptrname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, ptrname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
     }
 
     if !array_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected arr8 var; got `{}`",
-            part.ln_no, array
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected arr8 var; got `{}`", array),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -46,11 +44,13 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
     match outputs::get_vartype(&ptrname_res) {
         Some(vtype) => {
             if !(vtype == "ptr" || vtype.ends_with(":ptr")) {
-                println!(
-                    "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
-                    part.ln_no, ptrname, vtype
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a ptr type; got `{}`, which is type `{}`",
+                        ptrname, vtype
+                    ),
                 );
-                return true;
             }
         }
         None => {}
@@ -68,11 +68,10 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
             match outputs::get_arr8type(&array_res) {
                 Some(btype) => btype,
                 None => {
-                    println!(
-                        "ERROR: ln:{} Expected an arr8 type; got `{}` instead",
-                        part.ln_no, array
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Expected an arr8 type; got `{}` instead", array),
                     );
-                    return true;
                 }
             }
         }
@@ -92,11 +91,10 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
             format!("_ref__arr8_3b{}", unsafe_tag)
         }
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled basetype `{}`, for reference.",
-                part.ln_no, array_btype
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled basetype `{}`, for reference.", array_btype),
             );
-            return true;
         }
     };
 
@@ -109,9 +107,12 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
         match outputs::get_vartype(&index_res) {
             Some(vtype) => {
                 if vtype != "u8" {
-                    println!(
-                        "ERROR: ln:{} Expected a u8 type; got `{}`, which is type `{}`",
-                        part.ln_no, index, vtype
+                    _ = errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u8 type; got `{}`, which is type `{}`",
+                            index, vtype
+                        ),
                     )
                 }
             }
@@ -148,10 +149,10 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
+fn as_type_arr16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let array = ptrname_part.get_next().next;
@@ -172,19 +173,14 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
     if !ptrname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, ptrname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
     }
 
     if !array_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected arr16 var; got `{}`",
-            part.ln_no, array
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected arr16 var; got `{}`", array),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -194,11 +190,13 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
     match outputs::get_vartype(&ptrname_res) {
         Some(vtype) => {
             if !(vtype == "ptr" || vtype.ends_with(":ptr")) {
-                println!(
-                    "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
-                    part.ln_no, ptrname, vtype
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a ptr type; got `{}`, which is type `{}`",
+                        ptrname, vtype
+                    ),
                 );
-                return true;
             }
         }
         None => {}
@@ -215,11 +213,10 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
         let vtype: String = match outputs::get_vartype(&array_res) {
             Some(vt) => vt,
             None => {
-                println!(
-                    "ERROR: ln:{} Expected an arr16 type; got `{}` instead",
-                    part.ln_no, array
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected an arr16 type; got `{}` instead", array),
                 );
-                return true;
             }
         };
         let vtype_stop = vtype.len() - 4;
@@ -232,11 +229,10 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
                 match outputs::get_arr16type(&array_res) {
                     Some(btype) => btype,
                     None => {
-                        println!(
-                            "ERROR: ln:{} Expected an arr16 type; got `{}` instead",
-                            part.ln_no, array
+                        return errmsg(
+                            part.ln_no,
+                            &format!("Expected an arr16 type; got `{}` instead", array),
                         );
-                        return true;
                     }
                 }
             }
@@ -257,11 +253,10 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
             format!("_ref__arr16_3b{}", unsafe_tag)
         }
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled basetype `{}`, for reference.",
-                part.ln_no, array_btype
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled basetype `{}`, for reference.", array_btype),
             );
-            return true;
         }
     };
 
@@ -274,9 +269,12 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
         match outputs::get_vartype(&index_res) {
             Some(vtype) => {
                 if vtype != "u16" {
-                    println!(
-                        "ERROR: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
-                        part.ln_no, index, vtype
+                    _ = errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u16 type; got `{}`, which is type `{}`",
+                            index, vtype
+                        ),
                     )
                 }
             }
@@ -317,10 +315,10 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
+fn as_type_slice16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let slice = ptrname_part.get_next().next;
@@ -342,35 +340,28 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
     if !ptrname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, ptrname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
     }
 
     if !slice_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected slice16 var; got `{}`",
-            part.ln_no, slice
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected slice16 var; got `{}`", slice),
         );
-        return true;
     }
 
     slice_vtype = match outputs::get_vartype_any(&slice) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, slice);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", slice));
         }
     };
 
     if slice_vtype != "slice16" {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected slice16 var; got `{}`",
-            part.ln_no, slice_vtype
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected slice16 var; got `{}`", slice_vtype),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -380,11 +371,13 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
     match outputs::get_vartype(&ptrname_res) {
         Some(vtype) => {
             if !(vtype == "ptr" || vtype.ends_with(":ptr")) {
-                println!(
-                    "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
-                    part.ln_no, ptrname, vtype
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a ptr type; got `{}`, which is type `{}`",
+                        ptrname, vtype
+                    ),
                 );
-                return true;
             }
         }
         None => {}
@@ -396,16 +389,14 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
     slice_res = match outputs::get_fullname_any(&slice) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, slice);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", slice));
         }
     };
 
     slice_btype = match outputs::get_basetype_any(&slice) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, slice);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", slice));
         }
     };
 
@@ -423,11 +414,10 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
             format!("_ref__arr16_3b{}", unsafe_tag)
         }
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled basetype `{}`, for reference.",
-                part.ln_no, slice_btype
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled basetype `{}`, for reference.", slice_btype),
             );
-            return true;
         }
     };
 
@@ -440,9 +430,12 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
         match outputs::get_vartype(&index_res) {
             Some(vtype) => {
                 if vtype != "u16" {
-                    println!(
-                        "ERROR: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
-                        part.ln_no, index, vtype
+                    _ = errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u16 type; got `{}`, which is type `{}`",
+                            index, vtype
+                        ),
                     )
                 }
             }
@@ -486,10 +479,10 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str8(part: LinePart, safe_op: bool) -> bool {
+fn as_type_str8(part: LinePart, safe_op: bool) -> Result<(), VError> {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let string = ptrname_part.get_next().next;
@@ -513,19 +506,14 @@ fn as_type_str8(part: LinePart, safe_op: bool) -> bool {
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
     if !ptrname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, ptrname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
     }
 
     if !string_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected str8 var; got `{}`",
-            part.ln_no, string
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected str8 var; got `{}`", string),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -535,11 +523,13 @@ fn as_type_str8(part: LinePart, safe_op: bool) -> bool {
     match outputs::get_vartype(&ptrname_res) {
         Some(vtype) => {
             if !(vtype == "ptr" || vtype.ends_with(":ptr")) {
-                println!(
-                    "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
-                    part.ln_no, ptrname, vtype
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a ptr type; got `{}`, which is type `{}`",
+                        ptrname, vtype
+                    ),
                 );
-                return true;
             }
         }
         None => {}
@@ -559,9 +549,12 @@ fn as_type_str8(part: LinePart, safe_op: bool) -> bool {
         match outputs::get_vartype(&index_res) {
             Some(vtype) => {
                 if vtype != "u8" {
-                    println!(
-                        "ERROR: ln:{} Expected a u8 type; got `{}`, which is type `{}`",
-                        part.ln_no, index, vtype
+                    _ = errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u8 type; got `{}`, which is type `{}`",
+                            index, vtype
+                        ),
                     )
                 }
             }
@@ -598,10 +591,10 @@ fn as_type_str8(part: LinePart, safe_op: bool) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str16(part: LinePart, safe_op: bool) -> bool {
+fn as_type_str16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     let ptrname = part.get_next().next;
     let ptrname_part = part.get_next();
     let string = ptrname_part.get_next().next;
@@ -625,19 +618,14 @@ fn as_type_str16(part: LinePart, safe_op: bool) -> bool {
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
     if !ptrname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, ptrname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", ptrname));
     }
 
     if !string_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected str16 var; got `{}`",
-            part.ln_no, string
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected str16 var; got `{}`", string),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -647,11 +635,13 @@ fn as_type_str16(part: LinePart, safe_op: bool) -> bool {
     match outputs::get_vartype(&ptrname_res) {
         Some(vtype) => {
             if !(vtype == "ptr" || vtype.ends_with(":ptr")) {
-                println!(
-                    "ERROR: ln:{} Expected a ptr type; got `{}`, which is type `{}`",
-                    part.ln_no, ptrname, vtype
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a ptr type; got `{}`, which is type `{}`",
+                        ptrname, vtype
+                    ),
                 );
-                return true;
             }
         }
         None => {}
@@ -671,9 +661,12 @@ fn as_type_str16(part: LinePart, safe_op: bool) -> bool {
         match outputs::get_vartype(&index_res) {
             Some(vtype) => {
                 if vtype != "u16" {
-                    println!(
-                        "ERROR: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
-                        part.ln_no, index, vtype
+                    _ = errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u16 type; got `{}`, which is type `{}`",
+                            index, vtype
+                        ),
                     )
                 }
             }
@@ -714,10 +707,10 @@ fn as_type_str16(part: LinePart, safe_op: bool) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         "ref__arr8" => return as_type_arr8(part, true),
         "ref__arr8__unsafe" => return as_type_arr8(part, false),
@@ -730,11 +723,10 @@ pub fn now(part: LinePart) -> bool {
         "ref__str16" => return as_type_str16(part, true),
         "ref__str16__unsafe" => return as_type_str16(part, false),
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled builtin function variant `{}`.", part.next),
             );
-            return true;
         }
     }
 }

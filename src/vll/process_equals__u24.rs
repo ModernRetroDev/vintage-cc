@@ -4,7 +4,11 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn as_types_u24_char(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::warnmsg;
+use crate::vll::errmsg::VError;
+
+pub fn as_types_u24_char(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -13,8 +17,7 @@ pub fn as_types_u24_char(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -27,34 +30,34 @@ pub fn as_types_u24_char(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_char(&rhs_part) {
-        println!(
-            "ERROR: ln:{} EQUALS: Expected a char type; got `{}` instead.",
-            part.ln_no, rhs
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a char type; got `{}` instead.", rhs),
         );
-        return true;
     }
     match fn_args::get_char_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -78,10 +81,10 @@ pub fn as_types_u24_char(part: LinePart) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> bool {
+pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -90,8 +93,7 @@ pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -104,14 +106,16 @@ pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
@@ -119,22 +123,20 @@ pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> bool {
         rhs_res = get::var_fullname(&rhs_part.next).clone();
     } else {
         if !fn_args::is_type_u8(&rhs_part) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected a u8 type; got `{}` instead.",
-                part.ln_no, rhs
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u8 type; got `{}` instead.", rhs),
             );
-            return true;
         }
         match fn_args::get_u8_value_str(&rhs_part) {
             Some(val_str) => {
                 rhs_res = val_str;
             }
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get u8 value of `{}`",
-                    part.ln_no, rhs_part.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", rhs_part.next),
                 );
-                return true;
             }
         };
     }
@@ -163,10 +165,10 @@ pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24_u16(part: LinePart) -> bool {
+pub fn as_types_u24_u16(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -175,8 +177,7 @@ pub fn as_types_u24_u16(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -189,34 +190,34 @@ pub fn as_types_u24_u16(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_u16(&rhs_part) {
-        println!(
-            "ERROR: ln:{} EQUALS: Expected a u16 type; got `{}` instead.",
-            part.ln_no, rhs
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u16 type; got `{}` instead.", rhs),
         );
-        return true;
     }
     match fn_args::get_u16_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -246,10 +247,10 @@ pub fn as_types_u24_u16(part: LinePart) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24_u24(part: LinePart) -> bool {
+pub fn as_types_u24_u24(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -258,8 +259,7 @@ pub fn as_types_u24_u24(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -272,34 +272,34 @@ pub fn as_types_u24_u24(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_u24(&rhs_part) {
-        println!(
-            "ERROR: ln:{} EQUALS: Expected a u24 type; got `{}` instead.",
-            part.ln_no, rhs
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u24 type; got `{}` instead.", rhs),
         );
-        return true;
     }
     match fn_args::get_u24_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -332,10 +332,10 @@ pub fn as_types_u24_u24(part: LinePart) -> bool {
 
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24_u8ptr(part: LinePart) -> bool {
+pub fn as_types_u24_u8ptr(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -343,8 +343,7 @@ pub fn as_types_u24_u8ptr(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -357,14 +356,16 @@ pub fn as_types_u24_u8ptr(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
@@ -375,14 +376,16 @@ pub fn as_types_u24_u8ptr(part: LinePart) -> bool {
             vartype_rhs = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     }
     if vartype_rhs != "u8:ptr" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u8ptr type; got `{}`, which is type `{}`",
-            part.ln_no, rhs, vartype_rhs
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u8ptr type; got `{}`, which is type `{}`",
+                rhs, vartype_rhs
+            ),
         )
     }
 
@@ -401,10 +404,10 @@ pub fn as_types_u24_u8ptr(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {lhs_res}+2"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24_u16ptr(part: LinePart) -> bool {
+pub fn as_types_u24_u16ptr(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -412,8 +415,7 @@ pub fn as_types_u24_u16ptr(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -426,14 +428,16 @@ pub fn as_types_u24_u16ptr(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
@@ -444,14 +448,16 @@ pub fn as_types_u24_u16ptr(part: LinePart) -> bool {
             vartype_rhs = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     }
     if vartype_rhs != "u16:ptr" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u16ptr type; got `{}`, which is type `{}`",
-            part.ln_no, rhs, vartype_rhs
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u16ptr type; got `{}`, which is type `{}`",
+                rhs, vartype_rhs
+            ),
         )
     }
 
@@ -472,10 +478,10 @@ pub fn as_types_u24_u16ptr(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {lhs_res}+2"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24_u24ptr(part: LinePart) -> bool {
+pub fn as_types_u24_u24ptr(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -483,8 +489,7 @@ pub fn as_types_u24_u24ptr(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -497,14 +502,16 @@ pub fn as_types_u24_u24ptr(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "u24" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
@@ -515,14 +522,16 @@ pub fn as_types_u24_u24ptr(part: LinePart) -> bool {
             vartype_rhs = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if !(vartype_rhs == "u24:ptr" || vartype_rhs == "ptr") {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24ptr type; got `{}`, which is type `{}`",
-            part.ln_no, rhs, vartype_rhs
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24ptr type; got `{}`, which is type `{}`",
+                rhs, vartype_rhs
+            ),
         )
     }
 
@@ -544,10 +553,10 @@ pub fn as_types_u24_u24ptr(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {lhs_res}+2"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_u24ptr_u24(part: LinePart) -> bool {
+pub fn as_types_u24ptr_u24(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -556,8 +565,7 @@ pub fn as_types_u24ptr_u24(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -570,30 +578,31 @@ pub fn as_types_u24ptr_u24(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if !(vartype == "u24:ptr" || vartype == "ptr") {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a u24ptr type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a u24ptr type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_u24(&rhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u24_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -636,5 +645,5 @@ pub fn as_types_u24ptr_u24(part: LinePart) -> bool {
 
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }

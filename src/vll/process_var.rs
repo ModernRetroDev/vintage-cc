@@ -4,7 +4,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_bool(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_bool(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -26,11 +29,10 @@ fn as_type_bool(part: LinePart) -> bool {
                 bool_byte.push(1);
             }
             _ => {
-                println!(
-                    "ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
-                    part.ln_no, value
+                return errmsg(
+                    part.ln_no,
+                    &format!("Unsupported bool type `{}`; expected true or false.", value),
                 );
-                return true;
             }
         }
     } else {
@@ -43,10 +45,10 @@ fn as_type_bool(part: LinePart) -> bool {
     outputs::vartypes_append("bool");
     outputs::varvalues_append(bool_byte);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_char(part: LinePart) -> bool {
+fn as_type_char(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -61,39 +63,38 @@ fn as_type_char(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_char(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected a char type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!(
+                    "Expected a char type; got `{}` instead.",
+                    value.next
+                ),
             );
-            return true;
         }
         let char_val_str = match fn_args::get_char_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get u8 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !char_val_str.starts_with("#$") {
-            println!(
-                "ERROR: ln:{} Expected a char literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a char literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u8 = match u8::from_str_radix(&char_val_str[2..], 16) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected a u8 value; got `{}`",
-                    part.ln_no, char_val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected a u8 value; got `{}`", char_val_str),
                 );
-                return true;
             }
         };
         u8_byte.push(hval);
@@ -107,10 +108,10 @@ fn as_type_char(part: LinePart) -> bool {
     outputs::vartypes_append("char");
     outputs::varvalues_append(u8_byte);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_file(part: LinePart) -> bool {
+fn as_type_file(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let mut file_bytes: Vec<u8> = Vec::new();
@@ -136,10 +137,10 @@ fn as_type_file(part: LinePart) -> bool {
     outputs::vartypes_append("file");
     outputs::varvalues_append(file_bytes);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_ptr(part: LinePart) -> bool {
+fn as_type_ptr(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -154,39 +155,35 @@ fn as_type_ptr(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_u16(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected a u16 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u16 type; got `{}` instead.", value.next),
             );
-            return true;
         }
         let val_str = match fn_args::get_u16_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get u16 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get u16 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#") {
-            println!(
-                "ERROR: ln:{} Expected a u16 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u16 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u16 = match u16::from_str_radix(&val_str[1..], 10) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected a u16 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected a u16 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         u16_bytes.push((0xFF & hval).try_into().unwrap());
@@ -202,10 +199,10 @@ fn as_type_ptr(part: LinePart) -> bool {
     outputs::vartypes_append("ptr");
     outputs::varvalues_append(u16_bytes);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i8(part: LinePart) -> bool {
+fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -220,39 +217,35 @@ fn as_type_i8(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_i8(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected an i8 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected an i8 type; got `{}` instead.", value.next),
             );
-            return true;
         }
         let val_str = match fn_args::get_i8_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get i8 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get i8 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#$") {
-            println!(
-                "ERROR: ln:{} Expected an i8 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected an i8 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u8 = match u8::from_str_radix(&val_str[2..], 16) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected an i8 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected an i8 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         i8_byte.push(hval);
@@ -266,10 +259,10 @@ fn as_type_i8(part: LinePart) -> bool {
     outputs::vartypes_append("i8");
     outputs::varvalues_append(i8_byte);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i16(part: LinePart) -> bool {
+fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -284,39 +277,38 @@ fn as_type_i16(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_i16(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected an i16 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!(
+                    "Expected an i16 type; got `{}` instead.",
+                    value.next
+                ),
             );
-            return true;
         }
         let val_str = match fn_args::get_i16_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get i16 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get i16 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#$") {
-            println!(
-                "ERROR: ln:{} Expected an i16 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected an i16 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u16 = match u16::from_str_radix(&val_str[2..], 16) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected an i16 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected an i16 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         i16_bytes.push((0xFF & hval).try_into().unwrap());
@@ -332,10 +324,10 @@ fn as_type_i16(part: LinePart) -> bool {
     outputs::vartypes_append("i16");
     outputs::varvalues_append(i16_bytes);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i24(part: LinePart) -> bool {
+fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -350,39 +342,38 @@ fn as_type_i24(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_i24(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected an i24 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!(
+                    "Expected an i24 type; got `{}` instead.",
+                    value.next
+                ),
             );
-            return true;
         }
         let val_str = match fn_args::get_i24_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get i24 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get i24 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#$") {
-            println!(
-                "ERROR: ln:{} Expected an i24 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected an i24 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u32 = match u32::from_str_radix(&val_str[2..], 16) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected an i24 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected an i24 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         i24_bytes.push((0xFF & hval).try_into().unwrap());
@@ -400,10 +391,10 @@ fn as_type_i24(part: LinePart) -> bool {
     outputs::vartypes_append("i24");
     outputs::varvalues_append(i24_bytes);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8(part: LinePart) -> bool {
+fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -418,39 +409,35 @@ fn as_type_u8(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_u8(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected a u8 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u8 type; got `{}` instead.", value.next),
             );
-            return true;
         }
         let val_str = match fn_args::get_u8_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get u8 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#") {
-            println!(
-                "ERROR: ln:{} Expected a u8 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u8 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u8 = match u8::from_str_radix(&val_str[1..], 10) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected a u8 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected a u8 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         u8_byte.push(hval);
@@ -464,10 +451,10 @@ fn as_type_u8(part: LinePart) -> bool {
     outputs::vartypes_append("u8");
     outputs::varvalues_append(u8_byte);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16(part: LinePart) -> bool {
+fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -482,39 +469,35 @@ fn as_type_u16(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_u16(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected a u16 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u16 type; got `{}` instead.", value.next),
             );
-            return true;
         }
         let val_str = match fn_args::get_u16_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get u16 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get u16 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#") {
-            println!(
-                "ERROR: ln:{} Expected a u16 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u16 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u16 = match u16::from_str_radix(&val_str[1..], 10) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected a u16 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected a u16 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         u16_bytes.push((0xFF & hval).try_into().unwrap());
@@ -530,10 +513,10 @@ fn as_type_u16(part: LinePart) -> bool {
     outputs::vartypes_append("u16");
     outputs::varvalues_append(u16_bytes);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24(part: LinePart) -> bool {
+fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
     let subsequent = part.get_next().get_next();
@@ -548,39 +531,35 @@ fn as_type_u24(part: LinePart) -> bool {
         let value = subsequent.get_next();
 
         if !fn_args::is_type_u24(&value) {
-            println!(
-                "ERROR: ln:{} EQUALS: Expected a u24 type; got `{}` instead.",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u24 type; got `{}` instead.", value.next),
             );
-            return true;
         }
         let val_str = match fn_args::get_u24_value_str(&value) {
             Some(v) => v,
             None => {
-                println!(
-                    "ERROR: ln:{} Failed to get u24 value of `{}`",
-                    part.ln_no, value.next
+                return errmsg(
+                    part.ln_no,
+                    &format!("Failed to get u24 value of `{}`", value.next),
                 );
-                return true;
             }
         };
 
         if !val_str.starts_with("#") {
-            println!(
-                "ERROR: ln:{} Expected a u24 literal value; got `{}`",
-                part.ln_no, value.next
+            return errmsg(
+                part.ln_no,
+                &format!("Expected a u24 literal value; got `{}`", value.next),
             );
-            return true;
         }
 
         let hval: u32 = match u32::from_str_radix(&val_str[1..], 10) {
             Ok(v) => v,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} Expected a u24 value; got `{}`",
-                    part.ln_no, val_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("Expected a u24 value; got `{}`", val_str),
                 );
-                return true;
             }
         };
         u24_bytes.push((0xFF & hval).try_into().unwrap());
@@ -598,10 +577,10 @@ fn as_type_u24(part: LinePart) -> bool {
     outputs::vartypes_append("u24");
     outputs::varvalues_append(u24_bytes);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_slice16(part: LinePart) -> bool {
+fn as_type_slice16(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let varname = part.get_next().next;
 
@@ -624,21 +603,17 @@ fn as_type_slice16(part: LinePart) -> bool {
     }
 
     if basetype.is_none() {
-        println!(
-            "ERROR: ln:{} malformed slice variable definition.",
-            part.ln_no
-        );
-        return true;
+        return errmsg(part.ln_no, "malformed slice variable definition.");
     }
 
     outputs::set_slice16_index(&globname);
     outputs::slice16names_append(&globname);
     outputs::slice16types_append(&(basetype.unwrap()));
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str8(part: LinePart) -> bool {
+fn as_type_str8(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let len_sz: usize;
     let str8_decl = part.next.clone();
@@ -660,19 +635,20 @@ fn as_type_str8(part: LinePart) -> bool {
             len_sz = sz;
         }
         Err(_) => {
-            println!(
-                "ERROR: ln:{} var__str8 provided invalid length `{}`.",
-                part.ln_no, len_str
+            return errmsg(
+                part.ln_no,
+                &format!("var__str8 provided invalid length `{}`.", len_str),
             );
-            return true;
         }
     }
     if len_sz > 0xFF {
-        println!(
-            "ERROR: ln:{} var__str8 with excessive length (i.e., > 0xFF); got `{}`.",
-            part.ln_no, len_str
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "var__str8 with excessive length (i.e., > 0xFF); got `{}`.",
+                len_str
+            ),
         );
-        return true;
     }
 
     if subsequent.next != "=" {
@@ -692,11 +668,7 @@ fn as_type_str8(part: LinePart) -> bool {
                 }
             }
             None => {
-                println!(
-                    "ERROR: ln:{} Invalid initial string value supplied.",
-                    part.ln_no
-                );
-                return true;
+                return errmsg(part.ln_no, "Invalid initial string value supplied.");
             }
         }
     }
@@ -706,10 +678,10 @@ fn as_type_str8(part: LinePart) -> bool {
     outputs::str8values_append(str_bytes);
     outputs::str8len0_append(init_len);
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str16(part: LinePart) -> bool {
+fn as_type_str16(part: LinePart) -> Result<(), VError> {
     let mut globname: String;
     let len_sz: usize;
     let str16_decl = part.next.clone();
@@ -731,19 +703,20 @@ fn as_type_str16(part: LinePart) -> bool {
             len_sz = sz;
         }
         Err(_) => {
-            println!(
-                "ERROR: ln:{} var__str8 provided invalid length `{}`.",
-                part.ln_no, len_str
+            return errmsg(
+                part.ln_no,
+                &format!("var__str8 provided invalid length `{}`.", len_str),
             );
-            return true;
         }
     }
     if len_sz > 0xFFFF {
-        println!(
-            "ERROR: ln:{} var__str16 with excessive length (i.e., > 0xFFFF); got `{}`.",
-            part.ln_no, len_str
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "var__str16 with excessive length (i.e., > 0xFFFF); got `{}`.",
+                len_str
+            ),
         );
-        return true;
     }
 
     if subsequent.next != "=" {
@@ -767,11 +740,7 @@ fn as_type_str16(part: LinePart) -> bool {
                 }
             }
             None => {
-                println!(
-                    "ERROR: ln:{} Invalid initial string value supplied.",
-                    part.ln_no
-                );
-                return true;
+                return errmsg(part.ln_no, "Invalid initial string value supplied.");
             }
         }
     }
@@ -781,18 +750,17 @@ fn as_type_str16(part: LinePart) -> bool {
     outputs::str16values_append(str_bytes);
     outputs::str16len0_append(init_len);
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     // outputs::init_append()
 
     let active_fn = outputs::get_active_fn();
     let active_gblk = outputs::get_active_global_blk();
 
     if active_fn.len() == 0 && active_gblk.len() == 0 {
-        println!("ERROR: ln:{} var set outside of function.", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "var set outside of function.");
     }
 
     if part.next.starts_with("var__str8,") {
@@ -822,10 +790,9 @@ pub fn now(part: LinePart) -> bool {
     } else if part.next == "var__file" {
         return as_type_file(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

@@ -3,7 +3,9 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(_part: LinePart) -> bool {
+use crate::vll::errmsg::VError;
+
+pub fn now(_part: LinePart) -> Result<(), VError> {
     let loopblk_name: String;
 
     loopblk_name = get::unique_loopblk_name();
@@ -13,5 +15,5 @@ pub fn now(_part: LinePart) -> bool {
     outputs::mainfn_append("   ; loop");
     outputs::mainfn_append(&format!("{}:", loopblk_name));
 
-    return false;
+    return Ok(());
 }

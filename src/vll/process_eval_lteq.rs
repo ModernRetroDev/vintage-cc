@@ -5,7 +5,10 @@ use crate::vll::outputs;
 use crate::vll::builtins;
 use crate::vll::line_part::LinePart;
 
-fn as_type_i8(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -21,11 +24,7 @@ fn as_type_i8(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -33,26 +32,26 @@ fn as_type_i8(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_i8(&lhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_i8_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
     if !fn_args::is_type_i8(&rhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_i8_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -68,7 +67,7 @@ fn as_type_i8(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {}", retvar_res));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     }
 
     outputs::mainfn_append(&format!("   ldx {}", lhs_res));
@@ -77,10 +76,10 @@ fn as_type_i8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {}", retvar_res));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i16(part: LinePart) -> bool {
+fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -96,11 +95,7 @@ fn as_type_i16(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -108,42 +103,32 @@ fn as_type_i16(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_i16(&lhs_part) {
-        println!(
-            "ERROR: ln:{} Expected an i16 type; got `{}`",
-            part.ln_no, lhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected an i16 type; got `{}`", lhs));
     }
     match fn_args::get_i16_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i16 value of `{}`",
-                part.ln_no, lhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i16 value of `{}`", lhs_part.next),
             );
-            return true;
         }
     };
 
     if !fn_args::is_type_i16(&rhs_part) {
-        println!(
-            "ERROR: ln:{} Expected an i16 type; got `{}`",
-            part.ln_no, rhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected an i16 type; got `{}`", rhs));
     }
     match fn_args::get_i16_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i16 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i16 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -157,7 +142,7 @@ fn as_type_i16(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {retvar_res}"));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     } else if lhs_isvar && rhs_isvar {
         outputs::mainfn_append(&format!("   lda {lhs_res}"));
         outputs::mainfn_append("   sta r0");
@@ -194,10 +179,10 @@ fn as_type_i16(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {retvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i24(part: LinePart) -> bool {
+fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -213,11 +198,7 @@ fn as_type_i24(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -225,42 +206,32 @@ fn as_type_i24(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_i24(&lhs_part) {
-        println!(
-            "ERROR: ln:{} Expected an i24 type; got `{}`",
-            part.ln_no, lhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected an i24 type; got `{}`", lhs));
     }
     match fn_args::get_i24_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i24 value of `{}`",
-                part.ln_no, lhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i24 value of `{}`", lhs_part.next),
             );
-            return true;
         }
     };
 
     if !fn_args::is_type_i24(&rhs_part) {
-        println!(
-            "ERROR: ln:{} Expected an i24 type; got `{}`",
-            part.ln_no, rhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected an i24 type; got `{}`", rhs));
     }
     match fn_args::get_i24_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i24 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i24 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -274,7 +245,7 @@ fn as_type_i24(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {}", retvar_res));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     } else if lhs_isvar && rhs_isvar {
         outputs::mainfn_append(&format!("   lda {lhs_res}"));
         outputs::mainfn_append("   sta r0");
@@ -341,10 +312,10 @@ fn as_type_i24(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {retvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8(part: LinePart) -> bool {
+fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -361,11 +332,7 @@ fn as_type_u8(part: LinePart) -> bool {
     let evalname_fail: String;
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -373,26 +340,26 @@ fn as_type_u8(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_u8(&lhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
     if !fn_args::is_type_u8(&rhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -408,7 +375,7 @@ fn as_type_u8(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {}", retvar_res));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     }
 
     evalname = get::unique_eval_label();
@@ -438,10 +405,10 @@ fn as_type_u8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {}", retvar_res));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16(part: LinePart) -> bool {
+fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -457,11 +424,7 @@ fn as_type_u16(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -469,42 +432,32 @@ fn as_type_u16(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_u16(&lhs_part) {
-        println!(
-            "ERROR: ln:{} Expected a u16 type; got `{}`",
-            part.ln_no, lhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected a u16 type; got `{}`", lhs));
     }
     match fn_args::get_u16_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16 value of `{}`",
-                part.ln_no, lhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16 value of `{}`", lhs_part.next),
             );
-            return true;
         }
     };
 
     if !fn_args::is_type_u16(&rhs_part) {
-        println!(
-            "ERROR: ln:{} Expected a u16 type; got `{}`",
-            part.ln_no, rhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected a u16 type; got `{}`", rhs));
     }
     match fn_args::get_u16_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -518,7 +471,7 @@ fn as_type_u16(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {}", retvar_res));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     } else if lhs_isvar && rhs_isvar {
         outputs::mainfn_append(&format!("   lda #<{lhs_res}"));
         outputs::mainfn_append("   sta ZP_PTR_1");
@@ -573,10 +526,10 @@ fn as_type_u16(part: LinePart) -> bool {
         outputs::mainfn_append("");
     }
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24(part: LinePart) -> bool {
+fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -592,11 +545,7 @@ fn as_type_u24(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -604,42 +553,32 @@ fn as_type_u24(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_u24(&lhs_part) {
-        println!(
-            "ERROR: ln:{} Expected a u24 type; got `{}`",
-            part.ln_no, lhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected a u24 type; got `{}`", lhs));
     }
     match fn_args::get_u24_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24 value of `{}`",
-                part.ln_no, lhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24 value of `{}`", lhs_part.next),
             );
-            return true;
         }
     };
 
     if !fn_args::is_type_u24(&rhs_part) {
-        println!(
-            "ERROR: ln:{} Expected a u24 type; got `{}`",
-            part.ln_no, rhs
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected a u24 type; got `{}`", rhs));
     }
     match fn_args::get_u24_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -653,7 +592,7 @@ fn as_type_u24(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {}", retvar_res));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     } else if lhs_isvar && rhs_isvar {
         outputs::mainfn_append(&format!("   lda #<{lhs_res}"));
         outputs::mainfn_append("   sta ZP_PTR_1");
@@ -730,10 +669,10 @@ fn as_type_u24(part: LinePart) -> bool {
         outputs::mainfn_append("");
     }
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         "eval_lteq__i8" => {
             return as_type_i8(part);
@@ -756,11 +695,10 @@ pub fn now(part: LinePart) -> bool {
         }
         //--------------------------------------------------------------------//
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled builtin function variant `{}`.", part.next),
             );
-            return true;
         }
     }
 }

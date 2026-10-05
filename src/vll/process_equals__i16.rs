@@ -4,7 +4,11 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn as_types_i16_bool(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::warnmsg;
+use crate::vll::errmsg::VError;
+
+pub fn as_types_i16_bool(part: LinePart) -> Result<(), VError> {
     // set an i16 value from a bool value
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
@@ -14,8 +18,7 @@ pub fn as_types_i16_bool(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -28,14 +31,16 @@ pub fn as_types_i16_bool(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "i16" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected an i16 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected an i16 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
@@ -47,11 +52,10 @@ pub fn as_types_i16_bool(part: LinePart) -> bool {
         } else if rhs == "true" {
             rhs_res = format!("#1");
         } else {
-            println!(
-                "ERROR: ln:{} Unsupported bool type `{}`; expected true or false.",
-                part.ln_no, lhs
+            return errmsg(
+                part.ln_no,
+                &format!("Unsupported bool type `{}`; expected true or false.", lhs),
             );
-            return true;
         }
     }
 
@@ -62,10 +66,10 @@ pub fn as_types_i16_bool(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {}+1", lhs_res));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_i16_i8(part: LinePart) -> bool {
+pub fn as_types_i16_i8(part: LinePart) -> Result<(), VError> {
     // set an i16 value from an i8 value
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
@@ -75,8 +79,7 @@ pub fn as_types_i16_i8(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -89,34 +92,34 @@ pub fn as_types_i16_i8(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "i16" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a i16 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected an i16 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_i8(&rhs_part) {
-        println!(
-            "ERROR: ln:{} Provided value `{}`, is not of i8 type.",
-            part.ln_no, rhs_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Provided value `{}`, is not of i8 type.", rhs_part.next),
         );
-        return true;
     }
     match fn_args::get_i8_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -143,10 +146,10 @@ pub fn as_types_i16_i8(part: LinePart) -> bool {
 
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_i16_i16(part: LinePart) -> bool {
+pub fn as_types_i16_i16(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -155,8 +158,7 @@ pub fn as_types_i16_i16(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -169,34 +171,34 @@ pub fn as_types_i16_i16(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "i16" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a i16 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected an i16 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_i16(&rhs_part) {
-        println!(
-            "ERROR: ln:{} EQUALS: Expected a i16 type; got `{}` instead.",
-            part.ln_no, rhs
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i16 type; got `{}` instead.", rhs),
         );
-        return true;
     }
     match fn_args::get_i16_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i16 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i16 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -216,10 +218,10 @@ pub fn as_types_i16_i16(part: LinePart) -> bool {
 
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_i16_i16ptr(part: LinePart) -> bool {
+pub fn as_types_i16_i16ptr(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -227,8 +229,7 @@ pub fn as_types_i16_i16ptr(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -241,14 +242,16 @@ pub fn as_types_i16_i16ptr(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "i16" {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a i16 type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a i16 type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
@@ -259,14 +262,16 @@ pub fn as_types_i16_i16ptr(part: LinePart) -> bool {
             vartype_rhs = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if !(vartype_rhs == "i16:ptr" || vartype_rhs == "ptr") {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a i16ptr type; got `{}`, which is type `{}`",
-            part.ln_no, rhs, vartype_rhs
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a i16ptr type; got `{}`, which is type `{}`",
+                rhs, vartype_rhs
+            ),
         )
     }
 
@@ -284,10 +289,10 @@ pub fn as_types_i16_i16ptr(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn as_types_i16ptr_i16(part: LinePart) -> bool {
+pub fn as_types_i16ptr_i16(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -296,8 +301,7 @@ pub fn as_types_i16ptr_i16(part: LinePart) -> bool {
     let rhs_res: String;
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -310,30 +314,31 @@ pub fn as_types_i16ptr_i16(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if !(vartype == "i16:ptr" || vartype == "ptr") {
-        println!(
-            "WARNING: ln:{} EQUALS: Expected a i16ptr type; got `{}`, which is type `{}`",
-            part.ln_no, lhs, vartype
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected an i16ptr type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
         )
     }
 
     if !fn_args::is_type_i16(&rhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_i16_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i16 value of `{}`",
-                part.ln_no, rhs_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i16 value of `{}`", rhs_part.next),
             );
-            return true;
         }
     };
 
@@ -360,5 +365,5 @@ pub fn as_types_i16ptr_i16(part: LinePart) -> bool {
 
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }

@@ -5,15 +5,18 @@ use crate::vll::outputs;
 use crate::vll::line_part::LinePart;
 use crate::vll::str_literals;
 
-fn as_type_arr8(_part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_arr8(_part: LinePart) -> Result<(), VError> {
     todo!();
 }
 
-fn as_type_arr16(_part: LinePart) -> bool {
+fn as_type_arr16(_part: LinePart) -> Result<(), VError> {
     todo!();
 }
 
-fn as_type_str8(part: LinePart) -> bool {
+fn as_type_str8(part: LinePart) -> Result<(), VError> {
     let dst_str = part.get_next().next;
     let dst_str_part = part.get_next();
     let src_str = dst_str_part.get_next().next;
@@ -25,11 +28,10 @@ fn as_type_str8(part: LinePart) -> bool {
     // Check for input errors.                                                //
     //------------------------------------------------------------------------//
     if !dst_str_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Invalid input. Expected str8 var; got `{}`",
-            part.ln_no, dst_str
+        return errmsg(
+            part.ln_no,
+            &format!("Invalid input. Expected str8 var; got `{}`", dst_str),
         );
-        return true;
     }
 
     if src_str_part.is_varname() {
@@ -41,7 +43,7 @@ fn as_type_str8(part: LinePart) -> bool {
             Some((res, _, _)) => {
                 src_str_res = res;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
@@ -69,25 +71,24 @@ fn as_type_str8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str16(_part: LinePart) -> bool {
+fn as_type_str16(_part: LinePart) -> Result<(), VError> {
     todo!()
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         "append__arr8" => return as_type_arr8(part),
         "append__arr16" => return as_type_arr16(part),
         "append__str8" => return as_type_str8(part),
         "append__str16" => return as_type_str16(part),
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled builtin function variant `{}`.", part.next),
             );
-            return true;
         }
     }
 }

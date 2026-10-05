@@ -4,7 +4,10 @@ use crate::vll::str_literals;
 
 use crate::vll::line_part::LinePart;
 
-fn as_on_error(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_on_error(part: LinePart) -> Result<(), VError> {
     let errvar = part.get_next().next;
     let errvar_part = part.get_next();
     let resolved_arg_error: String;
@@ -17,11 +20,13 @@ fn as_on_error(part: LinePart) -> bool {
     let ln_no_str: String;
 
     if !errvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected `error` as a variable; got `{}` instead.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `error` as a variable; got `{}` instead.",
+                part.next
+            ),
         );
-        return true;
     }
 
     resolved_arg_error = get::var_fullname(&errvar);
@@ -37,7 +42,7 @@ fn as_on_error(part: LinePart) -> bool {
                 resolved_arg_fname = res;
                 ln_no_part = rem_part;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
@@ -67,17 +72,16 @@ fn as_on_error(part: LinePart) -> bool {
     outputs::mainfn_append(":");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if part.next == "traceback__on_err" {
         return as_on_error(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

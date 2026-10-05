@@ -3,7 +3,11 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::warnmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let condition = part.get_next().next;
     let condition_part = part.get_next();
     let condition_res: String;
@@ -17,31 +21,35 @@ pub fn now(part: LinePart) -> bool {
             Some(vtype) => match &vtype[..] {
                 "u8" => {}
                 "bool" => {}
-                _ => {
-                    println!(
-                        "WARNING: ln:{} IF: Expected a u8 type; got `{}`, which is type `{}`",
-                        part.ln_no, condition, vtype
-                    )
-                }
+                _ => warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u8 type; got `{}`, which is type `{}`",
+                        condition, vtype
+                    ),
+                ),
             },
             None => {
-                println!(
-                    "ERROR: ln:{} IF: Got something completely unexpected: `{}` of ({})",
-                    part.ln_no, condition_res, condition
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Got something completely unexpected: `{}` of ({})",
+                        condition_res, condition
+                    ),
                 );
-                return true;
             }
         }
         let vtype = outputs::get_vartype(&condition_res).unwrap();
         match &vtype[..] {
             "u8" => {}
             "bool" => {}
-            _ => {
-                println!(
-                    "WARNING: ln:{} IF: Expected a u8 type; got `{}`, which is type `{}`",
-                    part.ln_no, condition, vtype
-                )
-            }
+            _ => warnmsg(
+                part.ln_no,
+                &format!(
+                    "Expected a u8 type; got `{}`, which is type `{}`",
+                    condition, vtype
+                ),
+            ),
         }
     } else {
         condition_res = format!("#{}", &condition);
@@ -66,5 +74,5 @@ pub fn now(part: LinePart) -> bool {
     outputs::mainfn_append("");
     outputs::mainfn_append(&format!("{}:", ifblk_true));
 
-    return false;
+    return Ok(());
 }

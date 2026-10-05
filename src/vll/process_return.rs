@@ -2,15 +2,17 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let globname: String;
 
     if part.next != "return" {
-        println!(
-            "ERROR: ln:{} GOTO: Expected `return`; got `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected `return`; got `{}`.", part.next),
         );
-        return true;
     }
 
     globname = format!("out_fn_{}", outputs::get_active_fn());
@@ -18,5 +20,5 @@ pub fn now(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   ; return"));
     outputs::mainfn_append(&format!("   jmp {}", globname));
 
-    return false;
+    return Ok(());
 }

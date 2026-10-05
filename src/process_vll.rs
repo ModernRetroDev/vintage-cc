@@ -8,6 +8,8 @@ use crate::vll::line_part::LinePart;
 
 use crate::vll::builtins;
 use crate::vll::outputs;
+
+use crate::vll::errmsg::VError;
 use crate::vll::process_append;
 use crate::vll::process_arr16;
 use crate::vll::process_arr8;
@@ -82,6 +84,8 @@ fn load_source_file(fpath: &str) -> Option<String> {
         outputs::set_output_filename(&outpath);
     }
 
+    outputs::set_source_filename(&fpath);
+
     let contents = fs::read_to_string(&fpath).unwrap();
 
     return Some(contents);
@@ -140,7 +144,7 @@ fn line_get_first(ln_no: u64, line: &str) -> LinePart {
 }
 
 // returns true if it exits for an abnormal reason
-fn process_source(s: String, is_final: bool) -> bool {
+fn process_source(s: String, is_final: bool) -> Result<(), VError> {
     let lines = s.lines();
     let mut ln_no: u64 = 0;
     let mut next: LinePart;
@@ -160,87 +164,59 @@ fn process_source(s: String, is_final: bool) -> bool {
         next = line_get_first(ln_no, line);
 
         if next.is_append() {
-            if process_append::now(next) {
-                return true;
-            }
+            process_append::now(next)?;
             continue;
         }
         if next.is_arr8() {
-            if process_arr8::now(next) {
-                return true;
-            }
+            process_arr8::now(next)?;
             continue;
         }
         if next.is_arr16() {
-            if process_arr16::now(next) {
-                return true;
-            }
+            process_arr16::now(next)?;
             continue;
         }
         if next.is_bitwise_and() {
-            if process_bitwise_and::now(next) {
-                return true;
-            }
+            process_bitwise_and::now(next)?;
             continue;
         }
         if next.is_bitwise_or() {
-            if process_bitwise_or::now(next) {
-                return true;
-            }
+            process_bitwise_or::now(next)?;
             continue;
         }
         if next.is_bitwise_xor() {
-            if process_bitwise_xor::now(next) {
-                return true;
-            }
+            process_bitwise_xor::now(next)?;
             continue;
         }
         if next.is_break() {
-            if process_break::now(next) {
-                return true;
-            }
+            process_break::now(next)?;
             continue;
         }
         if next.is_call() {
-            if process_call::now(next) {
-                return true;
-            }
+            process_call::now(next)?;
             continue;
         }
         if next.is_clone() {
-            if process_clone::now(next) {
-                return true;
-            }
+            process_clone::now(next)?;
             continue;
         }
         if next.is_close() {
-            if process_close::now(next) {
-                return true;
-            }
+            process_close::now(next)?;
             continue;
         }
         if next.is_continue() {
-            if process_continue::now(next) {
-                return true;
-            }
+            process_continue::now(next)?;
             continue;
         }
         if next.is_copy() {
-            if process_copy::now(next) {
-                return true;
-            }
+            process_copy::now(next)?;
             continue;
         }
         if next.is_decrement() {
-            if process_decrement::now(next) {
-                return true;
-            }
+            process_decrement::now(next)?;
             continue;
         }
         if next.is_else() {
-            if process_else::now(next) {
-                return true;
-            }
+            process_else::now(next)?;
             continue;
         }
         if next.is_endfn() {
@@ -253,255 +229,171 @@ fn process_source(s: String, is_final: bool) -> bool {
             continue;
         }
         if next.is_endif() {
-            if process_endif::now(next) {
-                return true;
-            }
+            process_endif::now(next)?;
             continue;
         }
         if next.is_endloop() {
-            if process_endloop::now(next) {
-                return true;
-            }
+            process_endloop::now(next)?;
             continue;
         }
         if next.is_eval_eq() {
-            if process_eval_eq::now(next) {
-                return true;
-            }
+            process_eval_eq::now(next)?;
             continue;
         }
         if next.is_eval_neq() {
-            if process_eval_neq::now(next) {
-                return true;
-            }
+            process_eval_neq::now(next)?;
             continue;
         }
         if next.is_eval_logi_and() {
-            if process_eval_logi_and::now(next) {
-                return true;
-            }
+            process_eval_logi_and::now(next)?;
             continue;
         }
         if next.is_eval_lt() {
-            if process_eval_lt::now(next) {
-                return true;
-            }
+            process_eval_lt::now(next)?;
             continue;
         }
         if next.is_eval_lteq() {
-            if process_eval_lteq::now(next) {
-                return true;
-            }
+            process_eval_lteq::now(next)?;
             continue;
         }
         if next.is_eval_gteq() {
-            if process_eval_gteq::now(next) {
-                return true;
-            }
+            process_eval_gteq::now(next)?;
             continue;
         }
         if next.is_eval_gt() {
-            if process_eval_gt::now(next) {
-                return true;
-            }
+            process_eval_gt::now(next)?;
             continue;
         }
         if next.is_eval_nzero() {
-            if process_eval_nzero::now(next) {
-                return true;
-            }
+            process_eval_nzero::now(next)?;
             continue;
         }
         if next.is_equals() {
-            if process_equals::now(next) {
-                return true;
-            }
+            process_equals::now(next)?;
             continue;
         }
         if next.is_equals_not() {
-            if process_equals_not::now(next) {
-                return true;
-            }
+            process_equals_not::now(next)?;
             continue;
         }
         if next.is_fn() {
-            if process_fn::now(next) {
-                return true;
-            }
+            process_fn::now(next)?;
             continue;
         }
         if next.is_get_alloc() {
-            if process_get_alloc::now(next) {
-                return true;
-            }
+            process_get_alloc::now(next)?;
             continue;
         }
         if next.is_get_length() {
-            if process_get_length::now(next) {
-                return true;
-            }
+            process_get_length::now(next)?;
             continue;
         }
         if next.is_global() {
-            if process_global::now(next) {
-                return true;
-            }
+            process_global::now(next)?;
             continue;
         }
         if next.is_goto() {
-            if process_goto::now(next) {
-                return true;
-            }
+            process_goto::now(next)?;
             continue;
         }
         if next.is_if() {
-            if process_if::now(next) {
-                return true;
-            }
+            process_if::now(next)?;
             continue;
         }
         if next.is_ifnot() {
-            if process_ifnot::now(next) {
-                return true;
-            }
+            process_ifnot::now(next)?;
             continue;
         }
         if next.is_increment() {
-            if process_increment::now(next) {
-                return true;
-            }
+            process_increment::now(next)?;
             continue;
         }
         if next.is_label() {
-            if process_label::now(next) {
-                return true;
-            }
+            process_label::now(next)?;
             continue;
         }
         if next.is_lang_asm() {
-            if process_lang_asm::now(next) {
-                return true;
-            }
+            process_lang_asm::now(next)?;
             continue;
         }
         if next.is_loop() {
-            if process_loop::now(next) {
-                return true;
-            }
+            process_loop::now(next)?;
             continue;
         }
         if next.is_lshift() {
-            if process_lshift::now(next) {
-                return true;
-            }
+            process_lshift::now(next)?;
             continue;
         }
         if next.is_minus_equals() {
-            if process_minus_equals::now(next) {
-                return true;
-            }
+            process_minus_equals::now(next)?;
             continue;
         }
         if next.is_modulus_equals() {
-            if process_modulus_equals::now(next) {
-                return true;
-            }
+            process_modulus_equals::now(next)?;
             continue;
         }
         if next.is_open() {
-            if process_open::now(next) {
-                return true;
-            }
+            process_open::now(next)?;
             continue;
         }
         if next.is_panic() {
-            if process_panic::now(next) {
-                return true;
-            }
+            process_panic::now(next)?;
             continue;
         }
         if next.is_plus_equals() {
-            if process_plus_equals::now(next) {
-                return true;
-            }
+            process_plus_equals::now(next)?;
             continue;
         }
         if next.is_print() {
-            if process_print::now(next) {
-                return true;
-            }
+            process_print::now(next)?;
             continue;
         }
         if next.is_ptr() {
-            if process_ptr::now(next) {
-                return true;
-            }
+            process_ptr::now(next)?;
             continue;
         }
         if next.is_ref() {
-            if process_ref::now(next) {
-                return true;
-            }
+            process_ref::now(next)?;
             continue;
         }
         if next.is_return() {
-            if process_return::now(next) {
-                return true;
-            }
+            process_return::now(next)?;
             continue;
         }
         if next.is_rshift() {
-            if process_rshift::now(next) {
-                return true;
-            }
+            process_rshift::now(next)?;
             continue;
         }
         if next.is_set_length() {
-            if process_set_length::now(next) {
-                return true;
-            }
+            process_set_length::now(next)?;
             continue;
         }
         if next.is_setout() {
-            if process_setout::now(next) {
-                return true;
-            }
+            process_setout::now(next)?;
             continue;
         }
         if next.is_setup() {
-            if process_setup::now(next) {
-                return true;
-            }
+            process_setup::now(next)?;
             continue;
         }
         if next.is_shutdown() {
-            if process_shutdown::now(next) {
-                return true;
-            }
+            process_shutdown::now(next)?;
             continue;
         }
         if next.is_slice() {
-            if process_slice::now(next) {
-                return true;
-            }
+            process_slice::now(next)?;
             continue;
         }
         if next.is_traceback() {
-            if process_traceback::now(next) {
-                return true;
-            }
+            process_traceback::now(next)?;
             continue;
         }
         if next.is_typeconv() {
-            if process_typeconv::now(next) {
-                return true;
-            }
+            process_typeconv::now(next)?;
             continue;
         }
         if next.is_var() {
-            if process_var::now(next) {
-                return true;
-            }
+            process_var::now(next)?;
             continue;
         }
 
@@ -511,16 +403,16 @@ fn process_source(s: String, is_final: bool) -> bool {
     if is_final {
         builtins::mark_required();
         if builtins::process() {
-            return true;
+            return Err(VError::Handled);
         }
 
         if outputs::process() {
-            return true;
+            return Err(VError::Handled);
         }
         outputs::write();
     }
 
-    return false;
+    return Ok(());
 }
 
 pub fn process_vll(cfg: runconfig::RunCfg, is_final: bool) -> bool {
@@ -543,7 +435,10 @@ pub fn process_vll(cfg: runconfig::RunCfg, is_final: bool) -> bool {
     source = load_source_file(&srcfile);
     let failed = match source {
         None => true,
-        Some(source) => process_source(source, is_final),
+        Some(source) => match process_source(source, is_final) {
+            Ok(()) => false,
+            Err(_) => true,
+        },
     };
 
     return failed;

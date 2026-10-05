@@ -5,7 +5,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_types_u8(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_types_u8(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let lhs = retvar_part.get_next().next;
@@ -21,11 +24,7 @@ fn as_types_u8(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -33,26 +32,26 @@ fn as_types_u8(part: LinePart) -> bool {
     rhs_isvar = rhs_part.is_varname();
 
     if !fn_args::is_type_u8(&lhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&lhs_part) {
         Some(val_str) => {
             lhs_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
     if !fn_args::is_type_u8(&rhs_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&rhs_part) {
         Some(val_str) => {
             rhs_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -69,7 +68,7 @@ fn as_types_u8(part: LinePart) -> bool {
         }
         outputs::mainfn_append(&format!("   sta {}", retvar_res));
         outputs::mainfn_append("");
-        return false;
+        return Ok(());
     }
 
     if lhs_isvar {
@@ -86,10 +85,10 @@ fn as_types_u8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {retvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-// fn as_types_u16(part: LinePart) -> bool {
+// fn as_types_u16(part: LinePart) -> Result<(), VError> {
 //     // let retvar      = part.get_next().next;
 //     // let retvar_part = part.get_next();
 //     // let lhs         = retvar_part.get_next().next;
@@ -206,17 +205,16 @@ fn as_types_u8(part: LinePart) -> bool {
 //     return false;
 // }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if part.next == "eval_logi_and__u8" {
         return as_types_u8(part);
 
     // } else if part.next == "eval_logi_and__u16" {
     //  return as_types_u16(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

@@ -5,6 +5,9 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
 fn is_sliceable_type(typ: &str) -> bool {
     match typ {
         "arr8" | "arr16" | "str8" | "str16" | "str:ptr" | "slice16" => {
@@ -16,7 +19,7 @@ fn is_sliceable_type(typ: &str) -> bool {
     }
 }
 
-fn as_slice_xy(part: LinePart) -> bool {
+fn as_slice_xy(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -35,8 +38,7 @@ fn as_slice_xy(part: LinePart) -> bool {
     builtins::mark_as_used("slice_xy");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -49,39 +51,40 @@ fn as_slice_xy(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     // check if the `from` index is a u8 or u16 value
@@ -90,11 +93,10 @@ fn as_slice_xy(part: LinePart) -> bool {
     } else if fn_args::is_type_u16(&from_part) {
         from_type = "u16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected a u8 or u16 value; got `{}` instead.",
-            part.ln_no, from
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 or u16 value; got `{}` instead.", from),
         );
-        return true;
     }
 
     match &from_type[..] {
@@ -104,11 +106,7 @@ fn as_slice_xy(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u8 value of `{}`",
-                        part.ln_no, from
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", from));
                 }
             };
         }
@@ -118,11 +116,10 @@ fn as_slice_xy(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u16 value of `{}`",
-                        part.ln_no, from
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Failed to get u16 value of `{}`", from),
                     );
-                    return true;
                 }
             };
         }
@@ -135,11 +132,10 @@ fn as_slice_xy(part: LinePart) -> bool {
     } else if fn_args::is_type_u16(&to_part) {
         to_type = "u16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected a u8 or u16 value; got `{}` instead.",
-            part.ln_no, to
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 or u16 value; got `{}` instead.", to),
         );
-        return true;
     }
 
     match &to_type[..] {
@@ -149,11 +145,7 @@ fn as_slice_xy(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u8 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", to));
                 }
             };
         }
@@ -163,11 +155,7 @@ fn as_slice_xy(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u16 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u16 value of `{}`", to));
                 }
             };
         }
@@ -260,10 +248,10 @@ fn as_slice_xy(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_xiy(part: LinePart) -> bool {
+fn as_slice_xiy(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -282,8 +270,7 @@ fn as_slice_xiy(part: LinePart) -> bool {
     builtins::mark_as_used("slice_xy");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -296,39 +283,40 @@ fn as_slice_xiy(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -339,11 +327,10 @@ fn as_slice_xiy(part: LinePart) -> bool {
     } else if fn_args::is_type_i16(&from_part) {
         from_type = "i16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected an i8 or i16 value; got `{}` instead.",
-            part.ln_no, from
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 or i16 value; got `{}` instead.", from),
         );
-        return true;
     }
 
     match &from_type[..] {
@@ -353,11 +340,7 @@ fn as_slice_xiy(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i8 value of `{}`",
-                        part.ln_no, from
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", from));
                 }
             };
         }
@@ -367,11 +350,10 @@ fn as_slice_xiy(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i16 value of `{}`",
-                        part.ln_no, from
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Failed to get i16 value of `{}`", from),
                     );
-                    return true;
                 }
             };
         }
@@ -384,11 +366,10 @@ fn as_slice_xiy(part: LinePart) -> bool {
     } else if fn_args::is_type_u16(&to_part) {
         to_type = "u16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected a u8 or u16 value; got `{}` instead.",
-            part.ln_no, to
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 or u16 value; got `{}` instead.", to),
         );
-        return true;
     }
 
     match &to_type[..] {
@@ -398,11 +379,7 @@ fn as_slice_xiy(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u8 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", to));
                 }
             };
         }
@@ -412,11 +389,7 @@ fn as_slice_xiy(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u16 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u16 value of `{}`", to));
                 }
             };
         }
@@ -513,10 +486,10 @@ fn as_slice_xiy(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_xyi(part: LinePart) -> bool {
+fn as_slice_xyi(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -535,8 +508,7 @@ fn as_slice_xyi(part: LinePart) -> bool {
     builtins::mark_as_used("slice_xy");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -549,39 +521,40 @@ fn as_slice_xyi(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     // check if the `from` index is a u8 or u16 value
@@ -590,11 +563,10 @@ fn as_slice_xyi(part: LinePart) -> bool {
     } else if fn_args::is_type_u16(&from_part) {
         from_type = "u16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected a u8 or u16 value; got `{}` instead.",
-            part.ln_no, from
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 or u16 value; got `{}` instead.", from),
         );
-        return true;
     }
 
     match &from_type[..] {
@@ -604,11 +576,7 @@ fn as_slice_xyi(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u8 value of `{}`",
-                        part.ln_no, from
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", from));
                 }
             };
         }
@@ -618,11 +586,10 @@ fn as_slice_xyi(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u16 value of `{}`",
-                        part.ln_no, from
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Failed to get u16 value of `{}`", from),
                     );
-                    return true;
                 }
             };
         }
@@ -637,11 +604,10 @@ fn as_slice_xyi(part: LinePart) -> bool {
     } else if fn_args::is_type_i16(&to_part) {
         to_type = "i16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected an i8 or i16 value; got `{}` instead.",
-            part.ln_no, to
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 or i16 value; got `{}` instead.", to),
         );
-        return true;
     }
 
     match &to_type[..] {
@@ -651,11 +617,7 @@ fn as_slice_xyi(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i8 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", to));
                 }
             };
         }
@@ -665,11 +627,7 @@ fn as_slice_xyi(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i16 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i16 value of `{}`", to));
                 }
             };
         }
@@ -767,10 +725,10 @@ fn as_slice_xyi(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_xiyi(part: LinePart) -> bool {
+fn as_slice_xiyi(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -789,8 +747,7 @@ fn as_slice_xiyi(part: LinePart) -> bool {
     builtins::mark_as_used("slice_xy");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -803,39 +760,40 @@ fn as_slice_xiyi(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -846,11 +804,10 @@ fn as_slice_xiyi(part: LinePart) -> bool {
     } else if fn_args::is_type_i16(&from_part) {
         from_type = "i16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected an i8 or i16 value; got `{}` instead.",
-            part.ln_no, from
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 or i16 value; got `{}` instead.", from),
         );
-        return true;
     }
 
     match &from_type[..] {
@@ -860,11 +817,7 @@ fn as_slice_xiyi(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i8 value of `{}`",
-                        part.ln_no, from
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", from));
                 }
             };
         }
@@ -874,11 +827,10 @@ fn as_slice_xiyi(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i16 value of `{}`",
-                        part.ln_no, from
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Failed to get i16 value of `{}`", from),
                     );
-                    return true;
                 }
             };
         }
@@ -893,11 +845,10 @@ fn as_slice_xiyi(part: LinePart) -> bool {
     } else if fn_args::is_type_i16(&to_part) {
         to_type = "i16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected an i8 or i16 value; got `{}` instead.",
-            part.ln_no, to
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 or i16 value; got `{}` instead.", to),
         );
-        return true;
     }
 
     match &to_type[..] {
@@ -907,11 +858,7 @@ fn as_slice_xiyi(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i8 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", to));
                 }
             };
         }
@@ -921,11 +868,7 @@ fn as_slice_xiyi(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i16 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i16 value of `{}`", to));
                 }
             };
         }
@@ -1027,10 +970,10 @@ fn as_slice_xiyi(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_all(part: LinePart) -> bool {
+fn as_slice_all(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
     let rhs = lhs_part.get_next().next;
@@ -1040,8 +983,7 @@ fn as_slice_all(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -1054,39 +996,40 @@ fn as_slice_all(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     outputs::mainfn_append(&format!("   ; slice_all {} {}", lhs, rhs));
@@ -1104,10 +1047,10 @@ fn as_slice_all(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _slice_all");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_from(part: LinePart) -> bool {
+fn as_slice_from(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -1122,8 +1065,7 @@ fn as_slice_from(part: LinePart) -> bool {
     builtins::mark_as_used("slice_from");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -1136,39 +1078,40 @@ fn as_slice_from(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     // check if the `from` index is a u8 or u16 value
@@ -1177,11 +1120,10 @@ fn as_slice_from(part: LinePart) -> bool {
     } else if fn_args::is_type_u16(&from_part) {
         from_type = "u16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected a u8 or u16 value; got `{}` instead.",
-            part.ln_no, from
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 or u16 value; got `{}` instead.", from),
         );
-        return true;
     }
 
     match &from_type[..] {
@@ -1191,11 +1133,7 @@ fn as_slice_from(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u8 value of `{}`",
-                        part.ln_no, from
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", from));
                 }
             };
         }
@@ -1205,11 +1143,10 @@ fn as_slice_from(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u16 value of `{}`",
-                        part.ln_no, from
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Failed to get u16 value of `{}`", from),
                     );
-                    return true;
                 }
             };
         }
@@ -1268,10 +1205,10 @@ fn as_slice_from(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_fromi(part: LinePart) -> bool {
+fn as_slice_fromi(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -1286,8 +1223,7 @@ fn as_slice_fromi(part: LinePart) -> bool {
     builtins::mark_as_used("slice_from");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -1300,39 +1236,40 @@ fn as_slice_fromi(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -1343,11 +1280,10 @@ fn as_slice_fromi(part: LinePart) -> bool {
     } else if fn_args::is_type_i16(&from_part) {
         from_type = "i16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected an i8 or i16 value; got `{}` instead.",
-            part.ln_no, from
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 or i16 value; got `{}` instead.", from),
         );
-        return true;
     }
 
     match &from_type[..] {
@@ -1357,11 +1293,7 @@ fn as_slice_fromi(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i8 value of `{}`",
-                        part.ln_no, from
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", from));
                 }
             };
         }
@@ -1371,11 +1303,10 @@ fn as_slice_fromi(part: LinePart) -> bool {
                     from_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i16 value of `{}`",
-                        part.ln_no, from
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Failed to get i16 value of `{}`", from),
                     );
-                    return true;
                 }
             };
         }
@@ -1438,10 +1369,10 @@ fn as_slice_fromi(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_to(part: LinePart) -> bool {
+fn as_slice_to(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -1456,8 +1387,7 @@ fn as_slice_to(part: LinePart) -> bool {
     builtins::mark_as_used("slice_to");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -1470,39 +1400,40 @@ fn as_slice_to(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -1513,11 +1444,10 @@ fn as_slice_to(part: LinePart) -> bool {
     } else if fn_args::is_type_u16(&to_part) {
         to_type = "u16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected a u8 or u16 value; got `{}` instead.",
-            part.ln_no, to
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 or u16 value; got `{}` instead.", to),
         );
-        return true;
     }
 
     match &to_type[..] {
@@ -1527,11 +1457,7 @@ fn as_slice_to(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u8 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", to));
                 }
             };
         }
@@ -1541,11 +1467,7 @@ fn as_slice_to(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get u16 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get u16 value of `{}`", to));
                 }
             };
         }
@@ -1604,10 +1526,10 @@ fn as_slice_to(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_slice_toi(part: LinePart) -> bool {
+fn as_slice_toi(part: LinePart) -> Result<(), VError> {
     let lhs_part = part.get_next();
     let lhs = lhs_part.next.clone();
     let rhs_part = lhs_part.get_next();
@@ -1622,8 +1544,7 @@ fn as_slice_toi(part: LinePart) -> bool {
     builtins::mark_as_used("slice_to");
 
     if !lhs_part.is_varname() {
-        println!("ERROR: ln:{} Expected varname, got `{}`", part.ln_no, lhs);
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", lhs));
     }
     lhs_res = get::var_fullname(&lhs);
 
@@ -1636,39 +1557,40 @@ fn as_slice_toi(part: LinePart) -> bool {
             vartype = vtype;
         }
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, lhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
         }
     }
     if vartype != "slice16" {
-        println!(
-            "ERROR: ln:{} Expected `slice16` type; got `{}`, which is type `{}`.",
-            part.ln_no, lhs, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `slice16` type; got `{}`, which is type `{}`.",
+                lhs, vartype
+            ),
         );
-        return true;
     }
 
     rhs_res = match outputs::get_fullname_any(&rhs) {
         Some(res) => res,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
 
     let vartype_rhs: String = match outputs::get_vartype_any(&rhs) {
         Some(vtype) => vtype,
         None => {
-            println!("ERROR: ln:{} Undeclared variable `{}`.", part.ln_no, rhs);
-            return true;
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     };
     if !is_sliceable_type(&vartype_rhs) {
-        println!(
-            "ERROR: ln:{} Expected a sliceable type; got `{}`, which is type `{}`.",
-            part.ln_no, rhs, vartype_rhs
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a sliceable type; got `{}`, which is type `{}`.",
+                rhs, vartype_rhs
+            ),
         );
-        return true;
     }
 
     //------------------------------------------------------------------------//
@@ -1679,11 +1601,10 @@ fn as_slice_toi(part: LinePart) -> bool {
     } else if fn_args::is_type_i16(&to_part) {
         to_type = "i16".to_string();
     } else {
-        println!(
-            "ERROR: ln:{} Expected an i8 or i16 value; got `{}` instead.",
-            part.ln_no, to
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 or i16 value; got `{}` instead.", to),
         );
-        return true;
     }
 
     match &to_type[..] {
@@ -1693,11 +1614,7 @@ fn as_slice_toi(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i8 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", to));
                 }
             };
         }
@@ -1707,11 +1624,7 @@ fn as_slice_toi(part: LinePart) -> bool {
                     to_res = val_str;
                 }
                 None => {
-                    println!(
-                        "ERROR: ln:{} Failed to get i16 value of `{}`",
-                        part.ln_no, to
-                    );
-                    return true;
+                    return errmsg(part.ln_no, &format!("Failed to get i16 value of `{}`", to));
                 }
             };
         }
@@ -1775,10 +1688,10 @@ fn as_slice_toi(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {termvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         "slice_xy" => {
             return as_slice_xy(part);
@@ -1808,11 +1721,10 @@ pub fn now(part: LinePart) -> bool {
             return as_slice_toi(part);
         }
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled builtin function variant `{}`.", part.next),
             );
-            return true;
         }
     }
 }

@@ -4,7 +4,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_file(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_file(part: LinePart) -> Result<(), VError> {
     let filevar = part.get_next().next;
     let filevar_part = part.get_next();
     let filevar_res: String;
@@ -12,11 +15,7 @@ fn as_type_file(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !filevar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, filevar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", filevar));
     }
     filevar_res = get::var_fullname(&filevar);
 
@@ -25,11 +24,13 @@ fn as_type_file(part: LinePart) -> bool {
     //------------------------------------------------------------------------//
     let vartype = outputs::get_vartype(&filevar_res).unwrap();
     if vartype != "file" {
-        println!(
-            "ERROR: ln:{} Expected a file type; got `{}`, which is type `{}`",
-            part.ln_no, filevar, vartype
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected a file type; got `{}`, which is type `{}`",
+                filevar, vartype
+            ),
         );
-        return true;
     }
 
     let errvar_res = get::errvar_fullname();
@@ -43,17 +44,16 @@ fn as_type_file(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if part.next == "open__file" {
         return as_type_file(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

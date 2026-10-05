@@ -2,7 +2,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_u8(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let globname: String;
     let len_sz: usize;
     let arr16_decl = part.next.clone();
@@ -20,19 +23,20 @@ fn as_type_u8(part: LinePart) -> bool {
             len_sz = sz;
         }
         Err(_) => {
-            println!(
-                "ERROR: ln:{} arr16__u8 provided invalid length `{}`.",
-                part.ln_no, len_str
+            return errmsg(
+                part.ln_no,
+                &format!("arr16__u8 provided invalid length `{}`.", len_str),
             );
-            return true;
         }
     }
     if len_sz > 0xFFFF {
-        println!(
-            "ERROR: ln:{} arr16__u8 with excessive length (i.e., > 0xFFFF); got `{}`.",
-            part.ln_no, len_str
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "arr16__u8 with excessive length (i.e., > 0xFFFF); got `{}`.",
+                len_str
+            ),
         );
-        return true;
     }
 
     if subsequent.next != "=" {
@@ -50,19 +54,22 @@ fn as_type_u8(part: LinePart) -> bool {
                     u8_bytes.push(value);
                 }
                 Err(_) => {
-                    println!(
-                        "ERROR: ln:{} arr16__u8 invalid value provided `{}`.",
-                        part.ln_no, value_str
+                    return errmsg(
+                        part.ln_no,
+                        &format!("arr16__u8 invalid value provided `{}`.", value_str),
                     );
-                    return true;
                 }
             }
         }
         if u8_bytes.len() != len_sz {
-            println!(
-				"ERROR/TODO: ln:{} arr16__u8 value length mismatch; expected `{}` values, got `{}`.",
-				part.ln_no, len_sz, u8_bytes.len());
-            return true;
+            return errmsg(
+                part.ln_no,
+                &format!(
+                    "arr16__u8 value length mismatch; expected `{}` values, got `{}`.",
+                    len_sz,
+                    u8_bytes.len()
+                ),
+            );
         }
     }
 
@@ -72,25 +79,23 @@ fn as_type_u8(part: LinePart) -> bool {
     outputs::arr16values_append(u8_bytes);
     outputs::arr16len0_append(init_len);
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     let active_fn: String;
 
     active_fn = outputs::get_active_fn();
     if active_fn.len() == 0 {
-        println!("ERROR: ln:{} arr16 set outside of function.", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "arr16 set outside of function.");
     }
 
     if part.next.starts_with("arr16__u8,") {
         return as_type_u8(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

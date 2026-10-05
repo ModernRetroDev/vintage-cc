@@ -1,6 +1,7 @@
 use crate::vll::get;
 use crate::vll::outputs;
 
+use crate::vll::errmsg::errmsg;
 use crate::vll::line_part::LinePart;
 
 pub fn resolve_str8(part: LinePart) -> Option<(String, String, LinePart)> {
@@ -15,7 +16,7 @@ pub fn resolve_str8(part: LinePart) -> Option<(String, String, LinePart)> {
             value_str = next_part.next;
         }
         None => {
-            println!("ERROR: malformed string on LN {}", part.ln_no);
+            _ = errmsg(part.ln_no, "Malformed string.");
             return None;
         }
     }

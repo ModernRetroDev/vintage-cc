@@ -2,7 +2,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_simple(part: &LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_simple(part: &LinePart) -> Result<(), VError> {
     let value_str: String;
 
     value_str = part.get_next_str().unwrap().next;
@@ -12,7 +15,7 @@ fn as_simple(part: &LinePart) -> bool {
 
     outputs::mainfn_append(str_data);
 
-    return false;
+    return Ok(());
 }
 
 fn is_simple_line(part: &LinePart) -> bool {
@@ -37,14 +40,10 @@ fn is_simple_line(part: &LinePart) -> bool {
     }
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if is_simple_line(&part) {
         return as_simple(&part);
     } else {
-        println!(
-            "ERROR: ln:{} LANG_ASM: Unhandled function variant.",
-            part.ln_no
-        );
-        return true;
+        return errmsg(part.ln_no, "Unhandled function variant.");
     }
 }

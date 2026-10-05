@@ -4,7 +4,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_default(_part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_default(_part: LinePart) -> Result<(), VError> {
     match &outputs::get_platform()[..] {
         "f256k" => {
             outputs::mainfn_append("   ; setout__default");
@@ -19,10 +22,10 @@ fn as_type_default(_part: LinePart) -> bool {
         }
     }
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_file(part: LinePart) -> bool {
+fn as_type_file(part: LinePart) -> Result<(), VError> {
     let filevar = part.get_next().next;
     let filevar_part = part.get_next();
     let filevar_res: String;
@@ -31,11 +34,7 @@ fn as_type_file(part: LinePart) -> bool {
 
     // read in the file variable name
     if !filevar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, filevar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", filevar));
     }
     filevar_res = get::var_fullname(&filevar);
 
@@ -50,19 +49,18 @@ fn as_type_file(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if part.next == "setout__default" {
         return as_type_default(part);
     } else if part.next == "setout__file" {
         return as_type_file(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

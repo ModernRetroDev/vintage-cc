@@ -4,7 +4,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_u8(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let mut globname_arr: String;
     let array_name = part.get_next().next;
     let newlen_part = part.get_next().get_next();
@@ -14,11 +17,11 @@ fn as_type_u8(part: LinePart) -> bool {
     match outputs::get_vartype(&globname_arr) {
         Some(vtype) => {
             if !(vtype == "str" || vtype == "str:ptr" || vtype == "str8" || vtype == "str16") {
-                println!(
-                    "ERROR: ln:{} unsupported type `{}` for set_length__arr8.",
-                    part.ln_no, vtype
+                _ = errmsg(
+                    part.ln_no,
+                    &format!("unsupported type `{}` for set_length__arr8.", vtype),
                 );
-                return false;
+                return Ok(());
             }
         }
         None => {
@@ -27,14 +30,14 @@ fn as_type_u8(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_u8(&newlen_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&newlen_part) {
         Some(val_str) => {
             newlen_str = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -48,10 +51,10 @@ fn as_type_u8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   lda {}", newlen_str));
     outputs::mainfn_append("   sta (ZP_PTR_1),y");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16(part: LinePart) -> bool {
+fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let mut globname_arr: String;
     let array_name = part.get_next().next;
     let newlen_part = part.get_next().get_next();
@@ -61,11 +64,11 @@ fn as_type_u16(part: LinePart) -> bool {
     match outputs::get_vartype(&globname_arr) {
         Some(vtype) => {
             if !(vtype.starts_with("array:") && vtype.ends_with(":ptr")) {
-                println!(
-                    "ERROR: ln:{} unsupported type `{}` for set_length__arr16.",
-                    part.ln_no, vtype
+                _ = errmsg(
+                    part.ln_no,
+                    &format!("unsupported type `{}` for set_length__arr16.", vtype),
                 );
-                return false;
+                return Ok(());
             }
         }
         None => {
@@ -74,14 +77,14 @@ fn as_type_u16(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_u16(&newlen_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u16_value_str(&newlen_part) {
         Some(val_str) => {
             newlen_str = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -107,10 +110,10 @@ fn as_type_u16(part: LinePart) -> bool {
         outputs::mainfn_append("   sta (ZP_PTR_1),y");
     }
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str8(part: LinePart) -> bool {
+fn as_type_str8(part: LinePart) -> Result<(), VError> {
     let mut globname_arr: String;
     let array_name = part.get_next().next;
     let newlen_part = part.get_next().get_next();
@@ -120,11 +123,11 @@ fn as_type_str8(part: LinePart) -> bool {
     match outputs::get_vartype(&globname_arr) {
         Some(vtype) => {
             if !(vtype == "str" || vtype == "str:ptr" || vtype == "str8") {
-                println!(
-                    "ERROR: ln:{} unsupported type `{}` for set_length__arr8.",
-                    part.ln_no, vtype
+                _ = errmsg(
+                    part.ln_no,
+                    &format!("unsupported type `{}` for set_length__arr8.", vtype),
                 );
-                return false;
+                return Ok(());
             }
         }
         None => {
@@ -133,14 +136,14 @@ fn as_type_str8(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_u8(&newlen_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&newlen_part) {
         Some(val_str) => {
             newlen_str = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -154,10 +157,10 @@ fn as_type_str8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   lda {}", newlen_str));
     outputs::mainfn_append("   sta (ZP_PTR_1),y");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str16(part: LinePart) -> bool {
+fn as_type_str16(part: LinePart) -> Result<(), VError> {
     let mut globname_arr: String;
     let array_name = part.get_next().next;
     let newlen_part = part.get_next().get_next();
@@ -167,11 +170,11 @@ fn as_type_str16(part: LinePart) -> bool {
     match outputs::get_vartype(&globname_arr) {
         Some(vtype) => {
             if !(vtype == "str" || vtype == "str:ptr" || vtype == "str16") {
-                println!(
-                    "ERROR: ln:{} unsupported type `{}` for set_length__arr16.",
-                    part.ln_no, vtype
+                _ = errmsg(
+                    part.ln_no,
+                    &format!("unsupported type `{}` for set_length__arr16.", vtype),
                 );
-                return false;
+                return Ok(());
             }
         }
         None => {
@@ -180,14 +183,14 @@ fn as_type_str16(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_u16(&newlen_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u16_value_str(&newlen_part) {
         Some(val_str) => {
             newlen_str = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -213,16 +216,15 @@ fn as_type_str16(part: LinePart) -> bool {
         outputs::mainfn_append("   sta (ZP_PTR_1),y");
     }
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     let active_fn: String;
 
     active_fn = outputs::get_active_fn();
     if active_fn.len() == 0 {
-        println!("ERROR: ln:{} SET_LENGTH: outside of function.", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Statement not allowed outside of function.");
     }
 
     if part.next.starts_with("set_length__arr8") {
@@ -234,10 +236,12 @@ pub fn now(part: LinePart) -> bool {
     } else if part.next.starts_with("set_length__str16") {
         return as_type_str16(part);
     } else {
-        println!(
-            "ERROR: ln:{} SET_LENGTH: Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Unhandled builtin function variant `{}`.",
+                part.next
+            ),
         );
-        return true;
     }
 }

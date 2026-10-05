@@ -5,7 +5,11 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_types_i8_i8(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::warnmsg;
+use crate::vll::errmsg::VError;
+
+fn as_types_i8_i8(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let sub = varname_part.get_next().next;
@@ -13,11 +17,7 @@ fn as_types_i8_i8(part: LinePart) -> bool {
     let resolved: String;
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -27,9 +27,12 @@ fn as_types_i8_i8(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_full) {
         Some(vtype) => {
             if vtype != "i8" {
-                println!(
-                    "WARNING: ln:{} Expected an i8 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected an i8 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -37,14 +40,14 @@ fn as_types_i8_i8(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_i8(&sub_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_i8_value_str(&sub_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -55,10 +58,10 @@ fn as_types_i8_i8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {}", varname_full));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_i16_i16(part: LinePart) -> bool {
+fn as_types_i16_i16(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -69,11 +72,7 @@ fn as_types_i16_i16(part: LinePart) -> bool {
     builtins::mark_as_used("minus_equals__u16_u16");
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -83,9 +82,12 @@ fn as_types_i16_i16(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "i16" {
-                println!(
-                    "WARNING: ln:{} Expected an i16 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected an i16 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -93,14 +95,14 @@ fn as_types_i16_i16(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_i16(&sub_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_i16_value_str(&sub_part) {
         Some(val_str) => {
             sub_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -125,10 +127,10 @@ fn as_types_i16_i16(part: LinePart) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_i24_i24(part: LinePart) -> bool {
+fn as_types_i24_i24(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -137,11 +139,7 @@ fn as_types_i24_i24(part: LinePart) -> bool {
     let sub_res: String;
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -151,9 +149,12 @@ fn as_types_i24_i24(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "i24" {
-                println!(
-                    "WARNING: ln:{} Expected an i24 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected an i24 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -161,22 +162,20 @@ fn as_types_i24_i24(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_i24(&sub_part) {
-        println!(
-            "ERROR: ln:{} EQUALS: Expected a i24 type; got `{}` instead.",
-            part.ln_no, sub
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a i24 type; got `{}` instead.", sub),
         );
-        return true;
     }
     match fn_args::get_i24_value_str(&sub_part) {
         Some(val_str) => {
             sub_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i24 value of `{}`",
-                part.ln_no, sub_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i24 value of `{}`", sub_part.next),
             );
-            return true;
         }
     };
 
@@ -219,10 +218,10 @@ fn as_types_i24_i24(part: LinePart) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_u8_u8(part: LinePart) -> bool {
+fn as_types_u8_u8(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let sub = varname_part.get_next().next;
@@ -230,11 +229,7 @@ fn as_types_u8_u8(part: LinePart) -> bool {
     let resolved: String;
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -244,9 +239,12 @@ fn as_types_u8_u8(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_full) {
         Some(vtype) => {
             if vtype != "u8" {
-                println!(
-                    "WARNING: ln:{} Expected a u8 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u8 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -254,14 +252,14 @@ fn as_types_u8_u8(part: LinePart) -> bool {
     }
 
     if !fn_args::is_type_u8(&sub_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&sub_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -272,10 +270,10 @@ fn as_types_u8_u8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   sta {}", varname_full));
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_u16_u8(part: LinePart) -> bool {
+fn as_types_u16_u8(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -286,11 +284,7 @@ fn as_types_u16_u8(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -300,9 +294,12 @@ fn as_types_u16_u8(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "u16" {
-                println!(
-                    "WARNING: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u16 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -317,9 +314,12 @@ fn as_types_u16_u8(part: LinePart) -> bool {
         match outputs::get_vartype(&sub_res) {
             Some(vtype) => {
                 if vtype != "u8" {
-                    println!(
-                        "WARNING: ln:{} Expected a u8 type; got `{}`, which is type `{}`",
-                        part.ln_no, sub, vtype
+                    warnmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u8 type; got `{}`, which is type `{}`",
+                            sub, vtype
+                        ),
                     )
                 }
             }
@@ -348,19 +348,18 @@ fn as_types_u16_u8(part: LinePart) -> bool {
             outputs::mainfn_append(&format!("   lda #{sub}"));
             outputs::mainfn_append("   jsr _minus_equals__u16_u8d");
         } else {
-            println!(
-                "ERROR: ln:{} Direct subtraction of U8 value `{}` exceeds bounds.",
-                part.ln_no, sub
+            return errmsg(
+                part.ln_no,
+                &format!("Direct subtraction of U8 value `{}` exceeds bounds.", sub),
             );
-            return true;
         }
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_u16_u16(part: LinePart) -> bool {
+fn as_types_u16_u16(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -371,11 +370,7 @@ fn as_types_u16_u16(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -385,9 +380,12 @@ fn as_types_u16_u16(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "u16" {
-                println!(
-                    "WARNING: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u16 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -402,9 +400,12 @@ fn as_types_u16_u16(part: LinePart) -> bool {
         match outputs::get_vartype(&sub_res) {
             Some(vtype) => {
                 if vtype != "u16" {
-                    println!(
-                        "WARNING: ln:{} Expected a u16 type; got `{}`, which is type `{}`",
-                        part.ln_no, sub, vtype
+                    warnmsg(
+                        part.ln_no,
+                        &format!(
+                            "Expected a u16 type; got `{}`, which is type `{}`",
+                            sub, vtype
+                        ),
                     )
                 }
             }
@@ -442,19 +443,18 @@ fn as_types_u16_u16(part: LinePart) -> bool {
             outputs::mainfn_append(&format!("   ldx #>{sub}"));
             outputs::mainfn_append("   jsr _minus_equals__u16_u16d");
         } else {
-            println!(
-                "ERROR: ln:{} Direct subtract of U16 value `{}` exceeds bounds.",
-                part.ln_no, sub
+            return errmsg(
+                part.ln_no,
+                &format!("Direct subtract of u16 value `{}` exceeds bounds.", sub),
             );
-            return true;
         }
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_u24_u8(part: LinePart) -> bool {
+fn as_types_u24_u8(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -465,11 +465,7 @@ fn as_types_u24_u8(part: LinePart) -> bool {
     builtins::mark_as_used("minus_equals__u24_u24d");
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -479,9 +475,12 @@ fn as_types_u24_u8(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "u24" {
-                println!(
-                    "WARNING: ln:{} Expected a u24 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u24 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -491,14 +490,14 @@ fn as_types_u24_u8(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   ; minus_equals__u24_u8 {varname} {sub}"));
 
     if !fn_args::is_type_u8(&sub_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u8_value_str(&sub_part) {
         Some(val_str) => {
             sub_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -517,10 +516,10 @@ fn as_types_u24_u8(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _minus_equals__u24_u24d");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_u24_u16(part: LinePart) -> bool {
+fn as_types_u24_u16(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -531,11 +530,7 @@ fn as_types_u24_u16(part: LinePart) -> bool {
     builtins::mark_as_used("minus_equals__u24_u24d");
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -545,9 +540,12 @@ fn as_types_u24_u16(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "u24" {
-                println!(
-                    "WARNING: ln:{} Expected a u24 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u24 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -557,14 +555,14 @@ fn as_types_u24_u16(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   ; minus_equals__u24_u16 {varname} {sub}"));
 
     if !fn_args::is_type_u16(&sub_part) {
-        return true;
+        return Err(VError::Handled);
     }
     match fn_args::get_u16_value_str(&sub_part) {
         Some(val_str) => {
             sub_res = val_str;
         }
         None => {
-            return true;
+            return Err(VError::Handled);
         }
     };
 
@@ -606,10 +604,10 @@ fn as_types_u24_u16(part: LinePart) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_types_u24_u24(part: LinePart) -> bool {
+fn as_types_u24_u24(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
@@ -618,11 +616,7 @@ fn as_types_u24_u24(part: LinePart) -> bool {
     let sub_res: String;
 
     if !varname_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, varname
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", varname));
     }
 
     //------------------------------------------------------------------------//
@@ -632,9 +626,12 @@ fn as_types_u24_u24(part: LinePart) -> bool {
     match outputs::get_vartype(&varname_res) {
         Some(vtype) => {
             if vtype != "u24" {
-                println!(
-                    "WARNING: ln:{} Expected a u24 type; got `{}`, which is type `{}`",
-                    part.ln_no, varname, vtype
+                warnmsg(
+                    part.ln_no,
+                    &format!(
+                        "Expected a u24 type; got `{}`, which is type `{}`",
+                        varname, vtype
+                    ),
                 )
             }
         }
@@ -644,22 +641,20 @@ fn as_types_u24_u24(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   ; minus_equals__u24_u24 {varname} {sub}"));
 
     if !fn_args::is_type_u24(&sub_part) {
-        println!(
-            "ERROR: ln:{} EQUALS: Expected a u24 type; got `{}` instead.",
-            part.ln_no, sub
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u24 type; got `{}` instead.", sub),
         );
-        return true;
     }
     match fn_args::get_u24_value_str(&sub_part) {
         Some(val_str) => {
             sub_res = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24 value of `{}`",
-                part.ln_no, sub_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24 value of `{}`", sub_part.next),
             );
-            return true;
         }
     };
 
@@ -705,10 +700,10 @@ fn as_types_u24_u24(part: LinePart) -> bool {
     }
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         "minus_equals__i8_i8" => {
             return as_types_i8_i8(part);
@@ -744,11 +739,10 @@ pub fn now(part: LinePart) -> bool {
         }
         //--------------------------------------------------------------------//
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled builtin function variant `{}`.", part.next),
             );
-            return true;
         }
     }
 }

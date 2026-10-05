@@ -8,6 +8,8 @@ use std::sync::{LazyLock, Mutex};
 use crate::vll::builtins;
 use crate::vll::get;
 
+use crate::vll::errmsg::errmsg_nofile;
+
 struct GlobalBlock {
     blk_name: String,
     _module_name: Option<String>,
@@ -574,7 +576,7 @@ impl GlobalBlock {
                 self.lines_vardefs.push(format!("   .byte $00, $00"));
                 self.lines_vardefs.push("".to_string());
             } else {
-                println!("ERROR: Unhandled vardef output type `{vartype}`.");
+                errmsg_nofile(&format!("Unhandled vardef output type `{vartype}`."));
                 return true;
             }
 
@@ -720,7 +722,7 @@ impl GlobalBlock {
                     self.lines_vardefs.push("".to_string());
                 }
                 _ => {
-                    println!("Unsupported basetype `{arr8type}` in array8.");
+                    errmsg_nofile(&format!("Unsupported basetype `{arr8type}` in array8."));
                     return true;
                 }
             }
@@ -884,7 +886,7 @@ impl GlobalBlock {
                     self.lines_vardefs.push("".to_string());
                 }
                 _ => {
-                    println!("Unsupported basetype `{arr16type}` in array16.");
+                    errmsg_nofile(&format!("Unsupported basetype `{arr16type}` in array16."));
                     return true;
                 }
             }
@@ -1014,7 +1016,7 @@ impl GlobalBlock {
                 "u16" | "i16" => 2,
                 "u24" | "i24" => 3,
                 _ => {
-                    println!("Unsupported basetype `{slice16type}` in slice16.");
+                    errmsg_nofile(&format!("Unsupported basetype `{slice16type}` in slice16."));
                     return true;
                 }
             };
@@ -1754,7 +1756,7 @@ impl FnBlock {
                 self.lines_vardefs.push(format!("   .byte $00, $00"));
                 self.lines_vardefs.push("".to_string());
             } else {
-                println!("ERROR: Unhandled vardef output type `{vartype}`.");
+                errmsg_nofile(&format!("Unhandled vardef output type `{vartype}`."));
                 return true;
             }
 
@@ -1900,7 +1902,7 @@ impl FnBlock {
                     self.lines_vardefs.push("".to_string());
                 }
                 _ => {
-                    println!("Unsupported basetype `{arr8type}` in array8.");
+                    errmsg_nofile(&format!("Unsupported basetype `{arr8type}` in array8."));
                     return true;
                 }
             }
@@ -2064,7 +2066,7 @@ impl FnBlock {
                     self.lines_vardefs.push("".to_string());
                 }
                 _ => {
-                    println!("Unsupported basetype `{arr16type}` in array16.");
+                    errmsg_nofile(&format!("Unsupported basetype `{arr16type}` in array16."));
                     return true;
                 }
             }
@@ -2194,7 +2196,7 @@ impl FnBlock {
                 "u16" | "i16" => 2,
                 "u24" | "i24" => 3,
                 _ => {
-                    println!("Unsupported basetype `{slice16type}` in slice16.");
+                    errmsg_nofile(&format!("Unsupported basetype `{slice16type}` in slice16."));
                     return true;
                 }
             };
@@ -2228,6 +2230,8 @@ static mut HAS_INIT_FN: bool = false;
 static mut ACTIVE_FN: String = String::new();
 static mut ACTIVE_GLOBAL_BLK: String = String::new();
 static mut PLATFORM: String = String::new();
+static mut SRC_FILENAME: String = String::new();
+static mut WARNING_COUNT: u64 = 0;
 static mut CPU_ARCH: String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut FN_BLOCKS: Vec<FnBlock> = Vec::new();
@@ -2282,6 +2286,30 @@ pub fn fn_is_defined(fn_name: &str) -> bool {
 pub fn set_output_filename(outname: &str) {
     unsafe {
         OUTPUT_FILENAME = outname.to_string();
+    }
+}
+
+pub fn set_source_filename(srcname: &str) {
+    unsafe {
+        SRC_FILENAME = srcname.to_string();
+    }
+}
+
+pub fn get_source_filename() -> String {
+    unsafe {
+        return SRC_FILENAME.clone();
+    }
+}
+
+pub fn get_warning_count() -> u64 {
+    unsafe {
+        return WARNING_COUNT;
+    }
+}
+
+pub fn increment_warning_count() {
+    unsafe {
+        WARNING_COUNT += 1;
     }
 }
 
@@ -3128,7 +3156,7 @@ pub fn write() -> bool {
         if OUTPUT_FILENAME.len() > 0 {
             outp_fname = OUTPUT_FILENAME.to_string();
         } else {
-            println!("ERROR: OUTPUT_FILENAME not set before writing output");
+            errmsg_nofile(&format!("OUTPUT_FILENAME not set before writing output."));
             return true;
         }
     }

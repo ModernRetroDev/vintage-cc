@@ -2,7 +2,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let loopblk_out: String;
 
     match outputs::loopblocks_pop() {
@@ -14,13 +17,9 @@ pub fn now(part: LinePart) -> bool {
             outputs::mainfn_append(&format!("{}:", loopblk_out));
         }
         None => {
-            println!(
-                "ERROR: ln:{} `endloop` found without corresponding `loop`.",
-                part.ln_no
-            );
-            return true;
+            return errmsg(part.ln_no, "`endloop` found without corresponding `loop`.");
         }
     }
 
-    return false;
+    return Ok(());
 }

@@ -4,7 +4,10 @@ use crate::vll::str_literals;
 
 use crate::vll::line_part::LinePart;
 
-fn as_now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_now(part: LinePart) -> Result<(), VError> {
     let part_rem: String = part.rem.clone();
     let fname_part = part.get_next();
     let fname = fname_part.next.clone();
@@ -14,7 +17,7 @@ fn as_now(part: LinePart) -> bool {
     let ln_no_str: String;
     //
     let errmsg_part: LinePart;
-    let errmsg: String;
+    let errmsg_txt: String;
     let resolved_arg_errmsg: String;
 
     if fname_part.is_varname() {
@@ -28,24 +31,24 @@ fn as_now(part: LinePart) -> bool {
                 resolved_arg_fname = res;
                 ln_no_part = rem_part;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
     ln_no_str = ln_no_part.next.to_string();
 
     errmsg_part = ln_no_part.get_next();
-    errmsg = errmsg_part.next.clone();
+    errmsg_txt = errmsg_part.next.clone();
     if errmsg_part.is_varname() {
         // we are referencing a variable... resolve name
-        resolved_arg_errmsg = get::var_fullname(&errmsg);
+        resolved_arg_errmsg = get::var_fullname(&errmsg_txt);
     } else {
         // else; we need to make and store this str8 data
         match str_literals::resolve_str8(ln_no_part) {
             Some((res, _, _)) => {
                 resolved_arg_errmsg = res;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
@@ -74,10 +77,10 @@ fn as_now(part: LinePart) -> bool {
     outputs::mainfn_append("   rts");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_on_error(part: LinePart) -> bool {
+fn as_on_error(part: LinePart) -> Result<(), VError> {
     let errvar = part.get_next().next;
     let errvar_part = part.get_next();
     let resolved_arg_error: String;
@@ -90,15 +93,17 @@ fn as_on_error(part: LinePart) -> bool {
     let ln_no_str: String;
     //
     let errmsg_part: LinePart;
-    let errmsg: String;
+    let errmsg_txt: String;
     let resolved_arg_errmsg: String;
 
     if !errvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected `error` as a variable; got `{}` instead.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Expected `error` as a variable; got `{}` instead.",
+                part.next
+            ),
         );
-        return true;
     }
 
     resolved_arg_error = get::var_fullname(&errvar);
@@ -114,24 +119,24 @@ fn as_on_error(part: LinePart) -> bool {
                 resolved_arg_fname = res;
                 ln_no_part = rem_part;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
     ln_no_str = ln_no_part.next.to_string();
 
     errmsg_part = ln_no_part.get_next();
-    errmsg = errmsg_part.next.clone();
+    errmsg_txt = errmsg_part.next.clone();
     if errmsg_part.is_varname() {
         // we are referencing a variable... resolve name
-        resolved_arg_errmsg = get::var_fullname(&errmsg);
+        resolved_arg_errmsg = get::var_fullname(&errmsg_txt);
     } else {
         // else; we need to make and store this str8 data
         match str_literals::resolve_str8(ln_no_part) {
             Some((res, _, _)) => {
                 resolved_arg_errmsg = res;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
@@ -164,19 +169,18 @@ fn as_on_error(part: LinePart) -> bool {
     outputs::mainfn_append(":");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         "panic__now" => return as_now(part),
         "panic__on_err" => return as_on_error(part),
         _ => {
-            println!(
-                "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-                part.ln_no, part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled builtin function variant `{}`.", part.next),
             );
-            return true;
         }
     }
 }

@@ -6,7 +6,10 @@ use crate::vll::outputs;
 use crate::vll::line_part::LinePart;
 use crate::vll::str_literals;
 
-fn as_type_bool(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_bool(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -24,10 +27,10 @@ fn as_type_bool(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__bool");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_char(part: LinePart) -> bool {
+fn as_type_char(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -43,8 +46,7 @@ fn as_type_char(part: LinePart) -> bool {
                 resolved = format!("#${:02X}", achar);
             }
             None => {
-                println!("ERROR: malformed char on LN {}", part.ln_no);
-                return true;
+                return errmsg(part.ln_no, "malformed char.");
             }
         }
     }
@@ -54,20 +56,20 @@ fn as_type_char(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__char");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_endl(part: LinePart) -> bool {
+fn as_type_endl(part: LinePart) -> Result<(), VError> {
     builtins::mark_as_used(&part.next);
 
     outputs::mainfn_append("   ; print__endl");
     outputs::mainfn_append("   jsr _print__endl");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str(part: LinePart) -> bool {
+fn as_type_str(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let value_str: String;
@@ -80,11 +82,7 @@ fn as_type_str(part: LinePart) -> bool {
         value_str = part.get_next().next;
         resolved = get::var_fullname(&value);
     } else {
-        println!(
-            "ERROR: ln:{} `print__str` should only be used on variables",
-            part.ln_no
-        );
-        return true;
+        return errmsg(part.ln_no, "`print__str` should only be used on variables");
     }
 
     outputs::mainfn_append(&format!("   ; print__str {}", value_str));
@@ -95,10 +93,10 @@ fn as_type_str(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__str");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str8(part: LinePart) -> bool {
+fn as_type_str8(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let value_str: String;
@@ -117,7 +115,7 @@ fn as_type_str8(part: LinePart) -> bool {
                 value_str = val_str;
                 resolved = res;
             }
-            None => return true,
+            None => return Err(VError::Handled),
         }
     }
 
@@ -129,10 +127,10 @@ fn as_type_str8(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__str8");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_str16(part: LinePart) -> bool {
+fn as_type_str16(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let value_str: String;
@@ -152,8 +150,7 @@ fn as_type_str16(part: LinePart) -> bool {
                 value_str = next_part.next;
             }
             None => {
-                println!("ERROR: malformed string on LN {}", part.ln_no);
-                return true;
+                return errmsg(part.ln_no, "malformed string.");
             }
         }
         resolved = get::unique_str8_varname();
@@ -179,10 +176,10 @@ fn as_type_str16(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__str16");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i8(part: LinePart) -> bool {
+fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -190,22 +187,20 @@ fn as_type_i8(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_i8(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i8 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i8_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -214,10 +209,10 @@ fn as_type_i8(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__i8");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i8_b(part: LinePart) -> bool {
+fn as_type_i8_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -225,22 +220,20 @@ fn as_type_i8_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u8_b");
 
     if !fn_args::is_type_i8(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i8 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8 type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i8_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -249,10 +242,10 @@ fn as_type_i8_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i8ptr(part: LinePart) -> bool {
+fn as_type_i8ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -260,22 +253,20 @@ fn as_type_i8ptr(part: LinePart) -> bool {
     builtins::mark_as_used("print__i8");
 
     if !fn_args::is_type_i8ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i8ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i8ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -289,10 +280,10 @@ fn as_type_i8ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__i8");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i8ptr_b(part: LinePart) -> bool {
+fn as_type_i8ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -300,22 +291,20 @@ fn as_type_i8ptr_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u8_b");
 
     if !fn_args::is_type_i8ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i8ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i8ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i8ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -329,10 +318,10 @@ fn as_type_i8ptr_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i16(part: LinePart) -> bool {
+fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -340,26 +329,23 @@ fn as_type_i16(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_i16(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i16 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i16 type; got `{}`", value_part.next),
         );
-        return true;
     }
     if !value_part.is_varname() {
-        println!("ERROR/TODO: Non variable i16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable i16 print.");
     }
     match fn_args::get_i16_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -369,10 +355,10 @@ fn as_type_i16(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__i16");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i16_b(part: LinePart) -> bool {
+fn as_type_i16_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -382,8 +368,7 @@ fn as_type_i16_b(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable i16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable i16 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__i16_b {}", value));
@@ -392,10 +377,10 @@ fn as_type_i16_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i16ptr(part: LinePart) -> bool {
+fn as_type_i16ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -403,22 +388,20 @@ fn as_type_i16ptr(part: LinePart) -> bool {
     builtins::mark_as_used("print__i16");
 
     if !fn_args::is_type_i16ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i16ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i16ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i16ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i16ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i16ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -436,10 +419,10 @@ fn as_type_i16ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__i16");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i16ptr_b(part: LinePart) -> bool {
+fn as_type_i16ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -447,22 +430,20 @@ fn as_type_i16ptr_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u16_b");
 
     if !fn_args::is_type_i16ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i16ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i16ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i16ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i16ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i16ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -480,10 +461,10 @@ fn as_type_i16ptr_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i24(part: LinePart) -> bool {
+fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -491,26 +472,23 @@ fn as_type_i24(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_i24(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i24 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i24 type; got `{}`", value_part.next),
         );
-        return true;
     }
     if !value_part.is_varname() {
-        println!("ERROR/TODO: Non variable i24 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable i24 print.");
     }
     match fn_args::get_i24_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -521,10 +499,10 @@ fn as_type_i24(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__i24");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i24_b(part: LinePart) -> bool {
+fn as_type_i24_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -532,26 +510,23 @@ fn as_type_i24_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u24_b");
 
     if !fn_args::is_type_i24(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i24 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i24 type; got `{}`", value_part.next),
         );
-        return true;
     }
     if !value_part.is_varname() {
-        println!("ERROR/TODO: Non variable i24 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable i24 print.");
     }
     match fn_args::get_i24_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -562,10 +537,10 @@ fn as_type_i24_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i24ptr(part: LinePart) -> bool {
+fn as_type_i24ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -573,22 +548,20 @@ fn as_type_i24ptr(part: LinePart) -> bool {
     builtins::mark_as_used("print__i24");
 
     if !fn_args::is_type_i24ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i24ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i24ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i24ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i24ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i24ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -614,10 +587,10 @@ fn as_type_i24ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__i24");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_i24ptr_b(part: LinePart) -> bool {
+fn as_type_i24ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -625,22 +598,20 @@ fn as_type_i24ptr_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u24_b");
 
     if !fn_args::is_type_i24ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a i24ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected an i24ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_i24ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get i24ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get i24ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -666,10 +637,10 @@ fn as_type_i24ptr_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8(part: LinePart) -> bool {
+fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -677,22 +648,20 @@ fn as_type_u8(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_u8(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -701,10 +670,10 @@ fn as_type_u8(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8ptr(part: LinePart) -> bool {
+fn as_type_u8ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -712,22 +681,20 @@ fn as_type_u8ptr(part: LinePart) -> bool {
     builtins::mark_as_used("print__u8");
 
     if !fn_args::is_type_u8ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -741,10 +708,10 @@ fn as_type_u8ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8_b(part: LinePart) -> bool {
+fn as_type_u8_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -752,22 +719,20 @@ fn as_type_u8_b(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_u8(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -776,10 +741,10 @@ fn as_type_u8_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8ptr_b(part: LinePart) -> bool {
+fn as_type_u8ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -787,22 +752,20 @@ fn as_type_u8ptr_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u8_b");
 
     if !fn_args::is_type_u8ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -816,10 +779,10 @@ fn as_type_u8ptr_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8_x(part: LinePart) -> bool {
+fn as_type_u8_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -827,22 +790,20 @@ fn as_type_u8_x(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_u8(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -851,10 +812,10 @@ fn as_type_u8_x(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_x");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8ptr_x(part: LinePart) -> bool {
+fn as_type_u8ptr_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -862,22 +823,20 @@ fn as_type_u8ptr_x(part: LinePart) -> bool {
     builtins::mark_as_used("print__u8_x");
 
     if !fn_args::is_type_u8ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -891,10 +850,10 @@ fn as_type_u8ptr_x(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_x");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8_xx(part: LinePart) -> bool {
+fn as_type_u8_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -902,22 +861,20 @@ fn as_type_u8_xx(part: LinePart) -> bool {
     builtins::mark_as_used(&part.next);
 
     if !fn_args::is_type_u8(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8 type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8 type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8_value_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -926,10 +883,10 @@ fn as_type_u8_xx(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_xx");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u8ptr_xx(part: LinePart) -> bool {
+fn as_type_u8ptr_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -937,22 +894,20 @@ fn as_type_u8ptr_xx(part: LinePart) -> bool {
     builtins::mark_as_used("print__u8_xx");
 
     if !fn_args::is_type_u8ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u8ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u8ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u8ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u8 value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u8 value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -966,10 +921,10 @@ fn as_type_u8ptr_xx(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u8_xx");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16(part: LinePart) -> bool {
+fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -979,8 +934,7 @@ fn as_type_u16(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable U16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable U16 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u16 {}", value));
@@ -989,10 +943,10 @@ fn as_type_u16(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16ptr(part: LinePart) -> bool {
+fn as_type_u16ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1000,22 +954,20 @@ fn as_type_u16ptr(part: LinePart) -> bool {
     builtins::mark_as_used("print__u16");
 
     if !fn_args::is_type_u16ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u16ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u16ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u16ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1033,10 +985,10 @@ fn as_type_u16ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16_b(part: LinePart) -> bool {
+fn as_type_u16_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1046,8 +998,7 @@ fn as_type_u16_b(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable U16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable U16 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u16_b {}", value));
@@ -1056,10 +1007,10 @@ fn as_type_u16_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16ptr_b(part: LinePart) -> bool {
+fn as_type_u16ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1067,22 +1018,20 @@ fn as_type_u16ptr_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u16_b");
 
     if !fn_args::is_type_u16ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u16ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u16ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u16ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1100,10 +1049,10 @@ fn as_type_u16ptr_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16_x(part: LinePart) -> bool {
+fn as_type_u16_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1113,8 +1062,7 @@ fn as_type_u16_x(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable U16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable U16 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u16_x {}", value));
@@ -1123,10 +1071,10 @@ fn as_type_u16_x(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_x");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16ptr_x(part: LinePart) -> bool {
+fn as_type_u16ptr_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1134,22 +1082,20 @@ fn as_type_u16ptr_x(part: LinePart) -> bool {
     builtins::mark_as_used("print__u16_x");
 
     if !fn_args::is_type_u16ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u16ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u16ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u16ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1167,10 +1113,10 @@ fn as_type_u16ptr_x(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_x");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16_xx(part: LinePart) -> bool {
+fn as_type_u16_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1180,8 +1126,7 @@ fn as_type_u16_xx(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable U16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable U16 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u16_xx {}", value));
@@ -1190,10 +1135,10 @@ fn as_type_u16_xx(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_xx");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u16ptr_xx(part: LinePart) -> bool {
+fn as_type_u16ptr_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1201,22 +1146,20 @@ fn as_type_u16ptr_xx(part: LinePart) -> bool {
     builtins::mark_as_used("print__u16_xx");
 
     if !fn_args::is_type_u16ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u16ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u16ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u16ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u16ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u16ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1234,10 +1177,10 @@ fn as_type_u16ptr_xx(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u16_xx");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24(part: LinePart) -> bool {
+fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1247,8 +1190,7 @@ fn as_type_u24(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable u24 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable u24 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u24 {}", value));
@@ -1258,10 +1200,10 @@ fn as_type_u24(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24ptr(part: LinePart) -> bool {
+fn as_type_u24ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1269,22 +1211,20 @@ fn as_type_u24ptr(part: LinePart) -> bool {
     builtins::mark_as_used("print__u24");
 
     if !fn_args::is_type_u24ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u24ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u24ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u24ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1310,10 +1250,10 @@ fn as_type_u24ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24_b(part: LinePart) -> bool {
+fn as_type_u24_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1323,8 +1263,7 @@ fn as_type_u24_b(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable u24 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable u24 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u24_b {}", value));
@@ -1334,10 +1273,10 @@ fn as_type_u24_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24ptr_b(part: LinePart) -> bool {
+fn as_type_u24ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1345,22 +1284,20 @@ fn as_type_u24ptr_b(part: LinePart) -> bool {
     builtins::mark_as_used("print__u24_b");
 
     if !fn_args::is_type_u24ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u24ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u24ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u24ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1386,10 +1323,10 @@ fn as_type_u24ptr_b(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_b");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24_x(part: LinePart) -> bool {
+fn as_type_u24_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1399,8 +1336,7 @@ fn as_type_u24_x(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable u24 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable u24 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u24_x {}", value));
@@ -1410,10 +1346,10 @@ fn as_type_u24_x(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_x");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24ptr_x(part: LinePart) -> bool {
+fn as_type_u24ptr_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1421,22 +1357,20 @@ fn as_type_u24ptr_x(part: LinePart) -> bool {
     builtins::mark_as_used("print__u24_x");
 
     if !fn_args::is_type_u24ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u24ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u24ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u24ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1462,10 +1396,10 @@ fn as_type_u24ptr_x(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_x");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24_xx(part: LinePart) -> bool {
+fn as_type_u24_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1475,8 +1409,7 @@ fn as_type_u24_xx(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable u24 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable u24 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__u24_xx {}", value));
@@ -1486,10 +1419,10 @@ fn as_type_u24_xx(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_xx");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_u24ptr_xx(part: LinePart) -> bool {
+fn as_type_u24ptr_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1497,22 +1430,20 @@ fn as_type_u24ptr_xx(part: LinePart) -> bool {
     builtins::mark_as_used("print__u24_xx");
 
     if !fn_args::is_type_u24ptr(&value_part) {
-        println!(
-            "ERROR: ln:{} Expected a u24ptr type; got `{}`",
-            part.ln_no, value_part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected a u24ptr type; got `{}`", value_part.next),
         );
-        return true;
     }
     match fn_args::get_u24ptr_str(&value_part) {
         Some(val_str) => {
             resolved = val_str;
         }
         None => {
-            println!(
-                "ERROR: ln:{} Failed to get u24ptr value of `{}`",
-                part.ln_no, value_part.next
+            return errmsg(
+                part.ln_no,
+                &format!("Failed to get u24ptr value of `{}`", value_part.next),
             );
-            return true;
         }
     };
 
@@ -1538,10 +1469,10 @@ fn as_type_u24ptr_xx(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__u24_xx");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-fn as_type_ptr(part: LinePart) -> bool {
+fn as_type_ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
@@ -1551,8 +1482,7 @@ fn as_type_ptr(part: LinePart) -> bool {
     if value_part.is_varname() {
         resolved = get::var_fullname(&value);
     } else {
-        println!("ERROR/TODO: Non variable U16 print on LN {}", part.ln_no);
-        return true;
+        return errmsg(part.ln_no, "Non variable U16 print.");
     }
 
     outputs::mainfn_append(&format!("   ; print__ptr {}", value));
@@ -1561,10 +1491,10 @@ fn as_type_ptr(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _print__ptr");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if part.next == "print__bool" {
         return as_type_bool(part);
     } else if part.next == "print__char" {
@@ -1654,10 +1584,9 @@ pub fn now(part: LinePart) -> bool {
     } else if part.next == "print__u24ptr_xx" {
         return as_type_u24ptr_xx(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }

@@ -2,7 +2,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let mut ifblk_else: String;
     let mut ifblk_out: String;
     let mut rep_ctr: u8 = 0;
@@ -13,11 +16,10 @@ pub fn now(part: LinePart) -> bool {
         rep_num = match rep_str.parse::<u8>() {
             Ok(val) => val,
             Err(_) => {
-                println!(
-                    "ERROR: ln:{} `endif` with invalid repetition of `{}`.",
-                    part.ln_no, rep_str
+                return errmsg(
+                    part.ln_no,
+                    &format!("`endif` with invalid repetition of `{}`.", rep_str),
                 );
-                return true;
             }
         };
     } else {
@@ -40,14 +42,10 @@ pub fn now(part: LinePart) -> bool {
                 outputs::mainfn_append("");
             }
             None => {
-                println!(
-                    "ERROR: ln:{} `endif` found without corresponding `if`.",
-                    part.ln_no
-                );
-                return true;
+                return errmsg(part.ln_no, "`endif` found without corresponding `if`.");
             }
         }
     }
 
-    return false;
+    return Ok(());
 }

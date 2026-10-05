@@ -2,16 +2,18 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let globname: String;
     let labelname: String;
 
     if part.next != "goto" {
-        println!(
-            "ERROR: ln:{} GOTO: Expected `goto`; got `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Expected `goto`; got `{}`.", part.next),
         );
-        return true;
     }
 
     labelname = part.get_next().next;
@@ -23,5 +25,5 @@ pub fn now(part: LinePart) -> bool {
     outputs::mainfn_append(&format!("   ; goto {}", labelname));
     outputs::mainfn_append(&format!("   jmp {}", globname));
 
-    return false;
+    return Ok(());
 }

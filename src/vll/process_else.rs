@@ -2,18 +2,17 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let ifblk_else: String;
     let ifblk_out: String;
 
     match outputs::ifblocks_peek() {
         Some(ifblk_name) => {
             if outputs::ifblock_has_else(&ifblk_name) {
-                println!(
-                    "ERROR: ln:{} second `else` found within an `if` block.",
-                    part.ln_no
-                );
-                return true;
+                return errmsg(part.ln_no, "Second `else` found within an `if` block.");
             }
 
             outputs::ifblock_set_else(&ifblk_name);
@@ -26,13 +25,9 @@ pub fn now(part: LinePart) -> bool {
             outputs::mainfn_append(&format!("{}:", ifblk_else));
         }
         None => {
-            println!(
-                "ERROR: ln:{} `else` found outside of an `if` block.",
-                part.ln_no
-            );
-            return true;
+            return errmsg(part.ln_no, "`else` found outside of an `if` block.");
         }
     }
 
-    return false;
+    return Ok(());
 }

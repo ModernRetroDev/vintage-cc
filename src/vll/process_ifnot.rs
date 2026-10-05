@@ -3,7 +3,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::warnmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let condition = part.get_next().next;
     let condition_part = part.get_next();
     let condition_res: String;
@@ -17,12 +20,13 @@ pub fn now(part: LinePart) -> bool {
         match &vtype[..] {
             "u8" => {}
             "bool" => {}
-            _ => {
-                println!(
-                    "WARNING: ln:{} IFNOT: Expected a u8 type; got `{}`, which is type `{}`",
-                    part.ln_no, condition, vtype
-                )
-            }
+            _ => warnmsg(
+                part.ln_no,
+                &format!(
+                    "Expected a u8 type; got `{}`, which is type `{}`",
+                    condition, vtype
+                ),
+            ),
         }
     } else {
         condition_res = format!("#{}", &condition);
@@ -47,5 +51,5 @@ pub fn now(part: LinePart) -> bool {
     outputs::mainfn_append("");
     outputs::mainfn_append(&format!("{}:", ifblk_true));
 
-    return false;
+    return Ok(());
 }

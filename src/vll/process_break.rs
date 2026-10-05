@@ -2,7 +2,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-pub fn now(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+pub fn now(part: LinePart) -> Result<(), VError> {
     let loopblk_out: String;
 
     match outputs::loopblocks_peek() {
@@ -13,13 +16,9 @@ pub fn now(part: LinePart) -> bool {
             outputs::mainfn_append(&format!("   jmp {}", loopblk_out));
         }
         None => {
-            println!(
-                "ERROR: ln:{} `break` found outside of a `loop` block.",
-                part.ln_no
-            );
-            return true;
+            return errmsg(part.ln_no, "`break` found outside of a `loop` block.");
         }
     }
 
-    return false;
+    return Ok(());
 }

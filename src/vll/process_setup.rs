@@ -4,7 +4,10 @@ use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
 
-fn as_type_file(part: LinePart) -> bool {
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
+
+fn as_type_file(part: LinePart) -> Result<(), VError> {
     let retvar = part.get_next().next;
     let retvar_part = part.get_next();
     let retvar_res: String;
@@ -21,11 +24,7 @@ fn as_type_file(part: LinePart) -> bool {
 
     // read in the file variable name
     if !retvar_part.is_varname() {
-        println!(
-            "ERROR: ln:{} Expected varname, got `{}`",
-            part.ln_no, retvar
-        );
-        return true;
+        return errmsg(part.ln_no, &format!("Expected varname, got `{}`", retvar));
     }
     retvar_res = get::var_fullname(&retvar);
 
@@ -43,8 +42,7 @@ fn as_type_file(part: LinePart) -> bool {
                 fname_part = fmode_part.get_next_after_char();
             }
             None => {
-                println!("ERROR: malformed char on LN {}", part.ln_no);
-                return true;
+                return errmsg(part.ln_no, "Malformed char.");
             }
         }
     }
@@ -60,8 +58,7 @@ fn as_type_file(part: LinePart) -> bool {
                 value_str = next_part.next;
             }
             None => {
-                println!("ERROR: malformed string on LN {}", part.ln_no);
-                return true;
+                return errmsg(part.ln_no, "Malformed string.");
             }
         }
         fname_res = get::unique_str8_varname();
@@ -84,11 +81,10 @@ fn as_type_file(part: LinePart) -> bool {
         "r" => 0,
         "w" => 1,
         _ => {
-            println!(
-                "ERROR: unsupported file mode `{}` on LN {}",
-                fmode_res, part.ln_no
+            return errmsg(
+                part.ln_no,
+                &format!("Unsupported file mode `{}`.", fmode_res),
             );
-            return true;
         }
     };
 
@@ -108,17 +104,16 @@ fn as_type_file(part: LinePart) -> bool {
     outputs::mainfn_append("   jsr _setup__file");
     outputs::mainfn_append("");
 
-    return false;
+    return Ok(());
 }
 
-pub fn now(part: LinePart) -> bool {
+pub fn now(part: LinePart) -> Result<(), VError> {
     if part.next == "setup__file" {
         return as_type_file(part);
     } else {
-        println!(
-            "ERROR: ln:{} Unhandled builtin function variant `{}`.",
-            part.ln_no, part.next
+        return errmsg(
+            part.ln_no,
+            &format!("Unhandled builtin function variant `{}`.", part.next),
         );
-        return true;
     }
 }
