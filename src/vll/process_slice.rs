@@ -100,27 +100,10 @@ fn as_slice_xy(part: LinePart) -> Result<(), VError> {
 
     match &from_type[..] {
         "u8" => {
-            match fn_args::get_u8_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", from));
-                }
-            };
+            from_res = fn_args::get_u8_value_str(&from_part)?;
         }
         "u16" => {
-            match fn_args::get_u16_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get u16 value of `{}`", from),
-                    );
-                }
-            };
+            from_res = fn_args::get_u16_value_str(&from_part)?;
         }
         _ => unreachable!(),
     }
@@ -139,24 +122,10 @@ fn as_slice_xy(part: LinePart) -> Result<(), VError> {
 
     match &to_type[..] {
         "u8" => {
-            match fn_args::get_u8_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_u8_value_str(&to_part)?;
         }
         "u16" => {
-            match fn_args::get_u16_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u16 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_u16_value_str(&to_part)?;
         }
         _ => unreachable!(),
     }
@@ -332,27 +301,10 @@ fn as_slice_xiy(part: LinePart) -> Result<(), VError> {
 
     match &from_type[..] {
         "i8" => {
-            match fn_args::get_i8_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", from));
-                }
-            };
+            from_res = fn_args::get_i8_value_str(&from_part)?;
         }
         "u16" => {
-            match fn_args::get_i16_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get i16 value of `{}`", from),
-                    );
-                }
-            };
+            from_res = fn_args::get_i16_value_str(&from_part)?;
         }
         _ => unreachable!(),
     }
@@ -371,24 +323,10 @@ fn as_slice_xiy(part: LinePart) -> Result<(), VError> {
 
     match &to_type[..] {
         "u8" => {
-            match fn_args::get_u8_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_u8_value_str(&to_part)?;
         }
         "u16" => {
-            match fn_args::get_u16_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u16 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_u16_value_str(&to_part)?;
         }
         _ => unreachable!(),
     }
@@ -566,27 +504,10 @@ fn as_slice_xyi(part: LinePart) -> Result<(), VError> {
 
     match &from_type[..] {
         "u8" => {
-            match fn_args::get_u8_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", from));
-                }
-            };
+            from_res = fn_args::get_u8_value_str(&from_part)?;
         }
         "u16" => {
-            match fn_args::get_u16_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get u16 value of `{}`", from),
-                    );
-                }
-            };
+            from_res = fn_args::get_u16_value_str(&from_part)?;
         }
         _ => unreachable!(),
     }
@@ -607,24 +528,10 @@ fn as_slice_xyi(part: LinePart) -> Result<(), VError> {
 
     match &to_type[..] {
         "i8" => {
-            match fn_args::get_i8_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_i8_value_str(&to_part)?;
         }
         "i16" => {
-            match fn_args::get_i16_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i16 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_i16_value_str(&to_part)?;
         }
         _ => unreachable!(),
     }
@@ -805,27 +712,10 @@ fn as_slice_xiyi(part: LinePart) -> Result<(), VError> {
 
     match &from_type[..] {
         "i8" => {
-            match fn_args::get_i8_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", from));
-                }
-            };
+            from_res = fn_args::get_i8_value_str(&from_part)?;
         }
         "u16" => {
-            match fn_args::get_i16_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get i16 value of `{}`", from),
-                    );
-                }
-            };
+            from_res = fn_args::get_i16_value_str(&from_part)?;
         }
         _ => unreachable!(),
     }
@@ -846,24 +736,10 @@ fn as_slice_xiyi(part: LinePart) -> Result<(), VError> {
 
     match &to_type[..] {
         "i8" => {
-            match fn_args::get_i8_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_i8_value_str(&to_part)?;
         }
         "i16" => {
-            match fn_args::get_i16_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i16 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_i16_value_str(&to_part)?;
         }
         _ => unreachable!(),
     }
@@ -1117,27 +993,10 @@ fn as_slice_from(part: LinePart) -> Result<(), VError> {
 
     match &from_type[..] {
         "u8" => {
-            match fn_args::get_u8_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", from));
-                }
-            };
+            from_res = fn_args::get_u8_value_str(&from_part)?;
         }
         "u16" => {
-            match fn_args::get_u16_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get u16 value of `{}`", from),
-                    );
-                }
-            };
+            from_res = fn_args::get_u16_value_str(&from_part)?;
         }
         _ => unreachable!(),
     }
@@ -1275,27 +1134,10 @@ fn as_slice_fromi(part: LinePart) -> Result<(), VError> {
 
     match &from_type[..] {
         "i8" => {
-            match fn_args::get_i8_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", from));
-                }
-            };
+            from_res = fn_args::get_i8_value_str(&from_part)?;
         }
         "u16" => {
-            match fn_args::get_i16_value_str(&from_part) {
-                Some(val_str) => {
-                    from_res = val_str;
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get i16 value of `{}`", from),
-                    );
-                }
-            };
+            from_res = fn_args::get_i16_value_str(&from_part)?;
         }
         _ => unreachable!(),
     }
@@ -1437,24 +1279,10 @@ fn as_slice_to(part: LinePart) -> Result<(), VError> {
 
     match &to_type[..] {
         "u8" => {
-            match fn_args::get_u8_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u8 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_u8_value_str(&to_part)?;
         }
         "u16" => {
-            match fn_args::get_u16_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get u16 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_u16_value_str(&to_part)?;
         }
         _ => unreachable!(),
     }
@@ -1592,24 +1420,10 @@ fn as_slice_toi(part: LinePart) -> Result<(), VError> {
 
     match &to_type[..] {
         "i8" => {
-            match fn_args::get_i8_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i8 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_i8_value_str(&to_part)?;
         }
         "i16" => {
-            match fn_args::get_i16_value_str(&to_part) {
-                Some(val_str) => {
-                    to_res = val_str;
-                }
-                None => {
-                    return errmsg(part.ln_no, &format!("Failed to get i16 value of `{}`", to));
-                }
-            };
+            to_res = fn_args::get_i16_value_str(&to_part)?;
         }
         _ => unreachable!(),
     }

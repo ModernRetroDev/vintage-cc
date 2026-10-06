@@ -43,14 +43,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&sub_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; modulus_equals__i8 {} {}", varname, sub));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
@@ -96,14 +89,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&mod_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&mod_part) {
-        Some(val_str) => {
-            mod_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    mod_res = fn_args::get_i16_value_str(&mod_part)?;
 
     outputs::mainfn_append(&format!("   ; modulus_equals__i16 {varname} {mmod}"));
     //
@@ -166,23 +152,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
         None => {}
     }
 
-    if !fn_args::is_type_i24(&sub_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", sub),
-        );
-    }
-    match fn_args::get_i24_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", sub_part.next),
-            );
-        }
-    };
+    sub_res = fn_args::get_i24_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; modulus_equals__i24 {varname} {sub}"));
     //
@@ -257,14 +227,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&sub_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; modulus_equals__u8 {} {}", varname, sub));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
@@ -307,23 +270,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
         None => {}
     }
 
-    if !fn_args::is_type_u16(&mod_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u16 type; got `{}` instead.", mod_part.next),
-        );
-    }
-    match fn_args::get_u16_value_str(&mod_part) {
-        Some(val_str) => {
-            mod_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", mod_part.next),
-            );
-        }
-    };
+    mod_res = fn_args::get_u16_value_str(&mod_part)?;
 
     outputs::mainfn_append(&format!("   ; modulus_equals__u16 {varname} {sub}"));
     //
@@ -386,23 +333,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
         None => {}
     }
 
-    if !fn_args::is_type_u24(&sub_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", sub),
-        );
-    }
-    match fn_args::get_u24_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", sub_part.next),
-            );
-        }
-    };
+    sub_res = fn_args::get_u24_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; modulus_equals__u24 {varname} {sub}"));
     //

@@ -41,14 +41,7 @@ fn as_types_i8_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&sub_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; minus_equals__i8_i8 {} {}", varname, sub));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
@@ -94,14 +87,7 @@ fn as_types_i16_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    sub_res = fn_args::get_i16_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; minus_equals__i16_i16 {varname} {sub}"));
 
@@ -162,17 +148,7 @@ fn as_types_i24_i24(part: LinePart) -> Result<(), VError> {
             &format!("Expected a i24 type; got `{}` instead.", sub),
         );
     }
-    match fn_args::get_i24_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", sub_part.next),
-            );
-        }
-    };
+    sub_res = fn_args::get_i24_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; minus_equals__i24_i24 {varname} {sub}"));
 
@@ -247,14 +223,7 @@ fn as_types_u8_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&sub_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   ; minus_equals__u8_u8 {} {}", varname, sub));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
@@ -479,14 +448,7 @@ fn as_types_u24_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    sub_res = fn_args::get_u8_value_str(&sub_part)?;
 
     outputs::mainfn_append(&format!("   lda #<{varname_res}"));
     outputs::mainfn_append("   sta ZP_PTR_1");
@@ -542,14 +504,7 @@ fn as_types_u24_u16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u16(&sub_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u16_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    sub_res = fn_args::get_u16_value_str(&sub_part)?;
 
     if sub_part.is_varname() {
         outputs::mainfn_append(&format!("   lda #<{varname_res}"));
@@ -623,23 +578,7 @@ fn as_types_u24_u24(part: LinePart) -> Result<(), VError> {
 
     outputs::mainfn_append(&format!("   ; minus_equals__u24_u24 {varname} {sub}"));
 
-    if !fn_args::is_type_u24(&sub_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", sub),
-        );
-    }
-    match fn_args::get_u24_value_str(&sub_part) {
-        Some(val_str) => {
-            sub_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", sub_part.next),
-            );
-        }
-    };
+    sub_res = fn_args::get_u24_value_str(&sub_part)?;
 
     if sub_res.starts_with("#") {
         builtins::mark_as_used("minus_equals__u24_u24d");

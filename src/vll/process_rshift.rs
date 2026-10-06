@@ -76,14 +76,7 @@ fn as_type_i8_n(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&shift_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&shift_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&shift_part)?;
 
     outputs::mainfn_append(&format!("   ; rshift__i8_n {varname}"));
     outputs::mainfn_append(&format!("   lda {varname_res}"));
@@ -167,14 +160,7 @@ fn as_type_i16_n(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&shift_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&shift_part) {
-        Some(val_str) => {
-            shift_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    shift_res = fn_args::get_i16_value_str(&shift_part)?;
 
     outputs::mainfn_append(&format!("   ; rshift__i16_n {varname} {shift}"));
     //
@@ -278,23 +264,7 @@ fn as_type_i24_n(part: LinePart) -> Result<(), VError> {
         None => {}
     }
 
-    if !fn_args::is_type_i24(&shift_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", shift),
-        );
-    }
-    match fn_args::get_i24_value_str(&shift_part) {
-        Some(val_str) => {
-            shift_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", shift_part.next),
-            );
-        }
-    };
+    shift_res = fn_args::get_i24_value_str(&shift_part)?;
 
     outputs::mainfn_append(&format!("   ; rshift__i24_n {varname} {shift}"));
 
@@ -402,14 +372,7 @@ fn as_type_u8_n(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&shift_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&shift_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&shift_part)?;
 
     outputs::mainfn_append(&format!("   ; rshift__u8_n {varname}"));
     outputs::mainfn_append(&format!("   lda {varname_res}"));

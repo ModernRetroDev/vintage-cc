@@ -192,17 +192,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
             &format!("Expected an i8 type; got `{}`", value_part.next),
         );
     }
-    match fn_args::get_i8_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__i8 {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
@@ -225,17 +215,7 @@ fn as_type_i8_b(part: LinePart) -> Result<(), VError> {
             &format!("Expected an i8 type; got `{}`", value_part.next),
         );
     }
-    match fn_args::get_i8_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__i8_b {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
@@ -337,17 +317,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     if !value_part.is_varname() {
         return errmsg(part.ln_no, "Non variable i16 print.");
     }
-    match fn_args::get_i16_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_i16_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__i16 {}", value));
     outputs::mainfn_append(&format!("   ldx {resolved}"));
@@ -480,17 +450,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     if !value_part.is_varname() {
         return errmsg(part.ln_no, "Non variable i24 print.");
     }
-    match fn_args::get_i24_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_i24_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__i24 {}", value));
     outputs::mainfn_append(&format!("   ldx {resolved}"));
@@ -518,17 +478,7 @@ fn as_type_i24_b(part: LinePart) -> Result<(), VError> {
     if !value_part.is_varname() {
         return errmsg(part.ln_no, "Non variable i24 print.");
     }
-    match fn_args::get_i24_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_i24_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__i24_b {}", value));
     outputs::mainfn_append(&format!("   ldx {resolved}"));
@@ -653,17 +603,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
             &format!("Expected a u8 type; got `{}`", value_part.next),
         );
     }
-    match fn_args::get_u8_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__u8 {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
@@ -724,17 +664,7 @@ fn as_type_u8_b(part: LinePart) -> Result<(), VError> {
             &format!("Expected a u8 type; got `{}`", value_part.next),
         );
     }
-    match fn_args::get_u8_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__u8_b {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
@@ -795,17 +725,7 @@ fn as_type_u8_x(part: LinePart) -> Result<(), VError> {
             &format!("Expected a u8 type; got `{}`", value_part.next),
         );
     }
-    match fn_args::get_u8_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__u8_x {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
@@ -866,17 +786,7 @@ fn as_type_u8_xx(part: LinePart) -> Result<(), VError> {
             &format!("Expected a u8 type; got `{}`", value_part.next),
         );
     }
-    match fn_args::get_u8_value_str(&value_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", value_part.next),
-            );
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&value_part)?;
 
     outputs::mainfn_append(&format!("   ; print__u8_X {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));

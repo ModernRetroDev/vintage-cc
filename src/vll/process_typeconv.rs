@@ -46,23 +46,7 @@ pub fn as_types_u8_i8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u8_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -118,23 +102,7 @@ pub fn as_types_u8_i16(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u8_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -191,23 +159,7 @@ pub fn as_types_u8_i24(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u8_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -264,23 +216,7 @@ pub fn as_types_u16_i8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u16_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -342,23 +278,7 @@ pub fn as_types_u16_i16(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u16_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -420,23 +340,7 @@ pub fn as_types_u16_i24(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u16_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -499,23 +403,7 @@ pub fn as_types_u24_i8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u24_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -574,23 +462,7 @@ pub fn as_types_u24_i16(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u24_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -649,23 +521,7 @@ pub fn as_types_u24_i24(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_u24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u24_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -726,23 +582,7 @@ pub fn as_types_i8_u8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -798,23 +638,7 @@ pub fn as_types_i8_u16(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -870,23 +694,7 @@ pub fn as_types_i8_u24(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -942,23 +750,7 @@ pub fn as_types_i16_u8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -1020,23 +812,7 @@ pub fn as_types_i16_u16(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -1098,23 +874,7 @@ pub fn as_types_i16_u24(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -1176,23 +936,7 @@ pub fn as_types_i24_u8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i24_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -1251,23 +995,7 @@ pub fn as_types_i24_u16(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i24_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 
@@ -1326,23 +1054,7 @@ pub fn as_types_i24_u24(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i24_value_str(&rhs_part)?;
 
     let errvar_res = get::errvar_fullname();
 

@@ -32,14 +32,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&newlen_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&newlen_part) {
-        Some(val_str) => {
-            newlen_str = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    newlen_str = fn_args::get_u8_value_str(&newlen_part)?;
 
     outputs::mainfn_append(&format!("   ; set_length__arr8 {}", globname_arr));
     outputs::mainfn_append(&format!("   lda {}", globname_arr));
@@ -79,14 +72,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u16(&newlen_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u16_value_str(&newlen_part) {
-        Some(val_str) => {
-            newlen_str = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    newlen_str = fn_args::get_u16_value_str(&newlen_part)?;
 
     outputs::mainfn_append(&format!("   ; set_length__arr16 {}", globname_arr));
     outputs::mainfn_append(&format!("   lda {}", globname_arr));
@@ -138,14 +124,7 @@ fn as_type_str8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&newlen_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&newlen_part) {
-        Some(val_str) => {
-            newlen_str = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    newlen_str = fn_args::get_u8_value_str(&newlen_part)?;
 
     outputs::mainfn_append(&format!("   ; set_length__arr8 {}", globname_arr));
     outputs::mainfn_append(&format!("   lda {}", globname_arr));
@@ -185,14 +164,7 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u16(&newlen_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u16_value_str(&newlen_part) {
-        Some(val_str) => {
-            newlen_str = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    newlen_str = fn_args::get_u16_value_str(&newlen_part)?;
 
     outputs::mainfn_append(&format!("   ; set_length__arr16 {}", globname_arr));
     outputs::mainfn_append(&format!("   lda {}", globname_arr));

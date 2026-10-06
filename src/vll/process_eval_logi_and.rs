@@ -33,26 +33,12 @@ fn as_types_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&lhs_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    lhs_res = fn_args::get_u8_value_str(&lhs_part)?;
 
     if !fn_args::is_type_u8(&rhs_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    rhs_res = fn_args::get_u8_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!(
         "   ; eval_logi_and__u8 {} {} {}",

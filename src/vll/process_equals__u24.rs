@@ -42,23 +42,7 @@ pub fn as_types_u24_char(part: LinePart) -> Result<(), VError> {
         )
     }
 
-    if !fn_args::is_type_char(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a char type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_char_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_char_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__u24_char {} {}", lhs, rhs));
 
@@ -119,23 +103,7 @@ pub fn as_types_u24_u8(part: LinePart, bool_as_u8: bool) -> Result<(), VError> {
     if bool_as_u8 {
         rhs_res = get::var_fullname(&rhs_part.next).clone();
     } else {
-        if !fn_args::is_type_u8(&rhs_part) {
-            return errmsg(
-                part.ln_no,
-                &format!("Expected a u8 type; got `{}` instead.", rhs),
-            );
-        }
-        match fn_args::get_u8_value_str(&rhs_part) {
-            Some(val_str) => {
-                rhs_res = val_str;
-            }
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get u8 value of `{}`", rhs_part.next),
-                );
-            }
-        };
+        rhs_res = fn_args::get_u8_value_str(&rhs_part)?;
     }
 
     if bool_as_u8 {
@@ -198,23 +166,7 @@ pub fn as_types_u24_u16(part: LinePart) -> Result<(), VError> {
         )
     }
 
-    if !fn_args::is_type_u16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u16_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__u24_u16 {} {}", lhs, rhs));
 
@@ -278,23 +230,7 @@ pub fn as_types_u24_u24(part: LinePart) -> Result<(), VError> {
         )
     }
 
-    if !fn_args::is_type_u24(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_u24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u24_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__u24_u24 {} {}", lhs, rhs));
 
@@ -579,17 +515,7 @@ pub fn as_types_u24ptr_u24(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u24(&rhs_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u24_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__u24ptr_u24 {} {}", lhs, rhs));
     outputs::mainfn_append(&format!("   lda {lhs_res}"));

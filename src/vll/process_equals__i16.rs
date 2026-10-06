@@ -108,17 +108,7 @@ pub fn as_types_i16_i8(part: LinePart) -> Result<(), VError> {
             &format!("Provided value `{}`, is not of i8 type.", rhs_part.next),
         );
     }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__i16_i8 {} {}", lhs, rhs));
 
@@ -179,23 +169,7 @@ pub fn as_types_i16_i16(part: LinePart) -> Result<(), VError> {
         )
     }
 
-    if !fn_args::is_type_i16(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i16 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__i16_i16 {} {}", lhs, rhs));
 
@@ -321,17 +295,7 @@ pub fn as_types_i16ptr_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&rhs_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__i16ptr_i16 {} {}", lhs, rhs));
     outputs::mainfn_append(&format!("   lda {lhs_res}"));

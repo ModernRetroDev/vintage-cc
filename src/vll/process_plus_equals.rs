@@ -41,14 +41,7 @@ fn as_types_i8_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&adder_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__i8_i8 {} {}", varname, adder));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
@@ -94,14 +87,7 @@ fn as_types_i16_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    adder_res = fn_args::get_i8_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__i16_i8 {varname} {adder}"));
 
@@ -160,14 +146,7 @@ fn as_types_i16_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    adder_res = fn_args::get_i16_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__i16_i16 {varname} {adder}"));
 
@@ -227,14 +206,7 @@ fn as_types_i24_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    adder_res = fn_args::get_i8_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__i24_i8 {varname} {adder}"));
 
@@ -288,14 +260,7 @@ fn as_types_i24_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    adder_res = fn_args::get_i16_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__i24_i16 {varname} {adder}"));
 
@@ -356,23 +321,7 @@ fn as_types_i24_i24(part: LinePart) -> Result<(), VError> {
         None => {}
     }
 
-    if !fn_args::is_type_i24(&adder_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", adder),
-        );
-    }
-    match fn_args::get_i24_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", adder_part.next),
-            );
-        }
-    };
+    adder_res = fn_args::get_i24_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__i24_i24 {varname} {adder}"));
 
@@ -447,14 +396,7 @@ fn as_types_u8_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&adder_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   ; plus_equals__u8_u8 {} {}", varname, adder));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
@@ -857,14 +799,7 @@ fn as_types_u24_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    adder_res = fn_args::get_u8_value_str(&adder_part)?;
 
     outputs::mainfn_append(&format!("   lda #<{varname_res}"));
     outputs::mainfn_append("   sta ZP_PTR_1");
@@ -920,14 +855,7 @@ fn as_types_u24_u16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u16(&adder_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u16_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    adder_res = fn_args::get_u16_value_str(&adder_part)?;
 
     if adder_part.is_varname() {
         outputs::mainfn_append(&format!("   lda #<{varname_res}"));
@@ -1001,23 +929,7 @@ fn as_types_u24_u24(part: LinePart) -> Result<(), VError> {
 
     outputs::mainfn_append(&format!("   ; plus_equals__u24_u24 {varname} {adder}"));
 
-    if !fn_args::is_type_u24(&adder_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("EQUALS: Expected a u24 type; got `{}` instead.", adder),
-        );
-    }
-    match fn_args::get_u24_value_str(&adder_part) {
-        Some(val_str) => {
-            adder_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", adder_part.next),
-            );
-        }
-    };
+    adder_res = fn_args::get_u24_value_str(&adder_part)?;
 
     if adder_res.starts_with("#") {
         builtins::mark_as_used("plus_equals__u24_u24d");

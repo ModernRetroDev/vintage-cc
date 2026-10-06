@@ -33,32 +33,12 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&lhs_part) {
         return errmsg(part.ln_no, &format!("Expected an i8 type; got `{}`", lhs));
     }
-    match fn_args::get_i8_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", lhs_part.next),
-            );
-        }
-    };
+    lhs_res = fn_args::get_i8_value_str(&lhs_part)?;
 
     if !fn_args::is_type_i8(&rhs_part) {
         return errmsg(part.ln_no, &format!("Expected an i8 type; got `{}`", lhs));
     }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; eval_gteq__i8 {} {} {}", retvar, lhs, rhs));
 
@@ -108,32 +88,12 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&lhs_part) {
         return errmsg(part.ln_no, &format!("Expected an i16 type; got `{}`", lhs));
     }
-    match fn_args::get_i16_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", lhs_part.next),
-            );
-        }
-    };
+    lhs_res = fn_args::get_i16_value_str(&lhs_part)?;
 
     if !fn_args::is_type_i16(&rhs_part) {
         return errmsg(part.ln_no, &format!("Expected an i16 type; got `{}`", rhs));
     }
-    match fn_args::get_i16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; eval_gteq__i16 {retvar} {lhs} {rhs}"));
 
@@ -209,32 +169,12 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i24(&lhs_part) {
         return errmsg(part.ln_no, &format!("Expected an i24 type; got `{}`", lhs));
     }
-    match fn_args::get_i24_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", lhs_part.next),
-            );
-        }
-    };
+    lhs_res = fn_args::get_i24_value_str(&lhs_part)?;
 
     if !fn_args::is_type_i24(&rhs_part) {
         return errmsg(part.ln_no, &format!("Expected an i24 type; got `{}`", rhs));
     }
-    match fn_args::get_i24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i24_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; eval_gteq__i24 {retvar} {lhs} {rhs}"));
 
@@ -340,26 +280,12 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&lhs_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    lhs_res = fn_args::get_u8_value_str(&lhs_part)?;
 
     if !fn_args::is_type_u8(&rhs_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    rhs_res = fn_args::get_u8_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; eval_gteq__u8 {} {} {}", retvar, lhs, rhs));
 
@@ -427,32 +353,12 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u16(&lhs_part) {
         return errmsg(part.ln_no, &format!("Expected a u16 type; got `{}`", lhs));
     }
-    match fn_args::get_u16_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", lhs_part.next),
-            );
-        }
-    };
+    lhs_res = fn_args::get_u16_value_str(&lhs_part)?;
 
     if !fn_args::is_type_u16(&rhs_part) {
         return errmsg(part.ln_no, &format!("Expected a u16 type; got `{}`", rhs));
     }
-    match fn_args::get_u16_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u16 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u16_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; _eval_gteq__u16 {retvar} {lhs} {rhs}"));
 
@@ -546,32 +452,12 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u24(&lhs_part) {
         return errmsg(part.ln_no, &format!("Expected a u24 type; got `{}`", lhs));
     }
-    match fn_args::get_u24_value_str(&lhs_part) {
-        Some(val_str) => {
-            lhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", lhs_part.next),
-            );
-        }
-    };
+    lhs_res = fn_args::get_u24_value_str(&lhs_part)?;
 
     if !fn_args::is_type_u24(&rhs_part) {
         return errmsg(part.ln_no, &format!("Expected a u24 type; got `{}`", rhs));
     }
-    match fn_args::get_u24_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_u24_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; eval_gteq__u24 {retvar} {lhs} {rhs}"));
 

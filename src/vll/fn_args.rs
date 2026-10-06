@@ -1,7 +1,14 @@
+use crate::vll::errmsg::errmsg;
+use crate::vll::errmsg::VError;
 use crate::vll::get;
 use crate::vll::outputs;
 
 use crate::vll::line_part::LinePart;
+
+fn errmsg_str(line_no: u64, msg: &str) -> Result<String, VError> {
+    errmsg(line_no, msg)?;
+    return Err(VError::Handled);
+}
 
 fn is_binary_literal(part: &LinePart) -> bool {
     let mut is_binary_lit: bool = false;
@@ -361,52 +368,70 @@ pub fn is_type_char(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn get_char_value_str(part: &LinePart) -> Option<String> {
+pub fn get_char_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_char(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected a char type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_char_literal(&part) {
         match get_char_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_uint_literal(&part) {
         match get_uint_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get u8 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_i8ptr(part: &LinePart) -> bool {
@@ -507,43 +532,58 @@ pub fn is_iint_value_negative(part: &LinePart) -> bool {
     }
 }
 
-pub fn get_i8_value_str(part: &LinePart) -> Option<String> {
+pub fn get_i8_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_i8(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected an i8 type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_iint_literal(&part) {
         match get_iint_literal_value_as_str(&part, "i8") {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i8 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get i8 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_i16(part: &LinePart) -> bool {
@@ -593,43 +633,58 @@ pub fn is_type_i16(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn get_i16_value_str(part: &LinePart) -> Option<String> {
+pub fn get_i16_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_i16(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected an i16 type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i16 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i16 value of `{}`", part.next),
+                );
             }
         };
     } else if is_iint_literal(&part) {
         match get_iint_literal_value_as_str(&part, "i16") {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i16 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get i16 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_i16ptr(part: &LinePart) -> bool {
@@ -714,43 +769,58 @@ pub fn is_type_i24(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn get_i24_value_str(part: &LinePart) -> Option<String> {
+pub fn get_i24_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_i24(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected an i24 type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i24 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i24 value of `{}`", part.next),
+                );
             }
         };
     } else if is_iint_literal(&part) {
         match get_iint_literal_value_as_str(&part, "i24") {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get i24 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get i24 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_i24ptr(part: &LinePart) -> bool {
@@ -868,43 +938,58 @@ pub fn is_type_u8(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn get_u8_value_str(part: &LinePart) -> Option<String> {
+pub fn get_u8_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_u8(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected a u8 type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     } else if is_uint_literal(&part) {
         match get_uint_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u8 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get u8 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_u16(part: &LinePart) -> bool {
@@ -952,43 +1037,58 @@ pub fn is_type_u16(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn get_u16_value_str(part: &LinePart) -> Option<String> {
+pub fn get_u16_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_u16(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected a u16 type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u16 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u16 value of `{}`", part.next),
+                );
             }
         };
     } else if is_uint_literal(&part) {
         match get_uint_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u16 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get u16 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_u16ptr(part: &LinePart) -> bool {
@@ -1071,43 +1171,58 @@ pub fn is_type_u24(part: &LinePart) -> bool {
     return false;
 }
 
-pub fn get_u24_value_str(part: &LinePart) -> Option<String> {
+pub fn get_u24_value_str(part: &LinePart) -> Result<String, VError> {
     if !is_type_u24(part) {
-        return None;
+        return errmsg_str(
+            part.ln_no,
+            &format!("Expected a u24 type; got `{}` instead.", part.next),
+        );
     }
 
     if part.is_varname() {
-        return Some(get::var_fullname(&part.next));
+        return Ok(get::var_fullname(&part.next));
     } else if is_binary_literal(&part) {
         match get_binary_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u24 value of `{}`", part.next),
+                );
             }
         };
     } else if is_hex_literal(&part) {
         match get_hex_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u24 value of `{}`", part.next),
+                );
             }
         };
     } else if is_uint_literal(&part) {
         match get_uint_literal_value(&part) {
             Some(value) => {
-                return Some(format!("#{}", value));
+                return Ok(format!("#{}", value));
             }
             None => {
-                return None;
+                return errmsg_str(
+                    part.ln_no,
+                    &format!("Failed to get u24 value of `{}`", part.next),
+                );
             }
         };
     }
 
-    return None;
+    return errmsg_str(
+        part.ln_no,
+        &format!("Failed to get u24 value of `{}`", part.next),
+    );
 }
 
 pub fn is_type_u24ptr(part: &LinePart) -> bool {

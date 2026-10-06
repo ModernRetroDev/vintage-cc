@@ -55,35 +55,20 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
                 next: value_str.to_string(),
                 rem: "".to_string(),
             };
-            if !fn_args::is_type_i8(&value_part) {
+            let val_str = fn_args::get_i8_value_str(&value_part)?;
+            let i8_byte: u8;
+            if val_str.starts_with("#") {
+                i8_byte = val_str[1..].parse().unwrap();
+            } else {
                 return errmsg(
                     part.ln_no,
-                    &format!("Expected an i8 type; got `{}` instead.", value_str),
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
                 );
             }
-            match fn_args::get_i8_value_str(&value_part) {
-                Some(val_str) => {
-                    let i8_byte: u8;
-                    if val_str.starts_with("#") {
-                        i8_byte = val_str[1..].parse().unwrap();
-                    } else {
-                        return errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Initialization must be done using literals; got `{}`",
-                                value_str
-                            ),
-                        );
-                    }
-                    i8_bytes.push(i8_byte);
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get i8 value of `{}`", value_str),
-                    );
-                }
-            };
+            i8_bytes.push(i8_byte);
         }
         if i8_bytes.len() != len_sz {
             return errmsg(
@@ -162,30 +147,21 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
                     &format!("Expected a i16 type; got `{}` instead.", value_str),
                 );
             }
-            match fn_args::get_i16_value_str(&value_part) {
-                Some(val_str) => {
-                    if val_str.starts_with("#") {
-                        let u16_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
-                        let u16_btye_hi: u8 = u8::from_str_radix(&val_str[3..], 16).unwrap();
-                        i16_bytes.push(u16_btye_lo);
-                        i16_bytes.push(u16_btye_hi);
-                    } else {
-                        return errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Initialization must be done using literals; got `{}`",
-                                value_str
-                            ),
-                        );
-                    }
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get i16 value of `{}`", value_str),
-                    );
-                }
-            };
+            let val_str = fn_args::get_i16_value_str(&value_part)?;
+            if val_str.starts_with("#") {
+                let u16_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
+                let u16_btye_hi: u8 = u8::from_str_radix(&val_str[3..], 16).unwrap();
+                i16_bytes.push(u16_btye_lo);
+                i16_bytes.push(u16_btye_hi);
+            } else {
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
+                );
+            }
         }
     }
 
@@ -249,38 +225,23 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
                 next: value_str.to_string(),
                 rem: "".to_string(),
             };
-            if !fn_args::is_type_i24(&value_part) {
+            let val_str = fn_args::get_i24_value_str(&value_part)?;
+            if val_str.starts_with("#") {
+                let u24_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
+                let u24_btye_mid: u8 = u8::from_str_radix(&val_str[3..5], 16).unwrap();
+                let u24_btye_hi: u8 = u8::from_str_radix(&val_str[5..], 16).unwrap();
+                i24_bytes.push(u24_btye_lo);
+                i24_bytes.push(u24_btye_mid);
+                i24_bytes.push(u24_btye_hi);
+            } else {
                 return errmsg(
                     part.ln_no,
-                    &format!("Expected an i24 type; got `{}` instead.", value_str),
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
                 );
             }
-            match fn_args::get_i24_value_str(&value_part) {
-                Some(val_str) => {
-                    if val_str.starts_with("#") {
-                        let u24_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
-                        let u24_btye_mid: u8 = u8::from_str_radix(&val_str[3..5], 16).unwrap();
-                        let u24_btye_hi: u8 = u8::from_str_radix(&val_str[5..], 16).unwrap();
-                        i24_bytes.push(u24_btye_lo);
-                        i24_bytes.push(u24_btye_mid);
-                        i24_bytes.push(u24_btye_hi);
-                    } else {
-                        return errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Initialization must be done using literals; got `{}`",
-                                value_str
-                            ),
-                        );
-                    }
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get i24 value of `{}`", value_str),
-                    );
-                }
-            };
         }
 
         if i24_bytes.len() / 3 != len_sz {
@@ -353,35 +314,20 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
                 next: value_str.to_string(),
                 rem: "".to_string(),
             };
-            if !fn_args::is_type_u8(&value_part) {
+            let val_str = fn_args::get_u8_value_str(&value_part)?;
+            let u8_byte: u8;
+            if val_str.starts_with("#") {
+                u8_byte = val_str[1..].parse().unwrap();
+            } else {
                 return errmsg(
                     part.ln_no,
-                    &format!("Expected a u8 type; got `{}` instead.", value_str),
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
                 );
             }
-            match fn_args::get_u8_value_str(&value_part) {
-                Some(val_str) => {
-                    let u8_byte: u8;
-                    if val_str.starts_with("#") {
-                        u8_byte = val_str[1..].parse().unwrap();
-                    } else {
-                        return errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Initialization must be done using literals; got `{}`",
-                                value_str
-                            ),
-                        );
-                    }
-                    u8_bytes.push(u8_byte);
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get u8 value of `{}`", value_str),
-                    );
-                }
-            };
+            u8_bytes.push(u8_byte);
         }
         if u8_bytes.len() != len_sz {
             return errmsg(
@@ -454,37 +400,22 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
                 next: value_str.to_string(),
                 rem: "".to_string(),
             };
-            if !fn_args::is_type_u16(&value_part) {
+            let val_str = fn_args::get_u16_value_str(&value_part)?;
+            if val_str.starts_with("#") {
+                let value: u16 = val_str[1..].parse().unwrap();
+                let u16_btye_lo: u8 = (value & 0x00FF).try_into().unwrap();
+                let u16_btye_hi: u8 = ((value & 0xFF00) >> 8).try_into().unwrap();
+                u16_bytes.push(u16_btye_lo);
+                u16_bytes.push(u16_btye_hi);
+            } else {
                 return errmsg(
                     part.ln_no,
-                    &format!("Expected a u16 type; got `{}` instead.", value_str),
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
                 );
             }
-            match fn_args::get_u16_value_str(&value_part) {
-                Some(val_str) => {
-                    if val_str.starts_with("#") {
-                        let value: u16 = val_str[1..].parse().unwrap();
-                        let u16_btye_lo: u8 = (value & 0x00FF).try_into().unwrap();
-                        let u16_btye_hi: u8 = ((value & 0xFF00) >> 8).try_into().unwrap();
-                        u16_bytes.push(u16_btye_lo);
-                        u16_bytes.push(u16_btye_hi);
-                    } else {
-                        return errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Initialization must be done using literals; got `{}`",
-                                value_str
-                            ),
-                        );
-                    }
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get u16 value of `{}`", value_str),
-                    );
-                }
-            };
         }
     }
 
@@ -548,39 +479,24 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
                 next: value_str.to_string(),
                 rem: "".to_string(),
             };
-            if !fn_args::is_type_u24(&value_part) {
+            let val_str = fn_args::get_u24_value_str(&value_part)?;
+            if val_str.starts_with("#") {
+                let value: u32 = val_str[1..].parse().unwrap();
+                let u24_btye_lo: u8 = (value & 0x0000FF).try_into().unwrap();
+                let u24_btye_mid: u8 = ((value & 0x00FF00) >> 8).try_into().unwrap();
+                let u24_btye_hi: u8 = ((value & 0xFF0000) >> 16).try_into().unwrap();
+                u24_bytes.push(u24_btye_lo);
+                u24_bytes.push(u24_btye_mid);
+                u24_bytes.push(u24_btye_hi);
+            } else {
                 return errmsg(
                     part.ln_no,
-                    &format!("Expected a u24 type; got `{}` instead.", value_str),
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
                 );
             }
-            match fn_args::get_u24_value_str(&value_part) {
-                Some(val_str) => {
-                    if val_str.starts_with("#") {
-                        let value: u32 = val_str[1..].parse().unwrap();
-                        let u24_btye_lo: u8 = (value & 0x0000FF).try_into().unwrap();
-                        let u24_btye_mid: u8 = ((value & 0x00FF00) >> 8).try_into().unwrap();
-                        let u24_btye_hi: u8 = ((value & 0xFF0000) >> 16).try_into().unwrap();
-                        u24_bytes.push(u24_btye_lo);
-                        u24_bytes.push(u24_btye_mid);
-                        u24_bytes.push(u24_btye_hi);
-                    } else {
-                        return errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Initialization must be done using literals; got `{}`",
-                                value_str
-                            ),
-                        );
-                    }
-                }
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Failed to get u24 value of `{}`", value_str),
-                    );
-                }
-            };
         }
 
         if u24_bytes.len() / 3 != len_sz {

@@ -42,23 +42,7 @@ pub fn as_types_i8_i8(part: LinePart) -> Result<(), VError> {
         );
     }
 
-    if !fn_args::is_type_i8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__i8_i8 {} {}", lhs, rhs));
     outputs::mainfn_append(&format!("   lda {}", rhs_res));
@@ -166,23 +150,7 @@ pub fn as_types_i8ptr_i8(part: LinePart) -> Result<(), VError> {
         )
     }
 
-    if !fn_args::is_type_i8(&rhs_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i8 type; got `{}` instead.", rhs),
-        );
-    }
-    match fn_args::get_i8_value_str(&rhs_part) {
-        Some(val_str) => {
-            rhs_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i8 value of `{}`", rhs_part.next),
-            );
-        }
-    };
+    rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
     outputs::mainfn_append(&format!("   ; equals__i8ptr_i8 {} {}", lhs, rhs));
     outputs::mainfn_append(&format!("   lda {lhs_res}"));

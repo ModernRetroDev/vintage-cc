@@ -62,24 +62,7 @@ fn as_type_char(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_char(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!(
-                    "Expected a char type; got `{}` instead.",
-                    value.next
-                ),
-            );
-        }
-        let char_val_str = match fn_args::get_char_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get u8 value of `{}`", value.next),
-                );
-            }
-        };
+        let char_val_str = fn_args::get_char_value_str(&value)?;
 
         if !char_val_str.starts_with("#$") {
             return errmsg(
@@ -154,21 +137,7 @@ fn as_type_ptr(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_u16(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!("Expected a u16 type; got `{}` instead.", value.next),
-            );
-        }
-        let val_str = match fn_args::get_u16_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get u16 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_u16_value_str(&value)?;
 
         if !val_str.starts_with("#") {
             return errmsg(
@@ -216,21 +185,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_i8(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!("Expected an i8 type; got `{}` instead.", value.next),
-            );
-        }
-        let val_str = match fn_args::get_i8_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get i8 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_i8_value_str(&value)?;
 
         if !val_str.starts_with("#$") {
             return errmsg(
@@ -276,24 +231,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_i16(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!(
-                    "Expected an i16 type; got `{}` instead.",
-                    value.next
-                ),
-            );
-        }
-        let val_str = match fn_args::get_i16_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get i16 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_i16_value_str(&value)?;
 
         if !val_str.starts_with("#$") {
             return errmsg(
@@ -341,24 +279,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_i24(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!(
-                    "Expected an i24 type; got `{}` instead.",
-                    value.next
-                ),
-            );
-        }
-        let val_str = match fn_args::get_i24_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get i24 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_i24_value_str(&value)?;
 
         if !val_str.starts_with("#$") {
             return errmsg(
@@ -408,21 +329,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_u8(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!("Expected a u8 type; got `{}` instead.", value.next),
-            );
-        }
-        let val_str = match fn_args::get_u8_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get u8 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_u8_value_str(&value)?;
 
         if !val_str.starts_with("#") {
             return errmsg(
@@ -468,21 +375,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_u16(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!("Expected a u16 type; got `{}` instead.", value.next),
-            );
-        }
-        let val_str = match fn_args::get_u16_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get u16 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_u16_value_str(&value)?;
 
         if !val_str.starts_with("#") {
             return errmsg(
@@ -530,21 +423,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     if subsequent.next == "=" {
         let value = subsequent.get_next();
 
-        if !fn_args::is_type_u24(&value) {
-            return errmsg(
-                part.ln_no,
-                &format!("Expected a u24 type; got `{}` instead.", value.next),
-            );
-        }
-        let val_str = match fn_args::get_u24_value_str(&value) {
-            Some(v) => v,
-            None => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Failed to get u24 value of `{}`", value.next),
-                );
-            }
-        };
+        let val_str = fn_args::get_u24_value_str(&value)?;
 
         if !val_str.starts_with("#") {
             return errmsg(

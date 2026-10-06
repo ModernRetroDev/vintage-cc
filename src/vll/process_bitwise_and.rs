@@ -39,14 +39,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i8(&andval_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i8_value_str(&andval_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_i8_value_str(&andval_part)?;
 
     outputs::mainfn_append(&format!("   ; bitwise_and__i8 {varname}"));
     outputs::mainfn_append(&format!("   lda {resolved}"));
@@ -91,14 +84,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_i16(&andval_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_i16_value_str(&andval_part) {
-        Some(val_str) => {
-            andval_res = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    andval_res = fn_args::get_i16_value_str(&andval_part)?;
 
     outputs::mainfn_append(&format!("   ; bitwise_and__i16 {varname} {andval}"));
 
@@ -137,7 +123,6 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
-    let andval = varname_part.get_next().next;
     let andval_part = varname_part.get_next();
     let andval_res: String;
 
@@ -164,23 +149,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
 
     outputs::mainfn_append(&format!("   ; bitwise_and__i24 {varname}"));
 
-    if !fn_args::is_type_i24(&andval_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected an i24 type; got `{}` instead.", andval),
-        );
-    }
-    match fn_args::get_i24_value_str(&andval_part) {
-        Some(val_str) => {
-            andval_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get i24 value of `{}`", andval_part.next),
-            );
-        }
-    };
+    andval_res = fn_args::get_i24_value_str(&andval_part)?;
 
     if andval_res.starts_with("#") {
         let or_val = &andval_res[1..].parse::<i64>().unwrap();
@@ -264,14 +233,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u8(&andval_part) {
         return Err(VError::Handled);
     }
-    match fn_args::get_u8_value_str(&andval_part) {
-        Some(val_str) => {
-            resolved = val_str;
-        }
-        None => {
-            return Err(VError::Handled);
-        }
-    };
+    resolved = fn_args::get_u8_value_str(&andval_part)?;
 
     outputs::mainfn_append(&format!("   ; bitwise_and__u8 {varname}"));
     outputs::mainfn_append(&format!("   lda {resolved}"));
@@ -372,7 +334,6 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let varname = part.get_next().next;
     let varname_part = part.get_next();
     let varname_res: String;
-    let andval = varname_part.get_next().next;
     let andval_part = varname_part.get_next();
     let andval_res: String;
 
@@ -399,23 +360,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
 
     outputs::mainfn_append(&format!("   ; bitwise_and__u24 {varname}"));
 
-    if !fn_args::is_type_u24(&andval_part) {
-        return errmsg(
-            part.ln_no,
-            &format!("Expected a u24 type; got `{}` instead.", andval),
-        );
-    }
-    match fn_args::get_u24_value_str(&andval_part) {
-        Some(val_str) => {
-            andval_res = val_str;
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Failed to get u24 value of `{}`", andval_part.next),
-            );
-        }
-    };
+    andval_res = fn_args::get_u24_value_str(&andval_part)?;
 
     if andval_res.starts_with("#") {
         let andval_val = &andval_res[1..].parse::<i64>().unwrap();
