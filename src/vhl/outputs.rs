@@ -1182,6 +1182,7 @@ pub fn set_on_fail_ln_no(ln_no: u64) {
 }
 
 pub fn set_on_fail_terminate(level: u8) {
+    set_can_term_in_active_fn();
     unsafe {
         builtins::mark_as_used("traceback_start");
         USING_ON_FAIL_TERMINATE = true;
@@ -1230,7 +1231,11 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8, errmsg: &str) {
     let srcname: String;
     let ln_no: String;
     let onfail_lvl: u8;
-    let check_var: String = "._terminate".to_string();
+
+    let check_var: String = match &get_active_fn()[..] {
+        "main" => "._error".to_string(),
+        _ => "._terminate".to_string(),
+    };
 
     unsafe {
         if !ON_FAIL_TERMINATE {
@@ -2187,10 +2192,6 @@ pub fn write() -> bool {
             }
         }
 
-        for ln in BUILTIN_LINES.iter() {
-            writeln!(outfile, "{}", ln).unwrap();
-        }
-
         let mut wrote_unnamed_gblk: bool = false;
         for global_blk in &mut GLOBAL_BLOCKS {
             if global_blk.blk_name == "_" {
@@ -2211,6 +2212,11 @@ pub fn write() -> bool {
                 writeln!(outfile, "").unwrap();
             }
         }
+
+        for ln in BUILTIN_LINES.iter() {
+            writeln!(outfile, "{}", ln).unwrap();
+        }
+
         for fn_blk in &mut FN_BLOCKS {
             fn_blk.write_output(&mut outfile);
         }

@@ -15,6 +15,7 @@ pub mod process_break;
 pub mod process_call;
 pub mod process_clone;
 pub mod process_close;
+pub mod process_concat;
 pub mod process_continue;
 pub mod process_copy;
 pub mod process_decrement;

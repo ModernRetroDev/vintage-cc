@@ -536,7 +536,6 @@ fn as_type_str8(part: LinePart) -> Result<(), VError> {
             str_bytes.push(0);
         }
     } else {
-        init_len = len_sz as u8;
         strval_part = subsequent.get_next_str();
         match strval_part {
             Some(strval_part) => {
@@ -544,6 +543,11 @@ fn as_type_str8(part: LinePart) -> Result<(), VError> {
                 let str_data = &strval_part.next[1..stop];
                 for byte in str_data.bytes() {
                     str_bytes.push(byte);
+                }
+                init_len = str_bytes.len() as u8;
+                let rem = len_sz - str_bytes.len();
+                for _ in 0..rem {
+                    str_bytes.push(0);
                 }
             }
             None => {
@@ -613,8 +617,8 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
                     str_bytes.push(byte);
                 }
                 init_len = str_bytes.len() as u16;
-
-                while str_bytes.len() < len_sz {
+                let rem = len_sz - str_bytes.len();
+                for _ in 0..rem {
                     str_bytes.push(0);
                 }
             }

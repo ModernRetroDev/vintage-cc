@@ -36,7 +36,7 @@ fn as_type_arr8(part: LinePart) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Extract the array names                                                //
     //------------------------------------------------------------------------//
-    dst_array_res = get::arr8_fullname(&dst_array);
+    dst_array_res = get::var_fullname(&dst_array);
 
     let dst_array_btype: String = match outputs::get_arr8type(&dst_array_res) {
         Some(btype) => btype,
@@ -121,7 +121,7 @@ fn as_type_arr8(part: LinePart) -> Result<(), VError> {
 }
 
 fn as_type_arr16(_part: LinePart) -> Result<(), VError> {
-    todo!();
+    todo!()
 }
 
 fn as_type_str8(part: LinePart) -> Result<(), VError> {
@@ -158,7 +158,7 @@ fn as_type_str8(part: LinePart) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Extract the string names                                               //
     //------------------------------------------------------------------------//
-    dst_str_res = get::str8_fullname(&dst_str);
+    dst_str_res = get::var_fullname(&dst_str);
     let errvar_res = get::errvar_fullname();
 
     builtins::mark_as_used("copy__arr8");
@@ -210,7 +210,7 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Extract the string names                                               //
     //------------------------------------------------------------------------//
-    dst_str_res = get::str16_fullname(&dst_str);
+    dst_str_res = get::var_fullname(&dst_str);
     src_str_res = get::str16_fullname(&src_str);
     let errvar_res = get::errvar_fullname();
 

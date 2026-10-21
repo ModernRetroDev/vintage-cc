@@ -435,9 +435,6 @@ fn as_append(
     }
     let srcstr_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 
-    let trimmed: String = line.trim().to_string();
-    outputs::lines_main_push(&format!("    # {}", trimmed));
-
     if vtype.starts_with("str,8") {
         outputs::lines_main_push(&format!("    append__str8 {resolved_vname} {srcstr_arg}"));
         outputs::lines_main_push("");

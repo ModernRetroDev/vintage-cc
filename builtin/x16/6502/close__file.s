@@ -27,10 +27,6 @@ _close__file:
    lda #0
    sta (ZP_PTR_1),y
 
-   ldy #4
-   lda #1
-   sta (ZP_PTR_1),y
-
    ; load channel number into A
    ldy #2
    lda (ZP_PTR_1),y

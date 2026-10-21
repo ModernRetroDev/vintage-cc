@@ -15,6 +15,9 @@ fn as_type_file(part: LinePart) -> Result<(), VError> {
     let fmode = retvar_part.get_next().next;
     let fmode_part = retvar_part.get_next();
     let fmode_res: String;
+    let fchan: String;
+    let fchan_part: LinePart;
+    let fchan_res: String;
     let fname: String;
     let fname_part: LinePart;
     let fname_res: String;
@@ -30,21 +33,27 @@ fn as_type_file(part: LinePart) -> Result<(), VError> {
     // read in the file mode
     if fmode_part.is_varname() {
         fmode_res = get::var_fullname(&fmode);
-        fname = fmode_part.get_next().next;
-        fname_part = fmode_part.get_next();
+        fchan = fmode_part.get_next().next;
+        fchan_part = fmode_part.get_next();
     } else {
         let achar = retvar_part.get_next_char();
         match achar {
             Some(val) => {
                 fmode_res = char::from(val).to_string();
-                fname = fmode_part.get_next_after_char().next;
-                fname_part = fmode_part.get_next_after_char();
+                fchan = fmode_part.get_next().next;
+                fchan_part = fmode_part.get_next_after_char();
             }
             None => {
                 return errmsg(part.ln_no, "Malformed char.");
             }
         }
     }
+
+    // read in the file channel
+    check::is_varname(fchan_part.clone())?;
+    fchan_res = get::var_fullname(&fchan);
+    fname = fchan_part.get_next().next;
+    fname_part = fchan_part.get_next();
 
     // read in the file name
     if fname_part.is_varname() {
@@ -98,7 +107,12 @@ fn as_type_file(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda #>{}", fname_res));
     outputs::mainfn_append("   sta ZP_PTR_2+1");
     //
-    outputs::mainfn_append(&format!("   ldx #{}", fmode_u8));
+    outputs::mainfn_append(&format!("   lda {}", fchan_res));
+    outputs::mainfn_append(&format!("   sta r1"));
+    //
+    outputs::mainfn_append("   clc");
+    outputs::mainfn_append("   adc #1");
+    outputs::mainfn_append(&format!("   sta r0"));
     //
     outputs::mainfn_append("   jsr _setup__file");
     outputs::mainfn_append("");

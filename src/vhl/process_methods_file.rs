@@ -1,9 +1,11 @@
+use crate::vhl::builtins;
 use crate::vhl::check;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
+use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
 use crate::vhl::process_println;
@@ -65,6 +67,73 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     check::variable(part.ln_no, &varname)?;
 
+    // Check if this method is one that can fail
+    let method_may_fail = methods::get_method_may_fail(&part)?;
+
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None => {
+            return errmsg(
+                part.ln_no,
+                &format!("Statements must end with a terminator; generally a `;`."),
+            );
+        }
+    };
+    println!("can method for `{}` fail: {}", line, method_may_fail);
+    if method_may_fail {
+        if !ln_term.starts_with("?") {
+            return errmsg(
+                part.ln_no,
+                &format!("This statement may-fail; must use a `?-type` terminator."),
+            );
+        }
+        match &ln_term[..] {
+            "?" => {}
+            "?^" => {}
+            "?!" | "?!,1" => {
+                outputs::set_on_fail_terminate(1);
+            }
+            "?!,2" => {
+                outputs::set_on_fail_terminate(2);
+            }
+            "?!,3" => {
+                outputs::set_on_fail_terminate(3);
+            }
+            "?!,4" => {
+                outputs::set_on_fail_terminate(4);
+            }
+            "?!,5" => {
+                outputs::set_on_fail_terminate(5);
+            }
+            "?!,6" => {
+                outputs::set_on_fail_terminate(6);
+            }
+            "?!,7" => {
+                outputs::set_on_fail_terminate(7);
+            }
+            "?!,8" => {
+                outputs::set_on_fail_terminate(8);
+            }
+            "?!,9" => {
+                outputs::set_on_fail_terminate(9);
+            }
+            _ => {
+                return errmsg(
+                    part.ln_no,
+                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
+                );
+            }
+        }
+    } else {
+        if !ln_term.starts_with(";") {
+            return errmsg(
+                part.ln_no,
+                &format!("This statement can't fail; must use a `;` terminator."),
+            );
+        }
+    }
+
     match &methname[..] {
         "close" => {
             // we will need an `._error` var
@@ -80,8 +149,6 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             // we will need an `._error` var
             outputs::set_error_in_active_fn();
 
-            outputs::mark_hidden_global_variable("    var__str8,105 _buf_str");
-
             let combined = all_text[paren_ind + 1..].to_string();
             let fname_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 
@@ -94,6 +161,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
                             varname,
                             &fname_arg[1..fname_len - 1]
                         ));
+                        outputs::lines_main_push(&format!("    open__file .{}", varname));
                     }
                     "f256k" => {
                         outputs::lines_main_push(&format!(
@@ -101,19 +169,54 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
                             varname,
                             &fname_arg[1..]
                         ));
+                        outputs::lines_main_push(&format!("    open__file .{}", varname));
                     }
                     "x16" => {
+                        outputs::mark_hidden_global_variable("    var__bool _file_error");
+                        outputs::mark_hidden_global_variable("    var__u8 _file_channel");
+                        outputs::mark_hidden_global_variable("    arr8__u8,13 _file_channels");
+                        outputs::mark_hidden_global_variable("    var__str8,110 _file_name_buf");
+                        builtins::mark_as_used("x16/get_free_file_channel");
+
+                        outputs::lines_main_push(&format!("    call _get_free_file_channel"));
+                        outputs::lines_main_push(&format!("    ifnot .._._file_error"));
+
                         outputs::lines_main_push(&format!(
-                            "    setup__file .{} 'w' \"@:{}",
-                            varname,
+                            "        copy__str8 .._._file_name_buf \"@:\""
+                        ));
+                        outputs::lines_main_push(&format!("        ifnot ._error"));
+
+                        outputs::lines_main_push(&format!(
+                            "            concat__str8 .._._file_name_buf \"{}",
                             &fname_arg[1..]
                         ));
+                        outputs::lines_main_push(&format!("            ifnot ._error"));
+                        outputs::lines_main_push(&format!(
+                            "                concat__str8 .._._file_name_buf \",S,W\""
+                        ));
+                        outputs::lines_main_push(&format!("                ifnot ._error"));
+
+                        outputs::lines_main_push(&format!(
+                            "                    setup__file .{} 'w' .._._file_channel .._._file_name_buf",
+                            varname,
+                        ));
+                        outputs::lines_main_push(&format!(
+                            "                    open__file .{}",
+                            varname
+                        ));
+                        outputs::lines_main_push(&format!("                endif"));
+                        outputs::lines_main_push(&format!("            endif"));
+                        outputs::lines_main_push(&format!("        endif"));
+                        outputs::lines_main_push(&format!("    else"));
+                        outputs::lines_main_push(&format!(
+                            "        equals__bool_bool ._error true"
+                        ));
+                        outputs::lines_main_push(&format!("    endif"));
                     }
                     _ => {
                         return errmsg(part.ln_no, &format!("Unsupported platform."));
                     }
                 }
-                outputs::lines_main_push(&format!("    open__file .{}", varname));
                 outputs::lines_main_push("");
             } else {
                 println!(

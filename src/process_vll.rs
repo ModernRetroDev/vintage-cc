@@ -20,6 +20,7 @@ use crate::vll::process_break;
 use crate::vll::process_call;
 use crate::vll::process_clone;
 use crate::vll::process_close;
+use crate::vll::process_concat;
 use crate::vll::process_continue;
 use crate::vll::process_copy;
 use crate::vll::process_decrement;
@@ -209,6 +210,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
         }
         if next.is_copy() {
             process_copy::now(next)?;
+            continue;
+        }
+        if next.is_concat() {
+            process_concat::now(next)?;
             continue;
         }
         if next.is_decrement() {
