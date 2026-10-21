@@ -1,5 +1,6 @@
 use crate::vhl::builtins;
 use crate::vhl::check;
+use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
@@ -80,7 +81,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             );
         }
     };
-    println!("can method for `{}` fail: {}", line, method_may_fail);
+
     if method_may_fail {
         if !ln_term.starts_with("?") {
             return errmsg(
@@ -150,81 +151,118 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             outputs::set_error_in_active_fn();
 
             let combined = all_text[paren_ind + 1..].to_string();
-            let fname_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
 
-            if fname_arg.starts_with("\"") {
-                match &outputs::get_platform()[..] {
-                    "c64" => {
-                        let fname_len = fname_arg.len();
-                        outputs::lines_main_push(&format!(
-                            "    setup__file .{} 'w' \"@0:{},S,W\"",
-                            varname,
-                            &fname_arg[1..fname_len - 1]
-                        ));
-                        outputs::lines_main_push(&format!("    open__file .{}", varname));
+            let mut fname_arg: String;
+            let mut fname_as_str: Option<String> = None;
+            if combined.starts_with("\"") {
+                fname_arg = fn_args::get_str_value_str(part.ln_no, &combined, false)?;
+                fname_as_str = Some(fname_arg.clone());
+                let fname_len = fname_arg.len();
+                fname_arg = format!("{}", &fname_arg[1..fname_len - 1]);
+            } else {
+                let methargs = methods::get_method_args(&part)?;
+
+                if methargs.len() != 1 {
+                    return errmsg(
+                        part.ln_no,
+                        &format!(
+                            "Method `file.{methname}()` expects exactly one argument; got {}.",
+                            methargs.len()
+                        ),
+                    );
+                }
+                let metharg0: String = methargs[0].clone();
+                let metharg: String = metharg0.clone();
+
+                let arg_btype = evalpart::get_basetype(part.ln_no, &metharg, true, false)?;
+                if arg_btype.starts_with("str,8") {
+                    // okay
+                } else if arg_btype.starts_with("str,16") {
+                    // okay
+                } else if arg_btype == "slice,str" {
+                    // okay
+                } else {
+                    return errmsg(
+                        part.ln_no,
+                        &format!("Unsupported vartype `{}`; expected a `str`.", arg_btype),
+                    );
+                }
+
+                check::variable(part.ln_no, &metharg)?;
+
+                fname_arg = format!(".{metharg}");
+            }
+
+            match &outputs::get_platform()[..] {
+                "c64" => {
+                    outputs::lines_main_push(&format!(
+                        "    setup__file .{} 'w' \"@0:{},S,W\"",
+                        varname, &fname_arg
+                    ));
+                    outputs::lines_main_push(&format!("    open__file .{}", varname));
+                }
+                "f256k" => {
+                    outputs::lines_main_push(&format!(
+                        "    setup__file .{} 'w' \"{}\"",
+                        varname, &fname_arg
+                    ));
+                    outputs::lines_main_push(&format!("    open__file .{}", varname));
+                }
+                "x16" => {
+                    outputs::mark_hidden_global_variable("    var__bool _file_error");
+                    outputs::mark_hidden_global_variable("    var__u8 _file_channel");
+                    outputs::mark_hidden_global_variable("    arr8__u8,13 _file_channels");
+                    outputs::mark_hidden_global_variable("    var__str8,110 _file_name_buf");
+                    builtins::mark_as_used("x16/get_free_file_channel");
+
+                    outputs::lines_main_push(&format!("    call _get_free_file_channel"));
+                    outputs::lines_main_push(&format!("    ifnot .._._file_error"));
+
+                    outputs::lines_main_push(&format!(
+                        "        copy__str8 .._._file_name_buf \"@:\""
+                    ));
+                    outputs::lines_main_push(&format!("        ifnot ._error"));
+
+                    match fname_as_str {
+                        Some(fname_str) => {
+                            outputs::lines_main_push(&format!(
+                                "            concat__str8 .._._file_name_buf {}",
+                                &fname_str
+                            ));
+                        }
+                        None => {
+                            outputs::lines_main_push(&format!(
+                                "            concat__str8 .._._file_name_buf {}",
+                                &fname_arg
+                            ));
+                        }
                     }
-                    "f256k" => {
-                        outputs::lines_main_push(&format!(
-                            "    setup__file .{} 'w' \"{}",
-                            varname,
-                            &fname_arg[1..]
-                        ));
-                        outputs::lines_main_push(&format!("    open__file .{}", varname));
-                    }
-                    "x16" => {
-                        outputs::mark_hidden_global_variable("    var__bool _file_error");
-                        outputs::mark_hidden_global_variable("    var__u8 _file_channel");
-                        outputs::mark_hidden_global_variable("    arr8__u8,13 _file_channels");
-                        outputs::mark_hidden_global_variable("    var__str8,110 _file_name_buf");
-                        builtins::mark_as_used("x16/get_free_file_channel");
+                    outputs::lines_main_push(&format!("            ifnot ._error"));
+                    outputs::lines_main_push(&format!(
+                        "                concat__str8 .._._file_name_buf \",S,W\""
+                    ));
+                    outputs::lines_main_push(&format!("                ifnot ._error"));
 
-                        outputs::lines_main_push(&format!("    call _get_free_file_channel"));
-                        outputs::lines_main_push(&format!("    ifnot .._._file_error"));
-
-                        outputs::lines_main_push(&format!(
-                            "        copy__str8 .._._file_name_buf \"@:\""
-                        ));
-                        outputs::lines_main_push(&format!("        ifnot ._error"));
-
-                        outputs::lines_main_push(&format!(
-                            "            concat__str8 .._._file_name_buf \"{}",
-                            &fname_arg[1..]
-                        ));
-                        outputs::lines_main_push(&format!("            ifnot ._error"));
-                        outputs::lines_main_push(&format!(
-                            "                concat__str8 .._._file_name_buf \",S,W\""
-                        ));
-                        outputs::lines_main_push(&format!("                ifnot ._error"));
-
-                        outputs::lines_main_push(&format!(
+                    outputs::lines_main_push(&format!(
                             "                    setup__file .{} 'w' .._._file_channel .._._file_name_buf",
                             varname,
                         ));
-                        outputs::lines_main_push(&format!(
-                            "                    open__file .{}",
-                            varname
-                        ));
-                        outputs::lines_main_push(&format!("                endif"));
-                        outputs::lines_main_push(&format!("            endif"));
-                        outputs::lines_main_push(&format!("        endif"));
-                        outputs::lines_main_push(&format!("    else"));
-                        outputs::lines_main_push(&format!(
-                            "        equals__bool_bool ._error true"
-                        ));
-                        outputs::lines_main_push(&format!("    endif"));
-                    }
-                    _ => {
-                        return errmsg(part.ln_no, &format!("Unsupported platform."));
-                    }
+                    outputs::lines_main_push(&format!(
+                        "                    open__file .{}",
+                        varname
+                    ));
+                    outputs::lines_main_push(&format!("                endif"));
+                    outputs::lines_main_push(&format!("            endif"));
+                    outputs::lines_main_push(&format!("        endif"));
+                    outputs::lines_main_push(&format!("    else"));
+                    outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
+                    outputs::lines_main_push(&format!("    endif"));
                 }
-                outputs::lines_main_push("");
-            } else {
-                println!(
-                    "TODO: ln:{} file.{}() Load file from string argument.",
-                    part.ln_no, methname
-                );
-                return Err(crate::vhl::errmsg::VError::Skipping);
+                _ => {
+                    return errmsg(part.ln_no, &format!("Unsupported platform."));
+                }
             }
+            outputs::lines_main_push("");
         }
         "writeln" => {
             // we will need an `._error` var
