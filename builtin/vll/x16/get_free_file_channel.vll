@@ -1,0 +1,34 @@
+fn _get_free_file_channel
+    var__u8   ctr
+    var__u8   loop_alloc_u8
+    var__u8   next
+    var__bool cmpres
+    ptr__u8   uptr_u8
+
+    equals__bool_bool .._._file_error true
+
+    equals__u8_u8 .ctr 1
+    ref__arr8__unsafe .uptr_u8 .._._file_channels .ctr
+
+    get_alloc__arr8 .loop_alloc_u8 .._._file_channels
+
+    loop
+        eval_eq__u8 .cmpres .loop_alloc_u8 .ctr
+        if .cmpres
+            return
+        endif
+
+        equals__u8_u8ptr .next .uptr_u8
+        ifnot .next
+            # This slot is free
+            equals__u8_u8 .._._file_channel .ctr
+            equals__u8ptr_u8 .uptr_u8 1
+            equals__bool_bool .._._file_error false
+            break
+        endif
+
+        # increment up to next value in array
+        increment__ptr .uptr_u8
+        increment__u8 .ctr
+    endloop
+endfn
