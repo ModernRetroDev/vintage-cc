@@ -1,3 +1,11 @@
+global _
+    var__bool _file_error
+    var__u8 _file_channel
+    arr8__u8,13 _file_channels
+    var__str8,110 _file_name_buf
+
+endglobal
+
 fn _traceback_next
     ptr__str _arg_0__srcfile
     var__u16 _arg_1__ln_no
@@ -34,6 +42,41 @@ fn _traceback_start
     print__str8 " - "
     print__str8 ._arg_2__errmsg
     print__endl
+endfn
+
+fn _get_free_file_channel
+    var__u8   ctr
+    var__u8   loop_alloc_u8
+    var__u8   next
+    var__bool cmpres
+    ptr__u8   uptr_u8
+
+    equals__bool_bool .._._file_error true
+
+    equals__u8_u8 .ctr 1
+    ref__arr8__unsafe .uptr_u8 .._._file_channels .ctr
+
+    get_alloc__arr8 .loop_alloc_u8 .._._file_channels
+
+    loop
+        eval_eq__u8 .cmpres .loop_alloc_u8 .ctr
+        if .cmpres
+            return
+        endif
+
+        equals__u8_u8ptr .next .uptr_u8
+        ifnot .next
+            # This slot is free
+            equals__u8_u8 .._._file_channel .ctr
+            equals__u8ptr_u8 .uptr_u8 1
+            equals__bool_bool .._._file_error false
+            break
+        endif
+
+        # increment up to next value in array
+        increment__ptr .uptr_u8
+        increment__u8 .ctr
+    endloop
 endfn
 
 fn shutdown
@@ -79,10 +122,24 @@ fn main
     equals__bool_bool ._error false
 
     # outfile.create("06_str_slice_ret.utest")?!
-    setup__file .outfile 'w' "@:06_str_slice_ret.utest"
-    open__file .outfile
+    call _get_free_file_channel
+    ifnot .._._file_error
+        copy__str8 .._._file_name_buf "@:"
+        ifnot ._error
+            concat__str8 .._._file_name_buf "06_str_slice_ret.utest"
+            ifnot ._error
+                concat__str8 .._._file_name_buf ",S,W"
+                ifnot ._error
+                    setup__file .outfile 'w' .._._file_channel .._._file_name_buf
+                    open__file .outfile
+                endif
+            endif
+        endif
+    else
+        equals__bool_bool ._error true
+    endif
 
-    panic__on_err ._terminate "06_str_slice_ret.vnt" 27 ""
+    panic__on_err ._error "06_str_slice_ret.vnt" 27 ""
     # outfile.writeln("#-------------------------------------#")?
     setout__file .outfile
     print__str8 "#-------------------------------------#"

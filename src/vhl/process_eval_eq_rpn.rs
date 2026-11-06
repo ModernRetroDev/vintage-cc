@@ -12,7 +12,7 @@ use crate::vhl::process_eval_eq_rpn__slice::as_slice;
 use crate::vhl::process_eval_eq_rpn__type_conv::as_type_conversion;
 use crate::vhl::process_eval_eq_rpn__uint::as_uint_eval_eq;
 
-pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
+pub fn get_lhs_vars(line: &str, ln_no: u64, no_err: bool) -> Option<Vec<String>> {
     let mut lhs_vars: Vec<String> = Vec::new();
 
     let mut var_ind: u8 = 0;
@@ -39,11 +39,13 @@ pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                     // leading whitespace
                     continue;
                 } else if multi {
-                    _ = errmsg(
-                        ln_no,
-                        &format!(
-                        "EVAL: Multi-return values must be separated by a `,` between each value."),
-                    );
+                    if !no_err {
+                        _ = errmsg(
+                            ln_no,
+                            &format!(
+                            "EVAL: Multi-return values must be separated by a `,` between each value."),
+                        );
+                    }
                     return None;
                 } else {
                     lhs_vars.push(next_var.clone());
@@ -56,21 +58,27 @@ pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                     multi = true;
                     continue;
                 } else {
-                    _ = errmsg(
-                        ln_no,
-                        &format!("EVAL: For multi-return values; the `(` must occur first."),
-                    );
+                    if !no_err {
+                        _ = errmsg(
+                            ln_no,
+                            &format!("EVAL: For multi-return values; the `(` must occur first."),
+                        );
+                    }
                     return None;
                 }
             } else if c == ',' {
                 if !multi {
-                    _ = errmsg(
-                        ln_no,
-                        &format!("EVAL: Unexpected comma; multi-return vars start with a `(`."),
-                    );
+                    if !no_err {
+                        _ = errmsg(
+                            ln_no,
+                            &format!("EVAL: Unexpected comma; multi-return vars start with a `(`."),
+                        );
+                    }
                     return None;
                 } else if next_var == "" {
-                    _ = errmsg(ln_no, &format!("EVAL: Empty/blank return var provided."));
+                    if !no_err {
+                        _ = errmsg(ln_no, &format!("EVAL: Empty/blank return var provided."));
+                    }
                     return None;
                 } else {
                     // this should be a fine return value
@@ -81,13 +89,17 @@ pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
                 }
             } else if c == ')' {
                 if !multi {
-                    _ = errmsg(
-                        ln_no,
-                        &format!("EVAL: Unexpected `)`; only used for multi-return vars."),
-                    );
+                    if !no_err {
+                        _ = errmsg(
+                            ln_no,
+                            &format!("EVAL: Unexpected `)`; only used for multi-return vars."),
+                        );
+                    }
                     return None;
                 } else if next_var == "" {
-                    _ = errmsg(ln_no, &format!("EVAL: Empty/blank argument type provided."));
+                    if !no_err {
+                        _ = errmsg(ln_no, &format!("EVAL: Empty/blank argument type provided."));
+                    }
                     return None;
                 } else {
                     // the final type of a multi-return evaluation
@@ -102,10 +114,12 @@ pub fn get_lhs_vars(line: &str, ln_no: u64) -> Option<Vec<String>> {
         } else if capture == "equals" {
             if c == ' ' || c == '\t' {
                 if !eq_str.contains("=") {
-                    _ = errmsg(
-                        ln_no,
-                        &format!("Expected `=` or equivalent; got `{}`.", eq_str),
-                    );
+                    if !no_err {
+                        _ = errmsg(
+                            ln_no,
+                            &format!("Expected `=` or equivalent; got `{}`.", eq_str),
+                        );
+                    }
                     return None;
                 }
                 // else; this looks good
@@ -185,7 +199,7 @@ fn get_eval_type(part: &LinePart, line: &str) -> Result<String, VError> {
     // If not a function return or method call; make there is only one var on //
     // the left hand side.                                                    //
     //------------------------------------------------------------------------//
-    let lhs_vars = match get_lhs_vars(line, part.ln_no) {
+    let lhs_vars = match get_lhs_vars(line, part.ln_no, false) {
         Some(vars) => vars,
         None => {
             _ = errmsg(

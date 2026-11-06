@@ -25,7 +25,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u8", false, false)],
+        vec![methods::new_proto_arg("", "u8", false, false, false)],
     );
     methods::declare_prototype(
         "^array,16",
@@ -40,7 +40,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "^[]",
@@ -55,7 +55,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "^slice,",
@@ -70,7 +70,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
 
     // len - get array length
@@ -87,7 +87,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u8", false, false)],
+        vec![methods::new_proto_arg("", "u8", false, false, false)],
     );
     methods::declare_prototype(
         "^array,16",
@@ -102,7 +102,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "^[]",
@@ -117,7 +117,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "^slice,",
@@ -132,7 +132,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
 
     // pop - pop and return a value off the end of an array
@@ -149,7 +149,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
     );
     methods::declare_prototype(
         "^array,16",
@@ -164,7 +164,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
     );
     methods::declare_prototype(
         "^[]",
@@ -179,7 +179,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
     );
     methods::declare_prototype(
         "^slice,",
@@ -194,7 +194,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
     );
 
     // push - push a value to the end of an array
@@ -209,7 +209,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -224,7 +224,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -239,7 +239,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -254,7 +254,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "*", false, false)],
+        vec![methods::new_proto_arg("", "*", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -922,7 +922,12 @@ fn as_push(
     return Ok(());
 }
 
-pub fn now(part: LinePart, line: &str, suppress_echo: bool) -> Result<(), VError> {
+pub fn now(
+    part: LinePart,
+    line: &str,
+    _lhs_vars: Option<Vec<String>>,
+    suppress_echo: bool,
+) -> Result<(), VError> {
     let ln_no: u64 = part.ln_no;
 
     let methname = methods::get_method_name(&part, false)?;

@@ -7,6 +7,7 @@ use crate::vhl::errmsg::VError;
 use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
+use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 use crate::vhl::process_methods_array;
 use crate::vhl::process_methods_file;
 use crate::vhl::process_methods_string;
@@ -17,14 +18,22 @@ pub struct ProtoArg {
     ArgType: String,
     _ArgIsMut: bool,
     ArgIsOpt: bool,
+    ArgIsDirect: bool,
 }
 
-pub fn new_proto_arg(aname: &str, atype: &str, is_mut: bool, is_opt: bool) -> ProtoArg {
+pub fn new_proto_arg(
+    aname: &str,
+    atype: &str,
+    is_mut: bool,
+    is_opt: bool,
+    is_direct: bool,
+) -> ProtoArg {
     return ProtoArg {
         _ArgName: aname.to_string(),
         ArgType: atype.to_string(),
         _ArgIsMut: is_mut,
         ArgIsOpt: is_opt,
+        ArgIsDirect: is_direct,
     };
 }
 
@@ -432,6 +441,49 @@ pub fn get_method_args(part: &LinePart) -> Result<Vec<String>, VError> {
     return Err(VError::Handled);
 }
 
+pub fn get_ret_is_direct_by_pos(part: &LinePart, arg_pos: usize) -> Result<bool, VError> {
+    let method_name = get_method_name(&part, false)?;
+    let vname = get_variable_name(&part, false)?;
+
+    let vtype: String = match outputs::get_vartype(&vname) {
+        Some(t) => t,
+        None => {
+            _ = errmsg(
+                part.ln_no,
+                &format!("Unable to get variable type from method call."),
+            );
+            return Err(VError::Handled);
+        }
+    };
+
+    unsafe {
+        for proto in PROTOTYPES.iter() {
+            if proto.datatype.starts_with("^") {
+                let typestart: String = proto.datatype[1..].to_string();
+
+                if !vtype.starts_with(&typestart) {
+                    continue;
+                }
+            } else if proto.datatype != vtype {
+                continue;
+            }
+            if proto.meth_name != method_name {
+                continue;
+            }
+
+            return Ok(proto.ret_vals[arg_pos].ArgIsDirect);
+        }
+    }
+    _ = errmsg(
+        part.ln_no,
+        &format!(
+            "Unable to determine `is_direct` status for position {}.",
+            arg_pos
+        ),
+    );
+    return Err(VError::Handled);
+}
+
 pub fn get_ret_type_by_pos(part: &LinePart, arg_pos: usize) -> Result<String, VError> {
     let method_name = get_method_name(&part, false)?;
     let vname = get_variable_name(&part, false)?;
@@ -601,18 +653,20 @@ pub fn process(part: &LinePart, line: &str, suppress_echo: bool) -> Result<(), V
 
     perform_checks(part, line)?;
 
+    let lhs_vars = get_lhs_vars(line, part.ln_no, true);
+
     //------------------------------------------------------------------------//
     // Pass off method processing to the appropriate source module.           //
     //------------------------------------------------------------------------//
     if vtype.starts_with("str,") || vtype == "str" || vtype == "slice,str" {
-        process_methods_string::now(part.clone(), &line)?;
+        process_methods_string::now(part.clone(), &line, lhs_vars)?;
     } else if vtype.starts_with("array,") || vtype.starts_with("[]") || vtype.starts_with("slice,")
     {
-        process_methods_array::now(part.clone(), &line, suppress_echo)?;
+        process_methods_array::now(part.clone(), &line, lhs_vars, suppress_echo)?;
     } else {
         match &vtype[..] {
             "file" => {
-                process_methods_file::now(part.clone(), &line)?;
+                process_methods_file::now(part.clone(), &line, lhs_vars)?;
             }
             _ => {
                 return errmsg(

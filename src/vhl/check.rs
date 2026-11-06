@@ -1,4 +1,5 @@
 use crate::vhl::evalpart;
+use crate::vhl::fn_args;
 use crate::vhl::outputs;
 
 use crate::vhl::binding::BindingState;
@@ -52,6 +53,167 @@ pub fn variable(ln_no: u64, epart: &str) -> Result<(), VError> {
         }
     }
     return Ok(());
+}
+
+pub fn variable_is_of_type(ln_no: u64, vname: &str, vtype: &str) -> Result<(), VError> {
+    let base_type = evalpart::get_basetype(ln_no, &vname, true, true);
+
+    match &vtype[..] {
+        "i8" => match base_type {
+            Ok(vt) => {
+                if vt == "i8" || vt == "i8:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_i8(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        "i16" => match base_type {
+            Ok(vt) => {
+                if vt == "i16" || vt == "i16:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_i16(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        "i24" => match base_type {
+            Ok(vt) => {
+                if vt == "i24" || vt == "i24:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_i24(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        //
+        "str" => match base_type {
+            Ok(vt) => {
+                if vt.starts_with("str,8") {
+                    return Ok(());
+                } else if vt.starts_with("str,16") || vt == "str" {
+                    return Ok(());
+                } else {
+                    return errmsg(
+                        ln_no,
+                        &format!("Expected type `str`; got `{}`, type: `{}`.", vname, vt),
+                    );
+                }
+            }
+            Err(_) => {
+                return errmsg(ln_no, &format!("Expected type `str`; got `{}`.", vname));
+            }
+        },
+        //
+        "str8" => match base_type {
+            Ok(vt) => {
+                if vt.starts_with("str,8") {
+                    return Ok(());
+                } else {
+                    return errmsg(
+                        ln_no,
+                        &format!("Expected type `str8`; got `{}`, type: `{}`.", vname, vt),
+                    );
+                }
+            }
+            Err(_) => {
+                return errmsg(ln_no, &format!("Expected type `str8`; got `{}`.", vname));
+            }
+        },
+        //
+        "str16" => match base_type {
+            Ok(vt) => {
+                if vt.starts_with("str,16") {
+                    return Ok(());
+                } else {
+                    return errmsg(
+                        ln_no,
+                        &format!("Expected type `str16`; got `{}`, type: `{}`.", vname, vt),
+                    );
+                }
+            }
+            Err(_) => {
+                return errmsg(ln_no, &format!("Expected type `str16`; got `{}`.", vname));
+            }
+        },
+        //
+        "str*" => match base_type {
+            Ok(vt) => {
+                if vt.starts_with("str,8") {
+                    return Ok(());
+                } else if vt.starts_with("str,16") || vt == "str" {
+                    return Ok(());
+                } else if vt == "slice,str" {
+                    return Ok(());
+                } else {
+                    return errmsg(
+                        ln_no,
+                        &format!("Expected type `str*`; got `{}`, type: `{}`.", vname, vt),
+                    );
+                }
+            }
+            Err(_) => {
+                return errmsg(ln_no, &format!("Expected type `str`; got `{}`.", vname));
+            }
+        },
+        //
+        "u8" => match base_type {
+            Ok(vt) => {
+                if vt == "u8" || vt == "u8:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_u8(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        "u16" => match base_type {
+            Ok(vt) => {
+                if vt == "u16" || vt == "u16:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_u16(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        "u24" => match base_type {
+            Ok(vt) => {
+                if vt == "u24" || vt == "u24:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_u24(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        //
+        _ => {
+            return errmsg(
+                ln_no,
+                &format!("Unhandled vartype `{}` in variable_is_type_of().", vtype,),
+            );
+        }
+    }
+    return errmsg(
+        ln_no,
+        &format!("Expected vartype `{}`; got value `{}`.", vtype, vname,),
+    );
 }
 
 pub fn indexable_elems_are_mut(varname: &str, ln_no: u64) -> Result<(), VError> {

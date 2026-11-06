@@ -18,7 +18,7 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> Result<(), VError> {
     let type_to: String;
     let lhsvar_name: String;
 
-    let lhs_vars = match get_lhs_vars(line, ln_no) {
+    let lhs_vars = match get_lhs_vars(line, ln_no, false) {
         Some(vars) => vars,
         None => return Err(VError::Handled),
     };

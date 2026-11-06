@@ -1,6 +1,7 @@
 use crate::vhl::check;
 use crate::vhl::outputs;
 
+use crate::vhl::builtins;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
@@ -22,7 +23,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -37,7 +38,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -52,7 +53,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -67,7 +68,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -86,7 +87,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u8", false, false)],
+        vec![methods::new_proto_arg("", "u8", false, false, false)],
     );
     methods::declare_prototype(
         "^str,16",
@@ -101,7 +102,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "str",
@@ -116,7 +117,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "slice,str",
@@ -131,7 +132,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
 
     // copy - copy the contents of a supplied string into a string
@@ -146,7 +147,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -161,7 +162,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -176,7 +177,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -191,7 +192,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "str", false, false)],
+        vec![methods::new_proto_arg("", "str", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -210,7 +211,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u8", false, false)],
+        vec![methods::new_proto_arg("", "u8", false, false, false)],
     );
     methods::declare_prototype(
         "^str,16",
@@ -225,7 +226,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "str",
@@ -240,7 +241,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
     methods::declare_prototype(
         "slice,str",
@@ -255,7 +256,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "u16", false, false)],
+        vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
 
     // pop - pop and return a char off the end of a string
@@ -272,7 +273,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
     );
     methods::declare_prototype(
         "^str,16",
@@ -287,7 +288,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
     );
     methods::declare_prototype(
         "str",
@@ -302,7 +303,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
     );
     methods::declare_prototype(
         "slice,str",
@@ -317,7 +318,7 @@ pub fn init() {
         // meth_args
         vec![],
         // ret_vals
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
     );
 
     // push - push a char to the end of a string
@@ -332,7 +333,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -347,7 +348,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -362,7 +363,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -377,7 +378,7 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("", "char", false, false)],
+        vec![methods::new_proto_arg("", "char", false, false, false)],
         // ret_vals
         vec![],
     );
@@ -536,10 +537,7 @@ fn as_copy(
         outputs::lines_main_push(&format!("    copy__str16 {resolved_vname} {srcstr_arg}"));
         outputs::lines_main_push("");
     } else if vtype == "slice,str" {
-        return errmsg(
-            part.ln_no,
-            &format!("Method `{}.{}()` is missing trailing `)`.", vtype, methname),
-        );
+        return errmsg(part.ln_no, &format!("Cannot copy into a string slice."));
     }
 
     return Ok(());
@@ -784,103 +782,39 @@ fn as_push(
     }
 
     if vtype.starts_with("str,8") {
-        let cap_retval: String = "_str8__cap__ret_0".to_string();
-        let len_retval: String = "_str8__len__ret_0".to_string();
-
-        //--------------------------------------------------------------------//
-        // Mark required local variables.                                     //
-        //--------------------------------------------------------------------//
-        outputs::set_cmpres_in_active_fn();
-        outputs::set_error_in_active_fn();
-        outputs::set_array_ptr_in_active_fn();
-        outputs::mark_temptype_in_active_fn(&format!("var__u8 {}", cap_retval));
-        outputs::mark_temptype_in_active_fn(&format!("var__u8 {}", len_retval));
-
-        //--------------------------------------------------------------------//
-        // Check if current string length is less than allocated.             //
-        //--------------------------------------------------------------------//
-        outputs::lines_main_push(&format!(
-            "    get_alloc__str8 .{cap_retval} {resolved_vname}"
-        ));
-        outputs::lines_main_push(&format!(
-            "    get_length__str8 .{len_retval} {resolved_vname}"
-        ));
+        builtins::mark_as_used("push__str8");
 
         outputs::lines_main_push(&format!(
-            "    eval_lt__u8 ._cmpres .{len_retval} .{cap_retval}"
+            "    equals__str_str  ._push__str8._arg_0__s {resolved_vname}"
         ));
-        outputs::lines_main_push("    if ._cmpres");
-
         for dataset_ln in dataset_lines {
-            outputs::lines_main_push(&format!("    {dataset_ln}"));
+            outputs::lines_main_push(&dataset_ln);
         }
-
         outputs::lines_main_push(&format!(
-            "        ref__str8__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
+            "    equals__char_char  ._push__str8._arg_1__c .{stk_basename}_0"
         ));
-
+        outputs::lines_main_push(&format!("    call _push__str8"));
         outputs::lines_main_push(&format!(
-            "        equals__u8ptr_u8 ._temp_ptr .{stk_basename}_0"
+            "    equals__bool_bool ._error ._push__str8._error"
         ));
-
-        outputs::lines_main_push(&format!("        increment__u8 .{len_retval}"));
-        outputs::lines_main_push(&format!(
-            "        set_length__str8 {resolved_vname} .{len_retval}"
-        ));
-        outputs::lines_main_push(&format!("        equals__bool_bool ._error false"));
-        outputs::lines_main_push("    else");
-        outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
-        outputs::lines_main_push("    endif");
         outputs::lines_main_push("");
         //
     } else if vtype.starts_with("str,16") || vtype == "str" || vtype == "slice,str" {
-        let cap_retval: String = "_str16__cap__ret_0".to_string();
-        let len_retval: String = "_str16__len__ret_0".to_string();
-
-        //--------------------------------------------------------------------//
-        // Mark required local variables.                                     //
-        //--------------------------------------------------------------------//
-        outputs::set_cmpres_in_active_fn();
-        outputs::set_error_in_active_fn();
-        outputs::set_array_ptr_in_active_fn();
-        outputs::mark_temptype_in_active_fn(&format!("var__u16 {}", cap_retval));
-        outputs::mark_temptype_in_active_fn(&format!("var__u16 {}", len_retval));
-
-        //--------------------------------------------------------------------//
-        // Check if current string length is less than allocated.             //
-        //--------------------------------------------------------------------//
-        outputs::lines_main_push(&format!(
-            "    get_alloc__str16 .{cap_retval} {resolved_vname}"
-        ));
-        outputs::lines_main_push(&format!(
-            "    get_length__str16 .{len_retval} {resolved_vname}"
-        ));
+        builtins::mark_as_used("push__str16");
 
         outputs::lines_main_push(&format!(
-            "    eval_lt__u16 ._cmpres .{len_retval} .{cap_retval}"
+            "    equals__str_str  ._push__str16._arg_0__s {resolved_vname}"
         ));
-        outputs::lines_main_push("    if ._cmpres");
-
         for dataset_ln in dataset_lines {
-            outputs::lines_main_push(&format!("    {dataset_ln}"));
+            outputs::lines_main_push(&dataset_ln);
         }
-
         outputs::lines_main_push(&format!(
-            "        ref__str16__unsafe ._temp_ptr {resolved_vname} .{len_retval}"
+            "    equals__char_char  ._push__str16._arg_1__c .{stk_basename}_0"
         ));
-
+        outputs::lines_main_push(&format!("    call _push__str16"));
         outputs::lines_main_push(&format!(
-            "        equals__u8ptr_u8 ._temp_ptr .{stk_basename}_0"
+            "    equals__bool_bool ._error ._push__str16._error"
         ));
-
-        outputs::lines_main_push(&format!("        increment__u16 .{len_retval}"));
-        outputs::lines_main_push(&format!(
-            "        set_length__str16 {resolved_vname} .{len_retval}"
-        ));
-        outputs::lines_main_push(&format!("        equals__bool_bool ._error false"));
-        outputs::lines_main_push("    else");
-        outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
-        outputs::lines_main_push("    endif");
         outputs::lines_main_push("");
         //
     }
@@ -888,7 +822,7 @@ fn as_push(
     return Ok(());
 }
 
-pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
+pub fn now(part: LinePart, line: &str, _lhs_vars: Option<Vec<String>>) -> Result<(), VError> {
     let ln_no: u64 = part.ln_no;
 
     let methname = methods::get_method_name(&part, false)?;

@@ -1,3 +1,4 @@
+use crate::vhl::check;
 use crate::vhl::methods;
 use crate::vhl::outputs;
 
@@ -13,7 +14,7 @@ pub fn as_method_return(part: &LinePart, line: &str) -> Result<(), VError> {
     let method_part: LinePart;
     let ln_no: u64 = part.ln_no;
 
-    let lhs_vars = match get_lhs_vars(line, part.ln_no) {
+    let lhs_vars = match get_lhs_vars(line, part.ln_no, false) {
         Some(vars) => vars,
         None => return Err(VError::Handled),
     };
@@ -77,6 +78,13 @@ pub fn as_method_return(part: &LinePart, line: &str) -> Result<(), VError> {
         // get the name type and size of the variable on the left hand side
         let lhsvar_name: String = lhs_vars[retvar_pos].clone();
         let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
+
+        let is_direct: bool = methods::get_ret_is_direct_by_pos(&method_part, retvar_pos)?;
+        if is_direct {
+            check::set_bind_def(&lhsvar_name, part.ln_no)?;
+            retvar_pos += 1;
+            continue;
+        }
 
         let req_elem_sz: u8 = match &lhsvar_type[..] {
             "char" | "u8" => 1,

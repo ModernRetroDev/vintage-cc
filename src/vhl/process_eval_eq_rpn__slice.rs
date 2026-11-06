@@ -136,7 +136,7 @@ pub fn as_slice(part: &LinePart, line: &str) -> Result<(), VError> {
     let rng_start_typ: String;
     let rng_stop_typ: String;
 
-    let lhs_vars = match get_lhs_vars(line, ln_no) {
+    let lhs_vars = match get_lhs_vars(line, ln_no, false) {
         Some(vars) => vars,
         None => {
             return errmsg(ln_no, "Unable to extract LHS variables.");

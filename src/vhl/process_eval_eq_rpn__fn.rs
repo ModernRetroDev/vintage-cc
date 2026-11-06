@@ -13,7 +13,7 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
     let ln_no: u64 = part.ln_no;
     let mut fn_args: Vec<String> = vec![];
 
-    let lhs_vars = match get_lhs_vars(line, part.ln_no) {
+    let lhs_vars = match get_lhs_vars(line, part.ln_no, false) {
         Some(vars) => vars,
         None => return Err(VError::Handled),
     };

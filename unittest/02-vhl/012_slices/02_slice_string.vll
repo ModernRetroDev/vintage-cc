@@ -1,3 +1,11 @@
+global _
+    var__bool _file_error
+    var__u8 _file_channel
+    arr8__u8,13 _file_channels
+    var__str8,110 _file_name_buf
+
+endglobal
+
 fn _traceback_start
     ptr__str _arg_0__srcfile
     var__u16 _arg_1__ln_no
@@ -22,6 +30,41 @@ fn _traceback_start
     print__str8 " - "
     print__str8 ._arg_2__errmsg
     print__endl
+endfn
+
+fn _get_free_file_channel
+    var__u8   ctr
+    var__u8   loop_alloc_u8
+    var__u8   next
+    var__bool cmpres
+    ptr__u8   uptr_u8
+
+    equals__bool_bool .._._file_error true
+
+    equals__u8_u8 .ctr 1
+    ref__arr8__unsafe .uptr_u8 .._._file_channels .ctr
+
+    get_alloc__arr8 .loop_alloc_u8 .._._file_channels
+
+    loop
+        eval_eq__u8 .cmpres .loop_alloc_u8 .ctr
+        if .cmpres
+            return
+        endif
+
+        equals__u8_u8ptr .next .uptr_u8
+        ifnot .next
+            # This slot is free
+            equals__u8_u8 .._._file_channel .ctr
+            equals__u8ptr_u8 .uptr_u8 1
+            equals__bool_bool .._._file_error false
+            break
+        endif
+
+        # increment up to next value in array
+        increment__ptr .uptr_u8
+        increment__u8 .ctr
+    endloop
 endfn
 
 fn shutdown
@@ -57,8 +100,22 @@ fn main
     equals__u8_u8 .is_5 5
 
     # outfile.create("02_slice_string.utest")?
-    setup__file .outfile 'w' "@:02_slice_string.utest"
-    open__file .outfile
+    call _get_free_file_channel
+    ifnot .._._file_error
+        copy__str8 .._._file_name_buf "@:"
+        ifnot ._error
+            concat__str8 .._._file_name_buf "02_slice_string.utest"
+            ifnot ._error
+                concat__str8 .._._file_name_buf ",S,W"
+                ifnot ._error
+                    setup__file .outfile 'w' .._._file_channel .._._file_name_buf
+                    open__file .outfile
+                endif
+            endif
+        endif
+    else
+        equals__bool_bool ._error true
+    endif
 
     # outfile.writeln("#-------------------------------------#")?
     setout__file .outfile
@@ -155,7 +212,7 @@ fn main
 
     # sslice = sstr[2..];
     slice_from .sslice .sstr 2
-    panic__on_err ._terminate "02_slice_string.vnt" 43 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 43 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[2..] = `{}`", sslice)?
     setout__file .outfile
@@ -172,7 +229,7 @@ fn main
 
     # sslice = sstr[is_3..];
     slice_from .sslice .sstr .is_3
-    panic__on_err ._terminate "02_slice_string.vnt" 47 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 47 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[is_3..] = `{}`", sslice)?
     setout__file .outfile
@@ -189,7 +246,7 @@ fn main
 
     # sslice = sstr[..3];
     slice_to .sslice .sstr 3
-    panic__on_err ._terminate "02_slice_string.vnt" 51 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 51 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[..3] = `{}`", sslice)?
     setout__file .outfile
@@ -206,7 +263,7 @@ fn main
 
     # sslice = sstr[..is_5];
     slice_to .sslice .sstr .is_5
-    panic__on_err ._terminate "02_slice_string.vnt" 55 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 55 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[..is_5] = `{}`", sslice)?
     setout__file .outfile
@@ -223,7 +280,7 @@ fn main
 
     # sslice = sstr[2..is_5];
     slice_xy .sslice .sstr 2 .is_5
-    panic__on_err ._terminate "02_slice_string.vnt" 59 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 59 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[2..is_5] = `{}`", sslice)?
     setout__file .outfile
@@ -263,7 +320,7 @@ fn main
 
     # sslice = sstr[-5..];
     slice_fromi .sslice .sstr -5
-    panic__on_err ._terminate "02_slice_string.vnt" 68 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 68 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[-5..] = `{}`", sslice)?
     setout__file .outfile
@@ -280,7 +337,7 @@ fn main
 
     # sslice = sstr[..-3];
     slice_toi .sslice .sstr -3
-    panic__on_err ._terminate "02_slice_string.vnt" 72 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 72 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[..-3] = `{}`", sslice)?
     setout__file .outfile
@@ -297,7 +354,7 @@ fn main
 
     # sslice = sstr[-5..8];
     slice_xiy .sslice .sstr -5 8
-    panic__on_err ._terminate "02_slice_string.vnt" 76 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 76 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[-5..8] = `{}`", sslice)?
     setout__file .outfile
@@ -314,7 +371,7 @@ fn main
 
     # sslice = sstr[2..-2];
     slice_xyi .sslice .sstr 2 -2
-    panic__on_err ._terminate "02_slice_string.vnt" 80 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 80 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[2..-2] = `{}`", sslice)?
     setout__file .outfile
@@ -331,7 +388,7 @@ fn main
 
     # sslice = sstr[-5..-2];
     slice_xiyi .sslice .sstr -5 -2
-    panic__on_err ._terminate "02_slice_string.vnt" 85 "Slice Index Out of Bounds"
+    panic__on_err ._error "02_slice_string.vnt" 85 "Slice Index Out of Bounds"
 
     # outfile.writeln("sslice = sstr[-5..-2] = `{}`", sslice)?
     setout__file .outfile

@@ -1,3 +1,46 @@
+global _
+    var__bool _file_error
+    var__u8 _file_channel
+    arr8__u8,13 _file_channels
+    var__str8,110 _file_name_buf
+
+endglobal
+
+fn _get_free_file_channel
+    var__u8   ctr
+    var__u8   loop_alloc_u8
+    var__u8   next
+    var__bool cmpres
+    ptr__u8   uptr_u8
+
+    equals__bool_bool .._._file_error true
+
+    equals__u8_u8 .ctr 1
+    ref__arr8__unsafe .uptr_u8 .._._file_channels .ctr
+
+    get_alloc__arr8 .loop_alloc_u8 .._._file_channels
+
+    loop
+        eval_eq__u8 .cmpres .loop_alloc_u8 .ctr
+        if .cmpres
+            return
+        endif
+
+        equals__u8_u8ptr .next .uptr_u8
+        ifnot .next
+            # This slot is free
+            equals__u8_u8 .._._file_channel .ctr
+            equals__u8ptr_u8 .uptr_u8 1
+            equals__bool_bool .._._file_error false
+            break
+        endif
+
+        # increment up to next value in array
+        increment__ptr .uptr_u8
+        increment__u8 .ctr
+    endloop
+endfn
+
 fn shutdown
     lang_asm "   ; shut off the system immediately"
     lang_asm "   ldx #$42"
@@ -29,8 +72,22 @@ fn main
     equals__u16_u16 .b16 0b1111000011110000
 
     # outfile.create("04_bitwise_and.utest")?
-    setup__file .outfile 'w' "@:04_bitwise_and.utest"
-    open__file .outfile
+    call _get_free_file_channel
+    ifnot .._._file_error
+        copy__str8 .._._file_name_buf "@:"
+        ifnot ._error
+            concat__str8 .._._file_name_buf "04_bitwise_and.utest"
+            ifnot ._error
+                concat__str8 .._._file_name_buf ",S,W"
+                ifnot ._error
+                    setup__file .outfile 'w' .._._file_channel .._._file_name_buf
+                    open__file .outfile
+                endif
+            endif
+        endif
+    else
+        equals__bool_bool ._error true
+    endif
 
     # outfile.writeln("#---------------------------#")?
     setout__file .outfile

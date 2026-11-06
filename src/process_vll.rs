@@ -56,10 +56,13 @@ use crate::vll::process_panic;
 use crate::vll::process_plus_equals;
 use crate::vll::process_print;
 use crate::vll::process_ptr;
+use crate::vll::process_read;
+use crate::vll::process_readchar;
 use crate::vll::process_ref;
 use crate::vll::process_return;
 use crate::vll::process_rshift;
 use crate::vll::process_set_length;
+use crate::vll::process_setin;
 use crate::vll::process_setout;
 use crate::vll::process_setup;
 use crate::vll::process_shutdown;
@@ -357,6 +360,14 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
             process_ptr::now(next)?;
             continue;
         }
+        if next.is_read() {
+            process_read::now(next)?;
+            continue;
+        }
+        if next.is_readchar() {
+            process_readchar::now(next)?;
+            continue;
+        }
         if next.is_ref() {
             process_ref::now(next)?;
             continue;
@@ -371,6 +382,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
         }
         if next.is_set_length() {
             process_set_length::now(next)?;
+            continue;
+        }
+        if next.is_setin() {
+            process_setin::now(next)?;
             continue;
         }
         if next.is_setout() {

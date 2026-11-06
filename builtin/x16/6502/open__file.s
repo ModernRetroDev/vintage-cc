@@ -77,11 +77,15 @@ _open__file:
 
    ; load channel number into A
    ldy #2
-   lda (ZP_PTR_1),y
+   lda (ZP_PTR_1),y   ; A = LFN (channel)
+   pha
+   clc
+   adc #1   ; SA = LFN+1: a unique general channel per file
+   tay
 
-   ldx ZP_PTR_2   ; device #
-   ldy ZP_PTR_2+1 ; mode
-   
+   ldx ZP_PTR_2  ; device #
+   pla           ; A = LFN
+ 
    ;-----------------------------------------------------;
    ; Set other file parameters                           ;
    ;-----------------------------------------------------;

@@ -21,7 +21,13 @@ _setout__file:
    ldy #6
    lda (ZP_PTR_1),y
    cmp #1
-   bne _setout__file__error
+   bne @error
+
+   ; make sure `FILE` was opened in write mode
+   ldy #0
+   lda (ZP_PTR_1),y
+   cmp #1
+   bne @error
 
    ; load channel number into A
    ldy #2
@@ -31,6 +37,6 @@ _setout__file:
    lda #0 ; error = FALSE
    rts
 
-_setout__file__error:
+@error:
    lda #1 ; error = TRUE
    rts

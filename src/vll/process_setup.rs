@@ -110,8 +110,7 @@ fn as_type_file(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda {}", fchan_res));
     outputs::mainfn_append(&format!("   sta r1"));
     //
-    outputs::mainfn_append("   clc");
-    outputs::mainfn_append("   adc #1");
+    outputs::mainfn_append(&format!("   lda #{fmode_u8}"));
     outputs::mainfn_append(&format!("   sta r0"));
     //
     outputs::mainfn_append("   jsr _setup__file");

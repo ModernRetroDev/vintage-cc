@@ -1,0 +1,23 @@
+fn _push__str8
+    ptr__str  _arg_0__s
+    var__char _arg_1__c
+    var__bool _error
+    var__u8   cap
+    var__u8   cmpres
+    var__u8   len
+    var__ptr  temp_ptr
+
+    get_alloc__str8 .cap ._arg_0__s
+    get_length__str8 .len ._arg_0__s
+
+    eval_lt__u8 .cmpres .len .cap
+    if .cmpres
+        ref__str8__unsafe .temp_ptr ._arg_0__s .len
+        equals__u8ptr_u8 .temp_ptr ._arg_1__c
+        increment__u8 .len
+        set_length__str8 ._arg_0__s .len
+        equals__bool_bool ._error false
+    else
+        equals__bool_bool ._error true
+    endif
+endfn

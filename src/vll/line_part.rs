@@ -493,6 +493,18 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_read(&self) -> bool {
+        if self.next == "read" {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_readchar(&self) -> bool {
+        if self.next == "readchar" {
+            return true;
+        }
+        return false;
+    }
     pub fn is_ref(&self) -> bool {
         if self.next.starts_with("ref__") {
             return true;
@@ -513,6 +525,12 @@ impl LinePart {
     }
     pub fn is_set_length(&self) -> bool {
         if self.next.starts_with("set_length__") {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_setin(&self) -> bool {
+        if self.next.starts_with("setin__") {
             return true;
         }
         return false;
