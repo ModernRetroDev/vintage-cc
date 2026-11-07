@@ -58,6 +58,7 @@ use crate::vll::process_print;
 use crate::vll::process_ptr;
 use crate::vll::process_read;
 use crate::vll::process_readchar;
+use crate::vll::process_readln;
 use crate::vll::process_ref;
 use crate::vll::process_return;
 use crate::vll::process_rshift;
@@ -366,6 +367,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
         }
         if next.is_readchar() {
             process_readchar::now(next)?;
+            continue;
+        }
+        if next.is_readln() {
+            process_readln::now(next)?;
             continue;
         }
         if next.is_ref() {

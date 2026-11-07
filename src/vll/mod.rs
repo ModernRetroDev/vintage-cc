@@ -70,6 +70,7 @@ pub mod process_print;
 pub mod process_ptr;
 pub mod process_read;
 pub mod process_readchar;
+pub mod process_readln;
 pub mod process_ref;
 pub mod process_return;
 pub mod process_rshift;

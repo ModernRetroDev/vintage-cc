@@ -39,8 +39,6 @@ pub fn now(part: LinePart) -> Result<(), VError> {
 
     let err_var_res = get::errvar_fullname();
 
-    outputs::mainfn_append(&format!("   ; read {}", str_var));
-
     if n_bytes_part.is_varname() {
         n_bytes_res = get::var_fullname(&n_bytes);
 
@@ -82,6 +80,8 @@ pub fn now(part: LinePart) -> Result<(), VError> {
             );
         }
     }
+
+    outputs::mainfn_append(&format!("   ; read {} {}", str_var, n_bytes));
 
     outputs::mainfn_append(&format!("   lda #<{}", str_var_res));
     outputs::mainfn_append("   sta ZP_PTR_1");

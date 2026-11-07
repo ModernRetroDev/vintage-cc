@@ -505,6 +505,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_readln(&self) -> bool {
+        if self.next == "readln" {
+            return true;
+        }
+        return false;
+    }
     pub fn is_ref(&self) -> bool {
         if self.next.starts_with("ref__") {
             return true;

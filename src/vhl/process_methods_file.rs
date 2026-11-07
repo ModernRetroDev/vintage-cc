@@ -77,7 +77,7 @@ pub fn init() {
         )],
         // ret_vals
         vec![methods::new_proto_arg(
-            "res_str", "char", false, false, true,
+            "res_str", "str", false, false, true,
         )],
     );
     methods::declare_prototype(
@@ -106,9 +106,11 @@ pub fn init() {
         //
         //
         // meth_args
-        vec![methods::new_proto_arg("line", "str8", true, false, false)],
-        // ret_vals
         vec![],
+        // ret_vals
+        vec![methods::new_proto_arg(
+            "res_str", "str", false, false, true,
+        )],
     );
     methods::declare_prototype(
         "file",
@@ -454,6 +456,47 @@ fn as_read(
     return Ok(());
 }
 
+fn as_read_ln(
+    part: &LinePart,
+    meth_name: &str,
+    var_name: &str,
+    lhs_vars: Option<Vec<String>>,
+) -> Result<(), VError> {
+    let ln_no = part.ln_no;
+    // we will need an `._error` var
+    outputs::set_error_in_active_fn();
+
+    let ret_str: String = match lhs_vars {
+        Some(vars) => {
+            let n_vars = vars.len();
+            if n_vars == 1 {
+                vars[0].clone()
+            } else {
+                return errmsg(
+                    ln_no,
+                    &format!("Expected exactly 1 return value; got {}.", n_vars),
+                );
+            }
+        }
+        None => {
+            return errmsg(
+                ln_no,
+                &format!("This method returns a value but there is none to receive it."),
+            );
+        }
+    };
+    check::variable_is_of_type(ln_no, &ret_str, "str")?;
+    let ret_str_res = fn_args::resolve_varname(&ret_str);
+
+    outputs::lines_main_push(&format!("    setin__file .{var_name}"));
+    outputs::lines_main_push(&format!("    ifnot ._error"));
+    outputs::lines_main_push(&format!("        readln {ret_str_res}"));
+    outputs::lines_main_push(&format!("    endif"));
+    outputs::lines_main_push(&format!("    setin__default"));
+    outputs::lines_main_push(&format!(""));
+    return Ok(());
+}
+
 fn as_readchar(_part: &LinePart, methname: &str, varname: &str) -> Result<(), VError> {
     // we will need an `._error` var
     outputs::set_error_in_active_fn();
@@ -562,6 +605,9 @@ pub fn now(part: LinePart, line: &str, lhs_vars: Option<Vec<String>>) -> Result<
         }
         "read" => {
             return as_read(&part, &methname, &varname, lhs_vars);
+        }
+        "readln" => {
+            return as_read_ln(&part, &methname, &varname, lhs_vars);
         }
         "writeln" => {
             // we will need an `._error` var
