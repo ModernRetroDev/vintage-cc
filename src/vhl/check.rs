@@ -1,5 +1,6 @@
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
+use crate::vhl::line_part;
 use crate::vhl::outputs;
 
 use crate::vhl::binding::BindingState;
@@ -313,4 +314,83 @@ pub fn not_in_global_block(ln_no: u64) -> Result<(), VError> {
         );
     }
     return Ok(());
+}
+
+pub fn line_termination(may_fail: bool, line: &str, ln_no: u64) -> Result<String, VError> {
+    // Check for a valid line terminator. `;/?`
+    let ln_term: String = match line_part::get_line_terminator(line) {
+        Some(t) => t,
+        None => {
+            _ = errmsg(
+                ln_no,
+                &format!("Statements must end with a terminator; generally a `;`."),
+            );
+            return Err(VError::Handled);
+        }
+    };
+
+    if may_fail {
+        if !ln_term.starts_with("?") {
+            _ = errmsg(
+                ln_no,
+                &format!("This statement may-fail; must use a `?-type` terminator."),
+            );
+            return Err(VError::Handled);
+        }
+        match &ln_term[..] {
+            "?" => {}
+            "?^" => {
+                if outputs::get_active_fn() == "main" {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Throw-error terminator `?^` not allowed within main function."),
+                    );
+                    return Err(VError::Handled);
+                }
+            }
+            "?!" | "?!,1" => {
+                outputs::set_on_fail_terminate(1);
+            }
+            "?!,2" => {
+                outputs::set_on_fail_terminate(2);
+            }
+            "?!,3" => {
+                outputs::set_on_fail_terminate(3);
+            }
+            "?!,4" => {
+                outputs::set_on_fail_terminate(4);
+            }
+            "?!,5" => {
+                outputs::set_on_fail_terminate(5);
+            }
+            "?!,6" => {
+                outputs::set_on_fail_terminate(6);
+            }
+            "?!,7" => {
+                outputs::set_on_fail_terminate(7);
+            }
+            "?!,8" => {
+                outputs::set_on_fail_terminate(8);
+            }
+            "?!,9" => {
+                outputs::set_on_fail_terminate(9);
+            }
+            _ => {
+                _ = errmsg(
+                    ln_no,
+                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
+                );
+                return Err(VError::Handled);
+            }
+        }
+    } else {
+        if !ln_term.starts_with(";") {
+            _ = errmsg(
+                ln_no,
+                &format!("This statement can't fail; must use a `;` terminator."),
+            );
+            return Err(VError::Handled);
+        }
+    }
+    return Ok(ln_term);
 }

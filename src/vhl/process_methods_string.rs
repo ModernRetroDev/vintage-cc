@@ -6,7 +6,6 @@ use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
-use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
 
@@ -135,11 +134,11 @@ pub fn init() {
         vec![methods::new_proto_arg("", "u16", false, false, false)],
     );
 
-    // copy - copy the contents of a supplied string into a string
+    // copy_from - copy the contents of a supplied string into a string
     methods::declare_prototype(
         "^str,8",
-        "copy",
-        "_str8__copy",
+        "copy_from",
+        "_str8__copy_from",
         // may_fail
         true,
         // mut_req
@@ -153,8 +152,8 @@ pub fn init() {
     );
     methods::declare_prototype(
         "^str,16",
-        "copy",
-        "_str16__copy",
+        "copy_from",
+        "_str16__copy_from",
         // may_fail
         true,
         // mut_req
@@ -168,8 +167,8 @@ pub fn init() {
     );
     methods::declare_prototype(
         "str",
-        "copy",
-        "_str16__copy",
+        "copy_from",
+        "_str16__copy_from",
         // may_fail
         true,
         // mut_req
@@ -183,8 +182,8 @@ pub fn init() {
     );
     methods::declare_prototype(
         "slice,str",
-        "copy",
-        "_str16__copy",
+        "copy_from",
+        "_str16__copy_from",
         // may_fail
         true,
         // mut_req
@@ -476,9 +475,9 @@ fn as_cap(ln_no: u64, vtype: &str, varname: &str) -> Result<(), VError> {
 }
 
 //----------------------------------------------------------------------------//
-// copy - copy the contents of one string into another                        //
+// copy_from - copy the contents of one string into another                   //
 //----------------------------------------------------------------------------//
-fn as_copy(
+fn as_copy_from(
     ln_no: u64,
     part: &LinePart,
     line: &str,
@@ -840,68 +839,7 @@ pub fn now(part: LinePart, line: &str, _lhs_vars: Option<Vec<String>>) -> Result
     // Check if this method is one that can fail
     let method_may_fail = methods::get_method_may_fail(&part)?;
 
-    // Check for a valid line terminator. `;/?`
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
-            );
-        }
-    };
-    if method_may_fail {
-        if !ln_term.starts_with("?") {
-            return errmsg(
-                part.ln_no,
-                &format!("This statement may-fail; must use a `?-type` terminator."),
-            );
-        }
-        match &ln_term[..] {
-            "?" => {}
-            "?^" => {}
-            "?!" | "?!,1" => {
-                outputs::set_on_fail_terminate(1);
-            }
-            "?!,2" => {
-                outputs::set_on_fail_terminate(2);
-            }
-            "?!,3" => {
-                outputs::set_on_fail_terminate(3);
-            }
-            "?!,4" => {
-                outputs::set_on_fail_terminate(4);
-            }
-            "?!,5" => {
-                outputs::set_on_fail_terminate(5);
-            }
-            "?!,6" => {
-                outputs::set_on_fail_terminate(6);
-            }
-            "?!,7" => {
-                outputs::set_on_fail_terminate(7);
-            }
-            "?!,8" => {
-                outputs::set_on_fail_terminate(8);
-            }
-            "?!,9" => {
-                outputs::set_on_fail_terminate(9);
-            }
-            _ => {
-                return errmsg(
-                    part.ln_no,
-                    &format!("Unhandled may-fail terminator `{}`.", ln_term),
-                );
-            }
-        }
-    } else {
-        if !ln_term.starts_with(";") {
-            return errmsg(
-                part.ln_no,
-                &format!("This statement can't fail; must use a `;` terminator."),
-            );
-        }
-    }
+    check::line_termination(method_may_fail, line, part.ln_no)?;
 
     let methname_str = &methname[..];
     match methname_str {
@@ -911,8 +849,8 @@ pub fn now(part: LinePart, line: &str, _lhs_vars: Option<Vec<String>>) -> Result
         "cap" => {
             return as_cap(ln_no, &vtype, &varname);
         }
-        "copy" => {
-            return as_copy(ln_no, &part, line, &vtype, &methname, &varname);
+        "copy_from" => {
+            return as_copy_from(ln_no, &part, line, &vtype, &methname, &varname);
         }
         "len" => {
             return as_len(ln_no, &vtype, &varname);

@@ -3,28 +3,13 @@ use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
-use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let loop_label: Option<String>;
 
     // Check for a valid line terminator. `;/?`
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
-            );
-        }
-    };
-    if ln_term != ";" {
-        return errmsg(
-            part.ln_no,
-            &format!("This statement can't recoverably fail; must use a `;` terminator."),
-        );
-    }
+    check::line_termination(false, line, part.ln_no)?;
 
     if part.next == "break;" {
         loop_label = None;

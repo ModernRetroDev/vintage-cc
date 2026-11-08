@@ -1,4 +1,4 @@
-use crate::vhl::line_part;
+use crate::vhl::check;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
@@ -7,22 +7,7 @@ use crate::vhl::line_part::LinePart;
 
 pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     // Check for a valid line terminator. `;`
-    match line_part::get_line_terminator(line) {
-        Some(ln_term) => {
-            if ln_term != ";" {
-                return errmsg(
-                    part.ln_no,
-                    &format!("This statement can't fail; must use a `;` terminator."),
-                );
-            }
-        }
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
-            );
-        }
-    };
+    check::line_termination(false, line, part.ln_no)?;
 
     // Make sure that the statement is within a non-main function
     let fn_name = outputs::get_active_fn();

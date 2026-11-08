@@ -2,7 +2,6 @@ use crate::vhl::array;
 use crate::vhl::check;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
-use crate::vhl::line_part;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
@@ -234,81 +233,7 @@ pub fn as_simple_fn_call(
         }
     } else {
         // Check for a valid line terminator. `;/?`
-        ln_term = match line_part::get_line_terminator(line) {
-            Some(t) => t,
-            None => {
-                _ = errmsg(
-                    part.ln_no,
-                    &format!("Statements must end with a terminator; generally a `;`."),
-                );
-                return Err(VError::Handled);
-            }
-        };
-        if fn_call_may_fail {
-            if !ln_term.starts_with("?") {
-                _ = errmsg(
-                    part.ln_no,
-                    &format!("This statement may-fail; must use a `?-type` terminator."),
-                );
-                return Err(VError::Handled);
-            }
-            match &ln_term[..] {
-                "?" => {}
-                "?^" => {
-                    if active_fn == "main" {
-                        _ = errmsg(
-                            part.ln_no,
-                            &format!(
-                                "Throw-error terminator `?^` not allowed within main function."
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    }
-                }
-                "?!" | "?!,1" => {
-                    outputs::set_on_fail_terminate(1);
-                }
-                "?!,2" => {
-                    outputs::set_on_fail_terminate(2);
-                }
-                "?!,3" => {
-                    outputs::set_on_fail_terminate(3);
-                }
-                "?!,4" => {
-                    outputs::set_on_fail_terminate(4);
-                }
-                "?!,5" => {
-                    outputs::set_on_fail_terminate(5);
-                }
-                "?!,6" => {
-                    outputs::set_on_fail_terminate(6);
-                }
-                "?!,7" => {
-                    outputs::set_on_fail_terminate(7);
-                }
-                "?!,8" => {
-                    outputs::set_on_fail_terminate(8);
-                }
-                "?!,9" => {
-                    outputs::set_on_fail_terminate(9);
-                }
-                _ => {
-                    _ = errmsg(
-                        part.ln_no,
-                        &format!("Unhandled may-fail terminator `{}`.", ln_term),
-                    );
-                    return Err(VError::Handled);
-                }
-            }
-        } else {
-            if !ln_term.starts_with(";") {
-                _ = errmsg(
-                    part.ln_no,
-                    &format!("This statement can't fail; must use a `;` terminator."),
-                );
-                return Err(VError::Handled);
-            }
-        }
+        ln_term = check::line_termination(fn_call_may_fail, line, part.ln_no)?;
     }
 
     // Check if this function is one that can terminate the program
@@ -591,81 +516,7 @@ pub fn as_fn_call_with_args(
         }
     } else {
         // Check for a valid line terminator. `;/?`
-        ln_term = match line_part::get_line_terminator(line) {
-            Some(t) => t,
-            None => {
-                _ = errmsg(
-                    ln_no,
-                    &format!("Statements must end with a terminator; generally a `;`."),
-                );
-                return Err(VError::Handled);
-            }
-        };
-        if fn_call_may_fail {
-            if !ln_term.starts_with("?") {
-                _ = errmsg(
-                    ln_no,
-                    &format!("This statement may-fail; must use a `?-type` terminator."),
-                );
-                return Err(VError::Handled);
-            }
-            match &ln_term[..] {
-                "?" => {}
-                "?^" => {
-                    if active_fn == "main" {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Throw-error terminator `?^` not allowed within main function."
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    }
-                }
-                "?!" | "?!,1" => {
-                    outputs::set_on_fail_terminate(1);
-                }
-                "?!,2" => {
-                    outputs::set_on_fail_terminate(2);
-                }
-                "?!,3" => {
-                    outputs::set_on_fail_terminate(3);
-                }
-                "?!,4" => {
-                    outputs::set_on_fail_terminate(4);
-                }
-                "?!,5" => {
-                    outputs::set_on_fail_terminate(5);
-                }
-                "?!,6" => {
-                    outputs::set_on_fail_terminate(6);
-                }
-                "?!,7" => {
-                    outputs::set_on_fail_terminate(7);
-                }
-                "?!,8" => {
-                    outputs::set_on_fail_terminate(8);
-                }
-                "?!,9" => {
-                    outputs::set_on_fail_terminate(9);
-                }
-                _ => {
-                    _ = errmsg(
-                        ln_no,
-                        &format!("Unhandled may-fail terminator `{}`.", ln_term),
-                    );
-                    return Err(VError::Handled);
-                }
-            }
-        } else {
-            if !ln_term.starts_with(";") {
-                _ = errmsg(
-                    ln_no,
-                    &format!("This statement can't fail; must use a `;` terminator."),
-                );
-                return Err(VError::Handled);
-            }
-        }
+        ln_term = check::line_termination(fn_call_may_fail, line, ln_no)?;
     }
 
     // Check if this function is one that can terminate the program

@@ -4,7 +4,6 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::fn_args;
-use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
@@ -239,38 +238,16 @@ pub fn as_slice(part: &LinePart, line: &str) -> Result<(), VError> {
     //------------------------------------------------------------------------//
     // Check for a valid line terminator. `;/?`                               //
     //------------------------------------------------------------------------//
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None => {
-            return errmsg(
-                part.ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
-            );
-        }
-    };
+    check::line_termination(false, line, part.ln_no)?;
 
     if slice_may_fail {
         //--------------------------------------------------------------------//
         // Slicing may fail; if it does the program will panic.               //
         //--------------------------------------------------------------------//
-        if !ln_term.starts_with(";") {
-            return errmsg(
-                part.ln_no,
-                &format!("This statement can't recoverably fail; must use a `;` terminator."),
-            );
-        }
-
         // we will need a `._error` var for this type of slice
         outputs::set_can_term_in_active_fn();
         outputs::set_on_fail_terminate(9);
         outputs::handle_terminate_on_fail(true, 9, "Slice Index Out of Bounds");
-    } else {
-        if !ln_term.starts_with(";") {
-            return errmsg(
-                part.ln_no,
-                &format!("This statement can't fail; must use a `;` terminator."),
-            );
-        }
     }
     outputs::lines_main_push("");
 

@@ -7,7 +7,6 @@ use crate::vhl::rpn__int;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
-use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
@@ -94,13 +93,8 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         }
     }
 
-    // Check for a valid line terminator. `;/?`
-    if line_part::get_line_terminator(line).is_none() {
-        return errmsg(
-            ln_no,
-            &format!("Statements must end with a terminator; generally a `;`."),
-        );
-    }
+    // Check for a valid line terminator. `;`
+    check::line_termination(false, line, ln_no)?;
 
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));

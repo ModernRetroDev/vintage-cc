@@ -3,7 +3,6 @@ use crate::vhl::check;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::get;
-use crate::vhl::line_part;
 use crate::vhl::outputs;
 use crate::vhl::type_strings;
 
@@ -506,23 +505,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
             }
         }
         None => {
-            // Check for a valid line terminator. `;/?`
-            let ln_term: String = match line_part::get_line_terminator(line) {
-                Some(t) => t,
-                None => {
-                    return errmsg(
-                        part.ln_no,
-                        &format!("Statements must end with a terminator; generally a `;`."),
-                    );
-                }
-            };
-
-            if ln_term != ";" {
-                return errmsg(
-                    part.ln_no,
-                    &format!("This statement can't fail; must use a `;` terminator."),
-                );
-            }
+            check::line_termination(false, line, part.ln_no)?;
         }
     }
 

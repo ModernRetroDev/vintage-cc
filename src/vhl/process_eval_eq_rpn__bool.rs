@@ -6,7 +6,6 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
-use crate::vhl::line_part;
 use crate::vhl::line_part::LinePart;
 
 pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
@@ -50,16 +49,8 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         check::indexable_elems_are_mut(&varname, ln_no)?;
     }
 
-    // Check for a valid line terminator. `;/?`
-    let ln_term: String = match line_part::get_line_terminator(line) {
-        Some(t) => t,
-        None => {
-            return errmsg(
-                ln_no,
-                &format!("Statements must end with a terminator; generally a `;`."),
-            );
-        }
-    };
+    // Check for a valid line terminator. `;`
+    check::line_termination(false, line, ln_no)?;
 
     next = part.get_next()?;
     match &next.next[..] {
@@ -118,13 +109,6 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             eval_parts.push(op.clone());
         }
         None => {}
-    }
-
-    if ln_term != ";" {
-        return errmsg(
-            ln_no,
-            "Statements must end with a terminator; generally a `;`",
-        );
     }
 
     //------------------------------------------------------------------------//
