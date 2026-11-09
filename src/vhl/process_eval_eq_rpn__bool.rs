@@ -173,26 +173,7 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
 
         evalpart::check(ln_no, &epart)?;
 
-        let epart_type = evalpart::get_basetype(ln_no, &epart, true, true);
-        match epart_type {
-            Ok(vtype) => {
-                if vtype != "bool" {
-                    return errmsg(
-                        ln_no,
-                        &format!("Unsupported vartype for `{}` in eval.", varname),
-                    );
-                }
-            }
-            Err(_) => {
-                if fn_args::is_type_bool(ln_no, epart, true) {
-                } else {
-                    return errmsg(
-                        ln_no,
-                        &format!("Undeclared-variable/Unsupported-value `{}` in eval.", epart),
-                    );
-                }
-            }
-        }
+        check::variable_is_of_type(ln_no, epart, "bool")?;
     }
 
     outputs::update_active_fn_stack(req_stk_sz, req_elem_sz);

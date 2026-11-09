@@ -158,19 +158,7 @@ fn as_create(part: &LinePart, methname: &str, varname: &str) -> Result<(), VErro
         let metharg0: String = methargs[0].clone();
         let metharg: String = metharg0.clone();
 
-        let arg_btype = evalpart::get_basetype(part.ln_no, &metharg, true, false)?;
-        if arg_btype.starts_with("str,8") {
-            // okay
-        } else if arg_btype.starts_with("str,16") {
-            // okay
-        } else if arg_btype == "slice,str" {
-            // okay
-        } else {
-            return errmsg(
-                part.ln_no,
-                &format!("Unsupported vartype `{}`; expected a `str`.", arg_btype),
-            );
-        }
+        check::variable_is_of_type(part.ln_no, &metharg, "str*")?;
 
         check::variable(part.ln_no, &metharg)?;
 
@@ -276,19 +264,7 @@ fn as_open(part: &LinePart, methname: &str, varname: &str) -> Result<(), VError>
         let metharg0: String = methargs[0].clone();
         let metharg: String = metharg0.clone();
 
-        let arg_btype = evalpart::get_basetype(part.ln_no, &metharg, true, false)?;
-        if arg_btype.starts_with("str,8") {
-            // okay
-        } else if arg_btype.starts_with("str,16") {
-            // okay
-        } else if arg_btype == "slice,str" {
-            // okay
-        } else {
-            return errmsg(
-                part.ln_no,
-                &format!("Unsupported vartype `{}`; expected a `str`.", arg_btype),
-            );
-        }
+        check::variable_is_of_type(part.ln_no, &metharg, "str*")?;
 
         check::variable(part.ln_no, &metharg)?;
 
@@ -413,34 +389,7 @@ fn as_read(
 
     let metharg_res = fn_args::resolve_varname(&metharg);
     //
-    let metharg_type = evalpart::get_basetype(ln_no, &metharg, true, true);
-    match metharg_type {
-        Ok(vtype) => {
-            if vtype == "u16" || vtype == "u16:ptr" {
-            } else {
-                return errmsg(
-                    part.ln_no,
-                    &format!(
-                        "Incorrect value for `n_chars`; expected a `u16`; got `{}`.",
-                        vtype,
-                    ),
-                );
-            }
-        }
-        Err(_) => {
-            if fn_args::is_type_u16(ln_no, &metharg, true) {
-            } else {
-                _ = errmsg(
-                    ln_no,
-                    &format!(
-                        "Undeclared-variable/Unsupported-value `{}`; expected a u16.",
-                        &metharg
-                    ),
-                );
-                return Err(VError::Handled);
-            }
-        }
-    }
+    check::variable_is_of_type(ln_no, &metharg, "u16")?;
 
     outputs::lines_main_push(&format!("    setin__file .{varname}"));
     outputs::lines_main_push(&format!("    ifnot ._error"));

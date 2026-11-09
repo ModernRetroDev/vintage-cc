@@ -204,16 +204,29 @@ pub fn variable_is_of_type(ln_no: u64, vname: &str, vtype: &str) -> Result<(), V
             }
         },
         //
+        "bool" => match base_type {
+            Ok(vt) => {
+                if vt == "bool" || vt == "bool:ptr" {
+                    return Ok(());
+                }
+            }
+            Err(_) => {
+                if fn_args::is_type_bool(ln_no, &vname, true) {
+                    return Ok(());
+                }
+            }
+        },
+        //
         _ => {
             return errmsg(
                 ln_no,
-                &format!("Unhandled vartype `{}` in variable_is_type_of().", vtype,),
+                &format!("Unhandled type `{}` in variable_is_type_of().", vtype),
             );
         }
     }
     return errmsg(
         ln_no,
-        &format!("Expected vartype `{}`; got value `{}`.", vtype, vname,),
+        &format!("Expected type `{}`; got value `{}`.", vtype, vname),
     );
 }
 
