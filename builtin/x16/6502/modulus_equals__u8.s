@@ -1,15 +1,26 @@
 ;[BUILTIN-BLOCK-START]
 _modulus_equals__u8:
    ;-----------------------------------------------------;
-   ; Returns the remainder of A / X .                    ;
+   ; Returns the remainder of A / Y .                    ;
    ;-----------------------------------------------------;
    ; A = DIVIDEND (VALUE BEING DIVIDED).                 ;
    ; Y = DIVISIOR (VALUE TO DIVIDE BY).                  ;
+   ;-----------------------------------------------------;
+   ; ON RETURN: A = 0 ON SUCCESS, 1 IF DIVISIOR IS ZERO  ;
+   ;            (X IS UNDEFINED ON FAILURE).             ;
+   ;            X = REMAINDER ON SUCCESS.                ;
    ;-----------------------------------------------------;
    ; ctr @ X: iteration counter                          ;
    ; rem @ r0: remainder                                 ;
    ; div @ r1: divisor                                   ;
    ;-----------------------------------------------------;
+   ; check for division by zero
+   cpy #0
+   bne @check_ok
+   lda #1 ; failure
+   rts
+
+@check_ok:
    sta r0 ; rem
    sty r1 ; div
    lda #0
@@ -30,5 +41,6 @@ _modulus_equals__u8:
    dex ; ctr--
    bne @it_loop
 
-   ; A contains the remainder
+   tax ; X contains the remainder
+   lda #0 ; success
    rts

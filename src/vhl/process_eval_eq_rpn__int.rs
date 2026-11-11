@@ -23,6 +23,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     let mut deref_btype: String = "".to_string();
     let stk_basename: String;
     let eq_fn: String;
+    let may_fail: bool;
 
     varname0 = part.next.clone();
     if part.next.starts_with("@") {
@@ -92,9 +93,6 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             );
         }
     }
-
-    // Check for a valid line terminator. `;`
-    check::line_termination(false, line, ln_no)?;
 
     let trimmed: String = line.trim().to_string();
     outputs::lines_main_push(&format!("    # {}", trimmed));
@@ -243,8 +241,25 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         None => {}
     }
 
-    req_elem_sz =
-        rpn__int::eval_rpn_int(eval_part.clone(), line, true, req_elem_sz, trailing_eval)?;
+    may_fail = rpn__int::eval_may_fail(eval_part.clone(), line, true, req_elem_sz, &trailing_eval)?;
+    if may_fail {
+        // we will need a `._error` var if the evaluation could fail
+        outputs::set_error_in_active_fn();
+        outputs::lines_main_push("    equals__bool_bool ._error false");
+    }
+
+    // Check for a valid line terminator. `;`
+    check::line_termination(may_fail, line, ln_no)?;
+
+    (req_elem_sz, _) = rpn__int::eval_rpn_int(
+        eval_part.clone(),
+        line,
+        true,
+        req_elem_sz,
+        &trailing_eval,
+        true,
+    )?;
+
     match req_elem_sz {
         1 => {
             stk_basename = "_sstk_8".to_string();

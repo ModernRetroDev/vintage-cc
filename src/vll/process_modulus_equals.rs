@@ -44,12 +44,15 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
         return Err(VError::Handled);
     }
     resolved = fn_args::get_i8_value_str(&sub_part)?;
+    let errvar_res = get::errvar_fullname();
 
     outputs::mainfn_append(&format!("   ; modulus_equals__i8 {} {}", varname, sub));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
     outputs::mainfn_append(&format!("   ldy {}", resolved));
     outputs::mainfn_append("   jsr _modulus_equals__i8");
-    outputs::mainfn_append(&format!("   sta {}", varname_full));
+    outputs::mainfn_append(&format!("   stx {}", varname_full));
+    outputs::mainfn_append(&format!("   ora {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -90,6 +93,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
         return Err(VError::Handled);
     }
     mod_res = fn_args::get_i16_value_str(&mod_part)?;
+    let errvar_res = get::errvar_fullname();
 
     outputs::mainfn_append(&format!("   ; modulus_equals__i16 {varname} {mmod}"));
     //
@@ -116,6 +120,8 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     }
 
     outputs::mainfn_append("   jsr _modulus_equals__i16");
+    outputs::mainfn_append(&format!("   ora {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -153,6 +159,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     }
 
     sub_res = fn_args::get_i24_value_str(&sub_part)?;
+    let errvar_res = get::errvar_fullname();
 
     outputs::mainfn_append(&format!("   ; modulus_equals__i24 {varname} {sub}"));
     //
@@ -189,6 +196,8 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
         outputs::mainfn_append("   sta ZP_PTR_2+1");
     }
     outputs::mainfn_append("   jsr _modulus_equals__i24");
+    outputs::mainfn_append(&format!("   ora {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -228,12 +237,15 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
         return Err(VError::Handled);
     }
     resolved = fn_args::get_u8_value_str(&sub_part)?;
+    let errvar_res = get::errvar_fullname();
 
     outputs::mainfn_append(&format!("   ; modulus_equals__u8 {} {}", varname, sub));
     outputs::mainfn_append(&format!("   lda {}", varname_full));
     outputs::mainfn_append(&format!("   ldy {}", resolved));
     outputs::mainfn_append("   jsr _modulus_equals__u8");
-    outputs::mainfn_append(&format!("   sta {}", varname_full));
+    outputs::mainfn_append(&format!("   stx {}", varname_full));
+    outputs::mainfn_append(&format!("   ora {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -271,6 +283,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     }
 
     mod_res = fn_args::get_u16_value_str(&mod_part)?;
+    let errvar_res = get::errvar_fullname();
 
     outputs::mainfn_append(&format!("   ; modulus_equals__u16 {varname} {sub}"));
     //
@@ -297,6 +310,8 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     }
 
     outputs::mainfn_append("   jsr _modulus_equals__u16");
+    outputs::mainfn_append(&format!("   ora {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -334,6 +349,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     }
 
     sub_res = fn_args::get_u24_value_str(&sub_part)?;
+    let errvar_res = get::errvar_fullname();
 
     outputs::mainfn_append(&format!("   ; modulus_equals__u24 {varname} {sub}"));
     //
@@ -370,6 +386,8 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
         outputs::mainfn_append("   sta ZP_PTR_2+1");
     }
     outputs::mainfn_append("   jsr _modulus_equals__u24");
+    outputs::mainfn_append(&format!("   ora {errvar_res}"));
+    outputs::mainfn_append(&format!("   sta {errvar_res}"));
     outputs::mainfn_append("");
 
     return Ok(());

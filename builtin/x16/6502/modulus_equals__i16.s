@@ -6,6 +6,10 @@ _modulus_equals__i16:
    ; ZP_PTR_1 = DIVIDEND (VALUE BEING DIVIDED).          ;
    ; ZP_PTR_2 = DIVISIOR (VALUE TO DIVIDE BY).           ;
    ;-----------------------------------------------------;
+   ; ON RETURN: A = 0 ON SUCCESS, 1 IF DIVISIOR IS ZERO  ;
+   ;            (ZP_PTR_1 IS LEFT UNCHANGED ON FAILURE). ;
+   ;            RESULT WRITTEN BACK OVER ZP_PTR_1.       ;
+   ;-----------------------------------------------------;
    ; ctr @ X: iteration counter                          ;
    ; top @ r2: dividend (X in X/Y)                       ;
    ; bot @ r4: divisor (Y in X/Y)                        ;
@@ -34,6 +38,14 @@ _modulus_equals__i16:
    lda (ZP_PTR_2),y
    sta r4+1 ; bot_H
 
+   ; check for division by zero
+   lda r4 ; bot_L
+   ora r4+1 ; bot_H
+   bne @check_ok
+   lda #1 ; failure
+   rts
+
+@check_ok:
    ; determine if resulting value is negative
    lda r2+1 ; top_H
    and #$80
@@ -142,4 +154,5 @@ _modulus_equals__i16:
    lda r6+1 ; rem_H
    sta (ZP_PTR_1),y
 
+   lda #0 ; success
    rts

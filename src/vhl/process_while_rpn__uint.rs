@@ -10,6 +10,7 @@ pub fn as_while_uint_eval(part: LinePart, line: &str) -> Result<(), VError> {
     let mut next: LinePart;
     let mut loop_label: Option<String> = None;
     let req_elem_sz: u8;
+    let may_fail: bool;
 
     next = part.clone();
     if next.next != "while" {
@@ -73,7 +74,14 @@ pub fn as_while_uint_eval(part: LinePart, line: &str) -> Result<(), VError> {
 
     outputs::set_cmpres_in_active_fn();
 
-    req_elem_sz = rpn__uint::eval_rpn_uint(part.clone(), line, true, 1, vec![])?;
+    (req_elem_sz, may_fail) = rpn__uint::eval_rpn_uint(part.clone(), line, true, 1, &vec![], true)?;
+    if may_fail {
+        return errmsg(
+            part.ln_no,
+            &format!("Statements which may-fail cannot be within conditional evaluations."),
+        );
+    }
+
     match req_elem_sz {
         1 => {
             let stk_basename = "_stk_8".to_string();
