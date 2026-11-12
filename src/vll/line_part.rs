@@ -289,6 +289,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_divide_equals(&self) -> bool {
+        if self.next.starts_with("divide_equals__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_else(&self) -> bool {
         if self.next == "else" {
             return true;
@@ -459,6 +465,12 @@ impl LinePart {
     }
     pub fn is_modulus_equals(&self) -> bool {
         if self.next.starts_with("modulus_equals__") {
+            return true;
+        }
+        return false;
+    }
+    pub fn is_multiply_equals(&self) -> bool {
+        if self.next.starts_with("multiply_equals__") {
             return true;
         }
         return false;

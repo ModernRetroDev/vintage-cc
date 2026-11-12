@@ -49,6 +49,7 @@ pub mod process_eval_nzero;
 
 pub mod line_part;
 pub mod outputs;
+pub mod process_divide_equals;
 pub mod process_fn;
 pub mod process_get_alloc;
 pub mod process_get_length;
@@ -63,6 +64,7 @@ pub mod process_loop;
 pub mod process_lshift;
 pub mod process_minus_equals;
 pub mod process_modulus_equals;
+pub mod process_multiply_equals;
 pub mod process_open;
 pub mod process_panic;
 pub mod process_plus_equals;

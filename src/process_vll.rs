@@ -24,6 +24,7 @@ use crate::vll::process_concat;
 use crate::vll::process_continue;
 use crate::vll::process_copy;
 use crate::vll::process_decrement;
+use crate::vll::process_divide_equals;
 use crate::vll::process_else;
 use crate::vll::process_endif;
 use crate::vll::process_endloop;
@@ -51,6 +52,7 @@ use crate::vll::process_loop;
 use crate::vll::process_lshift;
 use crate::vll::process_minus_equals;
 use crate::vll::process_modulus_equals;
+use crate::vll::process_multiply_equals;
 use crate::vll::process_open;
 use crate::vll::process_panic;
 use crate::vll::process_plus_equals;
@@ -224,6 +226,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
             process_decrement::now(next)?;
             continue;
         }
+        if next.is_divide_equals() {
+            process_divide_equals::now(next)?;
+            continue;
+        }
         if next.is_else() {
             process_else::now(next)?;
             continue;
@@ -339,6 +345,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
         }
         if next.is_modulus_equals() {
             process_modulus_equals::now(next)?;
+            continue;
+        }
+        if next.is_multiply_equals() {
+            process_multiply_equals::now(next)?;
             continue;
         }
         if next.is_open() {

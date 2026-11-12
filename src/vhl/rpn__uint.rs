@@ -53,10 +53,22 @@ pub fn eval_rpn_uint(
         if next.next == "{" {
             break;
         }
-        if next.next.ends_with(";") || next.next.ends_with("?") {
+        if next.next.ends_with("?;") {
+            _ = errmsg(ln_no, &format!("Invalid line termination `?;`."));
+            return Err(VError::Handled);
+        } else if next.next.contains("?") {
             finished = true;
-            let stripped = next.next[..next.next.len() - 1].to_string();
-            eval_parts.push(stripped);
+            let stripped = next.next.split_once('?').unwrap().0;
+            if stripped.len() > 0 {
+                eval_parts.push(stripped.to_string());
+            }
+            continue;
+        } else if next.next.ends_with(";") {
+            finished = true;
+            let stripped = next.next.split_once(';').unwrap().0;
+            if stripped.len() > 0 {
+                eval_parts.push(stripped.to_string());
+            }
             continue;
         }
 
@@ -241,6 +253,53 @@ pub fn eval_rpn_uint(
                         1 => "modulus_equals__u8".to_string(),
                         2 => "modulus_equals__u16".to_string(),
                         3 => "modulus_equals__u24".to_string(),
+                        _ => {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                    };
+                    if write_output {
+                        outputs::lines_main_push(&format!(
+                            "    {} .{}_{} .{}_{}",
+                            math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    }
+                }
+                "/" => {
+                    may_fail = true;
+                    let math_fn = match req_elem_sz {
+                        1 => "divide_equals__u8".to_string(),
+                        2 => "divide_equals__u16".to_string(),
+                        3 => "divide_equals__u24".to_string(),
+                        _ => {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                    };
+                    if write_output {
+                        outputs::lines_main_push(&format!(
+                            "    {} .{}_{} .{}_{}",
+                            math_fn, stk_basename, stk_prev, stk_basename, stk_cur
+                        ));
+                    }
+                }
+                "*" => {
+                    let math_fn = match req_elem_sz {
+                        1 => "multiply_equals__u8".to_string(),
+                        2 => "multiply_equals__u16".to_string(),
+                        3 => "multiply_equals__u24".to_string(),
                         _ => {
                             _ = errmsg(
                                 ln_no,
