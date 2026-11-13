@@ -60,7 +60,7 @@ fn main() {
     outfile.writeln()?
 
     outfile.writeln("# break out of named `for` loop")?
-    for ctr, _ in [enumerate,all] undef { outer3:
+    for (ctr, _) in [enumerate,all] undef { outer3:
         ctr2 = 0;
         outfile.writeln("{}:", ctr, endl=false)?
         while ctr2 5 < {

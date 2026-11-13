@@ -35,7 +35,7 @@ fn main() {
     outfile.writeln("sslice.len() = {}", sslice_len)?
     outfile.writeln()?
 
-    for sctr, achar in [enumerate] sslice {
+    for (sctr, achar) in [enumerate] sslice {
         outfile.writeln("sslice[{}] = {}", sctr, achar)?
     }
     outfile.writeln()?

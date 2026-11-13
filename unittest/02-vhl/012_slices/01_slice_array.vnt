@@ -27,7 +27,7 @@ fn main() {
 	outfile.writeln()?
 
 	outfile.writeln("array = ...")?
-	for ctr, _ in [enumerate] array {
+	for (ctr, _) in [enumerate] array {
 		outfile.writeln("array[{}] = {}", ctr, array[ctr])?
 	}
 	outfile.writeln()?
@@ -35,12 +35,12 @@ fn main() {
 	outfile.writeln("aslice = array[..] -----")?
 	aslice = array[..];
 
-	for ctr, value in [enumerate] array {
+	for (ctr, value) in [enumerate] array {
 		outfile.writeln("array[{}] = {}", ctr, value)?
 	}
 	outfile.writeln()?
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		outfile.writeln("aslice[{}] = {}", sctr, value)?
 	}
 	outfile.writeln()?
@@ -49,7 +49,7 @@ fn main() {
 	outfile.writeln("aslice = array[2..] -----")?
 	aslice = array[2..];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 2 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}
@@ -59,7 +59,7 @@ fn main() {
 	outfile.writeln("aslice = array[is_3..] -----")?
 	aslice = array[is_3..];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 3 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}
@@ -69,7 +69,7 @@ fn main() {
 	outfile.writeln("aslice = array[..3] -----")?
 	aslice = array[..3];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		outfile.writeln("aslice[{}] = {}", sctr, value)?
 	}
 	outfile.writeln()?
@@ -78,7 +78,7 @@ fn main() {
 	outfile.writeln("aslice = array[..is_5] -----")?
 	aslice = array[..is_5];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		outfile.writeln("aslice[{}] = {}", sctr, value)?
 	}
 	outfile.writeln()?
@@ -87,7 +87,7 @@ fn main() {
 	outfile.writeln("aslice = array[2..is_5] -----")?
 	aslice = array[2..is_5];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 2 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}
@@ -99,7 +99,7 @@ fn main() {
 	outfile.writeln("aslice = array[-5..] -----")?
 	aslice = array[-5..];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 5 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}
@@ -109,7 +109,7 @@ fn main() {
 	outfile.writeln("aslice = array[..-3] -----")?
 	aslice = array[..-3];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		outfile.writeln("aslice[{}] = {}", sctr, value)?
 	}
 	outfile.writeln()?
@@ -118,7 +118,7 @@ fn main() {
 	outfile.writeln("aslice = array[-5..8] -----")?
 	aslice = array[-5..8];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 5 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}
@@ -128,7 +128,7 @@ fn main() {
 	outfile.writeln("aslice = array[2..-2] -----")?
 	aslice = array[2..-2];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 2 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}
@@ -138,7 +138,7 @@ fn main() {
 	outfile.writeln("aslice = array[-5..-2] -----")?
 	aslice = array[-5..-2];
 
-	for sctr, value in [enumerate] aslice {
+	for (sctr, value) in [enumerate] aslice {
 		pos = sctr 5 +;
 		outfile.writeln("aslice[{}] = {}", pos, value)?
 	}

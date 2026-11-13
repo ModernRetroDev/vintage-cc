@@ -22,26 +22,26 @@ fn test_unsigned(outfile: mut file) {
 
 	a8 = 105;
 	b8 = 10;
-	res8 = a8 b8 %;
+	res8 = a8 b8 %?
 
 	outfile.writeln("(u8): 105 % 10 = 5; got {}", res8)?
 
 
 	a16 = 1050;
 	b16 = 100;
-	res16 = a16 b16 %;
+	res16 = a16 b16 %?
 
 	outfile.writeln("(u16): 1050 % 100 = 50; got {}", res16)?
 
 
-	res16 = a16 b8 %;
+	res16 = a16 b8 %?
 	outfile.writeln("(u16/u8): 1050 % 10 = 0; got {}", res16)?
 	outfile.writeln()?
 
 
 	a24 = 100000;
 	b24 = 30000;
-	res24 = a24 b24 %;
+	res24 = a24 b24 %?
 
 	outfile.writeln("(u24): 100000 % 30000 = 10000; got {}", res24)?
 	outfile.writeln()?
@@ -56,25 +56,25 @@ fn test_i8(outfile: mut file) {
 
 	sa8 = 105;
 	sb8 = 10;
-	sres8 = sa8 sb8 %;
+	sres8 = sa8 sb8 %?
 
 	outfile.writeln("(i8): 105 % 10 = 5; got {}", sres8)?
 
 	sa8 = -105;
 	sb8 = 10;
-	sres8 = sa8 sb8 %;
+	sres8 = sa8 sb8 %?
 
 	outfile.writeln("(i8): (-105) % 10 = -5; got {}", sres8)?
 
 	sa8 = 105;
 	sb8 = -10;
-	sres8 = sa8 sb8 %;
+	sres8 = sa8 sb8 %?
 
 	outfile.writeln("(i8): 105 % (-10) = -5; got {}", sres8)?
 
 	sa8 = -105;
 	sb8 = -10;
-	sres8 = sa8 sb8 %;
+	sres8 = sa8 sb8 %?
 
 	outfile.writeln("(i8): (-105) % (-10) = 5; got {}", sres8)?
 	outfile.writeln()?
@@ -87,25 +87,25 @@ fn test_i16(outfile: mut file) {
 
 	sa16 = 1050;
 	sb16 = 100;
-	sres16 = sa16 sb16 %;
+	sres16 = sa16 sb16 %?
 
 	outfile.writeln("(i16): 1050 % 100 = 50; got {}", sres16)?
 
 	sa16 = -1050;
 	sb16 = 100;
-	sres16 = sa16 sb16 %;
+	sres16 = sa16 sb16 %?
 
 	outfile.writeln("(i16): (-1050) % 100 = -50; got {}", sres16)?
 
 	sa16 = 1050;
 	sb16 = -100;
-	sres16 = sa16 sb16 %;
+	sres16 = sa16 sb16 %?
 
 	outfile.writeln("(i16): 1050 % (-100) = -50; got {}", sres16)?
 
 	sa16 = -1050;
 	sb16 = -100;
-	sres16 = sa16 sb16 %;
+	sres16 = sa16 sb16 %?
 
 	outfile.writeln("(i16): (-1050) % (-100) = 50; got {}", sres16)?
 	outfile.writeln()?
@@ -118,25 +118,25 @@ fn test_i24(outfile: mut file) {
 
 	a = 100000;
 	b = 30000;
-	res = a b %;
+	res = a b %?
 
 	outfile.writeln("(i24): 100000 % 30000 = 10000; got {}", res)?
 
 	a = -100000;
 	b = 30000;
-	res = a b %;
+	res = a b %?
 
 	outfile.writeln("(i24): (-100000) % 30000 = -10000; got {}", res)?
 
 	a = 100000;
 	b = -30000;
-	res = a b %;
+	res = a b %?
 
 	outfile.writeln("(i24): 100000 % (-30000) = -10000; got {}", res)?
 
 	a = -100000;
 	b = -30000;
-	res = a b %;
+	res = a b %?
 
 	outfile.writeln("(i24): (-100000) % (-30000) = 10000; got {}", res)?
 	outfile.writeln()?

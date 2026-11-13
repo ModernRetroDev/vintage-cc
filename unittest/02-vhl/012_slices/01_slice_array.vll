@@ -164,7 +164,7 @@ fn main
     print__endl
     setout__default
 
-    # for ctr, _ in [enumerate] array {
+    # for (ctr, _) in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
     loop
         get_length__arr8 ._loop_len_u8 .array
@@ -203,7 +203,7 @@ fn main
     # aslice = array[..];
     slice_all .aslice .array
 
-    # for ctr, value in [enumerate] array {
+    # for (ctr, value) in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
     ref__arr8__unsafe ._uptr_u8_0 .array ._loop_ctr_u8_0
     loop
@@ -233,7 +233,7 @@ fn main
     print__endl
     setout__default
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_1 .aslice ._loop_ctr_u16_0
     loop
@@ -273,7 +273,7 @@ fn main
     slice_from .aslice .array 2
     panic__on_err ._error "01_slice_array.vnt" 50 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_2 .aslice ._loop_ctr_u16_0
     loop
@@ -319,7 +319,7 @@ fn main
     slice_from .aslice .array .is_3
     panic__on_err ._error "01_slice_array.vnt" 60 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_3 .aslice ._loop_ctr_u16_0
     loop
@@ -365,7 +365,7 @@ fn main
     slice_to .aslice .array 3
     panic__on_err ._error "01_slice_array.vnt" 70 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_4 .aslice ._loop_ctr_u16_0
     loop
@@ -405,7 +405,7 @@ fn main
     slice_to .aslice .array .is_5
     panic__on_err ._error "01_slice_array.vnt" 79 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_5 .aslice ._loop_ctr_u16_0
     loop
@@ -445,7 +445,7 @@ fn main
     slice_xy .aslice .array 2 .is_5
     panic__on_err ._error "01_slice_array.vnt" 88 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_6 .aslice ._loop_ctr_u16_0
     loop
@@ -491,7 +491,7 @@ fn main
     slice_fromi .aslice .array -5
     panic__on_err ._error "01_slice_array.vnt" 100 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_7 .aslice ._loop_ctr_u16_0
     loop
@@ -537,7 +537,7 @@ fn main
     slice_toi .aslice .array -3
     panic__on_err ._error "01_slice_array.vnt" 110 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_8 .aslice ._loop_ctr_u16_0
     loop
@@ -577,7 +577,7 @@ fn main
     slice_xiy .aslice .array -5 8
     panic__on_err ._error "01_slice_array.vnt" 119 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_9 .aslice ._loop_ctr_u16_0
     loop
@@ -623,7 +623,7 @@ fn main
     slice_xyi .aslice .array 2 -2
     panic__on_err ._error "01_slice_array.vnt" 129 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_10 .aslice ._loop_ctr_u16_0
     loop
@@ -669,7 +669,7 @@ fn main
     slice_xiyi .aslice .array -5 -2
     panic__on_err ._error "01_slice_array.vnt" 139 "Slice Index Out of Bounds"
 
-    # for sctr, value in [enumerate] aslice {
+    # for (sctr, value) in [enumerate] aslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_u8_11 .aslice ._loop_ctr_u16_0
     loop

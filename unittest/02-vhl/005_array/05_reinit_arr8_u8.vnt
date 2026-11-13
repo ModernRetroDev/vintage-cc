@@ -19,7 +19,7 @@ fn arr_mod_fn(outfile: mut file) {
 
     outfile.writeln("Initial Values:")?
 
-    for ind, val1 in [enumerate] array {
+    for (ind, val1) in [enumerate] array {
         outfile.writeln(" * [{}] {}", ind, val1)?
     }
 
@@ -32,7 +32,7 @@ fn arr_mod_fn(outfile: mut file) {
 
     outfile.writeln("Final Values:")?
 
-    for ind, val1 in [enumerate] array {
+    for (ind, val1) in [enumerate] array {
         outfile.writeln(" * [{}] {}", ind, val1)?
     }
 

@@ -283,7 +283,7 @@ fn main
     print__endl
     setout__default
 
-    # for ctr, next in [enumerate] str1 {
+    # for (ctr, next) in [enumerate] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
     ref__str8__unsafe ._uptr_char_2 .str1 ._loop_ctr_u8_0
     loop
@@ -319,7 +319,7 @@ fn main
     print__endl
     setout__default
 
-    # for _, next in [enumerate] str1 {
+    # for (_, next) in [enumerate] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
     ref__str8__unsafe ._uptr_char_3 .str1 ._loop_ctr_u8_0
     loop
@@ -352,7 +352,7 @@ fn main
     print__endl
     setout__default
 
-    # for ctr, _ in [enumerate] str1 {
+    # for (ctr, _) in [enumerate] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
     loop
         get_length__arr8 ._loop_len_u8 .str1
@@ -384,7 +384,7 @@ fn main
     print__endl
     setout__default
 
-    # for ctr, _ in [enumerate,all] str1 {
+    # for (ctr, _) in [enumerate,all] str1 {
     equals__u8_u8 ._loop_ctr_u8_0 0
     get_alloc__arr8 ._loop_len_u8 .str1
     loop

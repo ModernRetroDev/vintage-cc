@@ -180,7 +180,7 @@ fn main
     print__endl
     setout__default
 
-    # for sctr, achar in [enumerate] sslice {
+    # for (sctr, achar) in [enumerate] sslice {
     equals__u16_u16 ._loop_ctr_u16_0 0
     ref__slice16__unsafe ._uptr_char_0 .sslice ._loop_ctr_u16_0
     loop

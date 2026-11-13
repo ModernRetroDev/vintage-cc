@@ -664,8 +664,8 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
     let vtype_loopable_next: String;
     let basetype_loopable: String;
     let index_type: String;
-    let loopable_next: String;
     let loopable_varname: String;
+    let mut loopable_next: String;
     let mut loopable_index: String;
     let mut loop_label: Option<String> = None;
     let mut vtype_opt: Option<String>;
@@ -727,8 +727,14 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
     }
 
     loopable_index = eval_parts[0].clone();
+    if !loopable_index.starts_with("(") {
+        return errmsg(
+            part.ln_no,
+            &format!("Enumerated for loops must receive values as `(ind, val)`."),
+        );
+    }
     if loopable_index.ends_with(",") {
-        loopable_index = loopable_index[..loopable_index.len() - 1].to_string();
+        loopable_index = loopable_index[1..loopable_index.len() - 1].to_string();
         if loopable_index.ends_with(",") {
             return errmsg(
                 part.ln_no,
@@ -759,6 +765,14 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
     }
 
     loopable_next = eval_parts[1].clone();
+    if !loopable_next.ends_with(")") {
+        return errmsg(
+            part.ln_no,
+            &format!("Enumerated for loops must receive values as `(ind, val)`."),
+        );
+    }
+    loopable_next = loopable_next[..loopable_next.len() - 1].to_string();
+
     vtype_opt = outputs::get_vartype(&loopable_next);
     if loopable_next == "_" {
         get_loopable_next = false;

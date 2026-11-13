@@ -92,7 +92,7 @@ fn arr_mod_fn
     print__endl
     setout__default
 
-    # for ind, val1 in [enumerate] array {
+    # for (ind, val1) in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
     ref__arr8__unsafe ._uptr_u24_0 .array ._loop_ctr_u8_0
     loop
@@ -167,7 +167,7 @@ fn arr_mod_fn
     print__endl
     setout__default
 
-    # for ind, val1 in [enumerate] array {
+    # for (ind, val1) in [enumerate] array {
     equals__u8_u8 ._loop_ctr_u8_0 0
     ref__arr8__unsafe ._uptr_u24_1 .array ._loop_ctr_u8_0
     loop

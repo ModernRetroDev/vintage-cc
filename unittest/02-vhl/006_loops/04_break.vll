@@ -289,7 +289,7 @@ fn main
     print__endl
     setout__default
 
-    # for ctr, _ in [enumerate,all] undef { outer3:
+    # for (ctr, _) in [enumerate,all] undef { outer3:
     equals__u8_u8 ._loop_ctr_u8_0 0
     get_alloc__arr8 ._loop_len_u8 .undef
     loop

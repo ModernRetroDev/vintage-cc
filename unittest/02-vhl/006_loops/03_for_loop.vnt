@@ -54,25 +54,25 @@ fn main() {
 	outfile.writeln()?
 
 	outfile.writeln("# for ctr, next in [enumerate] array")?
-	for ctr, next in [enumerate] array {
+	for (ctr, next) in [enumerate] array {
 		outfile.writeln("array[{}] = {}", ctr, next)?
 	}
 	outfile.writeln()?
 
 	outfile.writeln("# for _, next in [enumerate] array")?
-	for _, next in [enumerate] array {
+	for (_, next) in [enumerate] array {
 		outfile.writeln("array[?] = {}", next)?
 	}
 	outfile.writeln()?
 
 	outfile.writeln("# for ctr, _ in [enumerate] array")?
-	for ctr, _ in [enumerate] array {
+	for (ctr, _) in [enumerate] array {
 		outfile.writeln("array[{}] = ?", ctr)?
 	}
 	outfile.writeln()?
 
 	outfile.writeln("# for ctr, _ in [enumerate,all] array")?
-	for ctr, _ in [enumerate,all] array {
+	for (ctr, _) in [enumerate,all] array {
 		outfile.writeln("array[{}] = ?", ctr)?
 	}
 	outfile.writeln()?
