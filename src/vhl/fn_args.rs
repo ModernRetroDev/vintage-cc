@@ -30,7 +30,8 @@ pub fn resolve_varname(supplied: &str) -> String {
         return format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
     } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
         let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
-        return format!("..{}.{}", global_blk_name, supplied);
+        let glob_var = supplied.split_once("::").unwrap().1;
+        return format!("..{}.{}", global_blk_name, glob_var);
     } else if outputs::get_vartype(supplied).is_some() {
         return format!(".{}", supplied);
     } else {

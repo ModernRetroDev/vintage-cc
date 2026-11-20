@@ -403,7 +403,9 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         println!("!!![UNHANDLED] {}: {}", ln_no, &res_line);
     }
 
-    outputs::write();
+    if outputs::write() {
+        return Err(VError::Handled);
+    }
     return Ok(());
 }
 

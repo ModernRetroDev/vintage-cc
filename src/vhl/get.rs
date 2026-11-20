@@ -1,32 +1,10 @@
 use crate::vhl::array;
+use crate::vhl::fn_args;
 use crate::vhl::outputs;
 use crate::vhl::type_strings;
 
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
-
-fn resolve_varname(supplied: &str) -> String {
-    let resolved_arg: String;
-
-    if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
-    } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
-        let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
-        if supplied.contains("::") {
-            let vname_parts: Vec<&str> = supplied.split("::").collect();
-            let varname_only = vname_parts[1].to_string();
-            resolved_arg = format!("..{}.{}", global_blk_name, varname_only);
-        } else {
-            resolved_arg = format!("..{}.{}", global_blk_name, supplied);
-        }
-    } else if outputs::get_vartype(supplied).is_some() {
-        resolved_arg = format!(".{}", supplied);
-    } else {
-        resolved_arg = supplied.to_string();
-    }
-
-    return resolved_arg;
-}
 
 pub fn get_indexed_name(arg: &str) -> String {
     let mut indexed_name: String = "".to_string();
@@ -154,7 +132,7 @@ pub fn get_slice_reference(
     outputs::set_array_ptr_in_active_fn();
 
     let indexed_name: String = get_indexed_name(arg);
-    let slicename_res: String = resolve_varname(&indexed_name);
+    let slicename_res: String = fn_args::resolve_varname(&indexed_name);
 
     (elem_index_str, ind_is_unsafe) = get_index_str(arg);
 
@@ -378,7 +356,7 @@ pub fn resolved_arg(ln_no: u64, arg: &str) -> Result<String, VError> {
     } else if outputs::varname_is_fn_arg_in_active_fn(arg) {
         resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(arg));
     } else {
-        resolved_arg = resolve_varname(arg)
+        resolved_arg = fn_args::resolve_varname(arg)
     }
 
     return Ok(resolved_arg);

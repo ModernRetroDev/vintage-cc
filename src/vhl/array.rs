@@ -1,23 +1,7 @@
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
+use crate::vhl::fn_args;
 use crate::vhl::outputs;
-
-fn resolve_varname(supplied: &str) -> String {
-    let resolved_arg: String;
-
-    if outputs::varname_is_fn_arg_in_active_fn(supplied) {
-        resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
-    } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
-        let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
-        resolved_arg = format!("..{}.{}", global_blk_name, supplied);
-    } else if outputs::get_vartype(supplied).is_some() {
-        resolved_arg = format!(".{}", supplied);
-    } else {
-        resolved_arg = supplied.to_string();
-    }
-
-    return resolved_arg;
-}
 
 pub fn arg_is_array(arg: &str) -> bool {
     let vartype: String;
@@ -322,7 +306,7 @@ pub fn get_reference(
     // Get the array name and the desired element index.                      //
     //------------------------------------------------------------------------//
     array_name = get_array_name(ln_no, arg)?;
-    let arrayname_res: String = resolve_varname(&array_name);
+    let arrayname_res: String = fn_args::resolve_varname(&array_name);
 
     (elem_index_str, ind_is_unsafe) = get_array_index(ln_no, arg);
 

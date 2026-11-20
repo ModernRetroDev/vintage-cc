@@ -150,9 +150,10 @@ impl GlobalBlock {
                 //------------------------------------------------------------//
                 // Check for multiple assignments to immutable variables.     //
                 //------------------------------------------------------------//
+                let glob_block = self.blk_name.clone();
                 warnmsg(
                     decl_ln,
-                    &format!("Global variable `{}` is unused.", varname),
+                    &format!("Global variable `{}::{}` is unused.", glob_block, varname),
                 );
                 //
             }
@@ -886,7 +887,11 @@ impl FnBlock {
                 //------------------------------------------------------------//
                 if is_global_ref {
                     if !bind.GetState(false).multi_def {
-                        warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
+                        let glob_block = self.get_global_blk_name_from_varname(&varname);
+                        warnmsg(
+                            decl_ln,
+                            &format!("{} `{}::{}` is unused.", bindtype, glob_block, varname),
+                        );
                     }
                 } else {
                     warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
@@ -1558,10 +1563,11 @@ pub fn get_global_is_mutable(blk_name: &str, vname: &str) -> Option<bool> {
 pub fn mark_global_as_used(ln_no: u64, blk_name: &str, varname: &str) {
     unsafe {
         let esrcfile: String = SRC_FILENAME.clone();
+        let glob_var = varname.split_once("::").unwrap().1;
 
         for global_blk in GLOBAL_BLOCKS.iter_mut() {
             if global_blk.blk_name == blk_name {
-                global_blk.push_var_bind_event(varname, &esrcfile, ln_no, "use");
+                global_blk.push_var_bind_event(glob_var, &esrcfile, ln_no, "use");
             }
         }
     }
@@ -2179,17 +2185,13 @@ pub fn write() -> bool {
             if global_blk.source_name != get_source_filename() {
                 continue;
             }
-            if global_blk.perform_checks() {
-                had_error = true;
-            }
+            had_error |= global_blk.perform_checks();
         }
         for fn_blk in &FN_BLOCKS {
             if fn_blk.source_name != get_source_filename() {
                 continue;
             }
-            if fn_blk.perform_checks() {
-                had_error = true;
-            }
+            had_error |= fn_blk.perform_checks();
         }
 
         let mut wrote_unnamed_gblk: bool = false;
@@ -2222,9 +2224,5 @@ pub fn write() -> bool {
         }
     }
 
-    if had_error {
-        return true;
-    }
-
-    return false;
+    return had_error;
 }

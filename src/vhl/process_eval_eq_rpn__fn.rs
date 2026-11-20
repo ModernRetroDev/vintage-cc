@@ -104,7 +104,15 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
     while retvar_pos < req_rets.into() {
         // get the name type and size of the variable on the left hand side
         let lhsvar_name: String = lhs_vars[retvar_pos].clone();
-        let lhsvar_type: String = outputs::get_vartype(&lhsvar_name).unwrap();
+        let lhsvar_type = match outputs::get_vartype(&lhsvar_name) {
+            Some(vt) => vt,
+            None => {
+                return errmsg(
+                    part.ln_no,
+                    &format!("Unable to determine var type for `{}`.", lhsvar_name),
+                );
+            }
+        };
 
         let req_elem_sz: u8;
         if lhsvar_type.starts_with("slice,") {

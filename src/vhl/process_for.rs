@@ -160,6 +160,7 @@ fn is_for_all_loop(part: LinePart) -> Result<bool, VError> {
 fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
     let mut next: LinePart;
     let mut eval_parts: Vec<String> = Vec::new();
+    let mut loopable_next: String;
 
     next = part.clone();
     if next.next != "for" {
@@ -218,7 +219,7 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
     }
 
     vtype = outputs::get_vartype(&ind_var);
-    if vtype.is_some() || ind_var == "_" {
+    if vtype.is_some() || ind_var == "(_" {
         // looks good thus far
     } else {
         errmsg(
@@ -228,10 +229,18 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
         return Err(VError::Handled);
     }
 
-    let loopnext_var: String = eval_parts[1].clone();
+    loopable_next = eval_parts[1].clone();
+    if !loopable_next.ends_with(")") {
+        _ = errmsg(
+            part.ln_no,
+            &format!("Enumerated for loops must receive values as `(ind, val)`."),
+        );
+        return Err(VError::Handled);
+    }
+    loopable_next = loopable_next[..loopable_next.len() - 1].to_string();
 
-    vtype = outputs::get_vartype(&loopnext_var);
-    if vtype.is_some() || loopnext_var == "_" {
+    vtype = outputs::get_vartype(&loopable_next);
+    if vtype.is_some() || loopable_next == "_" {
         // looks good thus far
     } else {
         errmsg(
@@ -250,6 +259,8 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
 fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
     let mut next: LinePart;
     let mut eval_parts: Vec<String> = Vec::new();
+    let mut loopable_index: String;
+    let mut loopable_next: String;
 
     next = part.clone();
     if next.next != "for" {
@@ -308,26 +319,51 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
         return Ok(true);
     }
 
-    let mut ind_var: String = eval_parts[0].clone();
-    if ind_var.ends_with(",") {
-        ind_var = ind_var[..ind_var.len() - 1].to_string();
+    loopable_index = eval_parts[0].clone();
+    if !loopable_index.starts_with("(") {
+        _ = errmsg(
+            part.ln_no,
+            &format!("Enumerated for loops must receive values as `(ind, val)`."),
+        );
+        return Err(VError::Handled);
+    }
+    if loopable_index.ends_with(",") {
+        loopable_index = loopable_index[1..loopable_index.len() - 1].to_string();
+        if loopable_index.ends_with(",") {
+            _ = errmsg(
+                part.ln_no,
+                &format!(
+                    "FOR: Too many commas following loopindex_var `{}`.",
+                    loopable_index
+                ),
+            );
+            return Err(VError::Handled);
+        }
     }
 
-    vtype = outputs::get_vartype(&ind_var);
-    if vtype.is_some() || ind_var == "_" {
+    vtype = outputs::get_vartype(&loopable_index);
+    if vtype.is_some() || loopable_index == "_" {
         // looks good thus far
     } else {
         errmsg(
             part.ln_no,
-            &format!("Undeclared-variable `{}` as index.", ind_var),
+            &format!("Undeclared-variable `{}` as index.", loopable_index),
         )?;
         return Err(VError::Handled);
     }
 
-    let loopnext_var: String = eval_parts[1].clone();
+    loopable_next = eval_parts[1].clone();
+    if !loopable_next.ends_with(")") {
+        _ = errmsg(
+            part.ln_no,
+            &format!("Enumerated for loops must receive values as `(ind, val)`."),
+        );
+        return Err(VError::Handled);
+    }
+    loopable_next = loopable_next[..loopable_next.len() - 1].to_string();
 
-    vtype = outputs::get_vartype(&loopnext_var);
-    if vtype.is_some() || loopnext_var == "_" {
+    vtype = outputs::get_vartype(&loopable_next);
+    if vtype.is_some() || loopable_next == "_" {
         // looks good thus far
     } else {
         errmsg(
