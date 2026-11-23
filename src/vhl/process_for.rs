@@ -208,9 +208,15 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
         return Ok(false);
     }
 
-    let mut vtype = outputs::get_vartype(&eval_parts[4]);
-    if vtype.is_some() {
-        return Ok(true);
+    if outputs::get_vartype(&eval_parts[4]).is_none() {
+        errmsg(
+            part.ln_no,
+            &format!(
+                "Undeclared-variable/Unsupported-value `{}` as loopable.",
+                &eval_parts[4]
+            ),
+        )?;
+        return Err(VError::Handled);
     }
 
     let mut ind_var: String = eval_parts[0].clone();
@@ -218,7 +224,7 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
         ind_var = ind_var[..ind_var.len() - 1].to_string();
     }
 
-    vtype = outputs::get_vartype(&ind_var);
+    let mut vtype = outputs::get_vartype(&ind_var);
     if vtype.is_some() || ind_var == "(_" {
         // looks good thus far
     } else {
@@ -253,7 +259,7 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
         return Err(VError::Handled);
     }
 
-    return Ok(false);
+    return Ok(true);
 }
 
 fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
@@ -314,9 +320,15 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
         return Ok(false);
     }
 
-    let mut vtype = outputs::get_vartype(&eval_parts[4]);
-    if vtype.is_some() {
-        return Ok(true);
+    if outputs::get_vartype(&eval_parts[4]).is_none() {
+        errmsg(
+            part.ln_no,
+            &format!(
+                "Undeclared-variable/Unsupported-value `{}` as loopable.",
+                &eval_parts[4]
+            ),
+        )?;
+        return Err(VError::Handled);
     }
 
     loopable_index = eval_parts[0].clone();
@@ -341,7 +353,7 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
         }
     }
 
-    vtype = outputs::get_vartype(&loopable_index);
+    let mut vtype = outputs::get_vartype(&loopable_index);
     if vtype.is_some() || loopable_index == "_" {
         // looks good thus far
     } else {
@@ -376,7 +388,7 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
         return Err(VError::Handled);
     }
 
-    return Ok(false);
+    return Ok(true);
 }
 
 fn as_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
@@ -1078,19 +1090,13 @@ pub fn now(part: LinePart) -> Result<(), VError> {
 
     if is_for_loop(part.clone())? {
         return as_for_loop(part.clone(), false);
-    }
-
-    if is_for_all_loop(part.clone())? {
+    } else if is_for_all_loop(part.clone())? {
         return as_for_loop(part.clone(), true);
-    }
-
-    if is_enumerated_for_loop(part.clone())? {
+    } else if is_enumerated_for_loop(part.clone())? {
         return as_enumerated_for_loop(part.clone(), false);
-    }
-
-    if is_enumerated_for_all_loop(part.clone())? {
+    } else if is_enumerated_for_all_loop(part.clone())? {
         return as_enumerated_for_loop(part.clone(), true);
     }
 
-    return Ok(());
+    return errmsg(part.ln_no, &format!("Unhandled `for` loop statement."));
 }

@@ -237,7 +237,7 @@ pub fn get_array_name(ln_no: u64, arg: &str) -> Result<String, VError> {
     return Ok(array_name.clone());
 }
 
-fn get_array_index(_ln_no: u64, arg: &str) -> (String, bool) {
+pub fn get_array_index(_ln_no: u64, arg: &str) -> (String, bool) {
     let mut part: u8 = 0;
     let mut array_name: String = "".to_string();
     let mut elem_index_str: String = "".to_string();

@@ -350,6 +350,17 @@ pub fn resolved_arg(ln_no: u64, arg: &str) -> Result<String, VError> {
     let resolved_arg: String;
 
     if array::arg_is_array(&arg) {
+        let (index_str, _) = array::get_array_index(ln_no, &arg);
+        if index_str == "" {
+            _ = errmsg(
+                ln_no,
+                &format!(
+                    "Array-type variable `{}` must be indexed for direct use.",
+                    arg
+                ),
+            );
+            return Err(VError::Handled);
+        }
         resolved_arg = format!(".{}", value(ln_no, &arg)?);
     } else if type_strings::arg_is_strings_index(&arg) {
         resolved_arg = format!(".{}", value(ln_no, &arg)?);
