@@ -1,6 +1,7 @@
 use crate::vhl::array;
 use crate::vhl::check;
 use crate::vhl::fn_args;
+use crate::vhl::get;
 use crate::vhl::outputs;
 use crate::vhl::rpn__uint;
 use crate::vhl::type_strings;
@@ -12,15 +13,17 @@ use crate::vhl::line_part::LinePart;
 
 pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     let ln_no: u64 = part.ln_no;
-    let varname: String;
+    let mut varname: String;
     let varname0: String; // may include leading `@`
     let var_is_ref: bool;
     let var_is_deref: bool;
+    let mut var_is_subbyte: bool = false;
     let mut sugar: Option<String> = None;
     let next: LinePart;
     let eval_part: LinePart;
     let mut trailing_eval: Vec<String> = vec![];
     let mut req_elem_sz: u8;
+    let mut subbyte_no: u8 = 0;
     let mut deref_btype: String = "".to_string();
     let stk_basename: String;
     let eq_fn: String;
@@ -37,6 +40,11 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
 
     if evalpart::is_direct_deref(&varname) {
         var_is_deref = true;
+    } else if evalpart::is_subbyte_access(&varname) {
+        var_is_deref = false;
+        var_is_subbyte = true;
+        subbyte_no = get::subbyte_no(&varname, ln_no)?;
+        varname = get::subbyte_varname(&varname);
     } else if outputs::get_vartype(&varname).is_none() {
         return errmsg(
             ln_no,
@@ -78,30 +86,35 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         retval_btype = "char".to_string();
     }
 
-    match &retval_btype[..] {
-        "char" => {
-            req_elem_sz = 1;
-        }
-        "u8" => {
-            req_elem_sz = 1;
-        }
-        "u16" => {
-            req_elem_sz = 2;
-        }
-        "u24" => {
-            req_elem_sz = 3;
-        }
-        "ptr" => {
-            req_elem_sz = 2;
-        }
-        _ => {
-            return errmsg(
-                ln_no,
-                &format!(
-                    "Unsupported vartype `{}`; for `{}` in eval.",
-                    retval_btype, varname
-                ),
-            );
+    if var_is_subbyte {
+        req_elem_sz = 1;
+        retval_btype = "sb".to_string();
+    } else {
+        match &retval_btype[..] {
+            "char" => {
+                req_elem_sz = 1;
+            }
+            "u8" => {
+                req_elem_sz = 1;
+            }
+            "u16" => {
+                req_elem_sz = 2;
+            }
+            "u24" => {
+                req_elem_sz = 3;
+            }
+            "ptr" => {
+                req_elem_sz = 2;
+            }
+            _ => {
+                return errmsg(
+                    ln_no,
+                    &format!(
+                        "Unsupported vartype `{}`; for `{}` in eval.",
+                        retval_btype, varname
+                    ),
+                );
+            }
         }
     }
 
@@ -324,6 +337,11 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         }
     }
 
+    let sb_arg: String = match var_is_subbyte {
+        true => format!("{subbyte_no} "),
+        false => format!(""),
+    };
+
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);
         array::store_value(ln_no, &varname, &eval_final)?;
@@ -382,13 +400,16 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     } else if outputs::varname_is_fn_arg_in_active_fn(&varname) {
         let resolved_var = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(&varname));
         outputs::lines_main_push(&format!(
-            "    {} {} .{}_0",
-            eq_fn, resolved_var, stk_basename
+            "    {} {} {}.{}_0",
+            eq_fn, resolved_var, sb_arg, stk_basename
         ));
         check::set_bind_def(&varname, ln_no)?;
         check::indexable_elems_are_mut(&varname, ln_no)?;
     } else {
-        outputs::lines_main_push(&format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
+        outputs::lines_main_push(&format!(
+            "    {} .{} {}.{}_0",
+            eq_fn, varname, sb_arg, stk_basename
+        ));
         check::set_bind_def(&varname, ln_no)?;
         check::indexable_elems_are_mut(&varname, ln_no)?;
     }

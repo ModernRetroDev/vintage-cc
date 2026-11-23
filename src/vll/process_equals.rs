@@ -416,6 +416,18 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         "equals__u8_sbptr" => {
             return process_equals__u8::as_types_u8_sbptr(part);
         }
+        "equals__sb_u8" => {
+            return process_equals__u8::as_types_sb_u8(part);
+        }
+        "equals__sbptr_u8" => {
+            return process_equals__u8::as_types_sbptr_u8(part);
+        }
+        "equals__sb_sb" => {
+            return process_equals__u8::as_types_sb_sb(part);
+        }
+        "equals__sbptr_sbptr" => {
+            return process_equals__u8::as_types_sbptr_sbptr(part);
+        }
         "equals__u8_u16" => {
             return process_equals__u8::as_types_u8_u16(part);
         }

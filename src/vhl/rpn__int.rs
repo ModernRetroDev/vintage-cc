@@ -909,17 +909,10 @@ pub fn eval_rpn_int(
                             resolved_arg = fn_args::get_i8_value_str(ln_no, epart, true)?;
                         }
 
-                        let eq_fn: String;
-                        match req_elem_sz {
-                            1 => {
-                                eq_fn = format!("equals__i8_i8{epart_ptr_str}");
-                            }
-                            2 => {
-                                eq_fn = format!("equals__i16_i8{epart_ptr_str}");
-                            }
-                            3 => {
-                                eq_fn = format!("equals__i24_i8{epart_ptr_str}");
-                            }
+                        let eq_fn = match req_elem_sz {
+                            1 => format!("equals__i8_i8{epart_ptr_str}"),
+                            2 => format!("equals__i16_i8{epart_ptr_str}"),
+                            3 => format!("equals__i24_i8{epart_ptr_str}"),
                             _ => {
                                 _ = errmsg(
                                     ln_no,
@@ -930,7 +923,7 @@ pub fn eval_rpn_int(
                                 );
                                 return Err(VError::Handled);
                             }
-                        }
+                        };
                         outputs::lines_main_push(&format!(
                             "    {} .{}_{} {}",
                             eq_fn, stk_basename, cur_stk_sz, resolved_arg
@@ -942,14 +935,9 @@ pub fn eval_rpn_int(
                             resolved_arg = fn_args::get_i16_value_str(ln_no, epart, true)?;
                         }
 
-                        let eq_fn: String;
-                        match req_elem_sz {
-                            2 => {
-                                eq_fn = format!("equals__i16_i16{epart_ptr_str}");
-                            }
-                            3 => {
-                                eq_fn = format!("equals__i24_i16{epart_ptr_str}");
-                            }
+                        let eq_fn = match req_elem_sz {
+                            2 => format!("equals__i16_i16{epart_ptr_str}"),
+                            3 => format!("equals__i24_i16{epart_ptr_str}"),
                             _ => {
                                 _ = errmsg(
                                     ln_no,
@@ -960,7 +948,7 @@ pub fn eval_rpn_int(
                                 );
                                 return Err(VError::Handled);
                             }
-                        }
+                        };
                         outputs::lines_main_push(&format!(
                             "    {} .{}_{} {}",
                             eq_fn, stk_basename, cur_stk_sz, resolved_arg
@@ -1000,17 +988,10 @@ pub fn eval_rpn_int(
                 }
                 Err(_) => {
                     if fn_args::is_type_i8(ln_no, epart, true) {
-                        let eq_fn: String;
-                        match req_elem_sz {
-                            1 => {
-                                eq_fn = "equals__i8_i8".to_string();
-                            }
-                            2 => {
-                                eq_fn = "equals__i16_i8".to_string();
-                            }
-                            3 => {
-                                eq_fn = "equals__i24_i8".to_string();
-                            }
+                        let eq_fn = match req_elem_sz {
+                            1 => "equals__i8_i8".to_string(),
+                            2 => "equals__i16_i8".to_string(),
+                            3 => "equals__i24_i8".to_string(),
                             _ => {
                                 _ = errmsg(
                                     ln_no,
@@ -1021,21 +1002,16 @@ pub fn eval_rpn_int(
                                 );
                                 return Err(VError::Handled);
                             }
-                        }
+                        };
                         outputs::lines_main_push(&format!(
                             "    {} .{}_{} {}",
                             eq_fn, stk_basename, cur_stk_sz, epart
                         ));
                         //
                     } else if fn_args::is_type_i16(ln_no, epart, true) {
-                        let eq_fn: String;
-                        match req_elem_sz {
-                            2 => {
-                                eq_fn = "equals__i16_i16".to_string();
-                            }
-                            3 => {
-                                eq_fn = "equals__i24_i16".to_string();
-                            }
+                        let eq_fn = match req_elem_sz {
+                            2 => "equals__i16_i16".to_string(),
+                            3 => "equals__i24_i16".to_string(),
                             _ => {
                                 _ = errmsg(
                                     ln_no,
@@ -1046,7 +1022,7 @@ pub fn eval_rpn_int(
                                 );
                                 return Err(VError::Handled);
                             }
-                        }
+                        };
                         outputs::lines_main_push(&format!(
                             "    {} .{}_{} {}",
                             eq_fn, stk_basename, cur_stk_sz, epart

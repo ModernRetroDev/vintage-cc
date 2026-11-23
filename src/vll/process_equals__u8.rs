@@ -413,6 +413,156 @@ pub fn as_types_u8_sbptr(part: LinePart) -> Result<(), VError> {
     return Ok(());
 }
 
+pub fn as_types_sb_u8(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let sb_no = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    if outputs::get_vartype(&lhs_res).is_none() {
+        return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+    }
+
+    rhs_res = get::var_fullname(&rhs);
+
+    outputs::mainfn_append(&format!("   ; equals__sb_u8 {} {} {}", lhs, sb_no, rhs));
+    outputs::mainfn_append(&format!("   lda {rhs_res}"));
+    outputs::mainfn_append(&format!("   sta {lhs_res}+{sb_no}"));
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
+pub fn as_types_sbptr_u8(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let sb_no = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    if outputs::get_vartype(&lhs_res).is_none() {
+        return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+    }
+
+    rhs_res = get::var_fullname(&rhs);
+
+    outputs::mainfn_append(&format!("   ; equals__sbptr_u8 {} {} {}", lhs, sb_no, rhs));
+    outputs::mainfn_append(&format!("   lda {lhs_res}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {lhs_res}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #{sb_no}"));
+    outputs::mainfn_append(&format!("   lda {rhs_res}"));
+    outputs::mainfn_append(&format!("   sta (ZP_PTR_1),y"));
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
+pub fn as_types_sb_sb(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let sb_no_to = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().get_next().next;
+    let rhs_part = lhs_part.get_next().get_next();
+    let sb_no_from = rhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    if outputs::get_vartype(&lhs_res).is_none() {
+        return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+    }
+
+    rhs_res = get::var_fullname(&rhs);
+    let ld_ln = match &sb_no_from[..] {
+        "0" => format!("   lda {rhs_res}"),
+        "1" => format!("   lda {rhs_res}+1"),
+        "2" => format!("   lda {rhs_res}+2"),
+        "3" => format!("   lda {rhs_res}+3"),
+        _ => {
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled subbyte_no `{}`.", sb_no_from),
+            );
+        }
+    };
+
+    outputs::mainfn_append(&format!(
+        "   ; equals__sb_sb {} {} {} {}",
+        lhs, sb_no_to, rhs, sb_no_from
+    ));
+    outputs::mainfn_append(&ld_ln);
+    outputs::mainfn_append(&format!("   sta {lhs_res}+{sb_no_to}"));
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
+pub fn as_types_sbptr_sbptr(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let sb_no_to = lhs_part.get_next().next;
+    let rhs = lhs_part.get_next().get_next().next;
+    let rhs_part = lhs_part.get_next().get_next();
+    let sb_no_from = rhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    if outputs::get_vartype(&lhs_res).is_none() {
+        return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+    }
+
+    rhs_res = get::var_fullname(&rhs);
+    let ld_ln = match &sb_no_from[..] {
+        "0" => format!("   ldy #0"),
+        "1" => format!("   ldy #1"),
+        "2" => format!("   ldy #2"),
+        "3" => format!("   ldy #3"),
+        _ => {
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled subbyte_no `{}`.", sb_no_from),
+            );
+        }
+    };
+
+    outputs::mainfn_append(&format!(
+        "   ; equals__sbptr_sbptr {} {} {} {}",
+        lhs, sb_no_to, rhs, sb_no_from
+    ));
+    outputs::mainfn_append(&format!("   lda {lhs_res}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {lhs_res}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    //
+    outputs::mainfn_append(&format!("   lda {rhs_res}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_2"));
+    outputs::mainfn_append(&format!("   lda {rhs_res}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_2+1"));
+    outputs::mainfn_append(&ld_ln);
+    //
+    outputs::mainfn_append(&format!("   ldy #{sb_no_to}"));
+    outputs::mainfn_append(&format!("   sta (ZP_PTR_1),y"));
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
 pub fn as_types_u8_u16(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
