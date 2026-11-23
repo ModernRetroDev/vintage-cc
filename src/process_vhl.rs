@@ -131,7 +131,7 @@ fn line_is_eval_eq_rpn(ln_no: u64, line: &str) -> bool {
     }
 
     match &rpn_eq.next[..] {
-        "=" | "+=" | "-=" | "&=" | "|=" | "<<=" | ">>=" => return true,
+        "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "<<=" | ">>=" => return true,
         _ => {}
     }
 

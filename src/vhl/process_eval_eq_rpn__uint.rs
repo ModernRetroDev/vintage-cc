@@ -126,6 +126,8 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         "=" => {}
         "+=" => sugar = Some("+=".to_string()),
         "-=" => sugar = Some("-=".to_string()),
+        "*=" => sugar = Some("*=".to_string()),
+        "/=" => sugar = Some("/=".to_string()),
         "%=" => sugar = Some("%=".to_string()),
         "|=" => sugar = Some("|=".to_string()),
         "&=" => sugar = Some("&=".to_string()),
@@ -262,6 +264,15 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
                 }
                 "-=" => {
                     trailing_eval.push("-".to_string());
+                }
+                "*=" => {
+                    trailing_eval.push("*".to_string());
+                }
+                "/=" => {
+                    trailing_eval.push("/".to_string());
+                }
+                "%=" => {
+                    trailing_eval.push("%".to_string());
                 }
                 "|=" => {
                     trailing_eval.push("|".to_string());
