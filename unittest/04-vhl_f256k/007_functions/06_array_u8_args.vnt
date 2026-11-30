@@ -1,0 +1,72 @@
+fn check_array(a: []u8, outfile: mut file) {
+	let alen: u16;
+	let acap: u16;
+
+	alen = a.len();
+	acap = a.cap();
+
+	outfile.writeln("a.len = `{}`", alen)?
+	outfile.writeln("a.cap = `{}`", acap)?
+	outfile.writeln()?
+}
+
+fn switch_final_value(a: mut []u8) {
+	a.pop()?
+	a.push(9)?
+}
+
+fn print_array(a: []u8, outfile: mut file) {
+	let mut val: u8;
+	let mut comma:   u8 = 0;
+	let     is_true: u8 = 1;
+
+	outfile.writeln("[", endl=false)?
+	for val in a {
+		if comma is_true == {
+			outfile.writeln(",", endl=false)?
+		}
+		outfile.writeln("{}", val, endl=false)?
+		comma = 1;
+	}
+	outfile.writeln("]")?
+}
+
+fn main() {
+	let mut arr:     []u8 = [1,3,3,7,0];
+	let mut outfile: file;
+
+	let alen: u16;
+	let acap: u16;
+
+	alen = arr.len();
+	acap = arr.cap();
+
+	outfile.create("out.utest")?!
+
+	outfile.writeln("#-------------------------------------#")?
+	outfile.writeln("# CALL A FUNCTION (WITH ARRAY U8 ARG) #")?
+	outfile.writeln("#-------------------------------------#")?
+	outfile.writeln()?
+	outfile.writeln("arr: []u8 = [1,3,3,7,0]")?
+	outfile.writeln("arr.len() = `{}`", alen)?
+	outfile.writeln("arr.cap() = `{}`", acap)?
+	outfile.writeln()?
+	outfile.writeln()?
+
+	outfile.writeln("print_array(arr)")?
+	outfile.writeln("------------------")?
+	print_array(arr, outfile);
+	outfile.writeln()?
+
+
+	outfile.writeln("check_array(arr)")?
+	outfile.writeln("------------------")?
+	check_array(arr, outfile);
+
+	outfile.writeln("Switching final value of arr to a `9`")?
+	outfile.writeln("-------------------------------------")?
+	switch_final_value(arr);
+	print_array(arr, outfile);
+
+	outfile.close()?
+}

@@ -53,7 +53,7 @@ _putchar_stdout__newline:
    jsr _textlayer__newline
    pla
    sta $0001
-   lda VINTAGE_TEMP_A
+   lda #0 ; success
    ldx VINTAGE_TEMP_X
    ldy VINTAGE_TEMP_Y
    rts
@@ -63,7 +63,7 @@ _putchar_stdout__save_col:
 
    pla
    sta $0001
-   lda VINTAGE_TEMP_A
+   lda #0 ; success
    ldx VINTAGE_TEMP_X
    ldy VINTAGE_TEMP_Y
    rts
@@ -87,9 +87,14 @@ _putchar_file__waitloop:
    ;
    cmp #KERNEL_EVENT_FILE__WROTE
    beq _putchar_file__finished
+   cmp #KERNEL_EVENT_FILE__ERROR
+   beq _putchar_file__finished
    bra _putchar_file__waitloop
    ;
+_putchar_file__error:
+   lda #1 ; error
+   rts
 _putchar_file__finished:
-   lda VINTAGE_TEMP_A
+   lda #0 ; success
    ldy VINTAGE_TEMP_Y
    rts

@@ -1,0 +1,77 @@
+fn returns_true() -> bool {
+    return true;
+}
+
+fn returns_false() -> bool {
+    return false;
+}
+
+fn returns_is_lt_3(val: u8) -> bool {
+    if val 3 < {
+        return true;
+    }
+    return false;
+}
+
+fn returns_is_gt_3(val: u8) -> bool {
+    if val 3 > {
+        return true;
+    }
+    return false;
+}
+
+
+fn main() {
+	// declarations
+	let mut ctr: u8;
+	let mut outfile: file;
+
+	outfile.create("out.utest")?!
+
+	outfile.writeln("#-----------------------------------------------#")?
+	outfile.writeln("# TEST OUT WHILE LOOPS WITH A BOOL RETURN VALUE #")?
+	outfile.writeln("#-----------------------------------------------#")?
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 5 times:")?
+	ctr = 0;
+	while returns_true() {
+		if ctr 5 >= {
+			break;
+		} else {
+			outfile.writeln("while `returns_true()` is TRUE...")?
+		}
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 3 times:")?
+	ctr = 0;
+	while returns_false() ! {
+		if ctr 3 >= {
+			break;
+		} else {
+			outfile.writeln("while `returns_false() !` is TRUE...")?
+		}
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 3 times:")?
+	ctr = 0;
+	while returns_is_lt_3(ctr) {
+		outfile.writeln("while `returns_is_lt_3({})` is TRUE...", ctr)?
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 4 times:")?
+	ctr = 0;
+	while returns_is_gt_3(ctr) ! {
+		outfile.writeln("while `returns_is_gt_3({}) !` is TRUE...", ctr)?
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	outfile.close()?
+}

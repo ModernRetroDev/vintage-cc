@@ -1,46 +1,131 @@
+global _
+    var__bool _file_error
+    var__u8 _file_channel
+    arr8__u8,13 _file_channels
+    var__str8,110 _file_name_buf
+
+endglobal
+
+fn _get_free_file_channel
+    var__u8   ctr
+    var__u8   loop_alloc_u8
+    var__u8   next
+    var__bool cmpres
+    ptr__u8   uptr_u8
+
+    equals__bool_bool .._._file_error true
+
+    equals__u8_u8 .ctr 1
+    ref__arr8__unsafe .uptr_u8 .._._file_channels .ctr
+
+    get_alloc__arr8 .loop_alloc_u8 .._._file_channels
+
+    loop
+        eval_eq__u8 .cmpres .loop_alloc_u8 .ctr
+        if .cmpres
+            return
+        endif
+
+        equals__u8_u8ptr .next .uptr_u8
+        ifnot .next
+            # This slot is free
+            equals__u8_u8 .._._file_channel .ctr
+            equals__u8ptr_u8 .uptr_u8 1
+            equals__bool_bool .._._file_error false
+            break
+        endif
+
+        # increment up to next value in array
+        increment__ptr .uptr_u8
+        increment__u8 .ctr
+    endloop
+endfn
+
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+    var__bool _error
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn main
+    # vardecl lines
     var__u16 a
     var__u8 b
     var__u16 c
     var__u8 d
     var__u16 e
     var__file outfile
+    var__bool _error
+    var__bool _terminate
     var__u8 _stk_8_0
     var__u16 _stk_16_0
 
+    # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .b 0xA1
     equals__u16_u16 .c 0x10A1
     equals__u8_u8 .d 0b11111111
     equals__u16_u16 .e 0b111111111
 
-    # outfile.create("out.utest");
-    setup__file .outfile 'w' "out.utest"
-    open__file .outfile
+    # outfile.create("out.utest")?!
+    call _get_free_file_channel
+    ifnot .._._file_error
+        copy__str8 .._._file_name_buf "out.utest"
+        ifnot ._error
+            setup__file .outfile 'w' .._._file_channel .._._file_name_buf
+            open__file .outfile
+        endif
+    else
+        equals__bool_bool ._error true
+    endif
 
-    # outfile.writeln("#--------------------------------------#");
+    panic__on_err ._error "05_hex_style.vnt" 14 ""
+    # outfile.writeln("#--------------------------------------#")?!
     setout__file .outfile
     print__str8 "#--------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln("# PRINT VALUES IN A HEXADECIMAL FORMAT #");
+    panic__on_err ._error "05_hex_style.vnt" 16 ""
+    # outfile.writeln("# PRINT VALUES IN A HEXADECIMAL FORMAT #")?
     setout__file .outfile
     print__str8 "# PRINT VALUES IN A HEXADECIMAL FORMAT #"
     print__endl
     setout__default
 
-    # outfile.writeln("#--------------------------------------#");
+    # outfile.writeln("#--------------------------------------#")?
     setout__file .outfile
     print__str8 "#--------------------------------------#"
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("*** print out a few binary u16 values***");
+    # outfile.writeln("*** print out a few binary u16 values***")?
     setout__file .outfile
     print__str8 "*** print out a few binary u16 values***"
     print__endl
@@ -50,7 +135,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0000
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0000     (0) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0000     (0) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0000     (0) :   0x"
     print__u16_xx .a
@@ -61,7 +146,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0001
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0001     (1) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0001     (1) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0001     (1) :   0x"
     print__u16_xx .a
@@ -72,7 +157,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0002
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0002     (2) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0002     (2) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0002     (2) :   0x"
     print__u16_xx .a
@@ -83,7 +168,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0004
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0004     (4) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0004     (4) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0004     (4) :   0x"
     print__u16_xx .a
@@ -94,7 +179,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0008
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0008     (8) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0008     (8) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0008     (8) :   0x"
     print__u16_xx .a
@@ -105,7 +190,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0010
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0010    (16) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0010    (16) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0010    (16) :   0x"
     print__u16_xx .a
@@ -116,7 +201,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0020
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0020    (32) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0020    (32) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0020    (32) :   0x"
     print__u16_xx .a
@@ -127,7 +212,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0040
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0040    (64) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0040    (64) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0040    (64) :   0x"
     print__u16_xx .a
@@ -138,7 +223,7 @@ fn main
     equals__u16_u8 ._stk_16_0 0x0080
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0080   (128) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0080   (128) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0080   (128) :   0x"
     print__u16_xx .a
@@ -149,7 +234,7 @@ fn main
     equals__u16_u16 ._stk_16_0 0x0100
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0x0100   (256) :   0x{:X}", a);
+    # outfile.writeln(" * 0x0100   (256) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0x0100   (256) :   0x"
     print__u16_xx .a
@@ -160,63 +245,66 @@ fn main
     equals__u16_u16 ._stk_16_0 0xFFFF
     equals__u16_u16 .a ._stk_16_0
 
-    # outfile.writeln(" * 0xFFFF (65535) :   0x{:X}", a);
+    # outfile.writeln(" * 0xFFFF (65535) :   0x{:X}", a)?
     setout__file .outfile
     print__str8 " * 0xFFFF (65535) :   0x"
     print__u16_xx .a
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("*** print a u8 and u16 initialized w/hex values***");
+    # outfile.writeln("*** print a u8 and u16 initialized w/hex values***")?
     setout__file .outfile
     print__str8 "*** print a u8 and u16 initialized w/hex values***"
     print__endl
     setout__default
 
-    # outfile.writeln(" b = 0xA1   (161);  0x{:X}", b);
+    # outfile.writeln(" b = 0xA1   (161);  0x{:X}", b)?
     setout__file .outfile
     print__str8 " b = 0xA1   (161);  0x"
     print__u8_xx .b
     print__endl
     setout__default
 
-    # outfile.writeln(" c = 0x10A1 (4257); 0x{:X}", c);
+    # outfile.writeln(" c = 0x10A1 (4257); 0x{:X}", c)?
     setout__file .outfile
     print__str8 " c = 0x10A1 (4257); 0x"
     print__u16_xx .c
     print__endl
     setout__default
 
-    # outfile.writeln();
+    # outfile.writeln()?
     setout__file .outfile
     print__endl
     setout__default
 
-    # outfile.writeln("*** print a u8 and u16 initialized w/binary values***");
+    # outfile.writeln("*** print a u8 and u16 initialized w/binary values***")?
     setout__file .outfile
     print__str8 "*** print a u8 and u16 initialized w/binary values***"
     print__endl
     setout__default
 
-    # outfile.writeln(" d = 0b11111111  (255); 0x{:X}", d);
+    # outfile.writeln(" d = 0b11111111  (255); 0x{:X}", d)?
     setout__file .outfile
     print__str8 " d = 0b11111111  (255); 0x"
     print__u8_xx .d
     print__endl
     setout__default
 
-    # outfile.writeln(" e = 0b111111111 (511); 0x{:X}", e);
+    # outfile.writeln(" e = 0b111111111 (511); 0x{:X}", e)?
     setout__file .outfile
     print__str8 " e = 0b111111111 (511); 0x"
     print__u16_xx .e
     print__endl
     setout__default
 
+    # outfile.close()?!
     close__file .outfile
+
+    panic__on_err ._error "05_hex_style.vnt" 55 ""
 endfn
 

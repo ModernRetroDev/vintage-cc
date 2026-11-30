@@ -9,7 +9,11 @@ endfn
 fn main
     # vardecl lines
     var__u8 a
+    var__bool _error
     var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # a = 30;
     equals__u8_u8 ._stk_8_0 30

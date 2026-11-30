@@ -4,7 +4,9 @@ _setup__file:
    ;-----------------------------------------------------;
    ; ZP_PTR_1 = POINTS TO A FILE PTR TO BE CONFIGURED.   ;
    ; ZP_PTR_2 = POINTS TO A STRING PTR USED FOR FNAME.   ;
-   ; X        = FILE MODE                                ;
+   ; fmode @ r0: file mode (0 = read, 1 = write)         ;
+   ; fchan @ r1: file channel (unused on F256; the       ;
+   ;         kernel assigns the stream on open)          ;
    ;-----------------------------------------------------;
    ; Get the location pointed to by the file pointer     ;
    ; (save it to ZP_PTR_1)                               ;
@@ -36,9 +38,9 @@ _setup__file:
    lda (ZP_PTR_3),y
    sta ZP_PTR_2+1
 
-   ; ... f.mode = X
+   ; ... f.mode = r0 (fmode)
    ldy #0
-   txa
+   lda r0
    sta (ZP_PTR_1),y
    ; ... f.drive = KERNEL_FILE_OPEN_DRIVE__SD_CARD
    iny

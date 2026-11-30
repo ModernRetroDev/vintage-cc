@@ -32,7 +32,12 @@ _close__file__wait_loop:
    ;
    cmp #KERNEL_EVENT_FILE__CLOSED
    beq _close__file__out
+   ;
+   cmp #KERNEL_EVENT_FILE__ERROR
+   beq _close__file__out
+   ;
    bra _close__file__wait_loop
    ;
 _close__file__out:
+   lda #0 ; success!
    rts

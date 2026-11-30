@@ -17,6 +17,39 @@ r13 = $2A
 r14 = $2C
 r15 = $2E
 
+r0L  = $10
+r0H  = $11
+r1L  = $12
+r1H  = $13
+r2L  = $14
+r2H  = $15
+r3L  = $16
+r3H  = $17
+r4L  = $18
+r4H  = $19
+r5L  = $1A
+r5H  = $1B
+r6L  = $1C
+r6H  = $1D
+r7L  = $1E
+r7H  = $1F
+r8L  = $20
+r8H  = $21
+r9L  = $22
+r9H  = $23
+r10L = $24
+r10H = $25
+r11L = $26
+r11H = $27
+r12L = $28
+r12H = $29
+r13L = $2A
+r13H = $2B
+r14L = $2C
+r14H = $2D
+r15L = $2E
+r15H = $2F
+
 ; Zero-Page Temporary Pointers
 ZP_PTR_1 = $7E
 ZP_PTR_2 = $30
@@ -32,7 +65,7 @@ KERNEL_FN_FILE_WRITE = $FF64
 KERNEL_FN_NEXT_EVENT = $FF00
 KERNEL_FN_YIELD      = $FF0C
 ; Kernel Registers
-KERNEL_REG_DMA_CRTL           = $DF00
+KERNEL_REG_DMA_CTRL           = $DF00
 KERNEL_REG_DMA_FILL_VAL       = $DF01
 KERNEL_REG_DMA_STATUS         = $DF01
 KERNEL_REG_DMA_SRC_ADDR       = $DF04 ; 19 bits
@@ -61,8 +94,10 @@ KERNEL_ARGS_FILE_OPEN_MODE      = $F5
 KERNEL_ARGS_FILE_WRITE_STREAM   = $F3
 KERNEL_ARGS_FILE_WRITE_BUF      = $FB
 KERNEL_ARGS_FILE_WRITE_BUFLEN   = $FD
+
 ; Kernel Function Defines
 KERNEL_DMA_CTRL__START    = $80
+KERNEL_DMA_CTRL__INT_EN   = $08
 KERNEL_DMA_CTRL__FILL     = $04
 KERNEL_DMA_CTRL__2D       = $02
 KERNEL_DMA_CTRL__ENABLE   = $01
@@ -80,6 +115,7 @@ KERNEL_TIMER__UP     = $08
 KERNEL_TIMER__LOAD   = $04
 KERNEL_TIMER__CLEAR  = $02
 KERNEL_TIMER__ENABLE = $01
+
 ; Vintage Addresses
 VINTAGE_HAS_ERROR  = $D7
 VINTAGE_NEXT_EVENT = $D8

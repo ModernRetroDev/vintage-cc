@@ -822,6 +822,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
         );
     }
 
+    outputs::set_error_in_active_fn();
     wrapup_call(include_endl, &altmode);
 
     return Ok(());

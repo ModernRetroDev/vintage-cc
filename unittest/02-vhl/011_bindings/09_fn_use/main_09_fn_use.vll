@@ -9,6 +9,10 @@ endfn
 fn print_u8
     # vardecl lines
     var__u8 _arg_0__val
+    var__bool _error
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # println("{}", val);
     print__u8 ._arg_0__val

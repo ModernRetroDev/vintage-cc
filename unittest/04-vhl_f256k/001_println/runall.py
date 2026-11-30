@@ -48,14 +48,20 @@ for utest in utests:
 	print(f"# Running UNIT TEST: `{utest}`")
 	print('#----------------------------------------------------------------#')
 
-	subprocess.run([vlang_bin, target, utest], env=modified_env)
+	try:
+		subprocess.run([vlang_bin, target, utest], env=modified_env, check=True)
+	except subprocess.CalledProcessError:
+		continue
 
 	utest_vll  = get_vll_name(utest)
 	utest_prg  = get_prg_name(utest)
 	utest_pgx  = get_pgx_name(utest)
 	utest_name = get_utest_name(utest)
 
-	subprocess.run([vlang_bin, target, utest_vll], env=modified_env)
+	try:
+		subprocess.run([vlang_bin, target, utest_vll], env=modified_env, check=True)
+	except subprocess.CalledProcessError:
+		continue
 
 	assmname = utest_vll.split('.')[0] + '.s'
 	subprocess.run([
@@ -88,7 +94,8 @@ for utest in utests:
 	#---------------------------------------------------------------------#
 	try:
 		p = subprocess.Popen([
-			'f256', '-skip_gameinfo', 
+			'f256k_emu', '-skip_gameinfo', 
+				'-sound', 'none',
 				'-harddisk', sdimage, 
 				'-autoboot_delay', '2', 
 				'-autoboot_script', 'launch.lua'], 

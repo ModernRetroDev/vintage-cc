@@ -1,0 +1,40 @@
+fn last_five(s: str) -> ~str {
+    let imbslice: ~str;
+    let lsslice: ~str;
+
+    imbslice = s[-5..];
+
+    lsslice = imbslice[..];
+    return lsslice;
+}
+
+fn main() {
+    // declarations
+    let     sstr:    str = "abcdefghij";
+    let     sslice:  ~str;
+    let mut outfile: file;
+    let     sslice_len: u16;
+
+    outfile.create("out.utest")?!
+
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln()?
+
+    outfile.writeln("sstr = `{}`", sstr)?
+    outfile.writeln()?
+
+    sslice = last_five(sstr);
+
+    // showbindhistory sslice
+
+    sslice_len = sslice.len();
+
+    outfile.writeln("sslice = sstr[-5..] -----")?
+    outfile.writeln("sslice.len() = {}", sslice_len)?
+    outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
+    outfile.writeln()?
+
+    outfile.close()?
+}

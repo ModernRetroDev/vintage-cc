@@ -174,11 +174,39 @@ fn as_create(part: &LinePart, methname: &str, varname: &str) -> Result<(), VErro
             outputs::lines_main_push(&format!("    open__file .{}", varname));
         }
         "f256k" => {
+            outputs::mark_hidden_global_variable("    var__bool _file_error");
+            outputs::mark_hidden_global_variable("    var__u8 _file_channel");
+            outputs::mark_hidden_global_variable("    arr8__u8,13 _file_channels");
+            outputs::mark_hidden_global_variable("    var__str8,110 _file_name_buf");
+            builtins::mark_as_used("f256k/get_free_file_channel");
+
+            outputs::lines_main_push(&format!("    call _get_free_file_channel"));
+            outputs::lines_main_push(&format!("    ifnot .._._file_error"));
+
+            match fname_as_str {
+                Some(fname_str) => {
+                    outputs::lines_main_push(&format!(
+                        "        copy__str8 .._._file_name_buf {}",
+                        &fname_str
+                    ));
+                }
+                None => {
+                    outputs::lines_main_push(&format!(
+                        "        copy__str8 .._._file_name_buf {}",
+                        &fname_arg
+                    ));
+                }
+            }
+            outputs::lines_main_push(&format!("        ifnot ._error"));
             outputs::lines_main_push(&format!(
-                "    setup__file .{} 'w' \"{}\"",
-                varname, &fname_arg
+                "            setup__file .{} 'w' .._._file_channel .._._file_name_buf",
+                varname,
             ));
-            outputs::lines_main_push(&format!("    open__file .{}", varname));
+            outputs::lines_main_push(&format!("            open__file .{}", varname));
+            outputs::lines_main_push(&format!("        endif"));
+            outputs::lines_main_push(&format!("    else"));
+            outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
+            outputs::lines_main_push(&format!("    endif"));
         }
         "x16" => {
             outputs::mark_hidden_global_variable("    var__bool _file_error");
@@ -280,11 +308,39 @@ fn as_open(part: &LinePart, methname: &str, varname: &str) -> Result<(), VError>
             outputs::lines_main_push(&format!("    open__file .{}", varname));
         }
         "f256k" => {
+            outputs::mark_hidden_global_variable("    var__bool _file_error");
+            outputs::mark_hidden_global_variable("    var__u8 _file_channel");
+            outputs::mark_hidden_global_variable("    arr8__u8,13 _file_channels");
+            outputs::mark_hidden_global_variable("    var__str8,110 _file_name_buf");
+            builtins::mark_as_used("f256k/get_free_file_channel");
+
+            outputs::lines_main_push(&format!("    call _get_free_file_channel"));
+            outputs::lines_main_push(&format!("    ifnot .._._file_error"));
+
+            match fname_as_str {
+                Some(fname_str) => {
+                    outputs::lines_main_push(&format!(
+                        "        copy__str8 .._._file_name_buf {}",
+                        &fname_str
+                    ));
+                }
+                None => {
+                    outputs::lines_main_push(&format!(
+                        "        copy__str8 .._._file_name_buf {}",
+                        &fname_arg
+                    ));
+                }
+            }
+            outputs::lines_main_push(&format!("        ifnot ._error"));
             outputs::lines_main_push(&format!(
-                "    setup__file .{} 'r' \"{}\"",
-                varname, &fname_arg
+                "            setup__file .{} 'r' .._._file_channel .._._file_name_buf",
+                varname,
             ));
-            outputs::lines_main_push(&format!("    open__file .{}", varname));
+            outputs::lines_main_push(&format!("            open__file .{}", varname));
+            outputs::lines_main_push(&format!("        endif"));
+            outputs::lines_main_push(&format!("    else"));
+            outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
+            outputs::lines_main_push(&format!("    endif"));
         }
         "x16" => {
             outputs::mark_hidden_global_variable("    var__bool _file_error");

@@ -13,6 +13,7 @@ fn as_type_bool(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -25,6 +26,8 @@ fn as_type_bool(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__bool {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__bool");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -34,6 +37,7 @@ fn as_type_char(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -54,16 +58,21 @@ fn as_type_char(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__char {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__char");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
 }
 
 fn as_type_endl(part: LinePart) -> Result<(), VError> {
+    let err_var_res = get::errvar_fullname();
     builtins::mark_as_used(&part.next);
 
     outputs::mainfn_append("   ; print__endl");
     outputs::mainfn_append("   jsr _print__endl");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -74,6 +83,7 @@ fn as_type_str(part: LinePart) -> Result<(), VError> {
     let value_part = part.get_next();
     let value_str: String;
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -91,6 +101,8 @@ fn as_type_str(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda #>{}", resolved));
     outputs::mainfn_append("   sta ZP_PTR_1+1");
     outputs::mainfn_append("   jsr _print__str");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -101,6 +113,7 @@ fn as_type_str8(part: LinePart) -> Result<(), VError> {
     let value_part = part.get_next();
     let value_str: String;
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -125,6 +138,8 @@ fn as_type_str8(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda #>{}", resolved));
     outputs::mainfn_append("   sta ZP_PTR_1+1");
     outputs::mainfn_append("   jsr _print__str8");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -136,6 +151,7 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
     let value_str: String;
     let resolved: String;
     let mut str_bytes: Vec<u8> = Vec::new();
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -174,6 +190,8 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda #>{}", resolved));
     outputs::mainfn_append("   sta ZP_PTR_1+1");
     outputs::mainfn_append("   jsr _print__str16");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -183,6 +201,7 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -197,6 +216,8 @@ fn as_type_i8(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__i8 {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__i8");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -206,6 +227,7 @@ fn as_type_i8_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u8_b");
 
@@ -220,6 +242,8 @@ fn as_type_i8_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__i8_b {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__u8_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -229,6 +253,7 @@ fn as_type_i8ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__i8");
 
@@ -258,6 +283,8 @@ fn as_type_i8ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy #0"));
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append("   jsr _print__i8");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -267,6 +294,7 @@ fn as_type_i8ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u8_b");
 
@@ -296,6 +324,8 @@ fn as_type_i8ptr_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy #0"));
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append("   jsr _print__u8_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -305,6 +335,7 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -323,6 +354,8 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__i16");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -332,6 +365,7 @@ fn as_type_i16_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u16_b");
 
@@ -345,6 +379,8 @@ fn as_type_i16_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__u16_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -354,6 +390,7 @@ fn as_type_i16ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__i16");
 
@@ -387,6 +424,8 @@ fn as_type_i16ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append(&format!("   tay"));
     outputs::mainfn_append("   jsr _print__i16");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -396,6 +435,7 @@ fn as_type_i16ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u16_b");
 
@@ -429,6 +469,8 @@ fn as_type_i16ptr_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append(&format!("   tay"));
     outputs::mainfn_append("   jsr _print__u16_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -438,6 +480,7 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -457,6 +500,8 @@ fn as_type_i24(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append(&format!("   lda {resolved}+2"));
     outputs::mainfn_append("   jsr _print__i24");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -466,6 +511,7 @@ fn as_type_i24_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u24_b");
 
@@ -485,6 +531,8 @@ fn as_type_i24_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append(&format!("   lda {resolved}+2"));
     outputs::mainfn_append("   jsr _print__u24_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -494,6 +542,7 @@ fn as_type_i24ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__i24");
 
@@ -535,6 +584,8 @@ fn as_type_i24ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda r0+2"));
     //
     outputs::mainfn_append("   jsr _print__i24");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -544,6 +595,7 @@ fn as_type_i24ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u24_b");
 
@@ -585,6 +637,8 @@ fn as_type_i24ptr_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda r0+2"));
     //
     outputs::mainfn_append("   jsr _print__u24_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -594,6 +648,7 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -608,6 +663,8 @@ fn as_type_u8(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__u8 {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__u8");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -617,6 +674,7 @@ fn as_type_u8ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u8");
 
@@ -646,6 +704,8 @@ fn as_type_u8ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy #0"));
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append("   jsr _print__u8");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -655,6 +715,7 @@ fn as_type_u8_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -669,6 +730,8 @@ fn as_type_u8_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__u8_b {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__u8_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -678,6 +741,7 @@ fn as_type_u8ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u8_b");
 
@@ -707,6 +771,8 @@ fn as_type_u8ptr_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy #0"));
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append("   jsr _print__u8_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -716,6 +782,7 @@ fn as_type_u8_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -730,6 +797,8 @@ fn as_type_u8_x(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__u8_x {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__u8_x");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -739,6 +808,7 @@ fn as_type_u8ptr_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u8_x");
 
@@ -768,6 +838,8 @@ fn as_type_u8ptr_x(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy #0"));
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append("   jsr _print__u8_x");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -777,6 +849,7 @@ fn as_type_u8_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -791,6 +864,8 @@ fn as_type_u8_xx(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; print__u8_X {}", value));
     outputs::mainfn_append(&format!("   lda {}", resolved));
     outputs::mainfn_append("   jsr _print__u8_xx");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -800,6 +875,7 @@ fn as_type_u8ptr_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u8_xx");
 
@@ -829,6 +905,8 @@ fn as_type_u8ptr_xx(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy #0"));
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append("   jsr _print__u8_xx");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -838,6 +916,7 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -851,6 +930,8 @@ fn as_type_u16(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__u16");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -860,6 +941,7 @@ fn as_type_u16ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u16");
 
@@ -893,6 +975,8 @@ fn as_type_u16ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append(&format!("   tay"));
     outputs::mainfn_append("   jsr _print__u16");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -902,6 +986,7 @@ fn as_type_u16_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -915,6 +1000,8 @@ fn as_type_u16_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__u16_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -924,6 +1011,7 @@ fn as_type_u16ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u16_b");
 
@@ -957,6 +1045,8 @@ fn as_type_u16ptr_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append(&format!("   tay"));
     outputs::mainfn_append("   jsr _print__u16_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -966,6 +1056,7 @@ fn as_type_u16_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -979,6 +1070,8 @@ fn as_type_u16_x(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__u16_x");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -988,6 +1081,7 @@ fn as_type_u16ptr_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u16_x");
 
@@ -1021,6 +1115,8 @@ fn as_type_u16ptr_x(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append(&format!("   tay"));
     outputs::mainfn_append("   jsr _print__u16_x");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1030,6 +1126,7 @@ fn as_type_u16_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -1043,6 +1140,8 @@ fn as_type_u16_xx(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__u16_xx");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1052,6 +1151,7 @@ fn as_type_u16ptr_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u16_xx");
 
@@ -1085,6 +1185,8 @@ fn as_type_u16ptr_xx(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
     outputs::mainfn_append(&format!("   tay"));
     outputs::mainfn_append("   jsr _print__u16_xx");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1094,6 +1196,7 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -1108,6 +1211,8 @@ fn as_type_u24(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append(&format!("   lda {resolved}+2"));
     outputs::mainfn_append("   jsr _print__u24");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1117,6 +1222,7 @@ fn as_type_u24ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u24");
 
@@ -1158,6 +1264,8 @@ fn as_type_u24ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda r0+2"));
     //
     outputs::mainfn_append("   jsr _print__u24");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1167,6 +1275,7 @@ fn as_type_u24_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -1181,6 +1290,8 @@ fn as_type_u24_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append(&format!("   lda {resolved}+2"));
     outputs::mainfn_append("   jsr _print__u24_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1190,6 +1301,7 @@ fn as_type_u24ptr_b(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u24_b");
 
@@ -1231,6 +1343,8 @@ fn as_type_u24ptr_b(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda r0+2"));
     //
     outputs::mainfn_append("   jsr _print__u24_b");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1240,6 +1354,7 @@ fn as_type_u24_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -1254,6 +1369,8 @@ fn as_type_u24_x(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append(&format!("   lda {resolved}+2"));
     outputs::mainfn_append("   jsr _print__u24_x");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1263,6 +1380,7 @@ fn as_type_u24ptr_x(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u24_x");
 
@@ -1304,6 +1422,8 @@ fn as_type_u24ptr_x(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda r0+2"));
     //
     outputs::mainfn_append("   jsr _print__u24_x");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1313,6 +1433,7 @@ fn as_type_u24_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
 
@@ -1327,6 +1448,8 @@ fn as_type_u24_xx(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append(&format!("   lda {resolved}+2"));
     outputs::mainfn_append("   jsr _print__u24_xx");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1336,6 +1459,7 @@ fn as_type_u24ptr_xx(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__u24_xx");
 
@@ -1377,6 +1501,8 @@ fn as_type_u24ptr_xx(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   lda r0+2"));
     //
     outputs::mainfn_append("   jsr _print__u24_xx");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -1386,6 +1512,7 @@ fn as_type_ptr(part: LinePart) -> Result<(), VError> {
     let value = part.get_next().next;
     let value_part = part.get_next();
     let resolved: String;
+    let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used("print__ptr");
 
@@ -1399,6 +1526,8 @@ fn as_type_ptr(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ldx {resolved}"));
     outputs::mainfn_append(&format!("   ldy {resolved}+1"));
     outputs::mainfn_append("   jsr _print__ptr");
+    outputs::mainfn_append(&format!("   ora {err_var_res}"));
+    outputs::mainfn_append(&format!("   sta {err_var_res}"));
     outputs::mainfn_append("");
 
     return Ok(());

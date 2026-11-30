@@ -11,10 +11,12 @@ fn main
     var__u8 a
     var__u8 ctr
     var__bool _cmpres
+    var__bool _error
     var__u8 _stk_8_0
     var__u8 _stk_8_1
 
     # vardef lines
+    equals__bool_bool ._error false
     equals__u8_u8 .a 30
     equals__u8_u8 .ctr 0
 

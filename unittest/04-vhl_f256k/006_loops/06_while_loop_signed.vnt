@@ -1,0 +1,21 @@
+fn main() {
+	// declarations
+	let mut ctr: i8;
+	let mut outfile: file;
+
+	outfile.create("out.utest")?!
+
+	outfile.writeln("#---------------------------------------#")?
+	outfile.writeln("# PRINT VALUES FROM -10 TO +10          #")?
+	outfile.writeln("#---------------------------------------#")?
+	outfile.writeln()?
+
+	ctr = -10;
+	while ctr 10 <= {
+		outfile.writeln("ctr = {}", ctr)?
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+	
+	outfile.close()?
+}

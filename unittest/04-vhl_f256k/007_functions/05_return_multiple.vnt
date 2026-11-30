@@ -10,24 +10,24 @@ fn returns_tens() -> (u8, u8) {
 }
 
 fn main() {
-	let retvalA: u8;
-	let retvalB: u8;
-	let outfile: file;
+	let mut retvalA: u8;
+	let mut retvalB: u8;
+	let mut outfile: file;
 
-	outfile.create("out.utest");
+	outfile.create("out.utest")?!
 
-	outfile.writeln("#----------------------------------------------#");
-	outfile.writeln("# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #");
-	outfile.writeln("#----------------------------------------------#");
-	outfile.writeln();
+	outfile.writeln("#----------------------------------------------#")?
+	outfile.writeln("# CALL A FUNCTION (WITH A SINGLE RETURN VALUE) #")?
+	outfile.writeln("#----------------------------------------------#")?
+	outfile.writeln()?
 
 	(retvalA, retvalB) = returns_fives();
-	outfile.writeln("returns_fives() -> ({}, {})", retvalA, retvalB);
-	outfile.writeln();
+	outfile.writeln("returns_fives() -> ({}, {})", retvalA, retvalB)?
+	outfile.writeln()?
 	//
 	(retvalA, retvalB) = returns_tens();
-	outfile.writeln("returns_tens() -> ({}, {})", retvalA, retvalB);
-	outfile.writeln();
+	outfile.writeln("returns_tens() -> ({}, {})", retvalA, retvalB)?
+	outfile.writeln()?
 
-	outfile.close();
+	outfile.close()?
 }

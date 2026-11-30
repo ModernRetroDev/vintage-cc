@@ -1,6 +1,7 @@
 fn _traceback_next
     ptr__str _arg_0__srcfile
     var__u16 _arg_1__ln_no
+    var__bool _error
 
     print__char ' '
     print__char ' '

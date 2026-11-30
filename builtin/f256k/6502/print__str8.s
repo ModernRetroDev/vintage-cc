@@ -27,14 +27,22 @@ _print__str8:
    sta ZP_PTR_2
    ; zero out iteration counter, Y
    ldy #0
-   ; increment ZP_PTR_1 by 5 bytes
+   ; increment ZP_PTR_1 by 6 bytes
    clc
    lda ZP_PTR_1
    adc #6
-   sta ZP_PTR_1
+   sta ZP_PTR_3
    lda ZP_PTR_1+1
    adc #0
+   sta ZP_PTR_3+1
+   ; ...then dereference it: ZP_PTR_1 = pointer to data start
+   ldy #0
+   lda (ZP_PTR_3),y
+   sta ZP_PTR_1
+   iny
+   lda (ZP_PTR_3),y
    sta ZP_PTR_1+1
+   ldy #0
 print__str8_loop:
    cpy ZP_PTR_2
    beq print__str8_done
@@ -49,6 +57,8 @@ print__str8_loop:
    ; print an end of line character
    lda #$0D
    jsr _putchar
+   cmp #0
+   bne print__str8_error
    ldx #0
    iny
    bra print__str8_loop
@@ -58,6 +68,8 @@ print__str8_check_backslash:
    bne print__str8_check_unhandled
    ; print out a backslash
    jsr _putchar
+   cmp #0
+   bne print__str8_error
    ldx #0
    iny
    bra print__str8_loop
@@ -75,7 +87,13 @@ print__str8_unescaped:
    bra print__str8_loop
 print__str8_unescaped_print:
    jsr _putchar
+   cmp #0
+   bne print__str8_error
    iny
    bra print__str8_loop
+print__str8_error:
+   lda #1 ; error
+   rts
 print__str8_done:
+   lda #0 ; success
    rts

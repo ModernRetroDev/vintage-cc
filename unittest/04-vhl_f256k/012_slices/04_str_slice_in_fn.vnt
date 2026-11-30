@@ -1,0 +1,42 @@
+fn writestr(s: str, outfile: mut file) {
+    outfile.writeln("Hello from printstr():")?
+    outfile.writeln(" ^^^ `{}`", s)?
+}
+
+fn main() {
+    // declarations
+    let     sstr:    str = "abcdefghij";
+    let     sslice:  ~str;
+    let mut outfile: file;
+    let     sslice_len: u16;
+
+    outfile.create("out.utest")?!
+
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln("# PRINT ALL VALUES FROM WITHIN SLICES #")?
+    outfile.writeln("#-------------------------------------#")?
+    outfile.writeln()?
+
+    outfile.writeln("sstr = `{}`", sstr)?
+    outfile.writeln()?
+
+    sslice = sstr[..];
+
+    sslice_len = sslice.len();
+
+    outfile.writeln("sslice = sstr[..] -----")?
+    outfile.writeln("sslice.len() = {}", sslice_len)?
+    outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
+    outfile.writeln()?
+
+    writestr(sslice, outfile);
+
+    if true {
+        outfile.writeln("tis true...")?
+    }
+    if false {
+        outfile.writeln("tis NOT true...")?
+    }
+
+    outfile.close()?
+}

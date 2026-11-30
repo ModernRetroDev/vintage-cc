@@ -244,8 +244,11 @@ pub fn as_slice(part: &LinePart, line: &str) -> Result<(), VError> {
         //--------------------------------------------------------------------//
         // Slicing may fail; if it does the program will panic.               //
         //--------------------------------------------------------------------//
-        // we will need a `._error` var for this type of slice
-        outputs::set_can_term_in_active_fn();
+        // we will need a `._error` or `._terminate` var for this type of slice
+        match &outputs::get_active_fn()[..] {
+            "main" => outputs::set_error_in_active_fn(),
+            _ => outputs::set_can_term_in_active_fn(),
+        };
         outputs::set_on_fail_terminate(9);
         outputs::handle_terminate_on_fail(true, 9, "Slice Index Out of Bounds");
     }

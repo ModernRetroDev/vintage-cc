@@ -1,0 +1,1 @@
+#-------------------------------------## PRINT ALL VALUES FROM WITHIN SLICES ##-------------------------------------#sstr = `abcdefghij`sslice = sstr[-5..] -----sslice.len() = 5sslice = sstr[..] = `fghij`

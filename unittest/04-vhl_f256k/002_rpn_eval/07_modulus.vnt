@@ -1,0 +1,161 @@
+fn test_unsigned(outfile: mut file) {
+	let a8: u8;
+	let b8: u8;
+	let res8: u8;
+	//
+	let a16: u16;
+	let b16: u16;
+	let mut res16: u16;
+	//
+	let a24: u24;
+	let b24: u24;
+	let res24: u24;
+
+	a8 = 105;
+	b8 = 10;
+	res8 = a8 b8 %?
+
+	outfile.writeln("(u8): 105 % 10 = 5; got {}", res8)?
+
+
+	a16 = 1050;
+	b16 = 100;
+	res16 = a16 b16 %?
+
+	outfile.writeln("(u16): 1050 % 100 = 50; got {}", res16)?
+
+
+	res16 = a16 b8 %?
+	outfile.writeln("(u16/u8): 1050 % 10 = 0; got {}", res16)?
+	outfile.writeln()?
+
+
+	a24 = 100000;
+	b24 = 30000;
+	res24 = a24 b24 %?
+
+	outfile.writeln("(u24): 100000 % 30000 = 10000; got {}", res24)?
+	outfile.writeln()?
+	outfile.writeln()?
+
+}
+
+fn test_i8(outfile: mut file) {
+	let mut sa8: i8;
+	let mut sb8: i8;
+	let mut sres8: i8;
+
+	sa8 = 105;
+	sb8 = 10;
+	sres8 = sa8 sb8 %?
+
+	outfile.writeln("(i8): 105 % 10 = 5; got {}", sres8)?
+
+	sa8 = -105;
+	sb8 = 10;
+	sres8 = sa8 sb8 %?
+
+	outfile.writeln("(i8): (-105) % 10 = -5; got {}", sres8)?
+
+	sa8 = 105;
+	sb8 = -10;
+	sres8 = sa8 sb8 %?
+
+	outfile.writeln("(i8): 105 % (-10) = -5; got {}", sres8)?
+
+	sa8 = -105;
+	sb8 = -10;
+	sres8 = sa8 sb8 %?
+
+	outfile.writeln("(i8): (-105) % (-10) = 5; got {}", sres8)?
+	outfile.writeln()?
+}
+
+fn test_i16(outfile: mut file) {
+	let mut sa16: i16;
+	let mut sb16: i16;
+	let mut sres16: i16;
+
+	sa16 = 1050;
+	sb16 = 100;
+	sres16 = sa16 sb16 %?
+
+	outfile.writeln("(i16): 1050 % 100 = 50; got {}", sres16)?
+
+	sa16 = -1050;
+	sb16 = 100;
+	sres16 = sa16 sb16 %?
+
+	outfile.writeln("(i16): (-1050) % 100 = -50; got {}", sres16)?
+
+	sa16 = 1050;
+	sb16 = -100;
+	sres16 = sa16 sb16 %?
+
+	outfile.writeln("(i16): 1050 % (-100) = -50; got {}", sres16)?
+
+	sa16 = -1050;
+	sb16 = -100;
+	sres16 = sa16 sb16 %?
+
+	outfile.writeln("(i16): (-1050) % (-100) = 50; got {}", sres16)?
+	outfile.writeln()?
+}
+
+fn test_i24(outfile: mut file) {
+	let mut a: i24;
+	let mut b: i24;
+	let mut res: i24;
+
+	a = 100000;
+	b = 30000;
+	res = a b %?
+
+	outfile.writeln("(i24): 100000 % 30000 = 10000; got {}", res)?
+
+	a = -100000;
+	b = 30000;
+	res = a b %?
+
+	outfile.writeln("(i24): (-100000) % 30000 = -10000; got {}", res)?
+
+	a = 100000;
+	b = -30000;
+	res = a b %?
+
+	outfile.writeln("(i24): 100000 % (-30000) = -10000; got {}", res)?
+
+	a = -100000;
+	b = -30000;
+	res = a b %?
+
+	outfile.writeln("(i24): (-100000) % (-30000) = 10000; got {}", res)?
+	outfile.writeln()?
+}
+
+fn main() {
+	// declarations
+	let mut outfile: file;
+
+	outfile.create("out.utest")?!
+
+	outfile.writeln("#-----------------------------------#")?!
+	outfile.writeln("# TEST MODULUS OF U8/U16/U24 VALUES #")?
+	outfile.writeln("#-----------------------------------#")?
+	outfile.writeln()?
+
+	outfile.writeln("Unsigned Values")?
+	outfile.writeln("===============")?
+	test_unsigned(outfile);
+
+	outfile.writeln("Signed Values")?
+	outfile.writeln("=============")?
+
+	test_i8(outfile);
+	test_i16(outfile);
+	test_i24(outfile);
+
+
+
+	outfile.close()?!
+}

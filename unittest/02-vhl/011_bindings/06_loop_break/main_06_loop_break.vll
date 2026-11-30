@@ -10,7 +10,11 @@ fn main
     # vardecl lines
     var__u8 val
     var__u8 notset
+    var__bool _error
     var__u8 _stk_8_0
+
+    # vardef lines
+    equals__bool_bool ._error false
 
     # loop {
     loop

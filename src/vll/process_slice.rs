@@ -130,7 +130,10 @@ fn as_slice_xy(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -331,7 +334,10 @@ fn as_slice_xiy(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -536,7 +542,10 @@ fn as_slice_xyi(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -744,7 +753,10 @@ fn as_slice_xiyi(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_xy {} {}", lhs, rhs));
     //
@@ -1001,7 +1013,10 @@ fn as_slice_from(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_from {} {}", lhs, rhs));
     //
@@ -1142,7 +1157,10 @@ fn as_slice_fromi(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_from {} {}", lhs, rhs));
     //
@@ -1287,7 +1305,10 @@ fn as_slice_to(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_to {} {}", lhs, rhs));
     //
@@ -1428,7 +1449,10 @@ fn as_slice_toi(part: LinePart) -> Result<(), VError> {
         _ => unreachable!(),
     }
 
-    let termvar_res = get::terminate_fullname();
+    let termvar_res = match &outputs::get_active_fn()[..] {
+        "main" => get::errvar_fullname(),
+        _ => get::terminate_fullname(),
+    };
 
     outputs::mainfn_append(&format!("   ; slice_toi {} {}", lhs, rhs));
     //

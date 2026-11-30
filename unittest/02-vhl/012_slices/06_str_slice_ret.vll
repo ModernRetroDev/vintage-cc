@@ -9,6 +9,7 @@ endglobal
 fn _traceback_next
     ptr__str _arg_0__srcfile
     var__u16 _arg_1__ln_no
+    var__bool _error
 
     print__char ' '
     print__char ' '
@@ -22,6 +23,7 @@ fn _traceback_start
     ptr__str _arg_0__srcfile
     var__u16 _arg_1__ln_no
     ptr__str _arg_2__errmsg
+    var__bool _error
 
     setout__default
 
