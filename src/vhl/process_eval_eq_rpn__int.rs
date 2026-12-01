@@ -368,7 +368,11 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         check::set_bind_def(&varname, ln_no)?;
         check::indexable_elems_are_mut(&varname, ln_no)?;
     } else {
-        outputs::lines_main_push(&format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
+        let varname_res = fn_args::resolve_varname(&varname);
+        outputs::lines_main_push(&format!(
+            "    {} {} .{}_0",
+            eq_fn, varname_res, stk_basename
+        ));
         check::set_bind_def(&varname, ln_no)?;
         check::indexable_elems_are_mut(&varname, ln_no)?;
     }

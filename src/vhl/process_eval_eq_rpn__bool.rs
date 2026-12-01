@@ -312,7 +312,11 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             eq_fn, resolved_var, stk_basename
         ));
     } else {
-        outputs::lines_main_push(&format!("    {} .{} .{}_0", eq_fn, varname, stk_basename));
+        let varname_res = fn_args::resolve_varname(&varname);
+        outputs::lines_main_push(&format!(
+            "    {} {} .{}_0",
+            eq_fn, varname_res, stk_basename
+        ));
         check::set_bind_def(&varname, ln_no)?;
     }
 

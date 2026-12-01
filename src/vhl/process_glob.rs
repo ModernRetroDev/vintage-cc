@@ -15,6 +15,13 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     let is_mutable: bool;
     let is_undef: bool = false;
 
+    if outputs::get_active_fn() == "" {
+        return errmsg(
+            part.ln_no,
+            &format!("Statement `glob` not allowed outside functions; did you mean `global`?"),
+        );
+    }
+
     if outputs::get_fn_nondef_lns_started_in_active_fn() {
         return errmsg(
             part.ln_no,

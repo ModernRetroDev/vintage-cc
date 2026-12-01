@@ -430,7 +430,7 @@ pub fn as_types_sb_u8(part: LinePart) -> Result<(), VError> {
 
     rhs_res = get::var_fullname(&rhs);
 
-    outputs::mainfn_append(&format!("   ; equals__sb_u8 {} {} {}", lhs, sb_no, rhs));
+    outputs::mainfn_append(&format!("   ; equals__sb_u8 {} {} {}", lhs, rhs, sb_no));
     outputs::mainfn_append(&format!("   lda {rhs_res}"));
     outputs::mainfn_append(&format!("   sta {lhs_res}+{sb_no}"));
     outputs::mainfn_append("");
