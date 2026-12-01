@@ -5,4 +5,5 @@ _print__char:
    ;-----------------------------------------------------;
    ; print out a single character
    jsr CHROUT
+   lda #0 ; success
    rts

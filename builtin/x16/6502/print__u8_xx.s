@@ -50,4 +50,5 @@ _print__u8_xx__arabic_low:
    jsr CHROUT
 
 _print__u8_xx__out:
+   lda #0 ; success
    rts

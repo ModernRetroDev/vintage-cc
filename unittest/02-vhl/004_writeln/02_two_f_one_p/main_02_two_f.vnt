@@ -1,0 +1,25 @@
+fn shutdown() {
+    // turn off the system now
+    _asm("   ; shut off the system immediately");
+    _asm("   ldx #$42");
+    _asm("   ldy #$01");
+    _asm("   lda #$00");
+    _asm("   jsr $FEC9");
+}
+
+fn main() {
+    let mut file1: file;
+    let mut file2: file;
+
+    file1.create("02_outfile_1.utest")?!
+    file2.create("02_outfile_2.utest")?!
+
+    file1.writeln("[1] hello file 1!!!")?!
+    file2.writeln("[2] hello file 2!!!")?!
+    file1.writeln("also file 1~~~~~")?!
+    file2.writeln("but file 2~~~~~")?!
+
+    file1.close()?!
+    file2.close()?!
+    shutdown();
+}

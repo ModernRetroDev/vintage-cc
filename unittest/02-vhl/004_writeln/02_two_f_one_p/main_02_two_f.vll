@@ -1,0 +1,167 @@
+global _
+    var__bool _file_error
+    var__u8 _file_channel
+    arr8__u8,13 _file_channels
+    var__str8,110 _file_name_buf
+
+endglobal
+
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+    var__bool _error
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
+fn _get_free_file_channel
+    var__u8   ctr
+    var__u8   loop_alloc_u8
+    var__u8   next
+    var__bool cmpres
+    ptr__u8   uptr_u8
+
+    equals__bool_bool .._._file_error true
+
+    equals__u8_u8 .ctr 1
+    ref__arr8__unsafe .uptr_u8 .._._file_channels .ctr
+
+    get_alloc__arr8 .loop_alloc_u8 .._._file_channels
+
+    loop
+        eval_eq__u8 .cmpres .loop_alloc_u8 .ctr
+        if .cmpres
+            return
+        endif
+
+        equals__u8_u8ptr .next .uptr_u8
+        ifnot .next
+            # This slot is free
+            equals__u8_u8 .._._file_channel .ctr
+            equals__u8ptr_u8 .uptr_u8 1
+            equals__bool_bool .._._file_error false
+            break
+        endif
+
+        # increment up to next value in array
+        increment__ptr .uptr_u8
+        increment__u8 .ctr
+    endloop
+endfn
+
+fn shutdown
+    lang_asm "   ; shut off the system immediately"
+    lang_asm "   ldx #$42"
+    lang_asm "   ldy #$01"
+    lang_asm "   lda #$00"
+    lang_asm "   jsr $FEC9"
+endfn
+
+fn main
+    # vardecl lines
+    var__file file1
+    var__file file2
+    var__bool _error
+    var__bool _terminate
+
+    # vardef lines
+    equals__bool_bool ._error false
+
+    # file1.create("02_outfile_1.utest")?!
+    call _get_free_file_channel
+    ifnot .._._file_error
+        copy__str8 .._._file_name_buf "@:"
+        ifnot ._error
+            concat__str8 .._._file_name_buf "02_outfile_1.utest"
+            ifnot ._error
+                concat__str8 .._._file_name_buf ",S,W"
+                ifnot ._error
+                    setup__file .file1 'w' .._._file_channel .._._file_name_buf
+                    open__file .file1
+                endif
+            endif
+        endif
+    else
+        equals__bool_bool ._error true
+    endif
+
+    panic__on_err ._error "main_02_two_f.vnt" 14 ""
+    # file2.create("02_outfile_2.utest")?!
+    call _get_free_file_channel
+    ifnot .._._file_error
+        copy__str8 .._._file_name_buf "@:"
+        ifnot ._error
+            concat__str8 .._._file_name_buf "02_outfile_2.utest"
+            ifnot ._error
+                concat__str8 .._._file_name_buf ",S,W"
+                ifnot ._error
+                    setup__file .file2 'w' .._._file_channel .._._file_name_buf
+                    open__file .file2
+                endif
+            endif
+        endif
+    else
+        equals__bool_bool ._error true
+    endif
+
+    panic__on_err ._error "main_02_two_f.vnt" 15 ""
+    # file1.writeln("[1] hello file 1!!!")?!
+    setout__file .file1
+    print__str8 "[1] hello file 1!!!"
+    print__endl
+    setout__default
+
+    panic__on_err ._error "main_02_two_f.vnt" 17 ""
+    # file2.writeln("[2] hello file 2!!!")?!
+    setout__file .file2
+    print__str8 "[2] hello file 2!!!"
+    print__endl
+    setout__default
+
+    panic__on_err ._error "main_02_two_f.vnt" 18 ""
+    # file1.writeln("also file 1~~~~~")?!
+    setout__file .file1
+    print__str8 "also file 1~~~~~"
+    print__endl
+    setout__default
+
+    panic__on_err ._error "main_02_two_f.vnt" 19 ""
+    # file2.writeln("but file 2~~~~~")?!
+    setout__file .file2
+    print__str8 "but file 2~~~~~"
+    print__endl
+    setout__default
+
+    panic__on_err ._error "main_02_two_f.vnt" 20 ""
+    # file1.close()?!
+    close__file .file1
+
+    panic__on_err ._error "main_02_two_f.vnt" 22 ""
+    # file2.close()?!
+    close__file .file2
+
+    panic__on_err ._error "main_02_two_f.vnt" 23 ""
+    # shutdown();
+    call shutdown
+
+endfn
+

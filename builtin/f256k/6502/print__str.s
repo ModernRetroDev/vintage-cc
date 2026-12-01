@@ -30,5 +30,6 @@ _print__str:
 
 _print__str_as_str8:
    jsr _print__str8
+   lda #0 ; success
    rts
 

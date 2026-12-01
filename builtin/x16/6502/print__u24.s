@@ -81,6 +81,7 @@ _print__u24__show:
    ; else: value is zero
    lda #$30 ; `0`
    jsr CHROUT
+   lda #0 ; success
    rts
 
 _print__u24__show_nonzero:
@@ -100,4 +101,5 @@ _print__u24__show_nonzero:
    cmp #0
    bne _print__u24__show_nonzero
    ; else: last digit printed
+   lda #0 ; success
    rts

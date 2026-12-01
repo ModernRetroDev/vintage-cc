@@ -93,4 +93,5 @@ print__str8_unescaped_print:
    iny
    bra print__str8_loop
 print__str8_done:
+   lda #0 ; success
    rts

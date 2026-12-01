@@ -139,4 +139,5 @@ _print__str16__unescaped_print:
    jsr _putchar
    bra _print__str16__loop_start
 _print__str16__done:
+   lda #0 ; success
    rts
