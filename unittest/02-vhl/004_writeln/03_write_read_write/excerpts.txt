@@ -1,0 +1,1 @@
+Read char `[`Read char `1`Read char `]`Read char ` `Read char `h`Read line `[1] hello file 1!!!`Read line `also file 1~~~~~`

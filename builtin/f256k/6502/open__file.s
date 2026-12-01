@@ -5,6 +5,10 @@ _open__file:
    ;-----------------------------------------------------;
    ; CLOBBERS ZP_PTR_2, ZP_PTR_3, and ZP_PTR_4.          ;
    ;-----------------------------------------------------;
+   ;-----------------------------------------------------;
+   ; READ PORT: invalidate the readchar look-ahead byte
+   stz VINTAGE_IN_PENDING
+
    lda ZP_PTR_1
    sta ZP_PTR_2
    lda ZP_PTR_1+1
