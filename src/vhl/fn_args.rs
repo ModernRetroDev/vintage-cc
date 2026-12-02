@@ -686,22 +686,23 @@ pub fn is_type_bool(ln_no: u64, epart: &str, deref_okay: bool) -> bool {
     return false;
 }
 
-pub fn get_bool_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Option<String> {
+pub fn get_bool_value_str(ln_no: u64, epart: &str, deref_okay: bool) -> Result<String, VError> {
     if !is_type_bool(ln_no, epart, deref_okay) {
-        return None;
+        _ = errmsg(ln_no, &format!("Failed to get bool value of `{}`.", epart));
+        return Err(VError::Handled);
     }
 
     match epart {
         "false" | "false;" => {
-            return Some("false".to_string());
+            return Ok("false".to_string());
         }
         "true" | "true;" => {
-            return Some("true".to_string());
+            return Ok("true".to_string());
         }
-        _ => {}
+        _ => {
+            return get::resolved_arg(ln_no, epart);
+        }
     }
-
-    return None;
 }
 
 // pub fn is_type_str(ln_no: u64, epart: &str, deref_okay: bool) -> bool {

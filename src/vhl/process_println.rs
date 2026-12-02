@@ -51,12 +51,28 @@ fn as_type_i8_b(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8_b {}", i8_arg));
 }
 
+fn as_type_i8_x(i8_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i8_x {}", i8_arg));
+}
+
+fn as_type_i8_xx(i8_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i8_xx {}", i8_arg));
+}
+
 fn as_type_i8ptr(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8ptr {}", i8_arg));
 }
 
 fn as_type_i8ptr_b(i8_arg: &str) {
     outputs::lines_main_push(&format!("    print__i8ptr_b {}", i8_arg));
+}
+
+fn as_type_i8ptr_x(i8_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i8ptr_x {}", i8_arg));
+}
+
+fn as_type_i8ptr_xx(i8_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i8ptr_xx {}", i8_arg));
 }
 
 fn as_type_i16(i16_arg: &str) {
@@ -67,12 +83,28 @@ fn as_type_i16_b(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16_b {}", i16_arg));
 }
 
+fn as_type_i16_x(i16_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i16_x {}", i16_arg));
+}
+
+fn as_type_i16_xx(i16_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i16_xx {}", i16_arg));
+}
+
 fn as_type_i16ptr(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16ptr {}", i16_arg));
 }
 
 fn as_type_i16ptr_b(i16_arg: &str) {
     outputs::lines_main_push(&format!("    print__i16ptr_b {}", i16_arg));
+}
+
+fn as_type_i16ptr_x(i16_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i16ptr_x {}", i16_arg));
+}
+
+fn as_type_i16ptr_xx(i16_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i16ptr_xx {}", i16_arg));
 }
 
 fn as_type_i24(i24_arg: &str) {
@@ -83,12 +115,28 @@ fn as_type_i24_b(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24_b {}", i24_arg));
 }
 
+fn as_type_i24_x(i24_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i24_x {}", i24_arg));
+}
+
+fn as_type_i24_xx(i24_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i24_xx {}", i24_arg));
+}
+
 fn as_type_i24ptr(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24ptr {}", i24_arg));
 }
 
 fn as_type_i24ptr_b(i24_arg: &str) {
     outputs::lines_main_push(&format!("    print__i24ptr_b {}", i24_arg));
+}
+
+fn as_type_i24ptr_x(i24_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i24ptr_x {}", i24_arg));
+}
+
+fn as_type_i24ptr_xx(i24_arg: &str) {
+    outputs::lines_main_push(&format!("    print__i24ptr_xx {}", i24_arg));
 }
 
 fn as_type_u8(u8_arg: &str) {
@@ -608,6 +656,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     "$:b" => {
                                         as_type_i8_b(&resolved_arg);
                                     }
+                                    "$:x" => {
+                                        as_type_i8_x(&resolved_arg);
+                                    }
+                                    "$:X" => {
+                                        as_type_i8_xx(&resolved_arg);
+                                    }
                                     _ => {
                                         return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i8 `{}`.",
@@ -620,6 +674,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     }
                                     "$:b" => {
                                         as_type_i8ptr_b(&resolved_arg);
+                                    }
+                                    "$:x" => {
+                                        as_type_i8ptr_x(&resolved_arg);
+                                    }
+                                    "$:X" => {
+                                        as_type_i8ptr_xx(&resolved_arg);
                                     }
                                     _ => {
                                         return errmsg(part.ln_no, &format!(
@@ -634,6 +694,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     "$:b" => {
                                         as_type_i16_b(&resolved_arg);
                                     }
+                                    "$:x" => {
+                                        as_type_i16_x(&resolved_arg);
+                                    }
+                                    "$:X" => {
+                                        as_type_i16_xx(&resolved_arg);
+                                    }
                                     _ => {
                                         return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i16 `{}`.",
@@ -646,6 +712,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     }
                                     "$:b" => {
                                         as_type_i16ptr_b(&resolved_arg);
+                                    }
+                                    "$:x" => {
+                                        as_type_i16ptr_x(&resolved_arg);
+                                    }
+                                    "$:X" => {
+                                        as_type_i16ptr_xx(&resolved_arg);
                                     }
                                     _ => {
                                         return errmsg(part.ln_no, &format!(
@@ -660,6 +732,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     "$:b" => {
                                         as_type_i24_b(&resolved_arg);
                                     }
+                                    "$:x" => {
+                                        as_type_i24_x(&resolved_arg);
+                                    }
+                                    "$:X" => {
+                                        as_type_i24_xx(&resolved_arg);
+                                    }
                                     _ => {
                                         return errmsg(part.ln_no, &format!(
                                                 "Unsupported formatting `{}` provided for a i24 `{}`.",
@@ -672,6 +750,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     }
                                     "$:b" => {
                                         as_type_i24ptr_b(&resolved_arg);
+                                    }
+                                    "$:x" => {
+                                        as_type_i24ptr_x(&resolved_arg);
+                                    }
+                                    "$:X" => {
+                                        as_type_i24ptr_xx(&resolved_arg);
                                     }
                                     _ => {
                                         return errmsg(part.ln_no, &format!(

@@ -17,7 +17,7 @@ fn as_type_bool(part: LinePart) -> Result<(), VError> {
 
     outputs::set_var_index(&globname);
     outputs::varnames_append(&globname);
-    outputs::vartypes_append("u8:bool");
+    outputs::vartypes_append("bool:ptr");
     outputs::varvalues_append(u16_bytes);
 
     return Ok(());

@@ -245,21 +245,11 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
                     if vtype == "bool:ptr" {
                         resolved_arg = epart.to_string();
                     } else {
-                        match fn_args::get_bool_value_str(ln_no, epart, true) {
-                            Some(bval) => {
-                                resolved_arg = bval.clone();
-                            }
-                            None => {
-                                return errmsg(
-                                    ln_no,
-                                    &format!("Failed to get bool value of `{}`.", epart),
-                                );
-                            }
-                        }
+                        resolved_arg = fn_args::get_bool_value_str(ln_no, epart, true)?;
                     }
 
                     outputs::lines_main_push(&format!(
-                        "    equals__bool_bool{} .{}_{} .{}",
+                        "    equals__bool_bool{} .{}_{} {}",
                         epart_ptr_str, stk_basename, cur_stk_sz, resolved_arg
                     ));
                 } else {
@@ -276,6 +266,7 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
                         stk_basename, cur_stk_sz, epart
                     ));
                 } else {
+                    check::is_unincluded_global(ln_no, epart)?;
                     return errmsg(
                         ln_no,
                         &format!("Undeclared-variable/Unsupported-value `{}` in eval.", epart),
@@ -287,19 +278,12 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     }
 
     if array::arg_is_array(&varname) {
+        outputs::set_error_in_active_fn();
         let eval_final: String = format!(".{}_0", stk_basename);
         array::store_value(ln_no, &varname, &eval_final)?;
     } else if var_is_deref {
         let deref_eq_fn: String = format!("equals__u8ptr_u8");
-        let tempptr: String = match fn_args::get_bool_value_str(ln_no, &varname, true) {
-            Some(tempstr) => tempstr,
-            None => {
-                return errmsg(
-                    ln_no,
-                    &format!("Failed to get bool deref of `{}`.", varname),
-                );
-            }
-        };
+        let tempptr = fn_args::get_bool_value_str(ln_no, &varname, true)?;
 
         outputs::lines_main_push(&format!(
             "    {} .{} .{}_0",

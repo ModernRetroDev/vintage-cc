@@ -589,7 +589,7 @@ impl GlobalBlock {
             let arr8len = self.arr8_len0[arr8ind];
 
             match &arr8type[..] {
-                "u8" => {
+                "bool" | "u8" => {
                     self.lines_vardefs
                         .push(format!("{}: ; type: arr8__{}", arr8name, arr8type));
                     self.lines_vardefs.push(format!(

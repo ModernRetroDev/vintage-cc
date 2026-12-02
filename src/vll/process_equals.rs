@@ -392,8 +392,14 @@ fn as_types_str_str(part: LinePart) -> Result<(), VError> {
 pub fn now(part: LinePart) -> Result<(), VError> {
     match &part.next[..] {
         //--------------------------------------------------------------------//
+        "equals__boolptr_bool" => {
+            return process_equals__u8::as_types_boolptr_bool(part);
+        }
         "equals__bool_bool" => {
             return process_equals__u8::as_types_bool_bool(part);
+        }
+        "equals__bool_boolptr" => {
+            return process_equals__u8::as_types_bool_boolptr(part);
         }
         "equals__char_char" => {
             return process_equals__u8::as_types_char_char(part);

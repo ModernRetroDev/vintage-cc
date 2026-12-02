@@ -77,15 +77,15 @@ fn as_type_arr8(part: LinePart, safe_op: bool) -> Result<(), VError> {
     };
 
     let ref_fn_str: String = match &array_btype[..] {
-        "u8" => {
+        "bool" | "char" | "u8" | "i8" => {
             builtins::mark_as_used(&format!("ref__arr8{}", unsafe_tag));
             format!("_ref__arr8{}", unsafe_tag)
         }
-        "u16" => {
+        "u16" | "i16" => {
             builtins::mark_as_used(&format!("ref__arr8_2b{}", unsafe_tag));
             format!("_ref__arr8_2b{}", unsafe_tag)
         }
-        "u24" => {
+        "u24" | "i24" => {
             builtins::mark_as_used(&format!("ref__arr8_3b{}", unsafe_tag));
             format!("_ref__arr8_3b{}", unsafe_tag)
         }
@@ -237,7 +237,7 @@ fn as_type_arr16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     }
 
     let ref_fn_str: String = match &array_btype[..] {
-        "u8" | "i8" => {
+        "bool" | "char" | "u8" | "i8" => {
             builtins::mark_as_used(&format!("ref__arr16{}", unsafe_tag));
             format!("_ref__arr16{}", unsafe_tag)
         }
@@ -396,7 +396,7 @@ fn as_type_slice16(part: LinePart, safe_op: bool) -> Result<(), VError> {
     };
 
     let ref_fn_str: String = match &slice_btype[..] {
-        "u8" | "i8" | "bool" | "char" | "str" => {
+        "bool" | "char" | "str" | "u8" | "i8" => {
             builtins::mark_as_used(&format!("ref__arr16{}", unsafe_tag));
             format!("_ref__arr16{}", unsafe_tag)
         }

@@ -78,6 +78,16 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
         global_blk_name = "_".to_string();
     }
 
+    if !outputs::globalblk_is_defined(&global_blk_name) {
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "Specified global block `{}` does not exist.",
+                &global_blk_name
+            ),
+        );
+    }
+
     let glob_vartype = match outputs::get_global_vartype(&global_blk_name, &varname_only) {
         Some(vt) => vt,
         None => {
@@ -93,8 +103,8 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
                 return errmsg(
                     part.ln_no,
                     &format!(
-                        "Specified global block `{}` does not exist.",
-                        &global_blk_name
+                        "Specified global `{}::{}` does not exist.",
+                        &global_blk_name, &varname_only
                     ),
                 );
             }

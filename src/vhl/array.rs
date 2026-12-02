@@ -287,6 +287,7 @@ pub fn get_reference(
     let array_size: u8;
     let array_name: String;
     let elem_index_str: String;
+    let mut elem_index_res: String;
     let ind_is_unsafe: bool;
     let may_terminate: bool;
     let ptr_varname: String;
@@ -309,10 +310,28 @@ pub fn get_reference(
     let arrayname_res: String = fn_args::resolve_varname(&array_name);
 
     (elem_index_str, ind_is_unsafe) = get_array_index(ln_no, arg);
+    elem_index_res = format!(".{elem_index_str}");
 
     match outputs::get_vartype(&elem_index_str) {
         Some(vtype) => {
             index_vartype = Some(vtype.to_string());
+            if outputs::varname_is_fn_arg_in_active_fn(&elem_index_str) {
+                elem_index_res = outputs::get_fn_arg_varname_in_active_fn(&elem_index_str);
+            } else if outputs::varname_is_global_ref_in_active_fn(&elem_index_str) {
+                if elem_index_str.contains("::") {
+                    let mut gblk_name: String = "".to_string();
+                    let mut gvar_name: String = "".to_string();
+
+                    for (partind, partval) in elem_index_str.split("::").enumerate() {
+                        match partind {
+                            0 => gblk_name = partval.to_string(),
+                            1 => gvar_name = partval.to_string(),
+                            _ => {}
+                        }
+                    }
+                    elem_index_res = format!("..{}.{}", gblk_name, gvar_name);
+                }
+            }
         }
         None => {}
     }
@@ -358,8 +377,8 @@ pub fn get_reference(
                         return Err(VError::Handled);
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__arr8{} .{} {} .{}",
-                        unsafe_str, ptr_varname, arrayname_res, elem_index_str
+                        "    ref__arr8{} .{} {} {}",
+                        unsafe_str, ptr_varname, arrayname_res, elem_index_res
                     ));
                 }
                 "u16" => {
@@ -374,8 +393,8 @@ pub fn get_reference(
                         return Err(VError::Handled);
                     }
                     outputs::lines_main_push(&format!(
-                        "    ref__arr16{} .{} {} .{}",
-                        unsafe_str, ptr_varname, arrayname_res, elem_index_str
+                        "    ref__arr16{} .{} {} {}",
+                        unsafe_str, ptr_varname, arrayname_res, elem_index_res
                     ));
                 }
                 _ => {

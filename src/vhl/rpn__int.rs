@@ -1,3 +1,4 @@
+use crate::vhl::check;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::outputs;
@@ -152,6 +153,7 @@ pub fn eval_rpn_int(
                         req_elem_sz = 2;
                     }
                 } else {
+                    check::is_unincluded_global(ln_no, epart)?;
                     _ = errmsg(
                         ln_no,
                         &format!("Undeclared-variable/Unsupported-value `{}` in eval.", epart),
@@ -1048,6 +1050,7 @@ pub fn eval_rpn_int(
                             }
                         }
                     } else {
+                        check::is_unincluded_global(ln_no, epart)?;
                         _ = errmsg(
                             ln_no,
                             &format!("Undeclared-variable/Unsupported-value `{}` in eval.", epart),

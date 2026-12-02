@@ -210,6 +210,7 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
     }
 
     if outputs::get_vartype(&eval_parts[4]).is_none() {
+        check::is_unincluded_global(part.ln_no, &eval_parts[4])?;
         errmsg(
             part.ln_no,
             &format!(
@@ -271,7 +272,7 @@ fn is_enumerated_for_loop(part: LinePart) -> Result<bool, VError> {
             part.ln_no,
             &format!(
                 "FOR: Expected loop_next variable or `_`; got `{}`.",
-                eval_parts[0]
+                loopable_next
             ),
         )?;
         return Err(VError::Handled);
@@ -339,6 +340,7 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
     }
 
     if outputs::get_vartype(&eval_parts[4]).is_none() {
+        check::is_unincluded_global(part.ln_no, &eval_parts[4])?;
         errmsg(
             part.ln_no,
             &format!(
@@ -400,7 +402,7 @@ fn is_enumerated_for_all_loop(part: LinePart) -> Result<bool, VError> {
             part.ln_no,
             &format!(
                 "FOR: Expected loop_next variable or `_`; got `{}`.",
-                eval_parts[0]
+                loopable_next
             ),
         )?;
         return Err(VError::Handled);
@@ -626,6 +628,7 @@ fn as_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
     };
 
     let lpvar_eq_fn: String = match &basetype_loopable[..] {
+        "bool" => "equals__bool_boolptr".to_string(),
         "char" => "equals__u8_u8ptr".to_string(),
         "i8" => "equals__i8_i8ptr".to_string(),
         "i16" => "equals__i16_i16ptr".to_string(),
@@ -687,7 +690,7 @@ fn as_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
             lpvar_eq_fn, loopable_next, resolved_arg
         ));
         match &basetype_loopable[..] {
-            "char" => {
+            "bool" | "char" => {
                 outputs::lines_main_push(&format!("        increment__ptr .{}", resolved_arg));
             }
             "i8" | "u8" => {
@@ -989,6 +992,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
     };
 
     let lpvar_eq_fn: String = match &basetype_loopable[..] {
+        "bool" => "equals__bool_boolptr".to_string(),
         "char" => "equals__u8_u8ptr".to_string(),
         "i8" => "equals__i8_i8ptr".to_string(),
         "i16" => "equals__i16_i16ptr".to_string(),
@@ -1053,7 +1057,7 @@ fn as_enumerated_for_loop(part: LinePart, all: bool) -> Result<(), VError> {
             lpvar_eq_fn, loopable_next, resolved_arg
         ));
         match &basetype_loopable[..] {
-            "char" => {
+            "bool" | "char" => {
                 outputs::lines_main_push(&format!("        increment__ptr .{}", resolved_arg));
             }
             "i8" | "u8" => {

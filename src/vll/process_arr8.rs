@@ -6,6 +6,91 @@ use crate::vll::line_part::LinePart;
 use crate::vll::errmsg::errmsg;
 use crate::vll::errmsg::VError;
 
+fn as_type_bool(part: LinePart) -> Result<(), VError> {
+    let globname: String;
+    let len_sz: usize;
+    let arr8_decl = part.next.clone();
+    let varname = part.get_next().next;
+    let subsequent = part.get_next().get_next();
+    let init_len: u8;
+    let mut u8_bytes: Vec<u8> = Vec::new();
+
+    globname = format!("arr8__{}__{}", outputs::get_active_block(), varname);
+
+    // `arr8__bool,` <- clip off first 11 chars
+    let len_str = &arr8_decl[11..];
+    match len_str.parse::<usize>() {
+        Ok(sz) => {
+            len_sz = sz;
+        }
+        Err(_) => {
+            return errmsg(
+                part.ln_no,
+                &format!("arr8__bool provided invalid length `{}`.", len_str),
+            );
+        }
+    }
+    if len_sz > 0xFF {
+        return errmsg(
+            part.ln_no,
+            &format!(
+                "arr8__bool with excessive length (i.e., > 0xFF); got `{}`.",
+                len_str
+            ),
+        );
+    }
+
+    if subsequent.next != "=" {
+        init_len = 0;
+        for _ in 0..len_sz {
+            u8_bytes.push(0);
+        }
+    } else {
+        init_len = len_sz as u8;
+        let values = subsequent.get_next().next;
+        let values_split = values.split(',');
+        for value_str in values_split {
+            let value_part = LinePart {
+                ln_no: part.ln_no,
+                next: value_str.to_string(),
+                rem: "".to_string(),
+            };
+            let val_str = fn_args::get_u8_value_str(&value_part)?;
+            let u8_byte: u8;
+            if val_str.starts_with("#") {
+                u8_byte = val_str[1..].parse().unwrap();
+            } else {
+                return errmsg(
+                    part.ln_no,
+                    &format!(
+                        "Initialization must be done using literals; got `{}`",
+                        value_str
+                    ),
+                );
+            }
+            u8_bytes.push(u8_byte);
+        }
+        if u8_bytes.len() != len_sz {
+            return errmsg(
+                part.ln_no,
+                &format!(
+                    "arr8__bool value length mismatch; expected `{}` values, got `{}`.",
+                    len_sz,
+                    u8_bytes.len()
+                ),
+            );
+        }
+    }
+
+    outputs::set_arr8_index(&globname);
+    outputs::arr8names_append(&globname);
+    outputs::arr8types_append("bool");
+    outputs::arr8values_append(u8_bytes);
+    outputs::arr8len0_append(init_len);
+
+    return Ok(());
+}
+
 fn as_type_i8(part: LinePart) -> Result<(), VError> {
     let globname: String;
     let len_sz: usize;
@@ -148,11 +233,16 @@ fn as_type_i16(part: LinePart) -> Result<(), VError> {
                 );
             }
             let val_str = fn_args::get_i16_value_str(&value_part)?;
-            if val_str.starts_with("#") {
-                let u16_btye_lo: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
-                let u16_btye_hi: u8 = u8::from_str_radix(&val_str[3..], 16).unwrap();
-                i16_bytes.push(u16_btye_lo);
-                i16_bytes.push(u16_btye_hi);
+            if val_str.starts_with("#$") {
+                let i16_btye_hi: u8 = u8::from_str_radix(&val_str[2..4], 16).unwrap();
+                let i16_btye_lo: u8 = u8::from_str_radix(&val_str[4..], 16).unwrap();
+                i16_bytes.push(i16_btye_lo);
+                i16_bytes.push(i16_btye_hi);
+            } else if val_str.starts_with("#") {
+                let i16_btye_hi: u8 = u8::from_str_radix(&val_str[1..3], 16).unwrap();
+                let i16_btye_lo: u8 = u8::from_str_radix(&val_str[3..], 16).unwrap();
+                i16_bytes.push(i16_btye_lo);
+                i16_bytes.push(i16_btye_hi);
             } else {
                 return errmsg(
                     part.ln_no,
@@ -533,7 +623,9 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         return errmsg(part.ln_no, "arr8 set outside of function/global.");
     }
 
-    if part.next.starts_with("arr8__i8,") {
+    if part.next.starts_with("arr8__bool,") {
+        return as_type_bool(part);
+    } else if part.next.starts_with("arr8__i8,") {
         return as_type_i8(part);
     } else if part.next.starts_with("arr8__i16,") {
         return as_type_i16(part);

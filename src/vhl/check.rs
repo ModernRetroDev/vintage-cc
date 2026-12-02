@@ -7,6 +7,40 @@ use crate::vhl::binding::BindingState;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 
+pub fn is_unincluded_global(ln_no: u64, epart: &str) -> Result<(), VError> {
+    let mut gblk_name: String = "".to_string();
+    let mut gvar_name: String = "".to_string();
+
+    if !epart.contains("::") {
+        return Ok(());
+    }
+
+    for (partind, partval) in epart.split("::").enumerate() {
+        match partind {
+            0 => gblk_name = partval.to_string(),
+            1 => gvar_name = partval.to_string(),
+            _ => {}
+        }
+    }
+
+    if !outputs::get_global_vartype(&gblk_name, &gvar_name).is_some() {
+        // this is not a global variable
+        return Ok(());
+    }
+
+    if !outputs::varname_is_global_ref_in_active_fn(epart) {
+        return errmsg(
+            ln_no,
+            &format!(
+                "Specified global `{}::{}` exists; but was not requested by the fn (using a `glob`).",
+                &gblk_name, &gvar_name
+            ),
+        );
+    }
+
+    return Ok(());
+}
+
 pub fn variable(ln_no: u64, epart: &str) -> Result<(), VError> {
     match outputs::get_var_state(&epart) {
         Some(var_state) => {

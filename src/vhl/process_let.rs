@@ -132,6 +132,7 @@ fn as_type_array(
     }
     let basetype_str = &btype[..];
     match basetype_str {
+        "bool" | "char" => {}
         "i8" | "i16" | "i24" => {}
         "u8" | "u16" | "u24" => {}
         _ => {
@@ -147,6 +148,12 @@ fn as_type_array(
         for ival_elem in ival_ss.split(',') {
             let valstr: String;
             match basetype_str {
+                "bool" => {
+                    valstr = fn_args::get_bool_value_str(ln_no, ival_elem, false)?;
+                }
+                "char" => {
+                    valstr = fn_args::get_char_value_str(ln_no, ival_elem, false)?;
+                }
                 "i8" => {
                     valstr = fn_args::get_i8_value_str(ln_no, ival_elem, false)?;
                 }

@@ -52,7 +52,7 @@ pub fn as_types_bool_bool(part: LinePart) -> Result<(), VError> {
         } else {
             return errmsg(
                 part.ln_no,
-                &format!("Unsupported bool type `{}`; expected true or false.", lhs),
+                &format!("Unsupported bool type `{}`; expected true or false.", rhs),
             );
         }
     }
@@ -60,6 +60,132 @@ pub fn as_types_bool_bool(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   ; equals__bool_bool {} {}", lhs, rhs));
     outputs::mainfn_append(&format!("   lda {}", rhs_res));
     outputs::mainfn_append(&format!("   sta {}", lhs_res));
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
+pub fn as_types_bool_boolptr(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => {
+            vartype = vtype;
+        }
+        None => {
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+        }
+    }
+    if !(vartype == "bool") {
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a bool type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
+        )
+    }
+
+    let vartype_rhs: String;
+    rhs_res = get::var_fullname(&rhs);
+    match outputs::get_vartype(&rhs_res) {
+        Some(vtype) => {
+            vartype_rhs = vtype;
+        }
+        None => {
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
+        }
+    }
+    if !(vartype_rhs == "bool:ptr" || vartype_rhs == "ptr") {
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a boolptr type; got `{}`, which is type `{}`",
+                rhs, vartype_rhs
+            ),
+        )
+    }
+
+    outputs::mainfn_append(&format!("   ; equals__bool_boolptr {} {}", lhs, rhs));
+    outputs::mainfn_append(&format!("   lda {rhs_res}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {rhs_res}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda (ZP_PTR_1),y"));
+    outputs::mainfn_append(&format!("   sta {}", lhs_res));
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
+pub fn as_types_boolptr_bool(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let rhs_part = lhs_part.get_next();
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => {
+            vartype = vtype;
+        }
+        None => {
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+        }
+    }
+    if !(vartype == "bool:ptr" || vartype == "ptr") {
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a boolptr type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
+        )
+    }
+
+    if rhs_part.is_varname() {
+        rhs_res = get::var_fullname(&rhs);
+    } else {
+        if rhs == "false" {
+            rhs_res = format!("#0");
+        } else if rhs == "true" {
+            rhs_res = format!("#1");
+        } else {
+            return errmsg(
+                part.ln_no,
+                &format!("Unsupported bool type `{}`; expected true or false.", rhs),
+            );
+        }
+    }
+
+    outputs::mainfn_append(&format!("   ; equals__boolptr_bool {} {}", lhs, rhs));
+    outputs::mainfn_append(&format!("   lda {lhs_res}"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1"));
+    outputs::mainfn_append(&format!("   lda {lhs_res}+1"));
+    outputs::mainfn_append(&format!("   sta ZP_PTR_1+1"));
+    outputs::mainfn_append(&format!("   ldy #0"));
+    outputs::mainfn_append(&format!("   lda {}", rhs_res));
+    outputs::mainfn_append(&format!("   sta (ZP_PTR_1),y"));
     outputs::mainfn_append("");
 
     return Ok(());
@@ -276,7 +402,7 @@ pub fn as_types_u8_u8ptr(part: LinePart) -> Result<(), VError> {
             vartype_rhs = vtype;
         }
         None => {
-            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", rhs));
         }
     }
     if !(vartype_rhs == "u8:ptr" || vartype_rhs == "char:ptr" || vartype_rhs == "ptr") {
