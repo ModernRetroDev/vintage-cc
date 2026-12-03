@@ -1173,6 +1173,13 @@ static mut ON_FAIL_TERMINATE_LVL: u8 = 1;
 static mut ON_FAIL_TERMINATE_HANDLED: bool = false;
 static mut WARNING_COUNT: u64 = 0;
 
+pub fn reset() {
+    // reset builtin lines to prevent them from being duplicated
+    unsafe {
+        BUILTIN_LINES = Vec::new();
+    }
+}
+
 pub fn unset_on_fail_terminate() {
     unsafe {
         USING_ON_FAIL_TERMINATE = false;

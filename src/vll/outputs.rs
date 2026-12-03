@@ -2241,6 +2241,25 @@ static mut LINES_BUILTIN_FNS: Vec<String> = Vec::new();
 static mut LINES_VARIABLE_DEFS: Vec<String> = Vec::new();
 static mut LINES_INIT_FN: Vec<String> = Vec::new();
 
+pub fn reset() {
+    unsafe {
+        HAS_INIT_FN = false;
+        ACTIVE_FN = String::new();
+        ACTIVE_GLOBAL_BLK = String::new();
+        PLATFORM = String::new();
+        SRC_FILENAME = String::new();
+        WARNING_COUNT = 0;
+        CPU_ARCH = String::new();
+        OUTPUT_FILENAME = String::new();
+        FN_BLOCKS = Vec::new();
+        GLOBAL_BLOCKS = Vec::new();
+        LINES_PLATFORM_BP = Vec::new();
+        LINES_BUILTIN_FNS = Vec::new();
+        LINES_VARIABLE_DEFS = Vec::new();
+        LINES_INIT_FN = Vec::new();
+    }
+}
+
 // pub fn dump_varnames() {
 //     unsafe {
 //         println!("[VARNAMES]");

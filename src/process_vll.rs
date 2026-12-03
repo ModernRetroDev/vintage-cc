@@ -454,6 +454,9 @@ pub fn process_vll(cfg: runconfig::RunCfg, is_final: bool) -> bool {
     let args: Vec<_> = env::args().collect();
     let source: Option<String>;
 
+    // reset globals in outputs to prevent duplicate items
+    outputs::reset();
+
     if args.len() == 1 {
         show_usage();
         return false;

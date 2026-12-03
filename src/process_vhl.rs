@@ -414,6 +414,9 @@ pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
     let source: Option<String>;
     let failed: bool;
 
+    // reset globals in outputs to prevent duplicate items
+    outputs::reset();
+
     if args.len() == 1 {
         show_usage();
         return false;
