@@ -1,6 +1,7 @@
 use colored::Colorize;
 use serde;
 use std::fs;
+use std::fs::File;
 use std::io;
 use std::io::Write;
 use std::path::Path;
@@ -26,6 +27,210 @@ struct BuildDesc {
     // sources:    Vec<String>,
 }
 
+fn run_f256k_emu(build: &BuildDesc) -> bool {
+    let alignment = "1048576";
+    let exec_name: String = build.executable.clone();
+    if !exec_name.ends_with(".pgx") {
+        errmsg::errmsg_nofile(&format!(
+            "Emulation of f256k executables only supported for `.pgx`; got `{}`",
+            exec_name
+        ));
+        return true;
+    }
+
+    let path_len = exec_name.len();
+    let sd_image_path = format!("{}.img", &exec_name[..path_len - 4]);
+
+    //------------------------------------------------------------------------//
+    // Build the SD CARD image before running it                              //
+    //------------------------------------------------------------------------//
+    // Create an empty image file
+    let dd_arg_list: Vec<String> = vec![
+        "if=/dev/zero".to_string(),
+        format!("of={sd_image_path}"),
+        "bs=1M".to_string(),
+        "count=32".to_string(),
+    ];
+    if Command::new("dd").args(dd_arg_list).output().is_err() {
+        errmsg::errmsg_nofile(&format!("Failed to run `dd` command; is it installed?"));
+        return true;
+    }
+
+    // Partition the image file as mark it as fat32
+    let parted_arg_list: Vec<String> = vec![
+        sd_image_path.clone(),
+        "mklabel".to_string(),
+        "msdos".to_string(),
+        "mkpart".to_string(),
+        "primary".to_string(),
+        "fat32".to_string(),
+        "1MiB".to_string(),
+        "31MiB".to_string(),
+    ];
+
+    if Command::new("parted")
+        .args(parted_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!("Failed to run `parted` command; is it installed?"));
+        return true;
+    }
+
+    // Format the new partition as fat32
+    let mformat_arg_list: Vec<String> = vec![
+        "-F".to_string(),
+        "-i".to_string(),
+        format!("{sd_image_path}@@{alignment}"),
+        "::".to_string(),
+    ];
+    if Command::new("mformat")
+        .args(mformat_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!(
+            "Failed to run `mformat` command; is it installed?"
+        ));
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Add the executable to the image                                        //
+    //------------------------------------------------------------------------//
+    let mcopy_arg_list: Vec<String> = vec![
+        "-i".to_string(),
+        format!("{sd_image_path}@@{alignment}"),
+        exec_name.clone(),
+        "::".to_string(),
+    ];
+    if Command::new("mcopy").args(mcopy_arg_list).output().is_err() {
+        errmsg::errmsg_nofile(&format!("Failed to run `mcopy` command; is it installed?"));
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Create a lua launch script.                                            //
+    //------------------------------------------------------------------------//
+    let mut outfile = match File::create("launch.lua") {
+        Ok(f) => f,
+        Err(_) => {
+            errmsg::errmsg_nofile(&format!("Failed to create file `launch.lua`."));
+            return true;
+        }
+    };
+
+    if writeln!(
+        outfile,
+        "manager.machine.natkeyboard:post('/- {exec_name}\\n')\n"
+    )
+    .is_err()
+    {
+        errmsg::errmsg_nofile(&format!("Failed to write content to `launch.lua`."));
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Run the program within the emulator                                    //
+    //------------------------------------------------------------------------//
+    let mut arg_list: Vec<String> = vec![];
+
+    for arg in &build.emulator_opt_args {
+        arg_list.push(arg.to_string());
+    }
+    arg_list.push("-skip_gameinfo".to_string());
+    arg_list.push("-harddisk".to_string());
+    arg_list.push(sd_image_path.clone());
+    arg_list.push("-autoboot_delay".to_string());
+    arg_list.push("1".to_string());
+    arg_list.push("-autoboot_script".to_string());
+    arg_list.push("launch.lua".to_string());
+
+    if build.emulator_kill_time == 0 {
+        let output = match Command::new("f256k_emu").args(arg_list).output() {
+            Ok(outp) => outp,
+            Err(_) => {
+                errmsg::errmsg_nofile(&format!(
+                    "Failed to run `f256k_emu` command; is it installed?"
+                ));
+                return true;
+            }
+        };
+
+        if !output.status.success() {
+            io::stdout().write_all(&output.stdout).unwrap();
+            io::stderr().write_all(&output.stderr).unwrap();
+            return true;
+        }
+    } else {
+        let mut elapsed: u64 = 0;
+        let one_second = time::Duration::from_millis(1000);
+
+        if let Ok(mut child) = Command::new("f256k_emu").args(arg_list).spawn() {
+            loop {
+                if elapsed >= build.emulator_kill_time {
+                    match child.kill() {
+                        Ok(_) => {}
+                        Err(e) => {
+                            println!(" * Failed to kill process: {}", e);
+                        }
+                    }
+                    break;
+                }
+
+                thread::sleep(one_second);
+                elapsed += 1;
+            }
+        }
+    }
+    return false;
+}
+
+fn run_x16emu(build: &BuildDesc) -> bool {
+    let mut arglist: Vec<String> = vec![];
+
+    for arg in &build.emulator_opt_args {
+        arglist.push(arg.to_string());
+    }
+    arglist.push("-prg".to_string());
+    arglist.push(build.executable.clone());
+    arglist.push("-run".to_string());
+
+    if build.emulator_kill_time == 0 {
+        let output = Command::new("x16emu")
+            .args(arglist)
+            .output()
+            .expect("failed to execute process");
+
+        if !output.status.success() {
+            io::stdout().write_all(&output.stdout).unwrap();
+            io::stderr().write_all(&output.stderr).unwrap();
+            return true;
+        }
+    } else {
+        let mut elapsed: u64 = 0;
+        let one_second = time::Duration::from_millis(1000);
+
+        if let Ok(mut child) = Command::new("x16emu").args(arglist).spawn() {
+            loop {
+                if elapsed >= build.emulator_kill_time {
+                    match child.kill() {
+                        Ok(_) => {}
+                        Err(e) => {
+                            println!(" * Failed to kill process: {}", e);
+                        }
+                    }
+                    break;
+                }
+
+                thread::sleep(one_second);
+                elapsed += 1;
+            }
+        }
+    }
+    return false;
+}
+
 impl BuildDesc {
     // fn show(&self) {
     //     println!("project:    `{}`", self.project);
@@ -49,47 +254,14 @@ impl BuildDesc {
 
     fn run(&self) -> bool {
         match &self.emulator[..] {
-            "x16emu" => {
-                let mut arglist: Vec<String> = vec![];
-
-                for arg in &self.emulator_opt_args {
-                    arglist.push(arg.to_string());
+            "f256k_emu" => {
+                if run_f256k_emu(&self) {
+                    return true;
                 }
-                arglist.push("-prg".to_string());
-                arglist.push(self.executable.clone());
-                arglist.push("-run".to_string());
-
-                if self.emulator_kill_time == 0 {
-                    let output = Command::new("x16emu")
-                        .args(arglist)
-                        .output()
-                        .expect("failed to execute process");
-
-                    if !output.status.success() {
-                        io::stdout().write_all(&output.stdout).unwrap();
-                        io::stderr().write_all(&output.stderr).unwrap();
-                        return true;
-                    }
-                } else {
-                    let mut elapsed: u64 = 0;
-                    let one_second = time::Duration::from_millis(1000);
-
-                    if let Ok(mut child) = Command::new("x16emu").args(arglist).spawn() {
-                        loop {
-                            if elapsed >= self.emulator_kill_time {
-                                match child.kill() {
-                                    Ok(_) => {}
-                                    Err(e) => {
-                                        println!(" * Failed to kill process: {}", e);
-                                    }
-                                }
-                                break;
-                            }
-
-                            thread::sleep(one_second);
-                            elapsed += 1;
-                        }
-                    }
+            }
+            "x16emu" => {
+                if run_x16emu(&self) {
+                    return true;
                 }
             }
             _ => {

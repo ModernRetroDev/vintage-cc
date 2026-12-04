@@ -1,6 +1,7 @@
 use colored::Colorize;
 use serde;
 use std::fs;
+use std::fs::File;
 use std::io;
 use std::io::Write;
 use std::path::Path;
@@ -11,6 +12,60 @@ use crate::process_vhl::process_vhl;
 use crate::process_vll::process_vll;
 use crate::runconfig;
 use crate::runconfig::RunCfg;
+
+fn f256k_pgxify(pgx_path: &str) -> bool {
+    let path_len = pgx_path.len();
+    let prg_path = format!("{}.prg", &pgx_path[..path_len - 4]);
+
+    // copy the existing `.pgx` over to `.prg` since that's what it is
+    if std::fs::copy(pgx_path, &prg_path).is_err() {
+        errmsg::errmsg_nofile(&format!(
+            "Failed to copy file `{pgx_path}` to `{prg_path}`."
+        ));
+        return true;
+    }
+
+    // get rid of the existing `.pgx` file
+    if std::fs::remove_file(pgx_path).is_err() {
+        errmsg::errmsg_nofile(&format!("Failed to remove file `{pgx_path}`."));
+        return true;
+    }
+
+    // write out the `pgx` file header
+    let mut outfile = match File::create(&pgx_path) {
+        Ok(f) => f,
+        Err(_) => {
+            errmsg::errmsg_nofile(&format!("Failed to create file `{pgx_path}`."));
+            return true;
+        }
+    };
+
+    let pgx_header: [u8; 8] = [0x50, 0x47, 0x58, 0x03, 0x00, 0x03, 0x00, 0x00];
+
+    if outfile.write(&pgx_header).is_err() {
+        errmsg::errmsg_nofile(&format!("Failed to write pgx header to `{pgx_path}`."));
+        return true;
+    }
+
+    let prg_bytes: Vec<u8> = match std::fs::read(&prg_path) {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            errmsg::errmsg_nofile(&format!("Failed to read contents of  `{prg_path}`."));
+            return true;
+        }
+    };
+
+    if outfile.write_all(&prg_bytes).is_err() {
+        errmsg::errmsg_nofile(&format!("Failed to copy prg data to `{pgx_path}`."));
+        return true;
+    }
+    if outfile.flush().is_err() {
+        errmsg::errmsg_nofile(&format!("Failed to flush data to `{pgx_path}`."));
+        return true;
+    }
+
+    return false;
+}
 
 #[derive(serde::Deserialize)]
 struct BuildDesc {
@@ -148,23 +203,83 @@ impl BuildDesc {
 
             if is_final {
                 if self.final_step == "cc65" {
-                    if self.platform == "x16" {
-                        let output = Command::new("cl65")
-                            .args([
-                                "-t",
-                                "cx16",
-                                "-o",
-                                &self.executable,
-                                "-l",
-                                &format!("{}.list", basename),
-                                &final_fname,
-                            ])
-                            .output()
-                            .expect("failed to execute process");
+                    match &self.platform[..] {
+                        "x16" => {
+                            let output = Command::new("cl65")
+                                .args([
+                                    "-t",
+                                    "cx16",
+                                    "-o",
+                                    &self.executable,
+                                    "-l",
+                                    &format!("{}.list", basename),
+                                    &final_fname,
+                                ])
+                                .output()
+                                .expect("failed to execute process");
 
-                        if !output.status.success() {
-                            io::stdout().write_all(&output.stdout).unwrap();
-                            io::stderr().write_all(&output.stderr).unwrap();
+                            if !output.status.success() {
+                                io::stdout().write_all(&output.stdout).unwrap();
+                                io::stderr().write_all(&output.stderr).unwrap();
+                                return true;
+                            }
+                        }
+                        "f256k" => {
+                            let output = Command::new("cl65")
+                                .args([
+                                    "-t",
+                                    "cx16",
+                                    "-o",
+                                    &self.executable,
+                                    "-l",
+                                    &format!("{}.list", basename),
+                                    &final_fname,
+                                ])
+                                .output()
+                                .expect("failed to execute process");
+
+                            if !output.status.success() {
+                                io::stdout().write_all(&output.stdout).unwrap();
+                                io::stderr().write_all(&output.stderr).unwrap();
+                                return true;
+                            }
+
+                            //------------------------------------------------//
+                            // trim off the leading 14 bytes associated with  //
+                            // launching binaries on the X16                  //
+                            //------------------------------------------------//
+                            let prg_bytes = match fs::read(&self.executable) {
+                                Ok(b) => b,
+                                Err(_) => {
+                                    errmsg::errmsg_nofile(&format!(
+                                        "Unable to read data from file `{}`.",
+                                        &self.executable
+                                    ));
+                                    return true;
+                                }
+                            };
+
+                            if fs::write(&self.executable, prg_bytes.get(14..).unwrap_or(&[]))
+                                .is_err()
+                            {
+                                errmsg::errmsg_nofile(&format!(
+                                    "Unable to read past 14-byte header from file `{}`.",
+                                    &self.executable
+                                ));
+                                return true;
+                            }
+
+                            if self.executable.ends_with(".pgx") {
+                                if f256k_pgxify(&self.executable) {
+                                    return true;
+                                }
+                            }
+                        }
+                        _ => {
+                            errmsg::errmsg_nofile(&format!(
+                                "Unsupported platform `{}` in build description file.",
+                                &self.platform
+                            ));
                             return true;
                         }
                     }

@@ -34,7 +34,7 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
             arch = "6502".to_string();
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
-            emulator = "mame_f256".to_string();
+            emulator = "f256k_emu".to_string();
             format!("{}.pgx", project_name)
         }
         "x16" => {
