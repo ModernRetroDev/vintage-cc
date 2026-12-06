@@ -165,13 +165,15 @@ fn as_create(part: &LinePart, methname: &str, varname: &str) -> Result<(), VErro
         fname_arg = format!(".{metharg}");
     }
 
+    let varname_res = fn_args::resolve_varname(&varname);
+
     match &outputs::get_platform()[..] {
         "c64" => {
             outputs::lines_main_push(&format!(
-                "    setup__file .{} 'w' \"@0:{},S,W\"",
-                varname, &fname_arg
+                "    setup__file {} 'w' \"@0:{},S,W\"",
+                varname_res, &fname_arg
             ));
-            outputs::lines_main_push(&format!("    open__file .{}", varname));
+            outputs::lines_main_push(&format!("    open__file {}", varname_res));
         }
         "f256k" => {
             outputs::mark_hidden_global_variable("    var__bool _file_error");
@@ -199,10 +201,10 @@ fn as_create(part: &LinePart, methname: &str, varname: &str) -> Result<(), VErro
             }
             outputs::lines_main_push(&format!("        ifnot ._error"));
             outputs::lines_main_push(&format!(
-                "            setup__file .{} 'w' .._._file_channel .._._file_name_buf",
-                varname,
+                "            setup__file {} 'w' .._._file_channel .._._file_name_buf",
+                varname_res,
             ));
-            outputs::lines_main_push(&format!("            open__file .{}", varname));
+            outputs::lines_main_push(&format!("            open__file {}", varname_res));
             outputs::lines_main_push(&format!("        endif"));
             outputs::lines_main_push(&format!("    else"));
             outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
@@ -242,10 +244,10 @@ fn as_create(part: &LinePart, methname: &str, varname: &str) -> Result<(), VErro
             outputs::lines_main_push(&format!("                ifnot ._error"));
 
             outputs::lines_main_push(&format!(
-                "                    setup__file .{} 'w' .._._file_channel .._._file_name_buf",
-                varname,
+                "                    setup__file {} 'w' .._._file_channel .._._file_name_buf",
+                varname_res,
             ));
-            outputs::lines_main_push(&format!("                    open__file .{}", varname));
+            outputs::lines_main_push(&format!("                    open__file {}", varname_res));
             outputs::lines_main_push(&format!("                endif"));
             outputs::lines_main_push(&format!("            endif"));
             outputs::lines_main_push(&format!("        endif"));
@@ -298,14 +300,15 @@ fn as_open(part: &LinePart, methname: &str, varname: &str) -> Result<(), VError>
 
         fname_arg = format!(".{metharg}");
     }
+    let varname_res = fn_args::resolve_varname(&varname);
 
     match &outputs::get_platform()[..] {
         "c64" => {
             outputs::lines_main_push(&format!(
-                "    setup__file .{} 'r' \"@0:{},S,W\"",
-                varname, &fname_arg
+                "    setup__file {} 'r' \"@0:{},S,W\"",
+                varname_res, &fname_arg
             ));
-            outputs::lines_main_push(&format!("    open__file .{}", varname));
+            outputs::lines_main_push(&format!("    open__file {}", varname_res));
         }
         "f256k" => {
             outputs::mark_hidden_global_variable("    var__bool _file_error");
@@ -333,10 +336,10 @@ fn as_open(part: &LinePart, methname: &str, varname: &str) -> Result<(), VError>
             }
             outputs::lines_main_push(&format!("        ifnot ._error"));
             outputs::lines_main_push(&format!(
-                "            setup__file .{} 'r' .._._file_channel .._._file_name_buf",
-                varname,
+                "            setup__file {} 'r' .._._file_channel .._._file_name_buf",
+                varname_res,
             ));
-            outputs::lines_main_push(&format!("            open__file .{}", varname));
+            outputs::lines_main_push(&format!("            open__file {}", varname_res));
             outputs::lines_main_push(&format!("        endif"));
             outputs::lines_main_push(&format!("    else"));
             outputs::lines_main_push(&format!("        equals__bool_bool ._error true"));
@@ -376,10 +379,10 @@ fn as_open(part: &LinePart, methname: &str, varname: &str) -> Result<(), VError>
             outputs::lines_main_push(&format!("                ifnot ._error"));
 
             outputs::lines_main_push(&format!(
-                "                    setup__file .{} 'r' .._._file_channel .._._file_name_buf",
-                varname,
+                "                    setup__file {} 'r' .._._file_channel .._._file_name_buf",
+                varname_res,
             ));
-            outputs::lines_main_push(&format!("                    open__file .{}", varname));
+            outputs::lines_main_push(&format!("                    open__file {}", varname_res));
             outputs::lines_main_push(&format!("                endif"));
             outputs::lines_main_push(&format!("            endif"));
             outputs::lines_main_push(&format!("        endif"));

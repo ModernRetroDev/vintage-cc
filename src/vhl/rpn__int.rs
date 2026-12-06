@@ -868,6 +868,7 @@ pub fn eval_rpn_int(
                 Err(_) => "".to_string(),
             },
         };
+        check::invalid_indexing(ln_no, epart0)?;
 
         if write_output {
             match epart_type {

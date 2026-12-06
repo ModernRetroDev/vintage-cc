@@ -276,6 +276,7 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         }
         cur_stk_sz += 1;
     }
+    check::invalid_indexing(ln_no, &varname)?;
 
     if array::arg_is_array(&varname) {
         outputs::set_error_in_active_fn();

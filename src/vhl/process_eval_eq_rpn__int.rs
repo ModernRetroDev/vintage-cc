@@ -306,6 +306,7 @@ pub fn as_int_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             );
         }
     }
+    check::invalid_indexing(ln_no, &varname)?;
 
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);

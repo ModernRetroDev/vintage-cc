@@ -125,6 +125,7 @@ pub fn eval_rpn_uint(
             continue;
         }
         evalpart::check(ln_no, &epart)?;
+        check::invalid_indexing(ln_no, &epart)?;
 
         let epart_type = evalpart::get_basetype(ln_no, &epart, true, true);
         match epart_type {
@@ -155,7 +156,6 @@ pub fn eval_rpn_uint(
                     }
                 } else {
                     check::is_unincluded_global(ln_no, epart)?;
-
                     _ = errmsg(
                         ln_no,
                         &format!("Undeclared-variable/Unsupported-value `{}` in eval.", epart),
@@ -870,6 +870,7 @@ pub fn eval_rpn_uint(
                 Err(_) => "".to_string(),
             },
         };
+        check::invalid_indexing(ln_no, &epart0)?;
 
         if write_output {
             match epart_type {
@@ -1091,6 +1092,8 @@ pub fn eval_rpn_uint(
                     }
                 }
                 Err(_) => {
+                    check::is_unincluded_global(ln_no, epart)?;
+
                     if fn_args::is_type_u8(ln_no, epart, true) {
                         let eq_fn = match req_elem_sz {
                             1 => "equals__u8_u8".to_string(),
@@ -1178,8 +1181,6 @@ pub fn eval_rpn_uint(
                             }
                         }
                     } else {
-                        check::is_unincluded_global(ln_no, epart)?;
-
                         _ = errmsg(
                             ln_no,
                             &format!("Undeclared-variable/Unsupported-value `{}` in eval.", epart),

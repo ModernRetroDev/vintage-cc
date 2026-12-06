@@ -352,6 +352,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         true => format!("{subbyte_no} "),
         false => format!(""),
     };
+    check::invalid_indexing(ln_no, &varname)?;
 
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);

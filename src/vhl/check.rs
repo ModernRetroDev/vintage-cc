@@ -1,3 +1,4 @@
+use crate::vhl::array;
 use crate::vhl::evalpart;
 use crate::vhl::fn_args;
 use crate::vhl::line_part;
@@ -6,6 +7,46 @@ use crate::vhl::outputs;
 use crate::vhl::binding::BindingState;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
+
+/// are we indexing into a value that isn't an array or slice?
+pub fn invalid_indexing(ln_no: u64, epart: &str) -> Result<(), VError> {
+    if !epart.contains("[") {
+        return Ok(());
+    }
+
+    let mut lhs: String = "".to_string();
+    for (ind, val) in epart.split("[").enumerate() {
+        match ind {
+            0 => {
+                lhs = val.to_string();
+                break;
+            }
+            _ => {}
+        }
+    }
+
+    if !array::arg_is_array(&lhs) {
+        match outputs::get_vartype(&lhs) {
+            Some(var_type) => {
+                return errmsg(
+                    ln_no,
+                    &format!(
+                        "Indexing not supported for binding `{}`; is type `{}`.",
+                        &lhs, var_type
+                    ),
+                );
+            }
+            None => {
+                return errmsg(
+                    ln_no,
+                    &format!("Indexing not supported for binding `{}`.", &lhs),
+                );
+            }
+        }
+    }
+
+    return Ok(());
+}
 
 pub fn is_unincluded_global(ln_no: u64, epart: &str) -> Result<(), VError> {
     let mut gblk_name: String = "".to_string();
