@@ -70,6 +70,7 @@ fn get_level_event_indices(
     start: usize,
     stop: usize,
     debug: bool,
+    open_tail: &mut bool,
 ) -> Vec<usize> {
     let mut ind: usize = start;
     let mut levels: Vec<String> = vec![];
@@ -77,6 +78,8 @@ fn get_level_event_indices(
     let mut final_type: String = "".to_string();
     let mut handled: bool;
     let mut breakout: bool;
+
+    *open_tail = false;
 
     while ind <= stop {
         if ind >= hist.len() {
@@ -242,8 +245,12 @@ fn get_level_event_indices(
 
     match &final_type[..] {
         "if" | "elif" | "else" => {
-            indices.pop();
-            // println!("      ^^^ POPPING INDEX...");
+            //----------------------------------------------------------------//
+            // Keep the index and flag it: the caller will evaluate the       //
+            // block's body as the current execution path (everything in the  //
+            // history before the use-site definitely executed).              //
+            //----------------------------------------------------------------//
+            *open_tail = true;
         }
         _ => {}
     }
@@ -428,7 +435,9 @@ impl Binding {
             // }
             println!("<> start, stop = ({}, {})", start, stop);
         }
-        let lvl_inds: Vec<usize> = get_level_event_indices(&self.History, ind, stop, debug);
+        let mut open_tail: bool = false;
+        let lvl_inds: Vec<usize> =
+            get_level_event_indices(&self.History, ind, stop, debug, &mut open_tail);
         if debug {
             println!("lvl_inds = {:?}", lvl_inds);
         }
@@ -447,7 +456,7 @@ impl Binding {
         let mut ind1: usize = 1;
         loop {
             let step_start: usize;
-            let step_stop: usize;
+            let mut step_stop: usize;
 
             if eval_single {
                 step_start = lvl_inds[0];
@@ -460,6 +469,18 @@ impl Binding {
             } else {
                 step_start = lvl_inds[ind0];
                 step_stop = lvl_inds[ind1];
+            }
+
+            //----------------------------------------------------------------//
+            // If the final level-0 event is a block-opener (`if` / `elif` /  //
+            // `else`) whose close was never recorded, the history was        //
+            // truncated inside that block (i.e. the use-site lives in this   //
+            // block). Its body therefore extends to `stop` and must be       //
+            // evaluated as straight-line code on the current execution path. //
+            //----------------------------------------------------------------//
+            let is_open_tail: bool = open_tail && (ind0 + 1 >= lvl_inds.len());
+            if is_open_tail {
+                step_stop = stop;
             }
 
             if step_start >= self.History.len() {
@@ -479,6 +500,35 @@ impl Binding {
                     level_indent = format!("    {}", level_indent);
                 }
                 println!("    |{}{} [{}]", level_indent, ev_type, lvl_inds[ind0]);
+            }
+
+            if is_open_tail {
+                match ev_type {
+                    "if" | "elif" | "else" => {
+                        let mut sublevels: Vec<String> = levels0.clone();
+                        sublevels.push(ev_type.to_string());
+
+                        //----------------------------------------------------//
+                        // The body runs up to `stop` and contains the use-   //
+                        // site; evaluate it and fold the result in           //
+                        // sequentially.                                      //
+                        //----------------------------------------------------//
+                        state = self.eval_block_state(
+                            level + 1,
+                            state.clone(),
+                            sublevels,
+                            step_start + 1,
+                            stop,
+                            debug,
+                        );
+
+                        if debug {
+                            println!("<R> LEVELS :: `{:?}`", levels0);
+                        }
+                        break;
+                    }
+                    _ => {}
+                }
             }
 
             match ev_type {
@@ -522,6 +572,9 @@ impl Binding {
                     state.maybe_valid = false;
                 }
                 "def" => {
+                    if debug {
+                        println!("!!!!!!!!!!!!!!!!!! DEF")
+                    }
                     if event_in_loop(&levels0) {
                         if state.defined {
                             if debug {
@@ -659,6 +712,7 @@ impl Binding {
                     let mut all_def: bool = true;
                     let mut multi_def: bool = false;
                     let mut some_def: bool = false;
+                    let mut some_loop_multi: bool = false;
                     let mut is_used: bool = false;
                     let mut inf_loop: bool = false;
                     let mut some_def_break: bool = false;
@@ -692,9 +746,20 @@ impl Binding {
                             }
                         } else {
                             all_def = false;
+                            //------------------------------------------------//
+                            // A `maybe_def` earned inside a nested           //
+                            // conditional must not be dropped by this merge; //
+                            // it still counts as "assigned somewhere".       //
+                            //------------------------------------------------//
+                            if ifblk_state.maybe_def {
+                                some_def = true;
+                            }
                         }
                         if ifblk_state.multi_def {
                             multi_def = true;
+                        }
+                        if ifblk_state.loop_multi {
+                            some_loop_multi = true;
                         }
                         if ifblk_state.is_used {
                             is_used = true;
@@ -717,9 +782,15 @@ impl Binding {
                                 some_def = true;
                             } else {
                                 all_def = false;
+                                if elifblk.maybe_def {
+                                    some_def = true;
+                                }
                             }
                             if elifblk.multi_def {
                                 multi_def = true;
+                            }
+                            if elifblk.loop_multi {
+                                some_loop_multi = true;
                             }
                             if elifblk.is_used {
                                 is_used = true;
@@ -744,9 +815,15 @@ impl Binding {
                                     some_def = true;
                                 } else {
                                     all_def = false;
+                                    if elseblk.maybe_def {
+                                        some_def = true;
+                                    }
                                 }
                                 if elseblk.multi_def {
                                     multi_def = true;
+                                }
+                                if elseblk.loop_multi {
+                                    some_loop_multi = true;
                                 }
                                 if elseblk.is_used {
                                     is_used = true;
@@ -830,6 +907,13 @@ impl Binding {
                             some_def = true;
                         } else {
                             all_def = false;
+                            //------------------------------------------------//
+                            // Propagate nested `maybe_def` so a conditional  //
+                            // assignment is not forgotten.                   //
+                            //------------------------------------------------//
+                            if ifblk_state.maybe_def {
+                                some_def = true;
+                            }
                         }
                         if ifblk_state.multi_def {
                             multi_def = true;
@@ -844,6 +928,9 @@ impl Binding {
                                 some_def = true;
                             } else {
                                 all_def = false;
+                                if elifblk.maybe_def {
+                                    some_def = true;
+                                }
                             }
                             if elifblk.multi_def {
                                 multi_def = true;
@@ -860,6 +947,9 @@ impl Binding {
                                     some_def = true;
                                 } else {
                                     all_def = false;
+                                    if elseblk.maybe_def {
+                                        some_def = true;
+                                    }
                                 }
                                 if elseblk.multi_def {
                                     multi_def = true;
@@ -924,9 +1014,6 @@ impl Binding {
                             state.maybe_def = true;
                         }
                     } else if all_def {
-                        if state.defined {
-                            state.multi_def = true;
-                        }
                         state.defined = true;
                         state.maybe_def = false;
                     } else if some_def {
@@ -935,14 +1022,27 @@ impl Binding {
                         }
                     }
 
+                    //--------------------------------------------------------//
+                    // A `loop_multi` earned inside a nested conditional must //
+                    // survive this merge, so the enclosing loop knows the    //
+                    // binding is assigned more than once.                    //
+                    //--------------------------------------------------------//
+                    if some_loop_multi {
+                        state.loop_multi = true;
+                    }
+
                     if debug {
                         if multi_def {
                             println!("!!!!!!!!!!!!!!!!!! MULTI-DEF [ENDIF]")
                         }
                     }
 
-                    state.multi_def = multi_def;
-                    state.is_used = is_used;
+                    if multi_def {
+                        state.multi_def = true;
+                    }
+                    if is_used {
+                        state.is_used = true;
+                    }
 
                     //--------------------------------------------------------//
                     // Update invalid state information                       //
@@ -992,7 +1092,7 @@ impl Binding {
                     //     loopblk_state.maybe_def,
                     //     loopblk_state.is_used);
 
-                    if loopblk_state.loop_def {
+                    if loopblk_state.loop_def || (loopblk_state.defined && !state.defined) {
                         if state.defined {
                             state.multi_def = true;
                             state.maybe_def = false;
@@ -1011,6 +1111,17 @@ impl Binding {
                         state.maybe_def = false;
                         state.valid = true;
                         state.maybe_valid = false;
+                        state.loop_def = true;
+                        state.loop_multi = true;
+                    } else if loopblk_state.maybe_def {
+                        state.maybe_def = true;
+                        if loopblk_state.multi_def || loopblk_state.loop_multi {
+                            state.multi_def = true;
+                        }
+                    }
+
+                    if loopblk_state.multi_def {
+                        state.multi_def = true;
                     }
 
                     if loopblk_state.is_used {
@@ -1125,7 +1236,7 @@ impl Binding {
                             loopblk_state.is_used);
                     }
 
-                    if loopblk_state.loop_def {
+                    if loopblk_state.loop_def || (loopblk_state.defined && !state.defined) {
                         if state.defined {
                             state.multi_def = true;
                         } else {
@@ -1141,8 +1252,18 @@ impl Binding {
                         state.defined = true;
                         state.valid = true;
                         state.maybe_valid = false;
-                    } else if loopblk_state.multi_def {
-                        state.multi_def = true;
+                        state.loop_def = true;
+                        state.loop_multi = true;
+                    } else {
+                        if loopblk_state.multi_def {
+                            state.multi_def = true;
+                        }
+                        if loopblk_state.maybe_def {
+                            state.maybe_def = true;
+                            if loopblk_state.loop_multi {
+                                state.multi_def = true;
+                            }
+                        }
                     }
 
                     if loopblk_state.is_used {

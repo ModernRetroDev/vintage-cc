@@ -12,6 +12,7 @@ use crate::process_vhl::process_vhl;
 use crate::process_vll::process_vll;
 use crate::runconfig;
 use crate::runconfig::RunCfg;
+use crate::vhl::outputs;
 
 fn f256k_pgxify(pgx_path: &str) -> bool {
     let path_len = pgx_path.len();
@@ -96,6 +97,15 @@ impl BuildDesc {
     // }
 
     fn compile_vhl(&self) -> bool {
+        //--------------------------------------------------------------------//
+        // global-block "unused" checks are deferred until the final source   //
+        // file is compiled (globals may be `glob`'d and thus marked used in  //
+        // any later file).                                                   //
+        //--------------------------------------------------------------------//
+        if let Some(last_src) = self.sources.last() {
+            outputs::set_final_source(last_src);
+        }
+
         for src in &self.sources {
             // println!(" - compiling `{}`", src);
             let runcfg: RunCfg = runconfig::get_single_runcfg(

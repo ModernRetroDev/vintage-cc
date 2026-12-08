@@ -282,6 +282,7 @@ pub fn as_bool_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         outputs::set_error_in_active_fn();
         let eval_final: String = format!(".{}_0", stk_basename);
         array::store_value(ln_no, &varname, &eval_final)?;
+        check::set_bind_def(&varname, ln_no)?;
     } else if var_is_deref {
         let deref_eq_fn: String = format!("equals__u8ptr_u8");
         let tempptr = fn_args::get_bool_value_str(ln_no, &varname, true)?;

@@ -89,7 +89,15 @@ pub fn get_basetype(
                 }
             }
             None => {
-                if !no_err {
+                if outputs::preproc_def_exists(epart) {
+                    _ = errmsg(
+                        ln_no,
+                        &format!(
+                            "Preprocessor definition is missing leading `#`; should be `#{}`.",
+                            epart
+                        ),
+                    );
+                } else if !no_err {
                     _ = errmsg(
                         ln_no,
                         &format!("Unable to determine the vartype of `{}`.", epart),

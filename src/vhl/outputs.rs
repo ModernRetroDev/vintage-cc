@@ -55,7 +55,7 @@ impl DefBlock {
 struct GlobalBlock {
     _global_def_ln_no: u64,
     blk_name: String,
-    source_name: String,
+    _source_name: String,
     module_name: Option<String>,
     bindings: Vec<Binding>,
     //
@@ -67,7 +67,7 @@ fn new_global_block(globalblk_name: &str, def_ln_no: u64) -> GlobalBlock {
     return GlobalBlock {
         _global_def_ln_no: def_ln_no,
         blk_name: globalblk_name.to_string(),
-        source_name: get_source_filename(),
+        _source_name: get_source_filename(),
         module_name: None,
         bindings: Vec::new(),
         //
@@ -126,10 +126,6 @@ impl GlobalBlock {
 
     pub fn lines_vardecls_push(&mut self, decl_ln: &str) {
         self.lines_vardecls.push(decl_ln.to_string());
-    }
-
-    pub fn lines_vardef_push(&mut self, def_ln: &str) {
-        self.lines_vardefs.push(def_ln.to_string());
     }
 
     pub fn perform_checks(&self) -> bool {
@@ -894,17 +890,13 @@ impl FnBlock {
                 //------------------------------------------------------------//
                 if is_global_ref {
                     if !bind.GetState(false).multi_def {
-                        let glob_block = self.get_global_blk_name_from_varname(&varname);
-                        warnmsg(
-                            decl_ln,
-                            &format!("{} `{}::{}` is unused.", bindtype, glob_block, varname),
-                        );
+                        warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
                     }
                 } else {
                     warnmsg(decl_ln, &format!("{} `{}` is unused.", bindtype, varname));
                 }
                 //
-            } else if var_is_mut && !state.defined {
+            } else if var_is_mut && !state.defined && !state.maybe_def && !state.loop_def {
                 //----------------------------------------------------------------//
                 // Check for mutable variables that are only assigned to once.    //
                 //----------------------------------------------------------------//
@@ -1158,6 +1150,7 @@ static mut ACTIVE_DEFBLK: String = String::new();
 static mut ACTIVE_GLOBALBLK: String = String::new();
 static mut PLATFORM: String = String::new();
 static mut SRC_FILENAME: String = String::new();
+static mut FINAL_SOURCE: String = String::new();
 static mut OUTPUT_FILENAME: String = String::new();
 static mut DEF_BLOCKS: Vec<DefBlock> = Vec::new();
 static mut GLOBAL_BLOCKS: Vec<GlobalBlock> = Vec::new();
@@ -1784,6 +1777,12 @@ pub fn get_source_filename() -> String {
     }
 }
 
+pub fn set_final_source(src: &str) {
+    unsafe {
+        FINAL_SOURCE = src.to_string();
+    }
+}
+
 pub fn set_platform(platform: &str) {
     match &platform[..] {
         "c64" => unsafe {
@@ -1990,12 +1989,7 @@ pub fn lines_vardecl_push(decl_ln: &str) {
 }
 
 pub fn lines_vardef_push(def_ln: &str) {
-    if globalblk_is_active() {
-        unsafe {
-            let last_ind = GLOBAL_BLOCKS.len() - 1;
-            return GLOBAL_BLOCKS[last_ind].lines_vardef_push(def_ln);
-        }
-    } else {
+    if !globalblk_is_active() {
         unsafe {
             let last_ind = FN_BLOCKS.len() - 1;
             return FN_BLOCKS[last_ind].lines_vardef_push(def_ln);
@@ -2195,11 +2189,13 @@ pub fn write() -> bool {
     builtins::process();
 
     unsafe {
-        for global_blk in &GLOBAL_BLOCKS {
-            if global_blk.source_name != get_source_filename() {
-                continue;
+        let cur_src: String = get_source_filename();
+        let check_globals: bool = cur_src.ends_with(".vnt")
+            && ((FINAL_SOURCE.len() == 0) || (cur_src == FINAL_SOURCE.clone()));
+        if check_globals {
+            for global_blk in &GLOBAL_BLOCKS {
+                had_error |= global_blk.perform_checks();
             }
-            had_error |= global_blk.perform_checks();
         }
         for fn_blk in &FN_BLOCKS {
             if fn_blk.source_name != get_source_filename() {

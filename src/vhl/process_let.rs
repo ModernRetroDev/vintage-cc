@@ -198,7 +198,7 @@ fn as_type_array(
                     ));
                     outputs::lines_vardef_push(&format!("    set_length__arr8 .{} 0", varname));
                 } else {
-                    if !in_main_fn {
+                    if !(in_main_fn || outputs::globalblk_is_active()) {
                         outputs::lines_vardecl_push(&format!(
                             "    arr8__{},{} _init_{} = {}",
                             btype, initlen, varname, ival_ss
@@ -234,7 +234,7 @@ fn as_type_array(
                     ));
                     outputs::lines_vardef_push(&format!("    set_length__arr16 .{} 0", varname));
                 } else {
-                    if !in_main_fn {
+                    if !(in_main_fn || outputs::globalblk_is_active()) {
                         outputs::lines_vardecl_push(&format!(
                             "    arr16__{},{} _init_{} = {}",
                             btype, initlen, varname, ival_ss

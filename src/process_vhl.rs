@@ -232,6 +232,8 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         outputs::unset_on_fail_terminate();
         outputs::set_on_fail_ln_no(ln_no);
 
+        let res_line = preproc::resolve_line(ln_no, &line)?;
+
         if outputs::defblk_is_active() {
             next = line_get_first(ln_no, &line);
             if next.is_endblk() {
@@ -259,8 +261,6 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
                 );
             }
         }
-
-        let res_line = preproc::resolve_line(ln_no, &line)?;
 
         next = line_get_first(ln_no, &res_line);
 
