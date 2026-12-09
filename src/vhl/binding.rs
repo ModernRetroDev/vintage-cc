@@ -234,6 +234,9 @@ fn get_level_event_indices(
                     // sliceof sliceable
                 } else if event.ev_type.starts_with("locked:") {
                     // lock placed on a binding
+                } else if is_loop_label_event(&event.ev_type) {
+                    levels.push(event.ev_type.clone());
+                } else if event.ev_type.starts_with("break:") {
                 } else if !handled {
                     println!("Unhandled: {}", event.ev_type);
                 }
@@ -261,6 +264,12 @@ fn get_level_event_indices(
     }
 
     return indices;
+}
+
+fn is_loop_label_event(ev_type: &str) -> bool {
+    return ev_type.starts_with("loop:")
+        || ev_type.starts_with("forloop:")
+        || ev_type.starts_with("whileloop:");
 }
 
 fn event_in_loop(levels: &Vec<String>) -> bool {
@@ -491,6 +500,15 @@ impl Binding {
             let event: &Event = &self.History[step_start];
             let ev_type: &str = &event.ev_type[..];
 
+            let ev_key: &str = if is_loop_label_event(ev_type) || ev_type.starts_with("break:") {
+                match ev_type.find(':') {
+                    Some(pos) => &ev_type[..pos],
+                    None => ev_type,
+                }
+            } else {
+                ev_type
+            };
+
             if debug {
                 // println!("    # Evaluating block [{step_start}-{step_stop}]...");
                 // event.PrintEvent(0);
@@ -531,7 +549,7 @@ impl Binding {
                 }
             }
 
-            match ev_type {
+            match ev_key {
                 "fn" => {
                     if debug {
                         println!("<s> start, stop = ({}, {})", step_start + 1, stop);
@@ -1071,7 +1089,7 @@ impl Binding {
                     let next_start: usize = step_start + 1;
                     let mut sublevels: Vec<String> = levels0.clone();
 
-                    sublevels.push("forloop".to_string());
+                    sublevels.push(event.ev_type.clone());
                     loopblk_state = self.eval_block_state(
                         level + 1,
                         state.clone(),
@@ -1132,7 +1150,7 @@ impl Binding {
                     let next_start: usize = step_start + 1;
                     let mut sublevels: Vec<String> = levels0.clone();
 
-                    sublevels.push("loop".to_string());
+                    sublevels.push(event.ev_type.clone());
                     loopblk_state = self.eval_block_state(
                         level + 1,
                         state.clone(),
@@ -1216,7 +1234,7 @@ impl Binding {
                     let next_start: usize = step_start + 1;
                     let mut sublevels: Vec<String> = levels0.clone();
 
-                    sublevels.push("forloop".to_string());
+                    sublevels.push(event.ev_type.clone());
                     loopblk_state = self.eval_block_state(
                         level + 1,
                         state.clone(),
