@@ -423,6 +423,10 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
             "    {} {} {}.{}_0",
             eq_fn, varname_res, sb_arg, stk_basename
         ));
+        if var_is_ref {
+            outputs::push_var_bind_event(&varname, ln_no, "use");
+        }
+
         check::set_bind_def(&varname, ln_no)?;
         check::indexable_elems_are_mut(&varname, ln_no)?;
     }

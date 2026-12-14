@@ -39,15 +39,23 @@ pub fn resolve_varname(supplied: &str) -> String {
     }
 }
 
-pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Result<String, VError> {
+pub fn resolve_supplied_arg(
+    ln_no: u64,
+    supplied_raw: &str,
+    no_deref: bool,
+) -> Result<String, VError> {
     let resolved_arg: String;
+    let supplied: &str;
+
+    supplied = supplied_raw.trim_end_matches('@');
 
     if no_deref {
         if outputs::varname_is_fn_arg_in_active_fn(supplied) {
             resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
         } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
             let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
-            resolved_arg = format!("..{}.{}", global_blk_name, supplied);
+            let glob_var = supplied.split_once("::").unwrap().1;
+            resolved_arg = format!("..{}.{}", global_blk_name, glob_var);
         } else if array::arg_is_array(&supplied) {
             resolved_arg = format!(".{}", supplied);
         } else if type_strings::arg_is_strings_index(&supplied) {
@@ -65,7 +73,8 @@ pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Resul
             resolved_arg = format!(".{}", outputs::get_fn_arg_varname_in_active_fn(supplied));
         } else if outputs::varname_is_global_ref_in_active_fn(supplied) {
             let global_blk_name = outputs::get_global_blk_name_from_varname_in_active_fn(supplied);
-            resolved_arg = format!("..{}.{}", global_blk_name, supplied);
+            let glob_var = supplied.split_once("::").unwrap().1;
+            resolved_arg = format!("..{}.{}", global_blk_name, glob_var);
         } else if array::arg_is_array(&supplied) {
             check::variable(ln_no, &supplied)?;
             let temp_var = array::get_value(ln_no, &supplied)?;
@@ -77,6 +86,8 @@ pub fn resolve_supplied_arg(ln_no: u64, supplied: &str, no_deref: bool) -> Resul
             resolved_arg = supplied.to_string();
         }
     }
+
+    check::is_unincluded_global(ln_no, supplied)?;
 
     return Ok(resolved_arg);
 }

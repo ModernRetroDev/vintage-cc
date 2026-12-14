@@ -71,3 +71,17 @@ pub fn warnmsg(line_no: u64, msg: &str) {
 
     outputs::increment_warning_count();
 }
+
+pub fn warnmsg_srcfile(srcfile: &str, line_no: u64, msg: &str) {
+    if outputs::get_warning_count() > 0 {
+        println!();
+    }
+
+    println!(
+        "{}{}",
+        format!("warning").bold().yellow(),
+        format!(": {}:{} -- {}", srcfile, line_no, msg).bold()
+    );
+
+    outputs::increment_warning_count();
+}

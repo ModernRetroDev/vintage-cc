@@ -25,6 +25,8 @@ pub fn invalid_indexing(ln_no: u64, epart: &str) -> Result<(), VError> {
         }
     }
 
+    is_unincluded_global(ln_no, &lhs)?;
+
     if !array::arg_is_array(&lhs) {
         match outputs::get_vartype(&lhs) {
             Some(var_type) => {
@@ -307,14 +309,24 @@ pub fn variable_is_of_type(ln_no: u64, vname: &str, vtype: &str) -> Result<(), V
 
 pub fn indexable_elems_are_mut(varname: &str, ln_no: u64) -> Result<(), VError> {
     // check if an indexable supports mutation of elements
-    if !outputs::get_var_elems_are_mut(&varname).unwrap() {
-        return errmsg(
-            ln_no,
-            &format!(
-                "Cannot use variable `{}` here; its elements are immutable.",
-                varname
-            ),
-        );
+    match outputs::get_var_elems_are_mut(&varname) {
+        Some(are_mut) => {
+            if !are_mut {
+                return errmsg(
+                    ln_no,
+                    &format!(
+                        "Cannot use variable `{}` here; its elements are immutable.",
+                        varname
+                    ),
+                );
+            }
+        }
+        None => {
+            return errmsg(
+                ln_no,
+                &format!("Unable to determine mutability of `{}`.", varname),
+            );
+        }
     }
     return Ok(());
 }
@@ -355,12 +367,15 @@ fn mark_sliceof_invalid(varname: &str, ln_no: u64) {
 }
 
 pub fn set_bind_def(varname_raw: &str, ln_no: u64) -> Result<(), VError> {
-    let varname: String;
+    let mut varname: String;
     if varname_raw.contains("[") {
         let split_pos = varname_raw.find("[").unwrap();
         varname = varname_raw[..split_pos].to_string();
     } else {
         varname = varname_raw.to_string();
+    }
+    if varname.starts_with("@") {
+        varname = varname[1..].to_string();
     }
 
     let var_is_mut: bool = outputs::get_var_is_mut(&varname).unwrap();

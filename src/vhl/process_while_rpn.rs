@@ -288,7 +288,7 @@ fn get_eval_type(part: &LinePart) -> Result<String, VError> {
                 "char" | "u8" | "u16" | "u24" | "ptr" => {
                     has_unsigned = true;
                 }
-                "i8" | "i16" | "i24" => {
+                "i8" | "i16" | "i24" | "i8:ptr" | "i16:ptr" | "i24:ptr" => {
                     has_signed = true;
                 }
                 _ => {
@@ -313,6 +313,8 @@ fn get_eval_type(part: &LinePart) -> Result<String, VError> {
                 } else if u24_okay && !i24_okay {
                     has_unsigned = true;
                 } else {
+                    check::is_unincluded_global(ln_no, &epart)?;
+
                     errmsg(
                         ln_no,
                         &format!("Unable to determine type for `{}` in eval.", epart),

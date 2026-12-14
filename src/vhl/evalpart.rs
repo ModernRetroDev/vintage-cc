@@ -78,6 +78,8 @@ pub fn get_basetype(
         }
     } else if epart.starts_with("@") {
         return Ok("ptr".to_string());
+    } else if epart.ends_with("@") {
+        return Ok("addr:data".to_string());
     } else {
         match outputs::get_vartype(epart) {
             Some(vtype) => {

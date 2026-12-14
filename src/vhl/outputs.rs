@@ -7,6 +7,7 @@ use crate::vhl::builtins;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::errmsg_nofile;
 use crate::vhl::errmsg::warnmsg;
+use crate::vhl::errmsg::warnmsg_srcfile;
 use crate::vhl::errmsg::VError;
 
 use crate::vhl::binding;
@@ -55,7 +56,7 @@ impl DefBlock {
 struct GlobalBlock {
     _global_def_ln_no: u64,
     blk_name: String,
-    _source_name: String,
+    source_name: String,
     module_name: Option<String>,
     bindings: Vec<Binding>,
     //
@@ -67,7 +68,7 @@ fn new_global_block(globalblk_name: &str, def_ln_no: u64) -> GlobalBlock {
     return GlobalBlock {
         _global_def_ln_no: def_ln_no,
         blk_name: globalblk_name.to_string(),
-        _source_name: get_source_filename(),
+        source_name: get_source_filename(),
         module_name: None,
         bindings: Vec::new(),
         //
@@ -124,6 +125,15 @@ impl GlobalBlock {
         return None;
     }
 
+    fn get_srcfile(&self, vname: &str) -> Option<String> {
+        for binding in &self.bindings {
+            if binding.GetName() == vname {
+                return Some(self.source_name.clone());
+            }
+        }
+        return None;
+    }
+
     pub fn lines_vardecls_push(&mut self, decl_ln: &str) {
         self.lines_vardecls.push(decl_ln.to_string());
     }
@@ -147,7 +157,18 @@ impl GlobalBlock {
                 // Check for multiple assignments to immutable variables.     //
                 //------------------------------------------------------------//
                 let glob_block = self.blk_name.clone();
-                warnmsg(
+                let glob_srcfile = match get_global_srcfile(&glob_block, &varname) {
+                    Some(f) => f,
+                    None => {
+                        errmsg_nofile(&format!(
+                            "Unable to get srcfile for `{}::{}`.",
+                            glob_block, varname
+                        ));
+                        return true;
+                    }
+                };
+                warnmsg_srcfile(
+                    &glob_srcfile,
                     decl_ln,
                     &format!("Global variable `{}::{}` is unused.", glob_block, varname),
                 );
@@ -1561,6 +1582,25 @@ pub fn get_global_is_mutable(blk_name: &str, vname: &str) -> Option<bool> {
         for global_blk in GLOBAL_BLOCKS.iter() {
             if global_blk.blk_name == blk_name {
                 return global_blk.get_is_mutable(varname);
+            }
+        }
+        return None;
+    }
+}
+
+pub fn get_global_srcfile(blk_name: &str, vname: &str) -> Option<String> {
+    let varname = match vname.contains("[") {
+        true => {
+            let stop = vname.find("[").unwrap();
+            &vname[..stop]
+        }
+        false => vname,
+    };
+
+    unsafe {
+        for global_blk in GLOBAL_BLOCKS.iter() {
+            if global_blk.blk_name == blk_name {
+                return global_blk.get_srcfile(varname);
             }
         }
         return None;

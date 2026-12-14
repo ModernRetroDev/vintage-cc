@@ -531,6 +531,9 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         "equals__u16_u24" => {
             return process_equals__u16::as_types_u16_u24(part);
         }
+        "equals__u16_dataaddr" => {
+            return process_equals__u24::as_types_u16_dataaddr(part);
+        }
         //--------------------------------------------------------------------//
         "equals__u24_char" => {
             return process_equals__u24::as_types_u24_char(part);
@@ -558,6 +561,9 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         }
         "equals__u24_bool" => {
             return process_equals__u24::as_types_u24_u8(part, true);
+        }
+        "equals__u24_dataaddr" => {
+            return process_equals__u24::as_types_u24_dataaddr(part);
         }
         //--------------------------------------------------------------------//
         "equals__file_file" => {

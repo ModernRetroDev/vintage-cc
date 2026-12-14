@@ -1131,6 +1131,7 @@ impl Binding {
                         state.maybe_valid = false;
                         state.loop_def = true;
                         state.loop_multi = true;
+                        state.multi_def = true;
                     } else if loopblk_state.maybe_def {
                         state.maybe_def = true;
                         if loopblk_state.multi_def || loopblk_state.loop_multi {
@@ -1272,6 +1273,7 @@ impl Binding {
                         state.maybe_valid = false;
                         state.loop_def = true;
                         state.loop_multi = true;
+                        state.multi_def = true;
                     } else {
                         if loopblk_state.multi_def {
                             state.multi_def = true;
