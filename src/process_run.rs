@@ -27,6 +27,134 @@ struct BuildDesc {
     // sources:    Vec<String>,
 }
 
+fn run_c64_emu(build: &BuildDesc) -> bool {
+    //------------------------------------------------------------------------//
+    // Make sure `dtools` is installed and accessible within the path.        //
+    //------------------------------------------------------------------------//
+    let mut dtools_arg_list: Vec<String> = vec!["--version".to_string()];
+    if Command::new("dtools")
+        .args(dtools_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!("Program `dtools` not available in PATH; get it from `https://github.com/ModernRetroDev/dtools`."));
+        return true;
+    }
+
+    let vice_arg_list: Vec<String> = vec!["--version".to_string()];
+    if Command::new("vice_c64")
+        .args(vice_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!("Program `vice_c64` not available in PATH."));
+        return true;
+    }
+
+    let exec_name: String = build.executable.clone();
+    if !exec_name.ends_with(".PRG") {
+        errmsg::errmsg_nofile(&format!(
+            "Emulation of c64 executables only supported for `*.PRG`; got `{}`",
+            exec_name
+        ));
+        return true;
+    }
+
+    let path_len = exec_name.len();
+    let d64_path = format!("{}.d64", &exec_name[..path_len - 4]);
+
+    // create the d64 disk image
+    dtools_arg_list = vec![
+        "create".to_string(),
+        "-f".to_string(),
+        d64_path.clone(),
+        "-t".to_string(),
+        "35".to_string(),
+    ];
+    if Command::new("dtools")
+        .args(dtools_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!("Failed to create `{}` using `dtools`.", d64_path));
+        return true;
+    }
+
+    // format the d64 disk image
+    dtools_arg_list = vec![
+        "format".to_string(),
+        "-f".to_string(),
+        d64_path.clone(),
+        "-n".to_string(),
+        "VINTAGE".to_string(),
+        "-i".to_string(),
+        "01".to_string(),
+    ];
+    if Command::new("dtools")
+        .args(dtools_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!("Failed to format `{}` using `dtools`.", d64_path));
+        return true;
+    }
+
+    // insert the PRG into the d64 disk image
+    dtools_arg_list = vec![
+        "insert".to_string(),
+        "-f".to_string(),
+        d64_path.clone(),
+        "-n".to_string(),
+        exec_name.clone(),
+        "-i".to_string(),
+        exec_name.clone(),
+    ];
+    if Command::new("dtools")
+        .args(dtools_arg_list)
+        .output()
+        .is_err()
+    {
+        errmsg::errmsg_nofile(&format!(
+            "Failed to insert `{}` into `{}` using `dtools`.",
+            exec_name, d64_path
+        ));
+        return true;
+    }
+
+    //------------------------------------------------------------------------//
+    // Run the program within the emulator                                    //
+    //------------------------------------------------------------------------//
+    let mut arg_list: Vec<String> = vec![];
+
+    for arg in &build.emulator_opt_args {
+        arg_list.push(arg.to_string());
+    }
+    arg_list.push("-loglimit".to_string());
+    arg_list.push("0".to_string());
+    arg_list.push(exec_name.clone());
+
+    if build.emulator_kill_time != 0 {
+        errmsg::warnmsg("VBLD option `emulator_kill_time` not supported for emulator `vice_c64`.");
+    }
+
+    let output = match Command::new("vice_c64").args(arg_list).output() {
+        Ok(outp) => outp,
+        Err(_) => {
+            errmsg::errmsg_nofile(&format!(
+                "Failed to run `vice_c64` command; is it installed?"
+            ));
+            return true;
+        }
+    };
+
+    if !output.status.success() {
+        io::stdout().write_all(&output.stdout).unwrap();
+        io::stderr().write_all(&output.stderr).unwrap();
+        return true;
+    }
+    return false;
+}
+
 fn run_f256k_emu(build: &BuildDesc) -> bool {
     let alignment = "1048576";
     let exec_name: String = build.executable.clone();
@@ -254,6 +382,11 @@ impl BuildDesc {
 
     fn run(&self) -> bool {
         match &self.emulator[..] {
+            "vice_c64" => {
+                if run_c64_emu(&self) {
+                    return true;
+                }
+            }
             "f256k_emu" => {
                 if run_f256k_emu(&self) {
                     return true;

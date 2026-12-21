@@ -33,7 +33,7 @@ pub fn errmsg_nofile(msg: &str) {
     );
 }
 
-pub fn _warnmsg(msg: &str) {
+pub fn warnmsg(msg: &str) {
     println!(
         "{}{}",
         format!("warning").bold().yellow(),

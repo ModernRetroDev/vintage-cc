@@ -216,11 +216,11 @@ impl BuildDesc {
             if is_final {
                 if self.final_step == "cc65" {
                     match &self.platform[..] {
-                        "x16" => {
+                        "c64" => {
                             let output = Command::new("cl65")
                                 .args([
                                     "-t",
-                                    "cx16",
+                                    "c64",
                                     "-o",
                                     &self.executable,
                                     "-l",
@@ -285,6 +285,26 @@ impl BuildDesc {
                                 if f256k_pgxify(&self.executable) {
                                     return true;
                                 }
+                            }
+                        }
+                        "x16" => {
+                            let output = Command::new("cl65")
+                                .args([
+                                    "-t",
+                                    "cx16",
+                                    "-o",
+                                    &self.executable,
+                                    "-l",
+                                    &format!("{}.list", basename),
+                                    &final_fname,
+                                ])
+                                .output()
+                                .expect("failed to execute process");
+
+                            if !output.status.success() {
+                                io::stdout().write_all(&output.stdout).unwrap();
+                                io::stderr().write_all(&output.stderr).unwrap();
+                                return true;
                             }
                         }
                         _ => {
