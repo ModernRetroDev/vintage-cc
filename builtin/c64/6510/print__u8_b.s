@@ -91,5 +91,5 @@ _print__u8_b_2:
 _print__u8_b_1:
    tya
    jsr CHROUT
-
+   lda #0 ; success
    rts

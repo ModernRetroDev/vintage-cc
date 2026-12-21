@@ -1,0 +1,1 @@
+#---------------------------------------------## TEST OUT BOOL CONDITIONALS (IF/ELSE)        ##---------------------------------------------#### Check direct bool evaluationsif (true) : TRUEif (true !) : FALSEif (false) : FALSEif (false !) : TRUE### Check variable bool evaluationsif (isTrue) : TRUEif (isTrue !) : FALSEif (isFalse) : FALSEif (isFalse !) : TRUE

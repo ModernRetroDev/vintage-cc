@@ -10,6 +10,7 @@ unittest/02-vhl/*/*/*.o
 unittest/02-vhl/*/*/*.s
 unittest/02-vhl/*/*/*.list
 unittest/02-vhl/*/*/*.PRG
+unittest/03-vhl_c64/*/*.o
 unittest/03-vhl_c64/*/*.s
 unittest/03-vhl_c64/*/*.vll
 unittest/03-vhl_c64/*/*.d64

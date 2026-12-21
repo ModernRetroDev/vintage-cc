@@ -1,0 +1,504 @@
+fn test_if_eq_i24(outfile: mut file) {
+    let mut b: i24 = 1000000;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... == ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 1000000;
+    outfile.writeln("(1000000) == 500000 ==> ", endl=false)?
+    if b 500000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) == 1000000 ==> ", endl=false)?
+    if b 1000000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) == 1500000 ==> ", endl=false)?
+    if b 1500000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -1000000;
+    outfile.writeln("(-1000000) == -500000 ==> ", endl=false)?
+    if b -500000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) == -1000000 ==> ", endl=false)?
+    if b -1000000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) == -1500000 ==> ", endl=false)?
+    if b -1500000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) == -500000 ==> ", endl=false)?
+    if b -500000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) == 0 ==> ", endl=false)?
+    if b 0 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) == 500000 ==> ", endl=false)?
+    if b 500000 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn test_if_neq_i24(outfile: mut file) {
+    let mut b: i24 = 1000000;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... != ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 1000000;
+    outfile.writeln("(1000000) != 500000 ==> ", endl=false)?
+    if b 500000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) != 1000000 ==> ", endl=false)?
+    if b 1000000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) != 1500000 ==> ", endl=false)?
+    if b 1500000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -1000000;
+    outfile.writeln("(-1000000) != -500000 ==> ", endl=false)?
+    if b -500000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) != -1000000 ==> ", endl=false)?
+    if b -1000000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) != -1500000 ==> ", endl=false)?
+    if b -1500000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) != -500000 ==> ", endl=false)?
+    if b -500000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) != 0 ==> ", endl=false)?
+    if b 0 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) != 500000 ==> ", endl=false)?
+    if b 500000 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+
+fn test_if_gt_i24(outfile: mut file) {
+    let mut b: i24 = 1000000;
+
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln("# TEST `IF ... > ...`                         #")?
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln()?
+
+    b = 1000000;
+    outfile.writeln("(1000000) > 500000 ==> ", endl=false)?
+    if b 500000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) > 1000000 ==> ", endl=false)?
+    if b 1000000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) > 1500000 ==> ", endl=false)?
+    if b 1500000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -1000000;
+    outfile.writeln("(-1000000) > -500000 ==> ", endl=false)?
+    if b -500000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) > -1000000 ==> ", endl=false)?
+    if b -1000000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) > -1500000 ==> ", endl=false)?
+    if b -1500000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) > -500000 ==> ", endl=false)?
+    if b -500000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) > 0 ==> ", endl=false)?
+    if b 0 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) > 500000 ==> ", endl=false)?
+    if b 500000 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn test_if_gteq_i24(outfile: mut file) {
+    let mut b: i24 = 1000000;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... >= ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 1000000;
+    outfile.writeln("(1000000) >= 500000 ==> ", endl=false)?
+    if b 500000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) >= 1000000 ==> ", endl=false)?
+    if b 1000000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) >= 1500000 ==> ", endl=false)?
+    if b 1500000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -1000000;
+    outfile.writeln("(-1000000) >= -500000 ==> ", endl=false)?
+    if b -500000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) >= -1000000 ==> ", endl=false)?
+    if b -1000000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) >= -1500000 ==> ", endl=false)?
+    if b -1500000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) >= -500000 ==> ", endl=false)?
+    if b -500000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) >= 0 ==> ", endl=false)?
+    if b 0 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) >= 500000 ==> ", endl=false)?
+    if b 500000 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+
+fn test_if_lt_i24(outfile: mut file) {
+    let mut b: i24 = 1000000;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... < ...`                         #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 1000000;
+    outfile.writeln("(1000000) < 500000 ==> ", endl=false)?
+    if b 500000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) < 1000000 ==> ", endl=false)?
+    if b 1000000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) < 1500000 ==> ", endl=false)?
+    if b 1500000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -1000000;
+    outfile.writeln("(-1000000) < -500000 ==> ", endl=false)?
+    if b -500000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) < -1000000 ==> ", endl=false)?
+    if b -1000000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) < -1500000 ==> ", endl=false)?
+    if b -1500000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) < -500000 ==> ", endl=false)?
+    if b -500000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) < 0 ==> ", endl=false)?
+    if b 0 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) < 500000 ==> ", endl=false)?
+    if b 500000 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn test_if_lteq_i24(outfile: mut file) {
+    let mut b: i24 = 1000000;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... <= ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 1000000;
+    outfile.writeln("(1000000) <= 500000 ==> ", endl=false)?
+    if b 500000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) <= 1000000 ==> ", endl=false)?
+    if b 1000000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(1000000) <= 1500000 ==> ", endl=false)?
+    if b 1500000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -1000000;
+    outfile.writeln("(-1000000) <= -500000 ==> ", endl=false)?
+    if b -500000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) <= -1000000 ==> ", endl=false)?
+    if b -1000000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-1000000) <= -1500000 ==> ", endl=false)?
+    if b -1500000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) <= -500000 ==> ", endl=false)?
+    if b -500000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) <= 0 ==> ", endl=false)?
+    if b 0 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) <= 500000 ==> ", endl=false)?
+    if b 500000 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn main() {
+	// declarations
+	let mut outfile: file;
+
+	outfile.create("UTEST")?
+
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln("# TEST OUT I24 CONDITIONALS (IF/ELSE)         #")?
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln()?
+
+    test_if_eq_i24(outfile);
+    test_if_neq_i24(outfile);
+
+	test_if_gt_i24(outfile);
+    test_if_gteq_i24(outfile);
+
+    test_if_lt_i24(outfile);
+    test_if_lteq_i24(outfile);
+
+	outfile.close()?
+}

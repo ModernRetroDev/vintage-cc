@@ -3,15 +3,9 @@ import os
 import signal
 import subprocess
 
-timeout_s    = 3
-builtins_dir = '../../../builtin'
-vlang_bin    = '../../../target/debug/vintagecc'
 vll_suffix     = '.vll'
 vintage_suffix = '.vnt'
 target         = '--target=c64'
-
-modified_env = os.environ.copy()
-modified_env['VINTAGECC_BUILTINS_PATH'] = builtins_dir
 
 utests = []
 
@@ -48,10 +42,10 @@ for utest in utests:
 	if os.path.exists(utest_name):
 		os.remove(utest_name)
 
-	subprocess.run([vlang_bin, target, utest], env=modified_env)
+	subprocess.run(["vintagecc", target, utest])
 
 	utest_vll = get_vll_name(utest)
-	subprocess.run([vlang_bin, target, utest_vll], env=modified_env)
+	subprocess.run(["vintagecc", target, utest_vll])
 
 	assmname = utest_vll.split('.')[0] + '.s'
 	subprocess.run([
@@ -64,12 +58,12 @@ for utest in utests:
 	subprocess.run([
 		'dtools', 'insert', '-f', d64name, '-n', 'UTEST.PRG', '-i', 'utest.prg'])
 
-	try:
-		p = subprocess.Popen(['vice_c64', '-warp', d64name], start_new_session=True)
-		p.wait(timeout=timeout_s)
-	except subprocess.TimeoutExpired:
-		print(f"Automatically terminated VICE after {timeout_s} seconds")
-		os.killpg(os.getpgid(p.pid), signal.SIGTERM)
+	p = subprocess.run([
+		'vice_c64', 
+		'-warp', 
+		'-loglimit', '0',
+		'-limitcycles', '50000000',
+		d64name])
 
 	print(f"extracting text file... `{utest_name}`")
 	subprocess.run([

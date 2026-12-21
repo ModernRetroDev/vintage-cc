@@ -1,0 +1,595 @@
+fn log_fail(outfile: mut file) {
+	outfile.writeln(" ^^^ conversion failed!")?
+}
+
+fn log_success(outfile: mut file) {
+	outfile.writeln(" ^^^ conversion success!")?
+}
+
+fn log_result(outfile: mut file, failed: bool) {
+	if failed {
+		log_fail(outfile);
+	} else {
+		log_success(outfile);
+	}
+}
+
+fn test_u8_to_i8_conversions(outfile: mut file) {
+	let mut u8_a: u8 = 5;
+	// let mut i8_a: i8 = 5;
+	let mut failed: bool;
+
+	// let mut u8_res: u8;
+	let mut i8_res: i8;
+
+	outfile.writeln("#--------------------------------------------------------------#")?
+	outfile.writeln("# Convert u8 values into i8; one should pass, one should fail. #")?
+	outfile.writeln("#--------------------------------------------------------------#")?
+
+	failed = true;
+	i8_res = u8_a as i8?
+	if ? ! {
+		failed = false;
+	}
+	outfile.writeln("converted u8 val ({}) to an i8 val ({})", u8_a, i8_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u8_a = 0xFF;
+	i8_res = u8_a as i8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u8 val ({}) to an i8 val ({})", u8_a, i8_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i8_to_u8_conversions(outfile: mut file) {
+	// let mut u8_a: u8 = 5;
+	let mut i8_a: i8 = 5;
+	let mut failed: bool;
+
+	let mut u8_res: u8;
+	// let mut i8_res: i8;
+
+	outfile.writeln("#--------------------------------------------------------------#")?
+	outfile.writeln("# Convert i8 values into u8; one should pass, one should fail. #")?
+	outfile.writeln("#--------------------------------------------------------------#")?
+
+	failed = false;
+	i8_a = 15;
+	u8_res = i8_a as u8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i8 val ({}) to an u8 val ({})", i8_a, u8_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i8_a = -12;
+	u8_res = i8_a as u8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i8 val ({}) to an u8 val ({})", i8_a, u8_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_u8_to_i16_conversions(outfile: mut file) {
+	let mut u8_a: u8 = 5;
+	let mut failed: bool;
+
+	let mut i16_res: i16;
+
+	outfile.writeln("#-----------------------------------------------#")?
+	outfile.writeln("# Convert u8 values into i16; both should pass. #")?
+	outfile.writeln("#-----------------------------------------------#")?
+
+	failed = false;
+	i16_res = u8_a as i16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u8 val ({}) to an i16 val ({})", u8_a, i16_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u8_a = 0xFF;
+	i16_res = u8_a as i16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u8 val ({}) to an i16 val ({})", u8_a, i16_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i8_to_u16_conversions(outfile: mut file) {
+	let mut i8_a: i8 = 5;
+	let mut failed: bool;
+
+	let mut u16_res: u16;
+
+	outfile.writeln("#---------------------------------------------------------------#")?
+	outfile.writeln("# Convert i8 values into u16; one should pass, one should fail. #")?
+	outfile.writeln("#---------------------------------------------------------------#")?
+
+	failed = false;
+	i8_a = 15;
+	u16_res = i8_a as u16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i8 val ({}) to an u16 val ({})", i8_a, u16_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i8_a = -12;
+	u16_res = i8_a as u16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i8 val ({}) to an u16 val ({})", i8_a, u16_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_u8_to_i24_conversions(outfile: mut file) {
+	let mut u8_a: u8 = 35;
+	let mut failed: bool;
+
+	let mut i24_res: i24;
+
+	outfile.writeln("#-----------------------------------------------#")?
+	outfile.writeln("# Convert u8 values into i24; both should pass. #")?
+	outfile.writeln("#-----------------------------------------------#")?
+
+	failed = false;
+	i24_res = u8_a as i24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u8 val ({}) to an i24 val ({})", u8_a, i24_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u8_a = 0xFF;
+	i24_res = u8_a as i24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u8 val ({}) to an i24 val ({})", u8_a, i24_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i8_to_u24_conversions(outfile: mut file) {
+	let mut i8_a: i8 = 9;
+	let mut failed: bool;
+
+	let mut u24_res: u24;
+
+	outfile.writeln("#---------------------------------------------------------------#")?
+	outfile.writeln("# Convert i8 values into u24; one should pass, one should fail. #")?
+	outfile.writeln("#---------------------------------------------------------------#")?
+
+	failed = false;
+	i8_a = 15;
+	u24_res = i8_a as u24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i8 val ({}) to an u24 val ({})", i8_a, u24_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i8_a = -12;
+	u24_res = i8_a as u24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i8 val ({}) to an u24 val ({})", i8_a, u24_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+//----------------------------------------------------------------------------//
+
+fn test_u16_to_i8_conversions(outfile: mut file) {
+	let mut u16_a:  u16 = 50;
+	let mut failed: bool;
+
+	let mut i8_res: i8;
+
+	outfile.writeln("#---------------------------------------------------------------#")?
+	outfile.writeln("# Convert u16 values into i8; one should pass, one should fail. #")?
+	outfile.writeln("#---------------------------------------------------------------#")?
+
+	failed = false;
+	i8_res = u16_a as i8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u16 val ({}) to an i8 val ({})", u16_a, i8_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u16_a = 500;
+	i8_res = u16_a as i8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u16 val ({}) to an i8 val ({})", u16_a, i8_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i16_to_u8_conversions(outfile: mut file) {
+	let mut i16_a: i16 = 5;
+	let mut failed: bool;
+
+	let mut u8_res: u8;
+
+	outfile.writeln("#---------------------------------------------------------------#")?
+	outfile.writeln("# Convert i16 values into u8; one should pass, one should fail. #")?
+	outfile.writeln("#---------------------------------------------------------------#")?
+
+	failed = false;
+	i16_a = 15;
+	u8_res = i16_a as u8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i16 val ({}) to an u8 val ({})", i16_a, u8_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i16_a = -500;
+	u8_res = i16_a as u8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i16 val ({}) to an u8 val ({})", i16_a, u8_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_u16_to_i16_conversions(outfile: mut file) {
+	let mut u16_a: u16 = 600;
+	let mut failed: bool;
+
+	let mut i16_res: i16;
+
+	outfile.writeln("#----------------------------------------------------------------#")?
+	outfile.writeln("# Convert u16 values into i16; one should pass, one should fail. #")?
+	outfile.writeln("#----------------------------------------------------------------#")?
+
+	failed = false;
+	i16_res = u16_a as i16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u16 val ({}) to an i16 val ({})", u16_a, i16_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u16_a = 0xFFFF;
+	i16_res = u16_a as i16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u16 val ({}) to an i16 val ({})", u16_a, i16_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i16_to_u16_conversions(outfile: mut file) {
+	let mut i16_a: i16 = 600;
+	let mut failed: bool;
+
+	let mut u16_res: u16;
+
+	outfile.writeln("#----------------------------------------------------------------#")?
+	outfile.writeln("# Convert i16 values into u16; one should pass, one should fail. #")?
+	outfile.writeln("#----------------------------------------------------------------#")?
+
+	failed = false;
+	i16_a = 600;
+	u16_res = i16_a as u16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i16 val ({}) to a u16 val ({})", i16_a, u16_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i16_a = -333;
+	u16_res = i16_a as u16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i16 val ({}) to a u16 val ({})", i16_a, u16_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_u16_to_i24_conversions(outfile: mut file) {
+	let mut u16_a: u16 = 322;
+	let mut failed: bool;
+
+	let mut i24_res: i24;
+
+	outfile.writeln("#------------------------------------------------#")?
+	outfile.writeln("# Convert u16 values into i24; both should pass. #")?
+	outfile.writeln("#------------------------------------------------#")?
+
+	failed = false;
+	i24_res = u16_a as i24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u16 val ({}) to an i24 val ({})", u16_a, i24_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u16_a = 0xFFFF;
+	i24_res = u16_a as i24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u16 val ({}) to an i24 val ({})", u16_a, i24_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i16_to_u24_conversions(outfile: mut file) {
+	let mut i16_a: i16 = 900;
+	let mut failed: bool;
+
+	let mut u24_res: u24;
+
+	outfile.writeln("#----------------------------------------------------------------#")?
+	outfile.writeln("# Convert i16 values into u24; one should pass, one should fail. #")?
+	outfile.writeln("#----------------------------------------------------------------#")?
+
+	failed = false;
+	u24_res = i16_a as u24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i16 val ({}) to an u24 val ({})", i16_a, u24_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i16_a = -777;
+	u24_res = i16_a as u24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i16 val ({}) to an u24 val ({})", i16_a, u24_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+//----------------------------------------------------------------------------//
+
+fn test_u24_to_i8_conversions(outfile: mut file) {
+	let mut u24_a:  u24 = 50;
+	let mut failed: bool;
+
+	let mut i8_res: i8;
+
+	outfile.writeln("#---------------------------------------------------------------#")?
+	outfile.writeln("# Convert u24 values into i8; one should pass, one should fail. #")?
+	outfile.writeln("#---------------------------------------------------------------#")?
+
+	failed = false;
+	i8_res = u24_a as i8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u24 val ({}) to an i8 val ({})", u24_a, i8_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u24_a = 500000;
+	i8_res = u24_a as i8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u24 val ({}) to an i8 val ({})", u24_a, i8_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i24_to_u8_conversions(outfile: mut file) {
+	let mut i24_a: i24 = 15;
+	let mut failed: bool;
+
+	let mut u8_res: u8;
+
+	outfile.writeln("#---------------------------------------------------------------#")?
+	outfile.writeln("# Convert i24 values into u8; one should pass, one should fail. #")?
+	outfile.writeln("#---------------------------------------------------------------#")?
+
+	failed = false;
+	u8_res = i24_a as u8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i24 val ({}) to an u8 val ({})", i24_a, u8_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i24_a = -500000;
+	u8_res = i24_a as u8?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i24 val ({}) to an u8 val ({})", i24_a, u8_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_u24_to_i16_conversions(outfile: mut file) {
+	let mut u24_a: u24 = 30000;
+	let mut failed: bool;
+
+	let mut i16_res: i16;
+
+	outfile.writeln("#----------------------------------------------------------------#")?
+	outfile.writeln("# Convert u24 values into i16; one should pass, one should fail. #")?
+	outfile.writeln("#----------------------------------------------------------------#")?
+
+	failed = false;
+	i16_res = u24_a as i16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u24 val ({}) to an i16 val ({})", u24_a, i16_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u24_a = 0xFFFFFF;
+	i16_res = u24_a as i16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u24 val ({}) to an i16 val ({})", u24_a, i16_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i24_to_u16_conversions(outfile: mut file) {
+	let mut i24_a: i24 = 30000;
+	let mut failed: bool;
+
+	let mut u16_res: u16;
+
+	outfile.writeln("#----------------------------------------------------------------#")?
+	outfile.writeln("# Convert i24 values into u16; one should pass, one should fail. #")?
+	outfile.writeln("#----------------------------------------------------------------#")?
+
+	failed = false;
+	u16_res = i24_a as u16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i24 val ({}) to a u16 val ({})", i24_a, u16_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i24_a = -333;
+	u16_res = i24_a as u16?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i24 val ({}) to a u16 val ({})", i24_a, u16_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_u24_to_i24_conversions(outfile: mut file) {
+	let mut u24_a: u24 = 300000;
+	let mut failed: bool;
+
+	let mut i24_res: i24;
+
+	outfile.writeln("#------------------------------------------------#")?
+	outfile.writeln("# Convert u24 values into i24; both should pass. #")?
+	outfile.writeln("#------------------------------------------------#")?
+
+	failed = false;
+	i24_res = u24_a as i24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u24 val ({}) to an i24 val ({})", u24_a, i24_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	u24_a = 0xFFFFFF;
+	i24_res = u24_a as i24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted u24 val ({}) to an i24 val ({})", u24_a, i24_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+fn test_i24_to_u24_conversions(outfile: mut file) {
+	let mut i24_a: i24 = 250000;
+	let mut failed: bool;
+
+	let mut u24_res: u24;
+
+	outfile.writeln("#----------------------------------------------------------------#")?
+	outfile.writeln("# Convert i24 values into u24; one should pass, one should fail. #")?
+	outfile.writeln("#----------------------------------------------------------------#")?
+
+	failed = false;
+	u24_res = i24_a as u24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i24 val ({}) to an u24 val ({})", i24_a, u24_res)?
+	log_result(outfile, failed);
+
+	failed = false;
+	i24_a = -777;
+	u24_res = i24_a as u24?
+	if ? {
+		failed = true;
+	}
+	outfile.writeln("converted i24 val ({}) to an u24 val ({})", i24_a, u24_res)?
+	log_result(outfile, failed);
+	outfile.writeln()?
+}
+
+
+fn main() {
+	// declarations
+	let mut outfile: file;
+
+	outfile.create("UTEST")?
+
+	outfile.writeln("#-------------------------------------#")?
+	outfile.writeln("# TEST OUT UINT/INT TYPE CONVERSION   #")?
+	outfile.writeln("#-------------------------------------#")?
+	outfile.writeln()?
+
+	test_u8_to_i8_conversions(outfile);
+	test_i8_to_u8_conversions(outfile);
+
+	test_u8_to_i16_conversions(outfile);
+	test_i8_to_u16_conversions(outfile);
+
+	test_u8_to_i24_conversions(outfile);
+	test_i8_to_u24_conversions(outfile);
+
+	//------------------------------------------------------------------------//
+	test_u16_to_i8_conversions(outfile);
+	test_i16_to_u8_conversions(outfile);
+
+	test_u16_to_i16_conversions(outfile);
+	test_i16_to_u16_conversions(outfile);
+
+	test_u16_to_i24_conversions(outfile);
+	test_i16_to_u24_conversions(outfile);
+
+	//------------------------------------------------------------------------//
+	test_u24_to_i8_conversions(outfile);
+	test_i24_to_u8_conversions(outfile);
+
+	test_u24_to_i16_conversions(outfile);
+	test_i24_to_u16_conversions(outfile);
+
+	test_u24_to_i24_conversions(outfile);
+	test_i24_to_u24_conversions(outfile);
+
+
+	outfile.close()?
+}

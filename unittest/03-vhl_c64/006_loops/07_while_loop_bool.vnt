@@ -1,0 +1,68 @@
+fn main() {
+	// declarations
+	let mut ctr: u8;
+	let mut outfile: file;
+	let mut isTrue:  bool = true;
+	let mut isFalse: bool = false;
+
+	outfile.create("UTEST")?
+
+	outfile.writeln("#--------------------------------------------#")?
+	outfile.writeln("# TEST OUT WHILE LOOPS WITH A BOOL CONDITION #")?
+	outfile.writeln("#--------------------------------------------#")?
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 5 times:")?
+	ctr = 0;
+	while true {
+		if ctr 5 >= {
+			break;
+		} else {
+			outfile.writeln("while `true` is TRUE...")?
+		}
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 3 times:")?
+	ctr = 0;
+	while isTrue {
+		if ctr 3 >= {
+			isTrue = false;
+		} else {
+			outfile.writeln("while `isTrue` is TRUE...")?
+		}
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	// showbindhistory isTrue
+
+	outfile.writeln("# following msg printed 5 times:")?
+	ctr = 0;
+	while false ! {
+		if ctr 5 >= {
+			break;
+		} else {
+			outfile.writeln("while `false !` is TRUE...")?
+		}
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	outfile.writeln("# following msg printed 3 times:")?
+	ctr = 0;
+	while isFalse ! {
+		if ctr 3 >= {
+			isFalse = true;
+		} else {
+			outfile.writeln("while `isFalse !` is TRUE...")?
+		}
+		ctr = ctr 1 +;
+	}
+	outfile.writeln()?
+
+	// showbindhistory isFalse
+
+	outfile.close()?
+}

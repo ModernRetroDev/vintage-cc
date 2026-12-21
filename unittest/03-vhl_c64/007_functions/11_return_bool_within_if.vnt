@@ -1,0 +1,79 @@
+fn returns_true() -> bool {
+    return true;
+}
+
+fn returns_false() -> bool {
+    return false;
+}
+
+fn returns_is_gt_5(val: u8) -> bool {
+    if val 5 > {
+        return true;
+    }
+    return false;
+}
+
+fn main() {
+	// declarations
+	let mut outfile: file;
+
+	outfile.create("UTEST")?
+
+	outfile.writeln("#-------------------------------------------#")?
+	outfile.writeln("# TEST OUT BOOL RETURNS WITHIN CONDITIONALS #")?
+	outfile.writeln("#-------------------------------------------#")?
+	outfile.writeln()?
+
+
+    outfile.writeln("### Check bool returns (no arguments)")?
+
+    outfile.writeln("if `returns_true()` : ", endl=false)?
+    if returns_true() {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("if `returns_true() !` : ", endl=false)?
+    if returns_true() ! {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("if `returns_false()` : ", endl=false)?
+    if returns_false() {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("if `returns_false() !` : ", endl=false)?
+    if returns_false() ! {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    outfile.writeln("### Check bool returns (with arguments)")?
+
+    outfile.writeln("if `returns_is_gt_5(8)` : ", endl=false)?
+    if returns_is_gt_5(8) {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("if `returns_is_gt_5(8) !` : ", endl=false)?
+    if returns_is_gt_5(8) ! {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+	outfile.close()?
+}

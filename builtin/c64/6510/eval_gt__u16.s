@@ -8,11 +8,5 @@ _eval_gt__u16:
    ;-----------------------------------------------------;
    jsr _eval_lteq__u16
    ; flip the value returned by `<=`
-   cmp #1
-   beq _eval_gt__u16__false
-   lda #1
-   jmp _eval_gt__u16__out
-_eval_gt__u16__false:
-   lda #0
-_eval_gt__u16__out:
+   eor #1
    rts

@@ -111,6 +111,18 @@ pub fn as_types_i24_i8(part: LinePart) -> Result<(), VError> {
     }
     rhs_res = fn_args::get_i8_value_str(&rhs_part)?;
 
+    let branch_ins: String = match &outputs::get_platform()[..] {
+        "c64" => "jmp".to_string(),
+        "f256k" => "bra".to_string(),
+        "x16" => "bra".to_string(),
+        _ => {
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled platform `{}`", outputs::get_platform()),
+            );
+        }
+    };
+
     outputs::mainfn_append(&format!("   ; equals__i24_i8 {} {}", lhs, rhs));
 
     outputs::mainfn_append(&format!("   lda {rhs_res}"));
@@ -124,7 +136,7 @@ pub fn as_types_i24_i8(part: LinePart) -> Result<(), VError> {
     outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
     outputs::mainfn_append(&format!("   txa"));
     outputs::mainfn_append(&format!("   sta {lhs_res}"));
-    outputs::mainfn_append(&format!("   bra :++"));
+    outputs::mainfn_append(&format!("   {branch_ins} :++"));
     outputs::mainfn_append(&format!(":"));
     outputs::mainfn_append(&format!("   ; positive value"));
     outputs::mainfn_append(&format!("   lda #0"));
@@ -181,6 +193,18 @@ pub fn as_types_i24_i16(part: LinePart) -> Result<(), VError> {
     }
     rhs_res = fn_args::get_i16_value_str(&rhs_part)?;
 
+    let branch_ins: String = match &outputs::get_platform()[..] {
+        "c64" => "jmp".to_string(),
+        "f256k" => "bra".to_string(),
+        "x16" => "bra".to_string(),
+        _ => {
+            return errmsg(
+                part.ln_no,
+                &format!("Unhandled platform `{}`", outputs::get_platform()),
+            );
+        }
+    };
+
     outputs::mainfn_append(&format!("   ; equals__i24_i16 {} {}", lhs, rhs));
 
     if rhs_res.starts_with("#") {
@@ -199,7 +223,7 @@ pub fn as_types_i24_i16(part: LinePart) -> Result<(), VError> {
         outputs::mainfn_append(&format!("   ; copy over the low byte"));
         outputs::mainfn_append(&format!("   lda #<{}", &rhs_res[1..]));
         outputs::mainfn_append(&format!("   sta {lhs_res}"));
-        outputs::mainfn_append(&format!("   bra :++"));
+        outputs::mainfn_append(&format!("   {branch_ins} :++"));
         outputs::mainfn_append(&format!(":"));
         outputs::mainfn_append(&format!("   ; positive value"));
         outputs::mainfn_append(&format!("   lda #0"));
@@ -226,7 +250,7 @@ pub fn as_types_i24_i16(part: LinePart) -> Result<(), VError> {
         outputs::mainfn_append(&format!("   ; copy over the low byte"));
         outputs::mainfn_append(&format!("   lda {rhs_res}"));
         outputs::mainfn_append(&format!("   sta {lhs_res}"));
-        outputs::mainfn_append(&format!("   bra :++"));
+        outputs::mainfn_append(&format!("   {branch_ins} :++"));
         outputs::mainfn_append(&format!(":"));
         outputs::mainfn_append(&format!("   ; positive value"));
         outputs::mainfn_append(&format!("   lda #0"));

@@ -1552,7 +1552,7 @@ impl FnBlock {
                 "c64" => {
                     self.lines_main
                         .insert(4, "   ; change character set to lower".to_string());
-                    self.lines_main.insert(5, "   lda 23".to_string());
+                    self.lines_main.insert(5, "   lda #23".to_string());
                     self.lines_main.insert(6, "   sta 53272".to_string());
                 }
                 "f256k" => {}

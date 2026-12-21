@@ -1,0 +1,1 @@
+#-------------------------------------## PRINT ALL VALUES FROM WITHIN SLICES ##-------------------------------------#sstr = `abcdefghij`sslice = sstr[..] -----sslice.len() = 10sslice = sstr[..] = `abcdefghij`Hello from printstr(): ^^^ `abcdefghij`tis true...

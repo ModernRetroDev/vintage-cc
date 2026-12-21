@@ -2,21 +2,45 @@
 ;
 ;[BUILTIN-BLOCK-START]
 _print__str8:
-   ; print out a string of characters
    ;-----------------------------------------------------;
-   ; ZP_PTR_1 = POINTS TO STRING POINTER.                ;
+   ; print out a string of characters                    ;
+   ;-----------------------------------------------------;
+   ; strptr (ZP_PTR_1) = Pointer to string/slice header. ;
+   ;-----------------------------------------------------;
+   ; work  (ZP_PTR_2) = Used for intermediate steps.     ;
+   ; data  (ZP_PTR_3) = ptr_to_data.                     ;
+   ;-----------------------------------------------------;
+   ; len   (r0)       = Length of str8.                  ;
    ;-----------------------------------------------------;
    lda ZP_PTR_1
    sta ZP_PTR_2
    lda ZP_PTR_1+1
    sta ZP_PTR_2+1
 
+   ; load the pointer to array/slice header; stored in ZP_PTR_1
    ldy #0
    lda (ZP_PTR_2),y
    sta ZP_PTR_1
    iny
    lda (ZP_PTR_2),y
    sta ZP_PTR_1+1
+
+   ; increment ZP_PTR_1 by 6 bytes; ZP2 is addr of data_start_ptr
+   clc
+   lda ZP_PTR_1
+   adc #6
+   sta ZP_PTR_2
+   lda ZP_PTR_1+1
+   adc #0
+   sta ZP_PTR_2+1
+
+   ; load the pointer to array/slice data
+   ldy #0
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_3
+   iny
+   lda (ZP_PTR_2),y
+   sta ZP_PTR_3+1
 
    ; zero out escape char indicator, X
    ldx #0
@@ -24,59 +48,53 @@ _print__str8:
    ldy #1
    ; store str8 length to ZP_PTR_2
    lda (ZP_PTR_1),y
-   sta ZP_PTR_2
+   sta r0 ; `len`
    ; zero out iteration counter, Y
    ldy #0
-   ; increment ZP_PTR_1 by 5 bytes
-   clc
-   lda ZP_PTR_1
-   adc #6
-   sta ZP_PTR_1
-   lda ZP_PTR_1+1
-   adc #0
-   sta ZP_PTR_1+1
-_print__str8_loop:
-   cpy ZP_PTR_2
-   beq _print__str8_done
+
+print__str8_loop:
+   cpy r0 ; `len`
+   beq print__str8_done
    cpx #1
-   bne _print__str8_unescaped
+   bne print__str8_unescaped
    ;-----------------------------------------------------;
    ; Has preceding escape char                           ;
    ;-----------------------------------------------------;
-   lda (ZP_PTR_1),y
+   lda (ZP_PTR_3),y
    cmp #$6E ; `n` character
-   bne _print__str8_check_backslash
+   bne print__str8_check_backslash
    ; print an end of line character
    lda #$0D
    jsr CHROUT
    ldx #0
    iny
-   jmp _print__str8_loop
-_print__str8_check_backslash:
-   lda (ZP_PTR_1),y
+   jmp print__str8_loop
+print__str8_check_backslash:
+   lda (ZP_PTR_3),y
    cmp #$5C ; backslash char
-   bne _print__str8_check_unhandled
+   bne print__str8_check_unhandled
    ; print out a backslash
    jsr CHROUT
    ldx #0
    iny
-   jmp _print__str8_loop
-_print__str8_check_unhandled:
+   jmp print__str8_loop
+print__str8_check_unhandled:
    ldx #0
    iny
-   jmp _print__str8_loop
-_print__str8_unescaped:
-   lda (ZP_PTR_1),y
+   jmp print__str8_loop
+print__str8_unescaped:
+   lda (ZP_PTR_3),y
    cmp #$5C ; backslash char
-   bne _print__str8_unescaped_print
+   bne print__str8_unescaped_print
    ; else: set escape flag and continue
    ldx #1
    iny
-   jmp _print__str8_loop
-_print__str8_unescaped_print:
+   jmp print__str8_loop
+print__str8_unescaped_print:
    jsr _print__char_flip_alpha
    jsr CHROUT
    iny
-   jmp _print__str8_loop
-_print__str8_done:
+   jmp print__str8_loop
+print__str8_done:
+   lda #0 ; success
    rts

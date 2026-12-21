@@ -4,6 +4,8 @@ _setup__file:
    ;-----------------------------------------------------;
    ; ZP_PTR_1 = POINTS TO A FILE PTR TO BE CONFIGURED.   ;
    ; ZP_PTR_2 = POINTS TO A STRING PTR USED FOR FNAME.   ;
+   ; fmode @ r0: file mode                               ;
+   ; fchan @ r1: file channel                            ;
    ;-----------------------------------------------------;
    ; Get the location pointed to by the file pointer     ;
    ; (save it to ZP_PTR_1)                               ;
@@ -35,17 +37,17 @@ _setup__file:
    lda (ZP_PTR_3),y
    sta ZP_PTR_2+1
 
-   ; ... f.mode = 1
+   ; ... f.mode = fmode
    ldy #0
-   lda #1
+   lda r0 ; fmode
    sta (ZP_PTR_1),y
    ; ... f.device = 8
    iny
    lda #8
    sta (ZP_PTR_1),y
-   ; ... f.channel = 1
+   ; ... f.channel = fchan
    iny
-   lda #1
+   lda r1 ; fchan
    sta (ZP_PTR_1),y
    ; ... f.status = 0
    iny

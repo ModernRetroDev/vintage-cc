@@ -1,0 +1,37 @@
+fn main() {
+	// declarations
+	let     bool_false: bool = false;
+	let     bool_true:  bool = true;
+	let     big_u:      u16  = 1337;
+	let     small_u:    u8   = 10;
+	let     test_str:   str  = "Hello World!";
+	let mut outfile:    file;
+
+	outfile.create("UTEST")?
+
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln("# PRINT STATMENT BROKEN UP OVER SEVERAL LINES #")?
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln()?
+
+	outfile.writeln("Using a final line escape char:")?
+	outfile.writeln("-------------------------------")?
+	outfile.writeln("{}\n{}\n\n{}\n{}\n{}\n", \
+		bool_false, \
+		bool_true,  \
+		small_u,    \
+		big_u,      \
+		test_str)?
+
+	outfile.writeln("Using trailing commas:")?
+	outfile.writeln("----------------------")?
+	outfile.writeln(
+		"{}\n{}\n\n{}\n{}\n{}\n",
+		bool_false,
+		bool_true,
+		small_u,
+		big_u,
+		test_str)?
+
+	outfile.close()?
+}

@@ -1,4 +1,5 @@
 ;REQUIRES  print__str8
+;REQUIRES  print__str16
 ;
 ;[BUILTIN-BLOCK-START]
 _print__str:
@@ -23,7 +24,8 @@ _print__str:
 
    cmp #1
    beq _print__str_as_str8
-   ; jsr _print__str16 ; disabled for now...
+   ; ELSE: print as a str16
+   jsr _print__str16
    rts
 
 _print__str_as_str8:

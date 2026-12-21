@@ -8,11 +8,5 @@ _eval_gteq__u24:
    ;-----------------------------------------------------;
    jsr _eval_lt__u24
    ; flip the value returned by `<`
-   cmp #1
-   beq _eval_gteq__u24__false
-   lda #1
-   jmp _eval_gteq__u24__out
-_eval_gteq__u24__false:
-   lda #0
-_eval_gteq__u24__out:
+   eor #1
    rts

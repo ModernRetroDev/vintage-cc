@@ -1,0 +1,504 @@
+fn test_if_eq_i8(outfile: mut file) {
+    let mut b: i8 = 10;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... == ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 10;
+    outfile.writeln("(10) == 5 ==> ", endl=false)?
+    if b 5 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) == 10 ==> ", endl=false)?
+    if b 10 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) == 15 ==> ", endl=false)?
+    if b 15 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -10;
+    outfile.writeln("(-10) == -5 ==> ", endl=false)?
+    if b -5 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) == -10 ==> ", endl=false)?
+    if b -10 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) == -15 ==> ", endl=false)?
+    if b -15 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) == -5 ==> ", endl=false)?
+    if b -5 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) == 0 ==> ", endl=false)?
+    if b 0 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) == 5 ==> ", endl=false)?
+    if b 5 == {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn test_if_neq_i8(outfile: mut file) {
+    let mut b: i8 = 10;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... != ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 10;
+    outfile.writeln("(10) != 5 ==> ", endl=false)?
+    if b 5 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) != 10 ==> ", endl=false)?
+    if b 10 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) != 15 ==> ", endl=false)?
+    if b 15 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -10;
+    outfile.writeln("(-10) != -5 ==> ", endl=false)?
+    if b -5 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) != -10 ==> ", endl=false)?
+    if b -10 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) != -15 ==> ", endl=false)?
+    if b -15 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) != -5 ==> ", endl=false)?
+    if b -5 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) != 0 ==> ", endl=false)?
+    if b 0 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) != 5 ==> ", endl=false)?
+    if b 5 != {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+
+fn test_if_gt_i8(outfile: mut file) {
+    let mut b: i8 = 10;
+
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln("# TEST `IF ... > ...`                         #")?
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln()?
+
+    b = 10;
+    outfile.writeln("(10) > 5 ==> ", endl=false)?
+    if b 5 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) > 10 ==> ", endl=false)?
+    if b 10 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) > 15 ==> ", endl=false)?
+    if b 15 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -10;
+    outfile.writeln("(-10) > -5 ==> ", endl=false)?
+    if b -5 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) > -10 ==> ", endl=false)?
+    if b -10 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) > -15 ==> ", endl=false)?
+    if b -15 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) > -5 ==> ", endl=false)?
+    if b -5 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) > 0 ==> ", endl=false)?
+    if b 0 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) > 5 ==> ", endl=false)?
+    if b 5 > {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn test_if_gteq_i8(outfile: mut file) {
+    let mut b: i8 = 10;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... >= ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 10;
+    outfile.writeln("(10) >= 5 ==> ", endl=false)?
+    if b 5 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) >= 10 ==> ", endl=false)?
+    if b 10 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) >= 15 ==> ", endl=false)?
+    if b 15 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -10;
+    outfile.writeln("(-10) >= -5 ==> ", endl=false)?
+    if b -5 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) >= -10 ==> ", endl=false)?
+    if b -10 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) >= -15 ==> ", endl=false)?
+    if b -15 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) >= -5 ==> ", endl=false)?
+    if b -5 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) >= 0 ==> ", endl=false)?
+    if b 0 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) >= 5 ==> ", endl=false)?
+    if b 5 >= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+
+fn test_if_lt_i8(outfile: mut file) {
+    let mut b: i8 = 10;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... < ...`                         #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 10;
+    outfile.writeln("(10) < 5 ==> ", endl=false)?
+    if b 5 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) < 10 ==> ", endl=false)?
+    if b 10 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) < 15 ==> ", endl=false)?
+    if b 15 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -10;
+    outfile.writeln("(-10) < -5 ==> ", endl=false)?
+    if b -5 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) < -10 ==> ", endl=false)?
+    if b -10 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) < -15 ==> ", endl=false)?
+    if b -15 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) < -5 ==> ", endl=false)?
+    if b -5 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) < 0 ==> ", endl=false)?
+    if b 0 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) < 5 ==> ", endl=false)?
+    if b 5 < {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn test_if_lteq_i8(outfile: mut file) {
+    let mut b: i8 = 10;
+
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln("# TEST `IF ... <= ...`                        #")?
+    outfile.writeln("#---------------------------------------------#")?
+    outfile.writeln()?
+
+    b = 10;
+    outfile.writeln("(10) <= 5 ==> ", endl=false)?
+    if b 5 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) <= 10 ==> ", endl=false)?
+    if b 10 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(10) <= 15 ==> ", endl=false)?
+    if b 15 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = -10;
+    outfile.writeln("(-10) <= -5 ==> ", endl=false)?
+    if b -5 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) <= -10 ==> ", endl=false)?
+    if b -10 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(-10) <= -15 ==> ", endl=false)?
+    if b -15 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+
+
+    b = 0;
+    outfile.writeln("(0) <= -5 ==> ", endl=false)?
+    if b -5 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) <= 0 ==> ", endl=false)?
+    if b 0 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+
+    outfile.writeln("(0) <= 5 ==> ", endl=false)?
+    if b 5 <= {
+        outfile.writeln("TRUE")?
+    } else {
+        outfile.writeln("FALSE")?
+    }
+    outfile.writeln()?
+}
+
+fn main() {
+	// declarations
+	let mut outfile: file;
+
+	outfile.create("UTEST")?
+
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln("# TEST OUT I8 CONDITIONALS (IF/ELSE)          #")?
+	outfile.writeln("#---------------------------------------------#")?
+	outfile.writeln()?
+
+    test_if_eq_i8(outfile);
+    test_if_neq_i8(outfile);
+
+	test_if_gt_i8(outfile);
+    test_if_gteq_i8(outfile);
+
+    test_if_lt_i8(outfile);
+    test_if_lteq_i8(outfile);
+
+	outfile.close()?
+}

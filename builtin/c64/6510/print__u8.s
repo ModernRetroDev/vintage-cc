@@ -6,56 +6,66 @@ _print__u8:
    ;-----------------------------------------------------;
    ; A = STARTS WITH NUMBER TO BE PRINTED                ;
    ;-----------------------------------------------------;
-   tax ; store A value within X
-   cmp #10 ; compare A with `10`
-   bcc _print__u8__ones; if A < 10 goto `ones`
+   ; r2 = v_0                                            ;
+   ; r3 = v_F                                            ;
+   ; r4 = v_trunc                                        ;
+   ; r5 = n_digits                                       ;
+   ; r6... = digits                                      ;
+   ;-----------------------------------------------------;
+   sta r2 ; v_0
+   lda #0
+   sta r5 ; n_digits
 
-   cmp #100 ; compare A with `100`
-   bcc _print__u8__tens; if A < 100 goto `tens`
+_print__u8__build_loop_check:
+   lda r2 ; v_0
+   cmp #0
+   beq _print__u8__show
 
-   cmp #200 ; compare A with `200`
-   bcc _print__u8__lt200; if A < 200 goto `lt200`
+_print__u8__build_loop:
+   ; A contains v_0
+   jsr _div_by_10__u8
+   sta r3 ; v_F
+   jsr _mul_by_10__u8
+   sta r4 ; v_trunc
+   lda r2 ; v_0
+   sec
+   sbc r4 ; v_0 - v_trunc
+   ; A, now contains the remainder; store the digit; increment n_digits
+   ldx r5 ; n_digits
+   sta r6,X ; digits
+   inx
+   stx r5 ; n_digits
 
-   ; ELSE: this is a 2XX number ;
-   lda #$32 ; `2`
+   ; now set v_0 = v_F
+   lda r3 ; v_F
+   sta r2 ; v_0
+
+   jmp _print__u8__build_loop_check
+
+_print__u8__show:
+   lda r5 ; n_digits
+   cmp #0
+   bne _print__u8__show_nonzero
+   ; else: value is zero
+   lda #$30 ; `0`
    jsr CHROUT
-   ; SUBTRACT 200 FROM WORKING NUMBER ;
-   txa ; store X value within A
-   sec ; set carry flag
-   sbc #200 ; subtract `200` from A
-   jmp _print__u8__tens
+   rts
 
-_print__u8__lt200:
-   ; This is a 1XX number ;
-   lda #$31 ; `1`
-   jsr CHROUT
-   ; SUBTRACT 100 FROM WORKING NUMBER ;
-   txa ; store X value within A
-   sec ; set carry flag
-   sbc #100 ; subtract `100` from A
+_print__u8__show_nonzero:
+   ldx r5 ; n_digits
+   dex ; X -= 1
 
-_print__u8__tens:
-   sta ZP_PTR_1 ; store A value to ZERO PAGE
-   jsr _div_by_10__u8 ; divide by 10 to get tens place
-   tay ; save a copy of A within Y
+   ; load the digit value (reverse order)
+   lda r6,X ; digits 
 
    clc ; clear carry
-   adc #$30 ; point to 0 + remainder
+   adc #$30 ; point to 0 + value
    jsr CHROUT
 
-   ; setup the ones place value
-   tya ; restore A from Y
-   jsr _mul_by_10__u8 ; mulitply 10s place by 10
-
-   sta ZP_PTR_2 ; store value to sub wtihin ZP2
-   lda ZP_PTR_1 ; load stored A (with ones) once again
-
-   sec ; set carry flag
-   sbc ZP_PTR_2 ; subtract tens value from tens+ones
-
-_print__u8__ones:
-   clc ; clear carry
-   adc #$30 ; point to 0 + remainder
-   jsr CHROUT
-
+   ; check if X == 0
+   txa
+   sta r5 ; n_digits
+   cmp #0
+   bne _print__u8__show_nonzero
+   ; else: last digit printed
    rts
