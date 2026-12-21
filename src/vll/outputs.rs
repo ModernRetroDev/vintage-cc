@@ -8,7 +8,7 @@ use std::sync::{LazyLock, Mutex};
 use crate::vll::builtins;
 use crate::vll::get;
 
-use crate::vll::errmsg::errmsg_nofile;
+use crate::vll::errmsg::{errmsg_nofile, VError};
 
 struct GlobalBlock {
     blk_name: String,
@@ -2344,7 +2344,7 @@ pub fn get_cpuarch() -> String {
     }
 }
 
-pub fn set_platform(platform: &str) {
+pub fn set_platform(platform: &str, arch: &str) -> Result<(), VError> {
     unsafe {
         LINES_PLATFORM_BP = Vec::new();
         LINES_PLATFORM_BP
@@ -2406,7 +2406,21 @@ pub fn set_platform(platform: &str) {
             init_append("   sta KERNEL_ARGS_EVENTS+1");
         },
         "x16" => unsafe {
-            CPU_ARCH = "6502".to_string();
+            match &arch[..] {
+                "6502" | "65816" => {
+                    CPU_ARCH = arch.to_string();
+                }
+                "" => {
+                    CPU_ARCH = "6502".to_string();
+                }
+                _ => {
+                    errmsg_nofile(&format!(
+                        "Unsupported ARCH `{}` for target `{}`.",
+                        arch, platform
+                    ));
+                    return Err(VError::Handled);
+                }
+            }
             PLATFORM = platform.to_string();
 
             LINES_PLATFORM_BP.push(".include \"x16.inc\"".to_string());
@@ -2421,9 +2435,11 @@ pub fn set_platform(platform: &str) {
             LINES_PLATFORM_BP.push("".to_string());
         },
         _ => {
-            println!("TODO: Unsupported platform `{}`.", &platform);
+            errmsg_nofile(&format!("Unsupported platform `{}`", platform));
+            return Err(VError::Handled);
         }
     }
+    return Ok(());
 }
 
 pub fn set_active_global_blk(blk_name: &str) {

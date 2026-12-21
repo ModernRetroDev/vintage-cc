@@ -73,7 +73,7 @@ struct BuildDesc {
     project: String,
     executable: String,
     platform: String,
-    // arch:       String,
+    arch: String,
     final_lang: String,
     final_step: String,
     debug: bool,
@@ -111,6 +111,7 @@ impl BuildDesc {
             let runcfg: RunCfg = runconfig::get_single_runcfg(
                 "vhl",
                 &self.platform,
+                &self.arch,
                 self.debug,
                 self.debug_lvl,
                 &src,
@@ -149,6 +150,7 @@ impl BuildDesc {
             let runcfg: RunCfg = runconfig::get_single_runcfg(
                 "vll",
                 &self.platform,
+                &self.arch,
                 self.debug,
                 self.debug_lvl,
                 &vll_fname,

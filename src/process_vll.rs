@@ -467,7 +467,10 @@ pub fn process_vll(cfg: runconfig::RunCfg, is_final: bool) -> bool {
     }
 
     let platform: String = cfg.target.clone().unwrap();
-    outputs::set_platform(&platform);
+    let arch: String = cfg.arch.clone().unwrap_or_default();
+    if outputs::set_platform(&platform, &arch).is_err() {
+        return true;
+    }
 
     let srcfile: String = cfg.srcfile.clone().unwrap();
     source = load_source_file(&srcfile);

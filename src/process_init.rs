@@ -3,18 +3,29 @@ use std::io::Error;
 use std::io::Write;
 use std::path::Path;
 
+use crate::errmsg::{errmsg_nofile, VError};
 use crate::runconfig;
 
-fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<(), Error> {
+fn create_vbld_file(
+    project_name: &str,
+    platform: &str,
+    arch_in: &str,
+) -> core::result::Result<(), VError> {
     let src_path: String = format!("{}/{}.vbld", project_name, project_name);
-    let mut file = fs::File::create(&src_path)?;
+    let mut file = match fs::File::create(&src_path) {
+        Ok(f) => f,
+        Err(_) => {
+            errmsg_nofile(&format!("Failed to open `{}` file for writing.", src_path));
+            return Err(VError::Handled);
+        }
+    };
     let mut arch: String = "".to_string();
     let mut final_lang: String = "".to_string();
     let mut final_step: String = "".to_string();
     let mut emulator: String = "".to_string();
     let mut emulator_opt_args: String = "".to_string();
 
-    let binname: String = match &platform[..] {
+    let bin_name: String = match &platform[..] {
         "c64" => {
             emulator_opt_args = match std::env::var("VINTAGECC_DEFAULT_C64_EMULATOR_OPT_ARGS") {
                 Ok(v) => v.clone(),
@@ -42,7 +53,18 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
                 Ok(v) => v.clone(),
                 Err(_) => "".to_string(),
             };
-            arch = "6502".to_string();
+            match &arch_in[..] {
+                "6502" | "65816" => arch = arch_in.to_string(),
+                "" => arch = "6502".to_string(),
+                _ => {
+                    errmsg_nofile(&format!(
+                        "Unsupported ARCH `{}` for target `{}`.",
+                        arch_in, platform
+                    ));
+                    return Err(VError::Handled);
+                }
+            }
+
             final_lang = "asm".to_string();
             final_step = "cc65".to_string();
             emulator = "x16emu".to_string();
@@ -57,7 +79,7 @@ fn create_vbld_file(project_name: &str, platform: &str) -> core::result::Result<
     file.write(format!("# Vintage Code Project -- Build Description\n").as_bytes())?;
     file.write(b"\n")?;
     file.write(format!("project    = \"{}\"\n", project_name).as_bytes())?;
-    file.write(format!("executable = \"{}\"\n", binname).as_bytes())?;
+    file.write(format!("executable = \"{}\"\n", bin_name).as_bytes())?;
     file.write(format!("platform   = \"{}\"\n", platform).as_bytes())?;
     file.write(format!("arch       = \"{}\"\n", arch).as_bytes())?;
     file.write(format!("final_lang = \"{}\"\n", final_lang).as_bytes())?;
@@ -100,6 +122,10 @@ pub fn process_init(cfg: runconfig::RunCfg) {
             println!("       using `-t` or `--target`. Check `--help` for details.");
             return;
         }
+    };
+    let arch = match cfg.arch {
+        Some(ref a) => a.clone(),
+        None => "".to_string(),
     };
 
     let project_name: String = cfg.srcfile.clone().unwrap();
@@ -154,7 +180,7 @@ pub fn process_init(cfg: runconfig::RunCfg) {
         return;
     }
 
-    if create_vbld_file(&project_name, &platform).is_err() {
+    if create_vbld_file(&project_name, &platform, &arch).is_err() {
         println!(
             "ERROR: Failed to create `vbld` file for `{}`.",
             &project_name

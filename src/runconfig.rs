@@ -9,11 +9,13 @@ pub struct RunCfg {
     pub level: Option<String>,
     pub srcfile: Option<String>,
     pub target: Option<String>,
+    pub arch: Option<String>,
 }
 
 pub fn get_single_runcfg(
     level: &str,
     target: &str,
+    arch: &str,
     dbg: bool,
     dbg_lvl: u8,
     srcfile: &str,
@@ -28,6 +30,7 @@ pub fn get_single_runcfg(
         level: Some(level.to_string()),
         srcfile: Some(srcfile.to_string()),
         target: Some(target.to_string()),
+        arch: Some(arch.to_string()),
     };
 }
 
@@ -54,6 +57,7 @@ pub fn show_usage() {
     println!("  --debug_lvl=DBL   Set debug level (1-9); 1=all msgs, 9=least msgs");
     println!("  -l, --level=LVL   LVL is the compilation level: [vll, vhl]");
     println!("  -t, --target=TGT  TGT is the target platform: [c64, f256k, x16]");
+    println!("  -a, --arch=ARCH   ARCH is the target architecture: [6502, 65816]");
     println!();
 }
 
@@ -70,6 +74,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     let mut level: Option<String> = None;
     let mut srcfile: Option<String> = None;
     let mut target: Option<String> = None;
+    let mut arch: Option<String> = None;
 
     if args.len() == 1 {
         show_usage();
@@ -79,7 +84,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     for arg in &args[1..] {
         if shortexp == "" {
             if arg.starts_with("--") {
-                // longflag
+                // long-flag
                 if arg == "--build" {
                     build = true;
                     continue;
@@ -114,6 +119,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                     };
                     continue;
                 }
+                if arg.starts_with("--arch=") {
+                    arch = Some(arg[7..].to_string());
+                    continue;
+                }
                 if arg.starts_with("--level=") {
                     level = Some(arg[8..].to_string());
                     continue;
@@ -126,14 +135,18 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                 println!("ERROR: Unsupported argument option `{}`.", arg);
                 return None;
             } else if arg.starts_with("-") {
-                // shortflag
+                // short-flag
                 match &arg[..] {
-                    "-h" => {
-                        help = true;
+                    "-a" => {
+                        shortexp = "-a".to_string();
                         continue;
                     }
                     "-b" => {
                         build = true;
+                        continue;
+                    }
+                    "-h" => {
+                        help = true;
                         continue;
                     }
                     "-l" => {
@@ -166,13 +179,16 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         } else {
             if arg.starts_with("-") {
                 println!(
-                    "ERROR: Expected value for shortflag `{}`; not `{}`.",
+                    "ERROR: Expected value for short-flag `{}`; not `{}`.",
                     shortexp, arg
                 );
                 return None;
             }
 
             match &shortexp[..] {
+                "-a" => {
+                    arch = Some(arg.clone());
+                }
                 "-l" => {
                     level = Some(arg.clone());
                 }
@@ -180,7 +196,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                     target = Some(arg.clone());
                 }
                 _ => {
-                    println!("ERROR: Unexpected value for shortflag `{}`.", shortexp);
+                    println!("ERROR: Unexpected value for short-flag `{}`.", shortexp);
                     return None;
                 }
             }
@@ -203,6 +219,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         level,
         srcfile,
         target,
+        arch,
     };
     return Some(cfg);
 }
