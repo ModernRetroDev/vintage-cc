@@ -127,6 +127,13 @@ pub fn eval_rpn_uint(
         evalpart::check(ln_no, &epart)?;
         check::invalid_indexing(ln_no, &epart)?;
 
+        if epart.ends_with("@") {
+            if req_elem_sz < 2 {
+                req_elem_sz = 2;
+            }
+            continue;
+        }
+
         let epart_type = evalpart::get_basetype(ln_no, &epart, true, true);
         match epart_type {
             Ok(vtype) => {
@@ -1059,29 +1066,16 @@ pub fn eval_rpn_uint(
                             eq_fn, stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if vtype == "addr:data" {
-                        resolved_arg = fn_args::resolve_supplied_arg(ln_no, epart, false)?;
+                        resolved_arg = fn_args::resolve_supplied_arg(ln_no, epart, true)?;
 
                         let part_stop = epart.len() - 1;
                         let part_var = epart[..part_stop].to_string();
                         outputs::push_var_bind_event(&part_var, ln_no, "use");
 
-                        let eq_fn = match req_elem_sz {
-                            2 => format!("equals__u16_dataaddr{epart_ptr_str}"),
-                            3 => format!("equals__u24_dataaddr{epart_ptr_str}"),
-                            _ => {
-                                _ = errmsg(
-                                    ln_no,
-                                    &format!(
-                                        "Stack elements of size `{}` not currently supported.",
-                                        req_elem_sz
-                                    ),
-                                );
-                                return Err(VError::Handled);
-                            }
-                        };
+                        outputs::set_array_ptr_in_active_fn();
                         outputs::lines_main_push(&format!(
-                            "    {} .{}_{} {}",
-                            eq_fn, stk_basename, cur_stk_sz, resolved_arg
+                            "    equals__ptr_dataaddr .{}_{} {}",
+                            stk_basename, cur_stk_sz, resolved_arg
                         ));
                     } else if vtype == "u24" || vtype == "u24:ptr" {
                         if vtype == "u24:ptr" {

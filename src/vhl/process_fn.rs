@@ -254,7 +254,7 @@ fn check_fn_args(ln_no: u64, fn_args: &Vec<outputs::FnArg>) -> Result<(), VError
             }
             // else: we need to check for mutability issues
             match &fn_arg.arg_type[..] {
-                "bool" | "u8" | "u16" | "u24" => {
+                "bool" | "char" | "i8" | "i16" | "i24" | "u8" | "u16" | "u24" => {
                     // these are pass by value; an error.
                     return errmsg(
                         ln_no,
@@ -339,6 +339,30 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
             "bool" => {
                 outputs::lines_vardecl_push(&format!(
                     "    var__bool _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "char" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__char _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "i8" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__i8 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "i16" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__i16 _arg_{}__{}",
+                    fn_arg.arg_pos, fn_arg.arg_name
+                ));
+            }
+            "i24" => {
+                outputs::lines_vardecl_push(&format!(
+                    "    var__i24 _arg_{}__{}",
                     fn_arg.arg_pos, fn_arg.arg_name
                 ));
             }

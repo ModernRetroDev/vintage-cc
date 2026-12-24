@@ -46,10 +46,7 @@ pub fn as_types_ptr_u16(part: LinePart) -> Result<(), VError> {
     if !fn_args::is_type_u16(&rhs_part) {
         return errmsg(
             part.ln_no,
-            &format!(
-                "Expected a ptr value; got `{}` instead.",
-                rhs_part.next
-            ),
+            &format!("Expected a ptr value; got `{}` instead.", rhs_part.next),
         );
     }
     rhs_res = fn_args::get_u16_value_str(&rhs_part)?;

@@ -280,13 +280,17 @@ fn get_variable_name(part: &LinePart) -> Option<String> {
 
 fn check_supplied_arg(ln_no: u64, supplied: &str) -> Result<(), VError> {
     let varname: String;
+    let supplied_redux = match supplied.starts_with('@') {
+        false => supplied.to_string(),
+        true => supplied[1..].to_string(),
+    };
 
-    if array::arg_is_array(&supplied) {
-        varname = array::get_array_name(ln_no, &supplied)?;
-    } else if type_strings::arg_is_strings_index(&supplied) {
+    if array::arg_is_array(&supplied_redux) {
+        varname = array::get_array_name(ln_no, &supplied_redux)?;
+    } else if type_strings::arg_is_strings_index(&supplied_redux) {
         return Ok(());
-    } else if outputs::get_vartype(supplied).is_some() {
-        varname = supplied.to_string();
+    } else if outputs::get_vartype(&supplied_redux).is_some() {
+        varname = supplied_redux.to_string();
     } else {
         return Ok(());
     }
@@ -611,6 +615,20 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                 single_arg = single_arg[1..].to_string();
 
                 resolved_arg = get::resolved_arg(part.ln_no, &single_arg)?
+            } else if single_arg.ends_with("@") {
+                var_is_ref = true;
+                resolved_arg = fn_args::resolve_supplied_arg(part.ln_no, &single_arg, true)?;
+
+                let part_stop = single_arg.len() - 1;
+                let part_var = single_arg[..part_stop].to_string();
+                outputs::push_var_bind_event(&part_var, part.ln_no, "use");
+
+                outputs::set_array_ptr_in_active_fn();
+                outputs::lines_main_push(&format!(
+                    "    equals__ptr_dataaddr ._temp_ptr {}",
+                    resolved_arg
+                ));
+                resolved_arg = "._temp_ptr".to_string();
             } else {
                 var_is_ref = false;
                 single_arg = single_arg.clone();
@@ -618,7 +636,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
 
             if var_is_ref {
                 let vartype = evalpart::get_basetype(part.ln_no, &single_arg, true, false)?;
-                if !vartype.ends_with(":ptr") {
+                if !(vartype == "addr:data" || vartype.ends_with(":ptr")) {
                     return errmsg(
                         part.ln_no,
                         &format!(

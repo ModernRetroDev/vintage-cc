@@ -11,12 +11,18 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 
-    let str_part = part.get_next_str()?;
-    let mut panic_msg = fn_args::get_str_value_str(part.ln_no, &str_part.next, false)?;
-    if panic_msg.starts_with("\"") {
-        let msg_len = panic_msg.len();
-        panic_msg = panic_msg[1..msg_len - 1].to_string();
-    }
+    let panic_msg: String = match part.next == "panic;" {
+        true => "".to_string(),
+        false => {
+            let str_part = part.get_next_str()?;
+            let mut msg = fn_args::get_str_value_str(part.ln_no, &str_part.next, false)?;
+            if msg.starts_with("\"") {
+                let msg_len = msg.len();
+                msg = msg[1..msg_len - 1].to_string();
+            }
+            msg
+        }
+    };
 
     outputs::set_can_term_in_active_fn();
     outputs::set_on_fail_terminate(9);

@@ -450,6 +450,7 @@ pub fn line_termination(may_fail: bool, line: &str, ln_no: u64) -> Result<String
                     );
                     return Err(VError::Handled);
                 }
+                outputs::set_can_fail_in_active_fn();
             }
             "?!" | "?!,1" => {
                 outputs::set_on_fail_terminate(1);

@@ -243,6 +243,65 @@ fn as_types_ptr_ptr(part: LinePart) -> Result<(), VError> {
     return Ok(());
 }
 
+pub fn as_types_ptr_dataaddr(part: LinePart) -> Result<(), VError> {
+    let lhs = part.get_next().next;
+    let lhs_part = part.get_next();
+    let rhs = lhs_part.get_next().next;
+    let lhs_res: String;
+    let rhs_res: String;
+
+    check::is_varname(lhs_part)?;
+    lhs_res = get::var_fullname(&lhs);
+
+    //------------------------------------------------------------------------//
+    // Extract the variable name                                              //
+    //------------------------------------------------------------------------//
+    let vartype: String;
+    match outputs::get_vartype(&lhs_res) {
+        Some(vtype) => {
+            vartype = vtype;
+        }
+        None => {
+            return errmsg(part.ln_no, &format!("Undeclared variable `{}`.", lhs));
+        }
+    }
+    if !(vartype == "u16" || vartype.ends_with(":ptr")) {
+        warnmsg(
+            part.ln_no,
+            &format!(
+                "Expected a ptr type; got `{}`, which is type `{}`",
+                lhs, vartype
+            ),
+        )
+    }
+
+    let rhs_type = match outputs::get_vartype_any(&rhs) {
+        Some(typ) => typ.to_string(),
+        None => "".to_string(),
+    };
+    rhs_res = match &rhs_type[..] {
+        "arr8" => get::arr8_fullname(&rhs),
+        "arr16" => get::arr16_fullname(&rhs),
+        _ => get::var_fullname(&rhs),
+    };
+
+    let addr_adder = match &rhs_type[..] {
+        "arr8" | "arr16" => "+8".to_string(),
+        _ => "".to_string(),
+    };
+
+    outputs::mainfn_append(&format!("   ; equals__ptr_dataaddr {} {}", lhs, rhs));
+
+    outputs::mainfn_append(&format!("   lda {rhs_res}{addr_adder}"));
+    outputs::mainfn_append(&format!("   sta {lhs_res}"));
+    outputs::mainfn_append(&format!("   lda {rhs_res}{addr_adder}+1"));
+    outputs::mainfn_append(&format!("   sta {lhs_res}+1"));
+
+    outputs::mainfn_append("");
+
+    return Ok(());
+}
+
 fn as_types_slice16_slice16(part: LinePart) -> Result<(), VError> {
     let lhs = part.get_next().next;
     let lhs_part = part.get_next();
@@ -531,9 +590,6 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         "equals__u16_u24" => {
             return process_equals__u16::as_types_u16_u24(part);
         }
-        "equals__u16_dataaddr" => {
-            return process_equals__u24::as_types_u16_dataaddr(part);
-        }
         //--------------------------------------------------------------------//
         "equals__u24_char" => {
             return process_equals__u24::as_types_u24_char(part);
@@ -562,9 +618,6 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         "equals__u24_bool" => {
             return process_equals__u24::as_types_u24_u8(part, true);
         }
-        "equals__u24_dataaddr" => {
-            return process_equals__u24::as_types_u24_dataaddr(part);
-        }
         //--------------------------------------------------------------------//
         "equals__file_file" => {
             return as_types_file_file(part);
@@ -577,6 +630,9 @@ pub fn now(part: LinePart) -> Result<(), VError> {
         }
         "equals__ptr_ptr" => {
             return as_types_ptr_ptr(part);
+        }
+        "equals__ptr_dataaddr" => {
+            return as_types_ptr_dataaddr(part);
         }
         "equals__slice16_slice16" => {
             return as_types_slice16_slice16(part);

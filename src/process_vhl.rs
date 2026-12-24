@@ -208,6 +208,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
                     statement_start = next_ln_no;
                     statement = strip_continue(&nextline);
                 } else {
+                    statement.push(' ');
                     statement.push_str(&strip_continue(&nextline));
                 }
                 statement_new = false;
@@ -217,6 +218,7 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
             false => {
                 if !statement_new {
                     ln_no = statement_start;
+                    statement.push(' ');
                     statement.push_str(&nextline.trim());
                     line = statement.clone();
                 } else {

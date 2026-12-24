@@ -4,6 +4,7 @@ use crate::vhl::outputs;
 use crate::vhl::errmsg::errmsg;
 use crate::vhl::errmsg::VError;
 use crate::vhl::evalpart;
+use crate::vhl::fn_args;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::process_eval_eq_rpn::get_lhs_vars;
 
@@ -122,6 +123,7 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> Result<(), VError> {
     }
 
     evalpart::check(ln_no, &convar)?;
+    let convar_res = fn_args::resolve_varname(&convar);
 
     check::set_bind_def(&lhsvar_name, ln_no)?;
     check::indexable_elems_are_mut(&lhsvar_name, ln_no)?;
@@ -150,8 +152,8 @@ pub fn as_type_conversion(part: &LinePart, line: &str) -> Result<(), VError> {
         ("i24", "u8")  |
         ("i24", "u16") |
         ("i24", "u24") => {
-            outputs::lines_main_push(&format!("    typeconv__{}_{} .{} .{}",
-                rhsvar_type, lhsvar_type, lhsvar_name, convar));
+            outputs::lines_main_push(&format!("    typeconv__{}_{} .{} {}",
+                rhsvar_type, lhsvar_type, lhsvar_name, convar_res));
         },
         //--------------------------------------------------------------------//
         _ => {
