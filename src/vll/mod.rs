@@ -74,6 +74,7 @@ pub mod process_read;
 pub mod process_readchar;
 pub mod process_readln;
 pub mod process_ref;
+pub mod process_refi;
 pub mod process_return;
 pub mod process_rshift;
 pub mod process_set_length;

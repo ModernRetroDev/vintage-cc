@@ -27,7 +27,7 @@ pub fn invalid_indexing(ln_no: u64, epart: &str) -> Result<(), VError> {
 
     is_unincluded_global(ln_no, &lhs)?;
 
-    if !array::arg_is_array(&lhs) {
+    if !(array::arg_is_array(&lhs) || array::arg_is_slice(&lhs)) {
         match outputs::get_vartype(&lhs) {
             Some(var_type) => {
                 return errmsg(

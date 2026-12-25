@@ -21,6 +21,22 @@ pub fn arg_is_array(arg: &str) -> bool {
     return false;
 }
 
+pub fn arg_is_slice(arg: &str) -> bool {
+    let vartype: String;
+
+    match outputs::get_vartype(&arg) {
+        Some(vtype) => {
+            vartype = vtype.clone();
+        }
+        None => return false,
+    }
+
+    if vartype.starts_with("slice,") {
+        return true;
+    }
+    return false;
+}
+
 fn get_arraytype(arg: &str) -> String {
     match outputs::get_vartype(&arg) {
         Some(vtype) => {
@@ -271,7 +287,6 @@ pub fn get_array_index(_ln_no: u64, arg: &str) -> (String, bool) {
         is_unsafe = true;
         elem_index_str = elem_index_str[2..].to_string();
     }
-
     return (elem_index_str.clone(), is_unsafe);
 }
 
@@ -284,6 +299,7 @@ pub fn get_reference(
     as_unsafe: bool,
 ) -> Result<(String, bool), VError> {
     let array_elem: u64;
+    let array_elem_i: i64;
     let array_size: u8;
     let array_name: String;
     let elem_index_str: String;
@@ -291,7 +307,8 @@ pub fn get_reference(
     let ind_is_unsafe: bool;
     let may_terminate: bool;
     let ptr_varname: String;
-    let mut elem_index: u64 = 0;
+    let mut elem_index: Option<u64> = None;
+    let mut elem_index_i: Option<i64> = None;
     let mut index_vartype: Option<String> = None;
     let unsafe_str: String;
 
@@ -302,6 +319,13 @@ pub fn get_reference(
     //------------------------------------------------------------------------//
     array_size = get_arraytype_size(ln_no, arg)?;
     array_elem = get_arraytype_n_elem(ln_no, arg)?;
+    array_elem_i = match array_elem.try_into() {
+        Ok(i) => i,
+        Err(_) => {
+            _ = errmsg(ln_no, &format!("Failed to convert array_elem to i64."));
+            return Err(VError::Handled);
+        }
+    };
 
     //------------------------------------------------------------------------//
     // Get the array name and the desired element index.                      //
@@ -333,14 +357,23 @@ pub fn get_reference(
                 }
             }
         }
-        None => {}
-    }
-
-    match elem_index_str.parse::<u64>() {
-        Ok(uint) => {
-            elem_index = uint;
-        }
-        Err(_) => {}
+        None => match elem_index_str.parse::<u64>() {
+            Ok(v) => {
+                elem_index = Some(v);
+            }
+            Err(_) => match elem_index_str.parse::<i64>() {
+                Ok(v) => {
+                    elem_index_i = Some(v);
+                }
+                Err(_) => {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Failed to parse index value `{}`.", elem_index_str),
+                    );
+                    return Err(VError::Handled);
+                }
+            },
+        },
     }
 
     ptr_varname = match unique {
@@ -356,123 +389,273 @@ pub fn get_reference(
         unsafe_str = "".to_string();
     }
 
-    match index_vartype {
-        Some(vtype) => {
-            //----------------------------------------------------------------//
-            // The array is being indexed by a variable.                      //
-            //----------------------------------------------------------------//
-            outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+    if index_vartype.is_some() {
+        match index_vartype {
+            Some(vtype) => {
+                //------------------------------------------------------------//
+                // The array is being indexed by a variable.                  //
+                //------------------------------------------------------------//
+                outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
 
-            let vtype_str = &vtype[..];
-            match vtype_str {
-                "u8" => {
-                    if array_size != 8 {
+                let vtype_str = &vtype[..];
+                match vtype_str {
+                    "i8" => {
+                        if !(array_size == 8 || array_size == 16) {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "arr{} can only be indexed using u8/i8/i16 values, not `{}`.",
+                                    array_size, vtype_str
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                        outputs::lines_main_push(&format!(
+                            "    refi__arr{} .{} {} {}",
+                            array_size, ptr_varname, arrayname_res, elem_index_res
+                        ));
+                    }
+                    "i16" => {
+                        if !(array_size == 8 || array_size == 16) {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "arr{} can only be indexed using u8/i8/i16 values, not `{}`.",
+                                    array_size, vtype_str
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                        outputs::lines_main_push(&format!(
+                            "    refi__arr{} .{} {} {}",
+                            array_size, ptr_varname, arrayname_res, elem_index_res
+                        ));
+                    }
+                    "u8" => {
+                        if array_size != 8 {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "arr8 can only be indexed using u8/i8/i16 values, not `{}`.",
+                                    vtype_str
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                        outputs::lines_main_push(&format!(
+                            "    ref__arr8{} .{} {} {}",
+                            unsafe_str, ptr_varname, arrayname_res, elem_index_res
+                        ));
+                    }
+                    "u16" => {
+                        if array_size != 16 {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "arr16 can only be indexed using a u8/i8/i16 values, not `{}`.",
+                                    vtype_str
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                        outputs::lines_main_push(&format!(
+                            "    ref__arr16{} .{} {} {}",
+                            unsafe_str, ptr_varname, arrayname_res, elem_index_res
+                        ));
+                    }
+                    _ => {
                         _ = errmsg(
                             ln_no,
                             &format!(
-                                "arr8 can only be indexed using a u8 value, not `{}`.",
+                                "Vartype `{}` can not be used to index into array.",
                                 vtype_str
                             ),
                         );
                         return Err(VError::Handled);
                     }
-                    outputs::lines_main_push(&format!(
-                        "    ref__arr8{} .{} {} {}",
-                        unsafe_str, ptr_varname, arrayname_res, elem_index_res
-                    ));
                 }
-                "u16" => {
-                    if array_size != 16 {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "arr16 can only be indexed using a u16 value, not `{}`.",
-                                vtype_str
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    }
-                    outputs::lines_main_push(&format!(
-                        "    ref__arr16{} .{} {} {}",
-                        unsafe_str, ptr_varname, arrayname_res, elem_index_res
-                    ));
-                }
-                _ => {
+            }
+            None => {}
+        }
+    } else if elem_index.is_some() {
+        let ind = elem_index.unwrap();
+        //------------------------------------------------------------//
+        // The array is being indexed by a number literal.            //
+        //------------------------------------------------------------//
+        match array_size {
+            8 => {
+                if ind > 0xFF {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Value `{}` exceeds maximum possible array elements.", ind),
+                    );
+                    return Err(VError::Handled);
+                } else if ind >= array_elem {
                     _ = errmsg(
                         ln_no,
                         &format!(
-                            "Vartype `{}` can not be used to index into array.",
-                            vtype_str
+                            "Value `{}` exceeds allocated array elements of `{}`.",
+                            ind, array_elem
                         ),
                     );
                     return Err(VError::Handled);
+                } else {
+                    outputs::lines_main_push(&format!(
+                        "    ref__arr8{} .{} {} {}",
+                        unsafe_str, ptr_varname, arrayname_res, ind
+                    ));
                 }
             }
-        }
-        None => {
-            //----------------------------------------------------------------//
-            // The array is being indexed by a number literal.                //
-            //----------------------------------------------------------------//
-            match array_size {
-                8 => {
-                    if elem_index > 0xFF {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds maximum possible array elements.",
-                                elem_index
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else if elem_index >= array_elem {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds allocated array elements of `{}`.",
-                                elem_index, array_elem
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else {
-                        outputs::lines_main_push(&format!(
-                            "    ref__arr8{} .{} {} {}",
-                            unsafe_str, ptr_varname, arrayname_res, elem_index
-                        ));
-                    }
-                }
-                16 => {
-                    if elem_index > 0xFFFF {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds maximum possible array elements.",
-                                elem_index
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else if elem_index >= array_elem {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds allocated array elements of `{}`.",
-                                elem_index, array_elem
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else {
-                        outputs::lines_main_push(&format!(
-                            "    ref__arr16{} .{} {} {}",
-                            unsafe_str, ptr_varname, arrayname_res, elem_index
-                        ));
-                    }
-                }
-                _ => {
-                    _ = errmsg(ln_no, &format!("Unsupported array size `{}`.", array_size));
+            16 => {
+                if ind > 0xFFFF {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Value `{}` exceeds maximum possible array elements.", ind),
+                    );
                     return Err(VError::Handled);
+                } else if ind >= array_elem {
+                    _ = errmsg(
+                        ln_no,
+                        &format!(
+                            "Value `{}` exceeds allocated array elements of `{}`.",
+                            ind, array_elem
+                        ),
+                    );
+                    return Err(VError::Handled);
+                } else {
+                    outputs::lines_main_push(&format!(
+                        "    ref__arr16{} .{} {} {}",
+                        unsafe_str, ptr_varname, arrayname_res, ind
+                    ));
+                }
+            }
+            _ => {
+                _ = errmsg(ln_no, &format!("Unsupported array size `{}`.", array_size));
+                return Err(VError::Handled);
+            }
+        }
+    } else if elem_index_i.is_some() {
+        let ind = elem_index_i.unwrap();
+        let ind_pos: i64 = -ind;
+        match index_vartype {
+            Some(vtype) => {
+                //------------------------------------------------------------//
+                // The array is being indexed by a variable.                  //
+                //------------------------------------------------------------//
+                outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+
+                let vtype_str = &vtype[..];
+                match vtype_str {
+                    "i8" => {
+                        if array_size != 8 {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "arr8 can only be indexed using u8/i8/i16 values, not `{}`.",
+                                    vtype_str
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                        outputs::lines_main_push(&format!(
+                            "    refi__arr8{} .{} {} {}",
+                            unsafe_str, ptr_varname, arrayname_res, elem_index_res
+                        ));
+                    }
+                    "i16" => {
+                        if array_size != 16 {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "arr16 can only be indexed using u8/i8/i16 values, not `{}`.",
+                                    vtype_str
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                        outputs::lines_main_push(&format!(
+                            "    refi__arr16{} .{} {} {}",
+                            unsafe_str, ptr_varname, arrayname_res, elem_index_res
+                        ));
+                    }
+                    _ => {
+                        _ = errmsg(
+                            ln_no,
+                            &format!(
+                                "Vartype `{}` can not be used to index into array.",
+                                vtype_str
+                            ),
+                        );
+                        return Err(VError::Handled);
+                    }
+                }
+            }
+            None => {
+                //------------------------------------------------------------//
+                // The array is being indexed by a number literal.            //
+                //------------------------------------------------------------//
+                match array_size {
+                    8 => {
+                        if ind_pos > 0xFF {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Value `{}` exceeds maximum possible array elements.",
+                                    ind
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        } else if ind_pos > array_elem_i {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Value `{}` indexes beyond allocated array elements of `{}`.",
+                                    ind, array_elem
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        } else {
+                            outputs::lines_main_push(&format!(
+                                "    refi__arr8{} .{} {} {}",
+                                unsafe_str, ptr_varname, arrayname_res, ind
+                            ));
+                        }
+                    }
+                    16 => {
+                        if ind_pos > 0xFFFF {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Value `{}` exceeds maximum possible array elements.",
+                                    ind
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        } else if ind_pos > array_elem_i {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Value `{}` indexes beyond allocated array elements of `{}`.",
+                                    ind, array_elem
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        } else {
+                            outputs::lines_main_push(&format!(
+                                "    refi__arr16{} .{} {} {}",
+                                unsafe_str, ptr_varname, arrayname_res, ind
+                            ));
+                        }
+                    }
+                    _ => {
+                        _ = errmsg(ln_no, &format!("Unsupported array size `{}`.", array_size));
+                        return Err(VError::Handled);
+                    }
                 }
             }
         }
     }
+
     if may_terminate {
         outputs::set_can_term_in_active_fn();
         outputs::set_on_fail_terminate(9);
@@ -495,6 +678,26 @@ pub fn get_value(ln_no: u64, arg: &str) -> Result<String, VError> {
             outputs::mark_temptype_in_active_fn("var__bool _temp_bool");
             outputs::lines_main_push("    equals__bool_boolptr ._temp_bool ._temp_ptr");
             ret_name = "_temp_bool".to_string();
+        }
+        "char" => {
+            outputs::mark_temptype_in_active_fn("var__char _temp_char");
+            outputs::lines_main_push("    equals__char_charptr ._temp_char ._temp_ptr");
+            ret_name = "_temp_char".to_string();
+        }
+        "i8" => {
+            outputs::mark_temptype_in_active_fn("var__i8 _temp_i8");
+            outputs::lines_main_push("    equals__i8_i8ptr ._temp_i8 ._temp_ptr");
+            ret_name = "_temp_i8".to_string();
+        }
+        "i16" => {
+            outputs::mark_temptype_in_active_fn("var__i16 _temp_i16");
+            outputs::lines_main_push("    equals__i16_i16ptr ._temp_i16 ._temp_ptr");
+            ret_name = "_temp_i16".to_string();
+        }
+        "i24" => {
+            outputs::mark_temptype_in_active_fn("var__i24 _temp_i24");
+            outputs::lines_main_push("    equals__i24_i24ptr ._temp_i24 ._temp_ptr");
+            ret_name = "_temp_i24".to_string();
         }
         "u8" => {
             outputs::mark_temptype_in_active_fn("var__u8 _temp_u8");
@@ -539,6 +742,9 @@ pub fn store_value(ln_no: u64, arg: &str, val: &str) -> Result<(), VError> {
     match &base_type[..] {
         "bool" => {
             outputs::lines_main_push(&format!("    equals__boolptr_bool ._temp_ptr {}", val));
+        }
+        "char" => {
+            outputs::lines_main_push(&format!("    equals__charptr_bool ._temp_ptr {}", val));
         }
         "i8" => {
             outputs::lines_main_push(&format!("    equals__i8ptr_i8 ._temp_ptr {}", val));

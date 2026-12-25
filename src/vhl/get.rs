@@ -127,7 +127,11 @@ pub fn get_slice_reference(
     let elem_index_str: String;
     let ind_is_unsafe: bool;
     let may_terminate: bool;
-    let unsafe_tag: String;
+    let unsafe_str: String;
+    let mut elem_index_res: String;
+    let mut elem_index: Option<u64> = None;
+    let mut elem_index_i: Option<i64> = None;
+    let mut index_vartype: Option<String> = None;
 
     outputs::set_array_ptr_in_active_fn();
 
@@ -135,16 +139,7 @@ pub fn get_slice_reference(
     let slicename_res: String = fn_args::resolve_varname(&indexed_name);
 
     (elem_index_str, ind_is_unsafe) = get_index_str(arg);
-
-    let index_vartype: Option<String> = match outputs::get_vartype(&elem_index_str) {
-        Some(vtype) => Some(vtype),
-        None => None,
-    };
-
-    let elem_index: u64 = match elem_index_str.parse::<u64>() {
-        Ok(uint) => uint,
-        Err(_) => 0,
-    };
+    elem_index_res = format!(".{elem_index_str}");
 
     let ptr_varname: String = match unique {
         true => outputs::get_unique_ptr_var(basetype).unwrap(),
@@ -153,56 +148,167 @@ pub fn get_slice_reference(
 
     if ind_is_unsafe || as_unsafe {
         may_terminate = false;
-        unsafe_tag = "__unsafe".to_string();
+        unsafe_str = "__unsafe".to_string();
     } else {
         may_terminate = true;
-        unsafe_tag = "".to_string();
+        unsafe_str = "".to_string();
     }
 
-    match index_vartype {
+    match outputs::get_vartype(&elem_index_str) {
         Some(vtype) => {
-            //----------------------------------------------------------------//
-            // The slice is being indexed by a variable.                      //
-            //----------------------------------------------------------------//
-            match &vtype[..] {
-                "u16" => {
-                    outputs::lines_main_push(&format!(
-                        "    ref__slice16{} .{} {} .{}",
-                        unsafe_tag, ptr_varname, slicename_res, elem_index_str
-                    ));
+            index_vartype = Some(vtype.to_string());
+            if outputs::varname_is_fn_arg_in_active_fn(&elem_index_str) {
+                elem_index_res = outputs::get_fn_arg_varname_in_active_fn(&elem_index_str);
+            } else if outputs::varname_is_global_ref_in_active_fn(&elem_index_str) {
+                if elem_index_str.contains("::") {
+                    let mut gblk_name: String = "".to_string();
+                    let mut gvar_name: String = "".to_string();
+
+                    for (partind, partval) in elem_index_str.split("::").enumerate() {
+                        match partind {
+                            0 => gblk_name = partval.to_string(),
+                            1 => gvar_name = partval.to_string(),
+                            _ => {}
+                        }
+                    }
+                    elem_index_res = format!("..{}.{}", gblk_name, gvar_name);
                 }
-                _ => {
+            }
+        }
+        None => match elem_index_str.parse::<u64>() {
+            Ok(v) => {
+                elem_index = Some(v);
+                println!("elem_index = `{v}`");
+            }
+            Err(_) => match elem_index_str.parse::<i64>() {
+                Ok(v) => {
+                    elem_index_i = Some(v);
+                    println!("elem_index_i = `{v}`");
+                }
+                Err(_) => {
                     _ = errmsg(
                         ln_no,
-                        &format!(
-                            "Vartype `{}` can not be used to index into slice; must be `u16`.",
-                            vtype
-                        ),
+                        &format!("Failed to parse index value `{}`.", elem_index_str),
                     );
                     return Err(VError::Handled);
                 }
+            },
+        },
+    }
+
+    if index_vartype.is_some() {
+        match index_vartype {
+            Some(vtype) => {
+                //------------------------------------------------------------//
+                // The slice is being indexed by a variable.                  //
+                //------------------------------------------------------------//
+                outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+
+                let vtype_str = &vtype[..];
+                match vtype_str {
+                    "i8" | "i16" => {
+                        outputs::lines_main_push(&format!(
+                            "    refi__slice16 .{} {} {}",
+                            ptr_varname, slicename_res, elem_index_res
+                        ));
+                    }
+                    "u8" => {
+                        outputs::lines_main_push(&format!(
+                            "    ref__slice8{} .{} {} {}",
+                            unsafe_str, ptr_varname, slicename_res, elem_index_res
+                        ));
+                    }
+                    "u16" => {
+                        outputs::lines_main_push(&format!(
+                            "    ref__slice16{} .{} {} {}",
+                            unsafe_str, ptr_varname, slicename_res, elem_index_res
+                        ));
+                    }
+                    _ => {
+                        _ = errmsg(
+                            ln_no,
+                            &format!(
+                                "Vartype `{}` can not be used to index into array.",
+                                vtype_str
+                            ),
+                        );
+                        return Err(VError::Handled);
+                    }
+                }
+            }
+            None => {}
+        }
+    } else if elem_index.is_some() {
+        let ind = elem_index.unwrap();
+        //------------------------------------------------------------//
+        // The slice is being indexed by a number literal.            //
+        //------------------------------------------------------------//
+        if ind > 0xFFFF {
+            _ = errmsg(
+                ln_no,
+                &format!("Value `{}` exceeds maximum possible array elements.", ind),
+            );
+            return Err(VError::Handled);
+        } else {
+            outputs::lines_main_push(&format!(
+                "    ref__slice16{} .{} {} {}",
+                unsafe_str, ptr_varname, slicename_res, ind
+            ));
+        }
+    } else if elem_index_i.is_some() {
+        let ind = elem_index_i.unwrap();
+        let ind_pos: i64 = -ind;
+        match index_vartype {
+            Some(vtype) => {
+                //------------------------------------------------------------//
+                // The slice is being indexed by a variable.                  //
+                //------------------------------------------------------------//
+                outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+
+                let vtype_str = &vtype[..];
+                match vtype_str {
+                    "i8" | "i16" => {
+                        outputs::lines_main_push(&format!(
+                            "    refi__arr8 .{} {} {}",
+                            ptr_varname, slicename_res, elem_index_res
+                        ));
+                    }
+                    _ => {
+                        _ = errmsg(
+                            ln_no,
+                            &format!(
+                                "Vartype `{}` can not be used to index into slice.",
+                                vtype_str
+                            ),
+                        );
+                        return Err(VError::Handled);
+                    }
+                }
+            }
+            None => {
+                //------------------------------------------------------------//
+                // The slice is being indexed by a number literal.            //
+                //------------------------------------------------------------//
+                if ind_pos > 0xFFFF {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Value `{}` exceeds maximum possible slice elements.", ind),
+                    );
+                    return Err(VError::Handled);
+                } else {
+                    outputs::lines_main_push(&format!(
+                        "    refi__slice16 .{} {} {}",
+                        ptr_varname, slicename_res, ind
+                    ));
+                }
             }
         }
-        None => {
-            //----------------------------------------------------------------//
-            // The slice is being indexed by a number literal.                //
-            //----------------------------------------------------------------//
-            if elem_index > 0xFFFF {
-                _ = errmsg(
-                    ln_no,
-                    &format!(
-                        "Value `{}` exceeds maximum possible slice elements.",
-                        elem_index
-                    ),
-                );
-                return Err(VError::Handled);
-            } else {
-                outputs::lines_main_push(&format!(
-                    "    ref__slice16{} .{} {} {}",
-                    unsafe_tag, ptr_varname, slicename_res, elem_index
-                ));
-            }
-        }
+    }
+
+    if may_terminate {
+        outputs::set_can_term_in_active_fn();
+        outputs::set_on_fail_terminate(9);
+        outputs::handle_terminate_on_fail(true, 9, "Index Out of Bounds");
     }
 
     return Ok((ptr_varname, may_terminate));
@@ -349,7 +455,7 @@ pub fn value(ln_no: u64, arg: &str) -> Result<String, VError> {
 pub fn resolved_arg(ln_no: u64, arg: &str) -> Result<String, VError> {
     let resolved_arg: String;
 
-    if array::arg_is_array(&arg) {
+    if array::arg_is_array(&arg) || array::arg_is_slice(&arg) {
         let (index_str, _) = array::get_array_index(ln_no, &arg);
         if index_str == "" {
             _ = errmsg(

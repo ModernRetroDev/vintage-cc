@@ -62,6 +62,7 @@ use crate::vll::process_read;
 use crate::vll::process_readchar;
 use crate::vll::process_readln;
 use crate::vll::process_ref;
+use crate::vll::process_refi;
 use crate::vll::process_return;
 use crate::vll::process_rshift;
 use crate::vll::process_set_length;
@@ -385,6 +386,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
         }
         if next.is_ref() {
             process_ref::now(next)?;
+            continue;
+        }
+        if next.is_refi() {
+            process_refi::now(next)?;
             continue;
         }
         if next.is_return() {

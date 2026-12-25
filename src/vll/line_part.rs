@@ -529,6 +529,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_refi(&self) -> bool {
+        if self.next.starts_with("refi__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_return(&self) -> bool {
         if self.next == "return" {
             return true;

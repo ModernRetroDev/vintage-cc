@@ -86,6 +86,9 @@ pub fn get_basetype(
                 if vtype.starts_with("[]") {
                     // this is a slice
                     return Ok(vtype[2..].to_string());
+                } else if vtype.starts_with("slice,") {
+                    // this is also a slice
+                    return Ok(vtype[6..].to_string());
                 } else {
                     return Ok(vtype);
                 }
