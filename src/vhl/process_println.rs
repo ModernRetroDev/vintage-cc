@@ -896,9 +896,12 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
                                     }
                                 },
                                 _ => {
-                                    println!(
-                                        "[TODO] println(): Unsupported type `{}` for `{}`",
-                                        vartype, resolved_arg
+                                    return errmsg(
+                                        part.ln_no,
+                                        &format!(
+                                            "[TODO] println(): Unsupported type `{}` for `{}`.",
+                                            vartype, resolved_arg
+                                        ),
                                     );
                                 }
                             }

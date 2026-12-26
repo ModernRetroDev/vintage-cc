@@ -995,7 +995,20 @@ pub fn eval_rpn_uint(
                                     _ => {}
                                 },
                                 2 => match &subbyte_vtype[..] {
-                                    "u8" | "i8" | "u16" | "i16" | "char" | "bool" => {
+                                    "u16" | "i16" => {
+                                        _ = errmsg(
+                                        ln_no,
+                                        &format!(
+                                            "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                                            subbyte_no, subbyte_vname, subbyte_vtype,
+                                        ),
+                                    );
+                                        return Err(VError::Handled);
+                                    }
+                                    _ => {}
+                                },
+                                3 => match &subbyte_vtype[..] {
+                                    "u24" | "i24" => {
                                         _ = errmsg(
                                         ln_no,
                                         &format!(
@@ -1008,7 +1021,13 @@ pub fn eval_rpn_uint(
                                     _ => {}
                                 },
                                 _ => {
-                                    todo!()
+                                    _ = errmsg(
+                                    ln_no,
+                                    &format!(
+                                        "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                                        subbyte_no, subbyte_vname, subbyte_vtype,
+                                    ));
+                                    return Err(VError::Handled);
                                 }
                             }
 
