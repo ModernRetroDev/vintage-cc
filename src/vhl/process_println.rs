@@ -316,6 +316,7 @@ fn load_print_groups(
     let mut escaped: bool = false;
     let mut grp_next: String = "".to_string();
     let mut start_at: usize;
+    let fn_name: String;
 
     match altmode {
         Some(amode) => {
@@ -325,12 +326,14 @@ fn load_print_groups(
                 }
             }
             search = ".writeln(".to_string();
+            fn_name = "writeln".to_string();
         }
         None => {
             if part.next == "println();" {
                 return Ok(());
             }
             search = "println(".to_string();
+            fn_name = "println".to_string();
         }
     }
 
@@ -349,13 +352,16 @@ fn load_print_groups(
     for c in fn_args.chars() {
         start_at += 1;
         if is_first {
+            if c == ' ' {
+                continue;
+            }
             if c == ')' {
                 break;
             }
             if c != '"' {
                 return errmsg(
                     part.ln_no,
-                    &format!("First arg of println must be format string literal."),
+                    &format!("First arg of {fn_name} must be format string literal."),
                 );
             } else {
                 is_first = false;

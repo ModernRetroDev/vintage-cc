@@ -119,7 +119,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln("{}\n{}\n\n{}\n{}\n{}\n", bool_false, bool_true,  small_u,    big_u,      test_str)?
+    # outfile.writeln("{}\n{}\n\n{}\n{}\n{}\n",  bool_false,  bool_true,   small_u,     big_u,       test_str)?
     setout__file .outfile
     print__bool .bool_false
     print__str8 "\n"
@@ -146,7 +146,7 @@ fn main
     print__endl
     setout__default
 
-    # outfile.writeln("{}\n{}\n\n{}\n{}\n{}\n",bool_false,bool_true,small_u,big_u,test_str)?
+    # outfile.writeln( "{}\n{}\n\n{}\n{}\n{}\n", bool_false, bool_true, small_u, big_u, test_str)?
     setout__file .outfile
     print__bool .bool_false
     print__str8 "\n"

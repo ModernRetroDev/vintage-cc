@@ -1841,13 +1841,15 @@ pub fn set_platform(platform: &str) {
 }
 
 pub fn set_active_fn(fn_name: &str, def_ln_no: u64, may_fail: bool) {
+    unsafe {
+        ACTIVE_FN = fn_name.to_string();
+    }
+
     if fn_name == "" {
         return;
     }
 
     unsafe {
-        ACTIVE_FN = fn_name.to_string();
-
         FN_BLOCKS.push(new_fn_block(fn_name, def_ln_no, may_fail));
     }
 }

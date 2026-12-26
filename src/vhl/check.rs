@@ -409,13 +409,37 @@ pub fn set_bind_def(varname_raw: &str, ln_no: u64) -> Result<(), VError> {
     return Ok(());
 }
 
-pub fn not_in_global_block(ln_no: u64) -> Result<(), VError> {
-    if outputs::globalblk_is_active() {
+pub fn within_def_block(ln_no: u64) -> Result<(), VError> {
+    if outputs::defblk_is_active() {
         return errmsg(
             ln_no,
-            &format!("Only let statements are allowed within global blocks.",),
+            &format!("Only definitions are allowed within `def` blocks.",),
         );
     }
+    return Ok(());
+}
+
+pub fn within_fn_block(ln_no: u64) -> Result<(), VError> {
+    if outputs::get_active_fn() == "" {
+        return errmsg(
+            ln_no,
+            &format!("This type of statement is only allowed within `fn` blocks.",),
+        );
+    }
+    return Ok(());
+}
+
+pub fn top_level_code(ln_no: u64) -> Result<(), VError> {
+    if outputs::get_active_fn() != ""
+        || outputs::defblk_is_active()
+        || outputs::globalblk_is_active()
+    {
+        return errmsg(
+            ln_no,
+            &format!("This type of statement is only allowed in top-level code.",),
+        );
+    }
+
     return Ok(());
 }
 

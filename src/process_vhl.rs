@@ -267,47 +267,47 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         next = line_get_first(ln_no, &res_line);
 
         if next.is_showbindhistory() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::show_binding_histories(&res_line);
             continue;
         }
 
         if next.is__asm() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process__asm::now(next, &res_line)?;
             continue;
         }
 
         if next.is_break() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_break::now(next, &res_line)?;
             continue;
         }
         if next.is_def() {
-            check::not_in_global_block(ln_no)?;
+            check::within_def_block(ln_no)?;
             process_def::now(next, &res_line)?;
             continue;
         }
         if next.is_glob() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             process_glob::now(next, &res_line)?;
             continue;
         }
         if next.is_global() {
-            check::not_in_global_block(ln_no)?;
+            check::top_level_code(ln_no)?;
             process_global::now(next, &res_line)?;
             continue;
         }
         if next.is_continue() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_continue::now(next)?;
             continue;
         }
         if line_is_eval_eq_rpn(ln_no, &res_line) {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_eval_eq_rpn::now(next, &res_line)?;
             continue;
@@ -318,64 +318,80 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
             continue;
         }
         if next.is_let() {
+            if outputs::get_active_fn() == "" && !outputs::globalblk_is_active() {
+                return errmsg(
+                    ln_no,
+                    &format!("Let statements are allowed only within `fn` and `global` blocks.",),
+                );
+            }
             process_let::now(next, &res_line, false)?;
             continue;
         }
         if next.is_loop() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_loop::now(next)?;
             continue;
         }
         if next.is_fn() {
-            check::not_in_global_block(ln_no)?;
+            check::top_level_code(ln_no)?;
+            let active_fn = outputs::get_active_fn();
+            if active_fn != "" {
+                return errmsg(
+                    ln_no,
+                    &format!(
+                        "Functions cannot be defined within `fn` blocks; currently within `{}`.",
+                        active_fn
+                    ),
+                );
+            }
             process_fn::now(next, &res_line)?;
             continue;
         }
         if next.is_for() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_for::now(next)?;
             continue;
         }
         if next.is_if_rpn() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_if_rpn::now(next, &res_line)?;
             continue;
         }
         if next.is_return() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_return::now(next, &res_line)?;
             continue;
         }
         if next.is_panic() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_panic::now(next, &res_line)?;
             continue;
         }
         if next.is_println() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_println::now(next, &res_line, None)?;
             continue;
         }
         if next.is_throw() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_throw::now(next, &res_line)?;
             continue;
         }
         if next.is_todo() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_todo::now(next, &res_line)?;
             continue;
         }
         if next.is_while() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_while_rpn::now(next, &res_line)?;
             continue;
@@ -385,13 +401,13 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         // The following must be last as they will match built-in functions.  //
         //--------------------------------------------------------------------//
         if next.is_fn_call() {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             process_fn_call::now(next, &res_line)?;
             continue;
         }
         if next.is_method(true) {
-            check::not_in_global_block(ln_no)?;
+            check::within_fn_block(ln_no)?;
             outputs::set_fn_nondef_lns_started_in_active_fn();
             let suppress_echo: bool = false;
 

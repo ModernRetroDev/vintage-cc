@@ -163,7 +163,7 @@ fn main
     # outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[..] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default

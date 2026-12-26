@@ -12,7 +12,7 @@ fn shutdown() {
 fn main() {
     let     arr: []u8 = [1, 2, 3, 4, 5];
     let mut val: u8 = undef;
-    let     sel: u8;
+    let mut sel: u8;
 
     for val in arr {
         // showbindhistory

@@ -164,7 +164,7 @@ fn main
     # outfile.writeln("sslice = sstr[..] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[..] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -218,7 +218,7 @@ fn main
     # outfile.writeln("sslice = sstr[2..] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[2..] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -235,7 +235,7 @@ fn main
     # outfile.writeln("sslice = sstr[is_3..] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[is_3..] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -252,7 +252,7 @@ fn main
     # outfile.writeln("sslice = sstr[..3] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[..3] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -269,7 +269,7 @@ fn main
     # outfile.writeln("sslice = sstr[..is_5] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[..is_5] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -286,7 +286,7 @@ fn main
     # outfile.writeln("sslice = sstr[2..is_5] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[2..is_5] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -326,7 +326,7 @@ fn main
     # outfile.writeln("sslice = sstr[-5..] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[-5..] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -343,7 +343,7 @@ fn main
     # outfile.writeln("sslice = sstr[..-3] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[..-3] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -360,7 +360,7 @@ fn main
     # outfile.writeln("sslice = sstr[-5..8] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[-5..8] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -377,7 +377,7 @@ fn main
     # outfile.writeln("sslice = sstr[2..-2] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[2..-2] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default
@@ -394,7 +394,7 @@ fn main
     # outfile.writeln("sslice = sstr[-5..-2] = `{}`", sslice)?
     setout__file .outfile
     print__str8 "sslice = sstr[-5..-2] = `"
-    print__str16 .sslice
+    print__str .sslice
     print__str8 "`"
     print__endl
     setout__default

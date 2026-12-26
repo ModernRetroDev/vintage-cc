@@ -458,6 +458,15 @@ pub fn resolved_arg(ln_no: u64, arg: &str) -> Result<String, VError> {
     if array::arg_is_array(&arg) || array::arg_is_slice(&arg) {
         let (index_str, _) = array::get_array_index(ln_no, &arg);
         if index_str == "" {
+            match outputs::get_vartype(&arg) {
+                Some(t) => {
+                    if t == "slice,str" {
+                        resolved_arg = fn_args::resolve_varname(arg);
+                        return Ok(resolved_arg);
+                    }
+                }
+                None => {}
+            }
             _ = errmsg(
                 ln_no,
                 &format!(
