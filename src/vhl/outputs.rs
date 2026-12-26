@@ -823,6 +823,10 @@ impl FnBlock {
         for blktype in &self.fn_blktype_levels {
             if blktype == "loop" {
                 return true;
+            } else if blktype.starts_with("loop:") {
+                return true;
+            } else if blktype.starts_with("lockloop;") {
+                return true;
             }
         }
         return false;
