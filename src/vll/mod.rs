@@ -42,6 +42,7 @@ pub mod process_eval_eq;
 pub mod process_eval_gt;
 pub mod process_eval_gteq;
 pub mod process_eval_logi_and;
+pub mod process_eval_logi_or;
 pub mod process_eval_lt;
 pub mod process_eval_lteq;
 pub mod process_eval_neq;

@@ -1,20 +1,23 @@
 ;[BUILTIN-BLOCK-START]
-_eval_logi_and__u8:
+_eval_logi_or__8:
+   ;-----------------------------------------------------;
+   ; Determines if either of two numbers are non-zero.   ;
    ;-----------------------------------------------------;
    ; X = CONTAINS VALUE ONE (LHS).                       ;
    ; Y = CONTAINS VALUE TWO (RHS).                       ;
    ;-----------------------------------------------------;
    ; compare LHS value against zero
-   txa
-   cmp #0
-   beq _eval_logi_and__u8__false
-   ; compare RHS value against zero
-   tya
-   cmp #0
-   beq _eval_logi_and__u8__false
-   ; else: they are both non-zero
+   cpx #0
+   beq @eval_rhs
+   ; lhs is non-zero
    lda #1
    rts
-_eval_logi_and__u8__false:
+@eval_rhs:
+   cpy #0
+   beq @is_false
+   ; rhs is non-zero
+   lda #1
+   rts
+@is_false:
    lda #0
    rts

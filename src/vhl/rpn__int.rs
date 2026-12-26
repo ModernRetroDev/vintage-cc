@@ -840,6 +840,64 @@ pub fn eval_rpn_int(
                         }
                     }
                 }
+                "||" => {
+                    if !can_compare {
+                        _ = errmsg(
+                            ln_no,
+                            &format!("Compare operator `{}` is not allowed here.", epart0),
+                        );
+                        return Err(VError::Handled);
+                    }
+                    match req_elem_sz {
+                        1 => {
+                            if write_output {
+                                outputs::lines_main_push(&format!(
+                                    "    eval_logi_or__i8 .{}_{} .{}_{} .{}_{}",
+                                    stk_basename,
+                                    stk_prev,
+                                    stk_basename,
+                                    stk_prev,
+                                    stk_basename,
+                                    stk_cur
+                                ));
+                            }
+                        }
+                        2 => {
+                            if write_output {
+                                outputs::lines_main_push(&format!(
+                                    "    eval_logi_or__i16 ._cmpres .{}_{} .{}_{}",
+                                    stk_basename, stk_prev, stk_basename, stk_cur
+                                ));
+                                outputs::lines_main_push(&format!(
+                                    "    equals__i16_bool .{}_{} ._cmpres",
+                                    stk_basename, stk_prev
+                                ));
+                            }
+                        }
+                        3 => {
+                            if write_output {
+                                outputs::lines_main_push(&format!(
+                                    "    eval_logi_or__i24 ._cmpres .{}_{} .{}_{}",
+                                    stk_basename, stk_prev, stk_basename, stk_cur
+                                ));
+                                outputs::lines_main_push(&format!(
+                                    "    equals__i24_bool .{}_{} ._cmpres",
+                                    stk_basename, stk_prev
+                                ));
+                            }
+                        }
+                        _ => {
+                            _ = errmsg(
+                                ln_no,
+                                &format!(
+                                    "Stack elements of size `{}` not currently supported.",
+                                    req_elem_sz
+                                ),
+                            );
+                            return Err(VError::Handled);
+                        }
+                    }
+                }
                 _ => {
                     _ = errmsg(ln_no, &format!("Unhandled operation type `{}`.", epart0));
                     return Err(VError::Handled);
