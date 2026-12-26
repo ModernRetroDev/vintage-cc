@@ -9,6 +9,13 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     // Check for a valid line terminator. `;`
     check::line_termination(false, line, part.ln_no)?;
 
+    if part.get_next_str().is_ok() {
+        return errmsg(
+            part.ln_no,
+            &format!("Keyword `throw` cannot take any arguments."),
+        );
+    }
+
     // Make sure that the statement is within a non-main function
     let fn_name = outputs::get_active_fn();
     match &fn_name[..] {

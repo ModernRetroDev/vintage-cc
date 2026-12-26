@@ -34,6 +34,7 @@ use crate::vll::process_eval_eq;
 use crate::vll::process_eval_gt;
 use crate::vll::process_eval_gteq;
 use crate::vll::process_eval_logi_and;
+use crate::vll::process_eval_logi_or;
 use crate::vll::process_eval_lt;
 use crate::vll::process_eval_lteq;
 use crate::vll::process_eval_neq;
@@ -262,6 +263,10 @@ fn process_source(s: String, is_final: bool) -> Result<(), VError> {
         }
         if next.is_eval_logi_and() {
             process_eval_logi_and::now(next)?;
+            continue;
+        }
+        if next.is_eval_logi_or() {
+            process_eval_logi_or::now(next)?;
             continue;
         }
         if next.is_eval_lt() {

@@ -349,6 +349,12 @@ impl LinePart {
         }
         return false;
     }
+    pub fn is_eval_logi_or(&self) -> bool {
+        if self.next.starts_with("eval_logi_or__") {
+            return true;
+        }
+        return false;
+    }
     pub fn is_eval_lt(&self) -> bool {
         if self.next.starts_with("eval_lt__") {
             return true;
