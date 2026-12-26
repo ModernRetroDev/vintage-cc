@@ -452,7 +452,29 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
                     match epart_type {
                         Ok(vtype) => {
                             let resolved_arg: String;
-                            if vtype == "u8"
+                            if vtype == "bool" || vtype == "bool:ptr" {
+                                if vtype == "bool:ptr" {
+                                    resolved_arg = format!(".{epart}");
+                                } else {
+                                    resolved_arg =
+                                        fn_args::get_bool_value_str(ln_no, &epart, true)?;
+                                }
+
+                                if req_elem_sz == 1 {
+                                    outputs::lines_main_push(&format!(
+                                        "    equals__bool_bool{} ._ret_{} {}",
+                                        epart_ptr_str, retvar_pos, resolved_arg
+                                    ));
+                                } else {
+                                    return errmsg(
+                                        ln_no,
+                                        &format!(
+                                            "RETURN of element size `{}` not currently supported.",
+                                            req_elem_sz
+                                        ),
+                                    );
+                                }
+                            } else if vtype == "u8"
                                 || vtype == "u8:ptr"
                                 || vtype == "char"
                                 || vtype == "char:ptr"

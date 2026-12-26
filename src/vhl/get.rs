@@ -178,12 +178,10 @@ pub fn get_slice_reference(
         None => match elem_index_str.parse::<u64>() {
             Ok(v) => {
                 elem_index = Some(v);
-                println!("elem_index = `{v}`");
             }
             Err(_) => match elem_index_str.parse::<i64>() {
                 Ok(v) => {
                     elem_index_i = Some(v);
-                    println!("elem_index_i = `{v}`");
                 }
                 Err(_) => {
                     _ = errmsg(
