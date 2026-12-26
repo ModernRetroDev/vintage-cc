@@ -9,11 +9,27 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     // Check for a valid line terminator. `;`
     check::line_termination(false, line, part.ln_no)?;
 
-    if part.get_next_str().is_ok() {
-        return errmsg(
-            part.ln_no,
-            &format!("Keyword `throw` cannot take any arguments."),
-        );
+    match part.get_next_str() {
+        Ok(s) => {
+            if s.next != "" {
+                return errmsg(
+                    part.ln_no,
+                    &format!("Keyword `throw` cannot take any arguments."),
+                );
+            }
+        }
+        Err(_) => {}
+    }
+    match part.get_next() {
+        Ok(s) => {
+            if s.next != "" {
+                return errmsg(
+                    part.ln_no,
+                    &format!("Keyword `throw` cannot take any arguments."),
+                );
+            }
+        }
+        Err(_) => {}
     }
 
     // Make sure that the statement is within a non-main function
