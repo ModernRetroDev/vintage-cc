@@ -6,6 +6,7 @@ use crate::runconfig;
 
 use crate::vhl::check;
 use crate::vhl::errmsg::errmsg;
+use crate::vhl::errmsg::errmsg_nofile;
 use crate::vhl::line_part::LinePart;
 use crate::vhl::methods;
 use crate::vhl::methods_init;
@@ -182,6 +183,14 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
     let mut statement_new: bool = true;
     let mut statement_cont: bool = false;
     let mut statement_start: u64 = 0;
+
+    if debug_lvl > 9 {
+        errmsg_nofile(&format!(
+            "Debug level can only have values between 1 and 9; got `{}`",
+            debug_lvl
+        ));
+        return Err(VError::Handled);
+    }
 
     // set the sourcefile name
     outputs::set_on_fail_srcfile(srcfile);
@@ -449,6 +458,7 @@ pub fn process_vhl(cfg: runconfig::RunCfg) -> bool {
     if source.is_none() {
         return true;
     }
+
     failed = match process_source(&srcfile, source.unwrap(), cfg.debug, cfg.debug_lvl) {
         Ok(()) => false,
         Err(e) => {
