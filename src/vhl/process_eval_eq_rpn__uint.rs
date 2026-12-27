@@ -24,6 +24,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
     let mut trailing_eval: Vec<String> = vec![];
     let mut req_elem_sz: u8;
     let mut subbyte_no: u8 = 0;
+    let mut subbyte_vtype: String = "".to_string();
     let mut deref_btype: String = "".to_string();
     let stk_basename: String;
     let eq_fn: String;
@@ -45,6 +46,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         var_is_subbyte = true;
         subbyte_no = get::subbyte_no(&varname, ln_no)?;
         varname = get::subbyte_varname(&varname);
+        subbyte_vtype = evalpart::get_basetype(ln_no, &varname, true, true)?;
     } else if outputs::get_vartype(&varname).is_none() {
         return errmsg(
             ln_no,
@@ -353,6 +355,60 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         false => format!(""),
     };
     check::invalid_indexing(ln_no, &varname)?;
+
+    if var_is_subbyte {
+        //--------------------------------------------------------------------//
+        // Check to make sure we aren't setting beyond the range of the value //
+        //--------------------------------------------------------------------//
+        match &subbyte_vtype[..] {
+            "u8" | "i8" | "char" | "bool" => {
+                if subbyte_no > 0 {
+                    _ = errmsg(
+                        ln_no,
+                        &format!(
+                            "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                            subbyte_no, varname, subbyte_vtype,
+                        ),
+                    );
+                    return Err(VError::Handled);
+                }
+            }
+            "u16" | "i16" => {
+                if subbyte_no > 1 {
+                    _ = errmsg(
+                        ln_no,
+                        &format!(
+                            "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                            subbyte_no, varname, subbyte_vtype,
+                        ),
+                    );
+                    return Err(VError::Handled);
+                }
+            }
+            "u24" | "i24" => {
+                if subbyte_no > 2 {
+                    _ = errmsg(
+                        ln_no,
+                        &format!(
+                            "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
+                            subbyte_no, varname, subbyte_vtype,
+                        ),
+                    );
+                    return Err(VError::Handled);
+                }
+            }
+            _ => {
+                _ = errmsg(
+                    ln_no,
+                    &format!(
+                        "Sub-byte setting not allowed for `{}`, which is type `{}`.",
+                        varname, subbyte_vtype,
+                    ),
+                );
+                return Err(VError::Handled);
+            }
+        }
+    }
 
     if array::arg_is_array(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);

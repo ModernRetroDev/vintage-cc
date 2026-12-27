@@ -1037,54 +1037,49 @@ pub fn eval_rpn_uint(
                             //----------------------------------------------------------------------//
                             let subbyte_vtype =
                                 evalpart::get_basetype(ln_no, &subbyte_vname, true, true)?;
-                            match subbyte_no {
-                                0 => {}
-                                1 => match &subbyte_vtype[..] {
-                                    "u8" | "i8" | "char" | "bool" => {
+
+                            match &subbyte_vtype[..] {
+                                "u8" | "i8" | "char" | "bool" => {
+                                    if subbyte_no > 0 {
                                         _ = errmsg(
                                         ln_no,
                                         &format!(
                                             "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
                                             subbyte_no, subbyte_vname, subbyte_vtype,
-                                        ),
-                                    );
+                                        ));
                                         return Err(VError::Handled);
                                     }
-                                    _ => {}
-                                },
-                                2 => match &subbyte_vtype[..] {
-                                    "u16" | "i16" => {
+                                }
+                                "u16" | "i16" => {
+                                    if subbyte_no > 1 {
                                         _ = errmsg(
                                         ln_no,
                                         &format!(
                                             "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
                                             subbyte_no, subbyte_vname, subbyte_vtype,
-                                        ),
-                                    );
+                                        ));
                                         return Err(VError::Handled);
                                     }
-                                    _ => {}
-                                },
-                                3 => match &subbyte_vtype[..] {
-                                    "u24" | "i24" => {
+                                }
+                                "u24" | "i24" => {
+                                    if subbyte_no > 2 {
                                         _ = errmsg(
                                         ln_no,
                                         &format!(
                                             "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
                                             subbyte_no, subbyte_vname, subbyte_vtype,
-                                        ),
-                                    );
+                                        ));
                                         return Err(VError::Handled);
                                     }
-                                    _ => {}
-                                },
+                                }
                                 _ => {
                                     _ = errmsg(
-                                    ln_no,
-                                    &format!(
-                                        "Sub-byte {} exceeds range of binding `{}`, which is type `{}`.",
-                                        subbyte_no, subbyte_vname, subbyte_vtype,
-                                    ));
+                                        ln_no,
+                                        &format!(
+                                        "Sub-byte access not allowed for `{}`, which is type `{}`.",
+                                        subbyte_vname, subbyte_vtype,
+                                    ),
+                                    );
                                     return Err(VError::Handled);
                                 }
                             }
