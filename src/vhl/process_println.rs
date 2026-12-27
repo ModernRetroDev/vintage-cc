@@ -596,7 +596,7 @@ pub fn now(part: LinePart, line: &str, altmode: Option<String>) -> Result<(), VE
             if str_lit_len <= 255 {
                 as_type_str8(&str_lit_raw);
             } else {
-                println!("[TODO] ^^^ SUPER SIMPLE (STR16)");
+                as_type_str16(&str_lit_raw);
             }
         } else if grp.starts_with("$") {
             // print out some sort of variable

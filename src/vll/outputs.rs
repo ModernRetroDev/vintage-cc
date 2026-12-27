@@ -481,6 +481,57 @@ impl GlobalBlock {
                 self.lines_vardefs
                     .push(format!("   .byte ${:02X} ; null terminator (u8)", 0));
                 self.lines_vardefs.push("".to_string());
+            } else if vartype == "str16".to_string() {
+                //------------------------------------------------------------//
+                // These are used for string literals.                        //
+                //------------------------------------------------------------//
+                self.lines_vardefs
+                    .push(format!("{}: ; type: {}", varname, vartype));
+                self.lines_vardefs.push(format!(
+                    "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                    varname, varname
+                ));
+                self.lines_vardefs
+                    .push(format!("   .byte $02 ; str_type (u16)"));
+                self.lines_vardefs.push(format!(
+                    "   .byte <${:04X}, >${:04X} ; length (u16)",
+                    varlen, varlen
+                ));
+                self.lines_vardefs.push(format!(
+                    "   .byte <${:04X}, >${:04X} ; alloc (u16)",
+                    varlen, varlen
+                ));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X} ; element size (u8)", 1));
+                self.lines_vardefs.push(format!(
+                    "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                    varname, varname
+                ));
+                self.lines_vardefs.push("   ; data start".to_string());
+                //------------------------------------------------------------//
+                // Write out contents of the string ten bytes at a time.      //
+                //------------------------------------------------------------//
+                let mut bytectr: u8 = 0;
+                let mut dataln: String = format!("   .byte ");
+                for value in varvals {
+                    if bytectr > 9 {
+                        dataln = (dataln.trim_end_matches(",")).to_string();
+                        self.lines_vardefs.push(dataln);
+
+                        dataln = format!("   .byte ");
+                        bytectr = 0;
+                    }
+                    dataln = format!("{}${:02X},", dataln, value);
+                    bytectr += 1
+                }
+                if dataln != "   .byte ".to_string() {
+                    dataln = (dataln.trim_end_matches(",")).to_string();
+                    self.lines_vardefs.push(dataln);
+                }
+
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X} ; null terminator (u8)", 0));
+                self.lines_vardefs.push("".to_string());
             } else if vartype == "ptr".to_string() {
                 self.lines_vardefs
                     .push(format!("{}: ; type: {}", varname, vartype));
@@ -1643,6 +1694,57 @@ impl FnBlock {
                     .push(format!("   .byte ${:02X}, $00 ; length (u16)", varlen));
                 self.lines_vardefs
                     .push(format!("   .byte ${:02X}, $00 ; alloc (u16)", varlen));
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X} ; element size (u8)", 1));
+                self.lines_vardefs.push(format!(
+                    "   .byte <({}+10), >({}+10) ; ptr_to_data (u16)",
+                    varname, varname
+                ));
+                self.lines_vardefs.push("   ; data start".to_string());
+                //------------------------------------------------------------//
+                // Write out contents of the string ten bytes at a time.      //
+                //------------------------------------------------------------//
+                let mut bytectr: u8 = 0;
+                let mut dataln: String = format!("   .byte ");
+                for value in varvals {
+                    if bytectr > 9 {
+                        dataln = (dataln.trim_end_matches(",")).to_string();
+                        self.lines_vardefs.push(dataln);
+
+                        dataln = format!("   .byte ");
+                        bytectr = 0;
+                    }
+                    dataln = format!("{}${:02X},", dataln, value);
+                    bytectr += 1
+                }
+                if dataln != "   .byte ".to_string() {
+                    dataln = (dataln.trim_end_matches(",")).to_string();
+                    self.lines_vardefs.push(dataln);
+                }
+
+                self.lines_vardefs
+                    .push(format!("   .byte ${:02X} ; null terminator (u8)", 0));
+                self.lines_vardefs.push("".to_string());
+            } else if vartype == "str16".to_string() {
+                //------------------------------------------------------------//
+                // These are used for string literals.                        //
+                //------------------------------------------------------------//
+                self.lines_vardefs
+                    .push(format!("{}: ; type: {}", varname, vartype));
+                self.lines_vardefs.push(format!(
+                    "   .byte <({}+2), >({}+2) ; ptr_addr (u16)",
+                    varname, varname
+                ));
+                self.lines_vardefs
+                    .push(format!("   .byte $02 ; str_type (u16)"));
+                self.lines_vardefs.push(format!(
+                    "   .byte <${:04X}, >${:04X} ; length (u16)",
+                    varlen, varlen
+                ));
+                self.lines_vardefs.push(format!(
+                    "   .byte <${:04X}, >${:04X} ; alloc (u16)",
+                    varlen, varlen
+                ));
                 self.lines_vardefs
                     .push(format!("   .byte ${:02X} ; element size (u8)", 1));
                 self.lines_vardefs.push(format!(
@@ -2938,6 +3040,22 @@ pub fn get_str8_literal_varname(value: &Vec<u8>) -> Option<String> {
                 if value == var_values {
                     let varname: String = fn_blk.var_names[ind].clone();
                     if varname.starts_with("str8_0x") {
+                        return Some(varname);
+                    }
+                }
+            }
+        }
+    }
+    return None;
+}
+
+pub fn get_str16_literal_varname(value: &Vec<u8>) -> Option<String> {
+    unsafe {
+        for fn_blk in FN_BLOCKS.iter() {
+            for (ind, var_values) in fn_blk.var_values.iter().enumerate() {
+                if value == var_values {
+                    let varname: String = fn_blk.var_names[ind].clone();
+                    if varname.starts_with("str16_0x") {
                         return Some(varname);
                     }
                 }

@@ -150,7 +150,6 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
     let value_part = part.get_next();
     let value_str: String;
     let resolved: String;
-    let mut str_bytes: Vec<u8> = Vec::new();
     let err_var_res = get::errvar_fullname();
 
     builtins::mark_as_used(&part.next);
@@ -161,27 +160,13 @@ fn as_type_str16(part: LinePart) -> Result<(), VError> {
         resolved = get::var_fullname(&value);
     } else {
         // else; we need to make and store this str8 data
-        match part.get_next_str() {
-            Some(next_part) => {
-                value_str = next_part.next;
+        match str_literals::resolve_str16(part) {
+            Some((res, val_str, _)) => {
+                value_str = val_str;
+                resolved = res;
             }
-            None => {
-                return errmsg(part.ln_no, "malformed string.");
-            }
+            None => return Err(VError::Handled),
         }
-        resolved = get::unique_str8_varname();
-
-        outputs::set_var_index(&resolved);
-        outputs::varnames_append(&resolved);
-        outputs::vartypes_append("str8");
-
-        let stop = value_str.len() - 1;
-        let str_data = &value_str[1..stop];
-        for byte in str_data.bytes() {
-            str_bytes.push(byte);
-        }
-
-        outputs::varvalues_append(str_bytes);
     }
 
     outputs::mainfn_append(&format!("   ; print__str16 {}", value_str));

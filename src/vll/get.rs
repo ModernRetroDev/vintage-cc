@@ -4,6 +4,7 @@ static mut UNIQUE_EVAL_CTR: u32 = 0;
 static mut UNIQUE_IFBLK_CTR: u32 = 0;
 static mut UNIQUE_LOOPBLK_CTR: u32 = 0;
 static mut UNIQUE_STR8_CTR: u32 = 0;
+static mut UNIQUE_STR16_CTR: u32 = 0;
 
 pub fn arr8_fullname(v: &str) -> String {
     if v.starts_with("..") {
@@ -169,6 +170,17 @@ pub fn unique_str8_varname() -> String {
     }
 
     return format!("str8_0x{:04X}", str8_no);
+}
+
+pub fn unique_str16_varname() -> String {
+    let str16_no: u32;
+
+    unsafe {
+        str16_no = UNIQUE_STR16_CTR;
+        UNIQUE_STR16_CTR += 1;
+    }
+
+    return format!("str16_0x{:04X}", str16_no);
 }
 
 pub fn unique_ifblk_name() -> String {
