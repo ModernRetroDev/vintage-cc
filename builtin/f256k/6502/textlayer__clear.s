@@ -42,7 +42,7 @@ _textlayer__clear__fill_row:
    lda #$03
    sta $0001
    ; 0 = black; 1 = ???; 2 = blue; 3 = pink; 4 = green; 5 = green
-   lda #$30 ; FG = 1; BG = 0 (black)
+   lda #$12 ; FG = 1 (light grey); BG = 2 (blue)
    sta (VINTAGE_TEXTLAYER_LINE),y
 
    iny

@@ -2486,6 +2486,7 @@ pub fn set_platform(platform: &str, arch: &str) -> Result<(), VError> {
             }
 
             builtins::mark_as_used("textlayer__clear");
+            builtins::mark_as_used("textlayer__set_palette");
 
             init_append("   ; Set Vintage ERR to FALSE");
             init_append("   lda #0");
@@ -2494,6 +2495,9 @@ pub fn set_platform(platform: &str, arch: &str) -> Result<(), VError> {
             init_append("   ; Set the Vintage IO target to STDOUT");
             init_append("   lda #VINTAGE_IO_TARGET__STDOUT");
             init_append("   sta VINTAGE_IO_TARGET");
+            init_append("");
+            init_append("   ; Set up the text layer color palette (SuperBASIC style)");
+            init_append("   jsr _textlayer__set_palette");
             init_append("");
             init_append("   ; Configure textlayer for use");
             init_append("   jsr _textlayer__home");

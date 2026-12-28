@@ -146,6 +146,14 @@ VINTAGE_IO_TARGET__STDOUT = $00
 VINTAGE_IO_TARGET__STDIN  = $00
 VINTAGE_IO_TARGET__FILE   = $01
 
+; F256K Video (Tiny Vicky)
+F256K_IOREG      = $0001 ; IO page select (bits 0-1); bit 2 = IO disable
+F256K_MCR        = $D000 ; mode control (IO page 0 offset $1000)
+F256K_MCR__GAMMA = $40   ; MCR bit 6: gamma correction enable
+F256K_BRD_COL    = $D005 ; border color: +0 blue, +1 green, +2 red
+F256K_FG_PAL     = $D800 ; text foreground palette: 16 x (blue, green, red, -)
+F256K_BG_PAL     = $D840 ; text background palette: 16 x (blue, green, red, -)
+
 .org $0300
 .segment "STARTUP"
 .segment "INIT"

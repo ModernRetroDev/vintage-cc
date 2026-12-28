@@ -77,7 +77,7 @@ _textlayer__scroll_up__fill_row:
    ; set the color LUT for that position
    lda #$03
    sta $0001
-   lda #$30 ; FG = 1; BG = 0 (black)
+   lda #$12 ; FG = 1 (light grey); BG = 2 (blue)
    sta (r15),y
 
    iny
