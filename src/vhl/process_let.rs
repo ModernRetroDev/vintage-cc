@@ -94,6 +94,12 @@ fn as_type_array(
     if !len_specified {
         match init_val {
             Some(ref ival) => {
+                if outputs::get_var_state(&ival).is_some() {
+                    return errmsg(
+                        ln_no,
+                        &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                    );
+                }
                 if ival == "undef" {
                     return errmsg(
                         ln_no,
@@ -119,6 +125,12 @@ fn as_type_array(
     } else {
         match init_val {
             Some(ref ival) => {
+                if outputs::get_var_state(&ival).is_some() {
+                    return errmsg(
+                        ln_no,
+                        &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                    );
+                }
                 if ival != "undef" {
                     ival_ss = ival[1..ival.len() - 1].to_string();
                     // strip out any contained spaces within the array values
@@ -408,6 +420,13 @@ fn as_type_str(
     if !len_specified {
         match init_val {
             Some(ref ival) => {
+                if outputs::get_var_state(&ival).is_some() {
+                    return errmsg(
+                        ln_no,
+                        &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                    );
+                }
+
                 if ival == "undef" {
                     return errmsg(
                         ln_no,
@@ -441,6 +460,13 @@ fn as_type_str(
         array_sz = 8;
         match init_val {
             Some(ival) => {
+                if outputs::get_var_state(&ival).is_some() {
+                    return errmsg(
+                        ln_no,
+                        &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                    );
+                }
+
                 if ival == "undef" {
                     is_undef = true;
                     outputs::lines_vardecl_push(&format!("    var__str8,{} {}", alen, varname));
@@ -568,6 +594,13 @@ fn as_type_bool(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             let ival_str = &ival[..];
             match ival_str {
                 "false" | "true" => {
@@ -682,6 +715,13 @@ fn as_type_ptr(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_u16(ln_no, &ival, false) {
                 let ptrval = fn_args::get_u16_value_str(ln_no, &ival, false)?;
                 outputs::lines_vardef_push(&format!("    equals__ptr_u16 .{} {}", varname, ptrval));
@@ -736,6 +776,13 @@ fn as_type_char(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_char(ln_no, &ival, false) {
                 let cval = fn_args::get_char_value_str(ln_no, &ival, false)?;
                 if in_gblock {
@@ -797,6 +844,13 @@ fn as_type_i8(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_i8(ln_no, &ival, false) {
                 let i8val = fn_args::get_i8_value_str(ln_no, &ival, false)?;
                 if in_gblock {
@@ -858,6 +912,13 @@ fn as_type_i16(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_i16(ln_no, &ival, false) {
                 let i16val = fn_args::get_i16_value_str(ln_no, &ival, false)?;
                 if in_gblock {
@@ -919,6 +980,13 @@ fn as_type_i24(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_i24(ln_no, &ival, false) {
                 let i24val = fn_args::get_i24_value_str(ln_no, &ival, false)?;
                 if in_gblock {
@@ -980,6 +1048,13 @@ fn as_type_u8(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_u8(ln_no, &ival, false) {
                 let u8val = fn_args::get_u8_value_str(ln_no, &ival, false)?;
                 if in_gblock {
@@ -1041,6 +1116,13 @@ fn as_type_u16(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_u16(ln_no, &ival, false) {
                 let u16val = fn_args::get_u16_value_str(ln_no, &ival, false)?;
                 if in_gblock {
@@ -1102,6 +1184,13 @@ fn as_type_u24(
 
     match init_val {
         Some(ival) => {
+            if outputs::get_var_state(&ival).is_some() {
+                return errmsg(
+                    ln_no,
+                    &format!("Bindings not allowed as initial values; got `{}`.", ival),
+                );
+            }
+
             if fn_args::is_type_u24(ln_no, &ival, false) {
                 let u24val = fn_args::get_u24_value_str(ln_no, &ival, false)?;
                 if in_gblock {
