@@ -841,6 +841,18 @@ impl FnBlock {
             if blktype == &blksrc_name {
                 return true;
             }
+            //----------------------------------------------------------------//
+            // A labeled locking for-loop registers as                        //
+            // `lockloop;<var>:<label>` (process_for.rs); the segment         //
+            // after the `:` is that loop's label.                            //
+            //----------------------------------------------------------------//
+            if let Some(rest) = blktype.strip_prefix("lockloop;") {
+                if let Some((_lockvar, lbl)) = rest.split_once(':') {
+                    if lbl == loopname {
+                        return true;
+                    }
+                }
+            }
         }
         return false;
     }
@@ -1973,6 +1985,14 @@ pub fn get_var_is_mut(varname: &str) -> Option<bool> {
 
 pub fn get_var_state(varname: &str) -> Option<BindingState> {
     unsafe {
+        //--------------------------------------------------------------------//
+        // No active fn block (e.g. while processing a `global` block):       //
+        // there is no binding state to consult. Guard the index so the       //
+        // `FN_BLOCKS.len() - 1` below cannot underflow.                      //
+        //--------------------------------------------------------------------//
+        if FN_BLOCKS.is_empty() {
+            return None;
+        }
         let last_ind = FN_BLOCKS.len() - 1;
         return FN_BLOCKS[last_ind].get_var_state(varname);
     }
