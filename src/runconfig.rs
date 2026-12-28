@@ -56,6 +56,7 @@ pub fn show_usage() {
     println!("  --init            Initialize a new project directory and files");
     println!("  --debug_lvl=DBL   Set debug level (1-9); 1=all msgs, 9=least msgs");
     println!("  -l, --level=LVL   LVL is the compilation level: [vll, vhl]");
+    println!("  -r, --run         Compile & run program described by a `vbld` file");
     println!("  -t, --target=TGT  TGT is the target platform: [c64, f256k, x16]");
     println!("  -a, --arch=ARCH   ARCH is the target architecture: [6502, 65816]");
     println!();
@@ -151,6 +152,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                     }
                     "-l" => {
                         shortexp = "-l".to_string();
+                        continue;
+                    }
+                    "-r" => {
+                        run = true;
                         continue;
                     }
                     "-t" => {
