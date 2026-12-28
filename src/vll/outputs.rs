@@ -1629,7 +1629,22 @@ impl FnBlock {
             }
 
             self.lines_main.push("out_fn_main:".to_string());
-            self.lines_main.push("   rts".to_string());
+            if get_platform() == "f256k" {
+                //------------------------------------------------------------//
+                // The f256k kernel launches a program with a `jmp` and       //
+                // leaves no valid return address on the stack. An `rts` here //
+                // would therefore pop stack garbage and the CPU would run    //
+                // wild through random RAM, corrupting the text layer         //
+                // (flickering / vanishing text). There is no OS to return to //
+                // on f256k, so halt cleanly instead. Other platforms run     //
+                // under a monitor that the `rts` returns to.                 //
+                //------------------------------------------------------------//
+                self.lines_main.push("   sei".to_string());
+                self.lines_main.push("_f256k_halt:".to_string());
+                self.lines_main.push("   jmp _f256k_halt".to_string());
+            } else {
+                self.lines_main.push("   rts".to_string());
+            }
             self.lines_main.push("".to_string());
         } else {
             let fn_name = match &self.module_name {
