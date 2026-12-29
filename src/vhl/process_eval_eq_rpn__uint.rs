@@ -417,6 +417,7 @@ pub fn as_uint_eval_eq(part: LinePart, line: &str) -> Result<(), VError> {
         check::indexable_elems_are_mut(&varname, ln_no)?;
     } else if type_strings::arg_is_strings_index(&varname) {
         let eval_final: String = format!(".{}_0", stk_basename);
+        check::set_bind_def(&varname, ln_no)?;
         type_strings::store_value(ln_no, &varname, &eval_final)?;
     } else if var_is_deref {
         let tempptr: String;

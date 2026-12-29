@@ -23,7 +23,7 @@ pub fn get_indexed_name(arg: &str) -> String {
     return indexed_name;
 }
 
-fn get_index_str(arg: &str) -> (String, bool) {
+pub fn get_index_str(arg: &str) -> (String, bool) {
     let mut part: u8 = 0;
     let mut elem_index_str: String = "".to_string();
     let mut is_unsafe: bool = false;

@@ -1,5 +1,6 @@
 use crate::vhl::errmsg::VError;
 use crate::vhl::fn_args;
+use crate::vhl::get;
 use crate::vhl::outputs;
 
 use crate::vhl::errmsg::errmsg;
@@ -50,194 +51,6 @@ pub fn arg_is_strings_index(arg: &str) -> bool {
     return false;
 }
 
-fn get_stringtype(arg: &str) -> String {
-    let vartype: String;
-
-    vartype = outputs::get_vartype(&arg).unwrap();
-
-    return vartype.clone();
-}
-
-fn get_stringtype_part(ln_no: u64, arg: &str, desired: &str) -> Result<String, VError> {
-    let vartype: String;
-    let mut part: u8 = 0;
-    let mut strtype_str: String = "".to_string();
-    let mut str_size_str: String = "".to_string();
-
-    vartype = get_stringtype(arg);
-
-    //------------------------------------------------------------------------//
-    // Get the array size and number of elements.                             //
-    //------------------------------------------------------------------------//
-    for c in vartype.chars() {
-        match part {
-            0 => {
-                if c == ',' {
-                    part += 1;
-                    continue;
-                }
-            }
-            1 => {
-                if c == ',' {
-                    part += 1;
-                    continue;
-                } else {
-                    strtype_str.push(c);
-                }
-            }
-            2 => {
-                str_size_str.push(c);
-            }
-            _ => {}
-        }
-    }
-
-    if !(strtype_str == "8" || strtype_str == "16") {
-        _ = errmsg(
-            ln_no,
-            &format!("Unsupported string type `{}`.", &strtype_str),
-        );
-        return Err(VError::Handled);
-    }
-
-    match desired {
-        "size" => {
-            if strtype_str == "str" {
-                return Ok("0".to_string());
-            } else if strtype_str == "8" {
-                return Ok("8".to_string());
-            } else {
-                return Ok("16".to_string());
-            }
-        }
-        "n_elem" => {
-            return Ok(str_size_str.clone());
-        }
-        _ => {
-            _ = errmsg(
-                ln_no,
-                &format!("Unsupported desired part `{}` from stringtype.", &desired),
-            );
-            return Err(VError::Handled);
-        }
-    }
-}
-
-fn get_stringtype_size(ln_no: u64, arg: &str) -> Result<u8, VError> {
-    let string_size: u8;
-    let string_size_str: String;
-
-    string_size_str = get_stringtype_part(ln_no, arg, "size")?;
-
-    match string_size_str.parse::<u8>() {
-        Ok(uint) => {
-            string_size = uint;
-        }
-        Err(_) => {
-            _ = errmsg(
-                ln_no,
-                &format!("Invalid string size `{}`.", string_size_str),
-            );
-            return Err(VError::Handled);
-        }
-    }
-
-    return Ok(string_size);
-}
-
-fn get_stringtype_n_elem(ln_no: u64, arg: &str) -> Result<u64, VError> {
-    let n_elem: u64;
-    let n_elem_str: String;
-
-    n_elem_str = get_stringtype_part(ln_no, arg, "n_elem")?;
-
-    if n_elem_str == "" {
-        return Ok(0);
-    }
-
-    match n_elem_str.parse::<u64>() {
-        Ok(uint) => {
-            n_elem = uint;
-        }
-        Err(_) => {
-            _ = errmsg(ln_no, &format!("Invalid string size `{}`.", n_elem_str));
-            return Err(VError::Handled);
-        }
-    }
-
-    return Ok(n_elem);
-}
-
-fn get_string_name(_ln_no: u64, arg: &str) -> String {
-    let mut part: u8 = 0;
-    let mut string_name: String = "".to_string();
-    let mut elem_index_str: String = "".to_string();
-
-    //------------------------------------------------------------------------//
-    // Get the string name and the desired element index.                     //
-    //------------------------------------------------------------------------//
-    for c in arg.chars() {
-        match part {
-            0 => {
-                if c == '[' {
-                    part += 1;
-                    continue;
-                } else {
-                    string_name.push(c);
-                }
-            }
-            1 => {
-                if c == ']' {
-                    break;
-                } else {
-                    elem_index_str.push(c);
-                }
-            }
-            _ => {}
-        }
-    }
-
-    return string_name;
-}
-
-fn get_string_index(arg: &str) -> (String, bool) {
-    let mut part: u8 = 0;
-    let mut string_name: String = "".to_string();
-    let mut elem_index_str: String = "".to_string();
-    let mut is_unsafe: bool = false;
-
-    //------------------------------------------------------------------------//
-    // Get the string name and the desired element index.                     //
-    //------------------------------------------------------------------------//
-    for c in arg.chars() {
-        match part {
-            0 => {
-                if c == '[' {
-                    part += 1;
-                    continue;
-                } else {
-                    string_name.push(c);
-                }
-            }
-            1 => {
-                if c == ']' {
-                    break;
-                } else {
-                    elem_index_str.push(c);
-                }
-            }
-            _ => {}
-        }
-    }
-
-    if elem_index_str.starts_with("!!") {
-        is_unsafe = true;
-        elem_index_str = elem_index_str[2..].to_string();
-    }
-
-    return (elem_index_str.clone(), is_unsafe);
-}
-
 // Returns name of ptr to use for referencing. If unique == false, `_temp_ptr`
 // will be used; otherwise a unique pointer name will be returned.
 pub fn get_reference(
@@ -246,177 +59,189 @@ pub fn get_reference(
     unique: bool,
     as_unsafe: bool,
 ) -> Result<(String, bool), VError> {
-    let string_elem: u64;
-    let string_size: u8;
-    let string_name: String;
     let elem_index_str: String;
-    let ptr_varname: String;
-    let mut elem_index: u64 = 0;
-    let mut index_vartype: Option<String> = None;
     let ind_is_unsafe: bool;
     let may_terminate: bool;
-    let unsafe_tag: String;
+    let unsafe_str: String;
+    let mut elem_index_res: String;
+    let mut elem_index: Option<u64> = None;
+    let mut elem_index_i: Option<i64> = None;
+    let mut index_vartype: Option<String> = None;
 
     outputs::set_array_ptr_in_active_fn();
 
-    //------------------------------------------------------------------------//
-    // Get the string size and number of elements.                            //
-    //------------------------------------------------------------------------//
-    string_size = get_stringtype_size(ln_no, arg)?;
-    string_elem = get_stringtype_n_elem(ln_no, arg)?;
+    let indexed_name: String = get::get_indexed_name(arg);
+    let str_name_res: String = fn_args::resolve_varname(&indexed_name);
 
-    //------------------------------------------------------------------------//
-    // Get the string name and the desired element index.                     //
-    //------------------------------------------------------------------------//
-    string_name = get_string_name(ln_no, arg);
-    (elem_index_str, ind_is_unsafe) = get_string_index(arg);
+    (elem_index_str, ind_is_unsafe) = get::get_index_str(arg);
+    elem_index_res = format!(".{elem_index_str}");
 
-    match outputs::get_vartype(&elem_index_str) {
-        Some(vtype) => {
-            index_vartype = Some(vtype.to_string());
-        }
-        None => {}
-    }
-
-    match elem_index_str.parse::<u64>() {
-        Ok(uint) => {
-            elem_index = uint;
-        }
-        Err(_) => {}
-    }
-
-    ptr_varname = match unique {
+    let ptr_varname: String = match unique {
         true => outputs::get_unique_ptr_var("char").unwrap(),
         false => "_temp_ptr".to_string(),
     };
 
-    let string_name_res = fn_args::resolve_varname(&string_name);
-
     if ind_is_unsafe || as_unsafe {
         may_terminate = false;
-        unsafe_tag = "__unsafe".to_string();
+        unsafe_str = "__unsafe".to_string();
     } else {
         may_terminate = true;
-        unsafe_tag = "".to_string();
+        unsafe_str = "".to_string();
     }
 
-    match index_vartype {
+    match outputs::get_vartype(&elem_index_str) {
         Some(vtype) => {
-            //----------------------------------------------------------------//
-            // The string is being indexed by a variable.                     //
-            //----------------------------------------------------------------//
-            let vtype_str = &vtype[..];
-            match vtype_str {
-                "u8" => {
-                    if string_size != 8 {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "str16 can only be indexed using a u16 value, not `{}`.",
-                                vtype_str
-                            ),
-                        );
-                        return Err(VError::Handled);
+            index_vartype = Some(vtype.to_string());
+            if outputs::varname_is_fn_arg_in_active_fn(&elem_index_str) {
+                elem_index_res = outputs::get_fn_arg_varname_in_active_fn(&elem_index_str);
+            } else if outputs::varname_is_global_ref_in_active_fn(&elem_index_str) {
+                if elem_index_str.contains("::") {
+                    let mut gblk_name: String = "".to_string();
+                    let mut gvar_name: String = "".to_string();
+
+                    for (partind, partval) in elem_index_str.split("::").enumerate() {
+                        match partind {
+                            0 => gblk_name = partval.to_string(),
+                            1 => gvar_name = partval.to_string(),
+                            _ => {}
+                        }
                     }
-                    outputs::lines_main_push(&format!(
-                        "    ref__str8{} .{} {} .{}",
-                        unsafe_tag, ptr_varname, string_name_res, elem_index_str
-                    ));
-                }
-                "u16" => {
-                    if !(string_size == 16 || string_size == 0) {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "str8 can only be indexed using a u8 value, not `{}`.",
-                                vtype_str
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    }
-                    outputs::lines_main_push(&format!(
-                        "    ref__str16{} .{} {} .{}",
-                        unsafe_tag, ptr_varname, string_name_res, elem_index_str
-                    ));
-                }
-                _ => {
-                    _ = errmsg(
-                        ln_no,
-                        &format!(
-                            "vartype `{}` can not be used to index into string.",
-                            vtype_str
-                        ),
-                    );
-                    return Err(VError::Handled);
+                    elem_index_res = format!("..{}.{}", gblk_name, gvar_name);
                 }
             }
         }
-        None => {
-            //----------------------------------------------------------------//
-            // The string is being indexed by a number literal.                //
-            //----------------------------------------------------------------//
-            match string_size {
-                8 => {
-                    if elem_index > 0xFF {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds maximum possible string elements.",
-                                elem_index
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else if elem_index >= string_elem {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds allocated string elements of `{}`.",
-                                elem_index, string_elem
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else {
+        None => match elem_index_str.parse::<u64>() {
+            Ok(v) => {
+                elem_index = Some(v);
+            }
+            Err(_) => match elem_index_str.parse::<i64>() {
+                Ok(v) => {
+                    elem_index_i = Some(v);
+                }
+                Err(_) => {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Failed to parse index value `{}`.", elem_index_str),
+                    );
+                    return Err(VError::Handled);
+                }
+            },
+        },
+    }
+
+    if index_vartype.is_some() {
+        match index_vartype {
+            Some(vtype) => {
+                //------------------------------------------------------------//
+                // The string is being indexed by a variable.                 //
+                //------------------------------------------------------------//
+                outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+
+                let vtype_str = &vtype[..];
+                match vtype_str {
+                    "i8" | "i16" => {
+                        outputs::lines_main_push(&format!(
+                            "    refi__str16 .{} {} {}",
+                            ptr_varname, str_name_res, elem_index_res
+                        ));
+                    }
+                    "u8" => {
                         outputs::lines_main_push(&format!(
                             "    ref__str8{} .{} {} {}",
-                            unsafe_tag, ptr_varname, string_name_res, elem_index
+                            unsafe_str, ptr_varname, str_name_res, elem_index_res
                         ));
                     }
-                }
-                16 => {
-                    if elem_index > 0xFFFF {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds maximum possible string elements.",
-                                elem_index
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else if elem_index >= string_elem {
-                        _ = errmsg(
-                            ln_no,
-                            &format!(
-                                "Value `{}` exceeds allocated string elements of `{}`.",
-                                elem_index, string_elem
-                            ),
-                        );
-                        return Err(VError::Handled);
-                    } else {
+                    "u16" => {
                         outputs::lines_main_push(&format!(
                             "    ref__str16{} .{} {} {}",
-                            unsafe_tag, ptr_varname, string_name_res, elem_index
+                            unsafe_str, ptr_varname, str_name_res, elem_index_res
                         ));
                     }
+                    _ => {
+                        _ = errmsg(
+                            ln_no,
+                            &format!(
+                                "Vartype `{}` can not be used to index into array.",
+                                vtype_str
+                            ),
+                        );
+                        return Err(VError::Handled);
+                    }
                 }
-                _ => {
+            }
+            None => {}
+        }
+    } else if elem_index.is_some() {
+        let ind = elem_index.unwrap();
+        //------------------------------------------------------------//
+        // The string is being indexed by a number literal.           //
+        //------------------------------------------------------------//
+        if ind > 0xFFFF {
+            _ = errmsg(
+                ln_no,
+                &format!("Value `{}` exceeds maximum possible string elements.", ind),
+            );
+            return Err(VError::Handled);
+        } else {
+            outputs::lines_main_push(&format!(
+                "    ref__str16{} .{} {} {}",
+                unsafe_str, ptr_varname, str_name_res, ind
+            ));
+        }
+    } else if elem_index_i.is_some() {
+        let ind = elem_index_i.unwrap();
+        let ind_pos: i64 = -ind;
+        match index_vartype {
+            Some(vtype) => {
+                //------------------------------------------------------------//
+                // The string is being indexed by a variable.                 //
+                //------------------------------------------------------------//
+                outputs::push_var_bind_event(&elem_index_str, ln_no, "use");
+
+                let vtype_str = &vtype[..];
+                match vtype_str {
+                    "i8" | "i16" => {
+                        outputs::lines_main_push(&format!(
+                            "    refi__str8 .{} {} {}",
+                            ptr_varname, str_name_res, elem_index_res
+                        ));
+                    }
+                    _ => {
+                        _ = errmsg(
+                            ln_no,
+                            &format!(
+                                "Vartype `{}` can not be used to index into slice.",
+                                vtype_str
+                            ),
+                        );
+                        return Err(VError::Handled);
+                    }
+                }
+            }
+            None => {
+                //------------------------------------------------------------//
+                // The string is being indexed by a number literal.           //
+                //------------------------------------------------------------//
+                if ind_pos > 0xFFFF {
                     _ = errmsg(
                         ln_no,
-                        &format!("Unsupported string size `{}`.", string_size),
+                        &format!("Value `{}` exceeds maximum possible slice elements.", ind),
                     );
                     return Err(VError::Handled);
+                } else {
+                    outputs::lines_main_push(&format!(
+                        "    refi__str16 .{} {} {}",
+                        ptr_varname, str_name_res, ind
+                    ));
                 }
             }
         }
+    }
+
+    if may_terminate {
+        outputs::set_can_term_in_active_fn();
+        outputs::set_on_fail_terminate(9);
+        outputs::handle_terminate_on_fail(true, 9, "Index Out of Bounds");
     }
 
     return Ok((ptr_varname, may_terminate));
