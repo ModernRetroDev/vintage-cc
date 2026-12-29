@@ -1044,8 +1044,13 @@ impl Binding {
                     // A `loop_multi` earned inside a nested conditional must //
                     // survive this merge, so the enclosing loop knows the    //
                     // binding is assigned more than once.                    //
+                    //                                                        //
+                    // EXCEPTION: when all_def_break is true every branch     //
+                    // defines AND breaks, so the infinite loop exits on the  //
+                    // first iteration and the binding is assigned exactly    //
+                    // once — loop_multi must not survive that merge.         //
                     //--------------------------------------------------------//
-                    if some_loop_multi {
+                    if some_loop_multi && !all_def_break {
                         state.loop_multi = true;
                     }
 
