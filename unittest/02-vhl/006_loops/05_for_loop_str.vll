@@ -6,6 +6,33 @@ global _
 
 endglobal
 
+fn _traceback_start
+    ptr__str _arg_0__srcfile
+    var__u16 _arg_1__ln_no
+    ptr__str _arg_2__errmsg
+    var__bool _error
+
+    setout__default
+
+    print__endl
+    print__str8 "== FATAL ERROR =="
+    print__endl
+    print__endl
+
+    print__str8 "[TRACEBACK]"
+    print__endl
+    print__endl
+
+    print__char ' '
+    print__char ' '
+    print__str8 ._arg_0__srcfile
+    print__char ':'
+    print__u16  ._arg_1__ln_no
+    print__str8 " - "
+    print__str8 ._arg_2__errmsg
+    print__endl
+endfn
+
 fn _get_free_file_channel
     var__u8   ctr
     var__u8   loop_alloc_u8
@@ -57,6 +84,7 @@ fn main
     var__file outfile
     var__bool _cmpres
     var__bool _error
+    var__bool _terminate
     var__ptr _temp_ptr
     var__char _temp_char
     var__u8 _stk_8_0
@@ -179,6 +207,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__str8 ._temp_ptr .str1 .ctr
+    panic__on_err ._error "05_for_loop_str.vnt" 35 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_char ._temp_ptr
     print__char ._temp_char
     print__endl
@@ -262,6 +291,7 @@ fn main
     print__u8 .ctr
     print__str8 "] = "
     ref__str8 ._temp_ptr .str1 .ctr
+    panic__on_err ._error "05_for_loop_str.vnt" 51 "Index Out of Bounds"
     equals__u8_u8ptr ._temp_char ._temp_ptr
     print__char ._temp_char
     print__endl

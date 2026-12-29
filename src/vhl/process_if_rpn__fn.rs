@@ -115,6 +115,11 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
                 &format!("Expected a trailing `{{`; got `{}`.", post_call_rem),
             );
         }
+    } else if post_call.trim() != "{" {
+        return errmsg(
+            ln_no,
+            &format!("Expected either `!` or `{{`; got `{}`.", post_call),
+        );
     }
 
     outputs::lines_main_push(&format!(
