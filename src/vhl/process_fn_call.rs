@@ -118,48 +118,147 @@ pub fn is_fn_call_with_args(part: &LinePart) -> bool {
 pub fn as_simple_fn_call(
     part: &LinePart,
     line: &str,
+    skip_lhs: bool,
     trailing_newline: bool,
     as_cond: bool,
 ) -> Result<(), VError> {
     let mut fn_call_name: String = "".to_string();
-    let mut first_char: bool = false;
+    let ln_no: u64;
+    let trimmed: String;
     let mut ln_term: String = "".to_string();
+    let mut post_call: String = "".to_string();
+    let mut read_mode: String = "FirstChar".to_string();
 
-    for c in part.next.chars() {
-        if first_char {
-            if !c.is_ascii_alphabetic() {
+    ln_no = part.ln_no;
+
+    if skip_lhs {
+        // if this is a case like `x = fn_return()`; skip over the lhs & `=`.
+        let ltrim = line.trim();
+        if ltrim.starts_with("}") || ltrim.starts_with("if") {
+            match line.find("if") {
+                Some(index) => {
+                    let start = index + 2;
+                    let rhs = (line[start..]).to_string();
+                    trimmed = rhs.trim().to_string();
+                }
+                None => {
+                    println!("Skipping!!!");
+                    return Err(VError::Skipping);
+                }
+            }
+        } else if ltrim.starts_with("while") {
+            match line.find("while") {
+                Some(index) => {
+                    let start = index + 5;
+                    let rhs = (line[start..]).to_string();
+                    trimmed = rhs.trim().to_string();
+                }
+                None => {
+                    println!("Skipping!!!");
+                    return Err(VError::Skipping);
+                }
+            }
+        } else {
+            match line.find("=") {
+                Some(index) => {
+                    let start = index + 1;
+                    let rhs = (line[start..]).to_string();
+                    trimmed = rhs.trim().to_string();
+                }
+                None => {
+                    println!("Skipping!!!");
+                    return Err(VError::Skipping);
+                }
+            }
+        }
+    } else {
+        trimmed = line.trim().to_string();
+    }
+
+    for c in trimmed.chars() {
+        match &read_mode[..] {
+            "FirstChar" => {
+                if !c.is_ascii_alphabetic() {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
+                    );
+                    return Err(VError::Handled);
+                }
+                fn_call_name.push(c);
+                read_mode = "FnName".to_string();
+                continue;
+            }
+            "FnName" => {
+                // else
+                if c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' {
+                    fn_call_name.push(c);
+                    continue;
+                }
+                // else
+                if c == '(' {
+                    // end of function name
+                    read_mode = "ExpectArg".to_string();
+                    continue;
+                } else {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
+                    );
+                    return Err(VError::Handled);
+                }
+            }
+            "ExpectArg" => {
+                if c == ')' {
+                    read_mode = "PostCall".to_string();
+                }
+                // else:
+                continue;
+            }
+            "PostCall" => {
+                post_call.push(c);
+            }
+            _ => unreachable!(),
+        }
+    }
+    post_call = post_call.trim().to_string();
+
+    if as_cond {
+        if post_call.starts_with("! ") {
+            let post_call_rem = post_call[2..].trim();
+            if post_call_rem != "{" {
                 _ = errmsg(
-                    part.ln_no,
-                    &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
+                    ln_no,
+                    &format!("Expected a trailing `{{`; got `{}`.", post_call_rem),
                 );
                 return Err(VError::Handled);
             }
-            fn_call_name.push(c);
-            first_char = false;
-            continue;
-        }
-
-        // else
-        if c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' {
-            fn_call_name.push(c);
-            continue;
-        }
-        // else
-        if c == '(' {
-            // end of function name
-            break;
-        } else {
+        } else if post_call.trim() != "{" {
             _ = errmsg(
-                part.ln_no,
-                &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
+                ln_no,
+                &format!("Expected either `!` or `{{`; got `{}`.", post_call),
             );
             return Err(VError::Handled);
+        }
+    } else {
+        match post_call.trim().chars().nth(0) {
+            Some(c) => match c {
+                ';' | '?' => {}
+                _ => {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Expected either `;` or `?`; got `{}`.", post_call),
+                    );
+                    return Err(VError::Handled);
+                }
+            },
+            _ => unreachable!(),
         }
     }
 
     if !outputs::fn_is_defined(&fn_call_name) {
         _ = errmsg(
-            part.ln_no,
+            ln_no,
             &format!("FN_CALL: Function `{}` is undefined.", fn_call_name),
         );
         return Err(VError::Handled);
@@ -168,7 +267,7 @@ pub fn as_simple_fn_call(
     let active_fn: String = outputs::get_active_fn();
     if active_fn == fn_call_name {
         _ = errmsg(
-            part.ln_no,
+            ln_no,
             &format!("FN_CALL: Recursive function calls not allowed."),
         );
         return Err(VError::Handled);
@@ -177,7 +276,7 @@ pub fn as_simple_fn_call(
         Some(req_args) => {
             if req_args != 0 {
                 _ = errmsg(
-                    part.ln_no,
+                    ln_no,
                     &format!(
                         "FN_CALL: Function `{}` requires {} args; got 0.",
                         fn_call_name, req_args
@@ -188,7 +287,7 @@ pub fn as_simple_fn_call(
         }
         None => {
             _ = errmsg(
-                part.ln_no,
+                ln_no,
                 &format!(
                     "FN_CALL: Failed to determine required args for Function `{}`.",
                     fn_call_name
@@ -203,7 +302,7 @@ pub fn as_simple_fn_call(
         Some(may_fail) => may_fail,
         None => {
             _ = errmsg(
-                part.ln_no,
+                ln_no,
                 &format!(
                     "Unable to determine `may-fail` status of fn `{}`.",
                     fn_call_name
@@ -216,7 +315,7 @@ pub fn as_simple_fn_call(
     if as_cond {
         if fn_call_may_fail {
             _ = errmsg(
-                part.ln_no,
+                ln_no,
                 &format!(
                     "Cannot use `may-fail` fn `{}` within a condition.",
                     fn_call_name
@@ -226,14 +325,14 @@ pub fn as_simple_fn_call(
         }
         if !fn_has_single_bool_return(&fn_call_name) {
             _ = errmsg(
-                part.ln_no,
+                ln_no,
                 "Only functions which return a single bool can be used within a condition.",
             );
             return Err(VError::Handled);
         }
     } else {
         // Check for a valid line terminator. `;/?`
-        ln_term = check::line_termination(fn_call_may_fail, line, part.ln_no)?;
+        ln_term = check::line_termination(fn_call_may_fail, line, ln_no)?;
     }
 
     // Check if this function is one that can terminate the program
@@ -241,7 +340,7 @@ pub fn as_simple_fn_call(
         Some(may_term) => may_term,
         None => {
             _ = errmsg(
-                part.ln_no,
+                ln_no,
                 &format!(
                     "Unable to determine `may-terminate` status of fn `{}`.",
                     fn_call_name
@@ -266,7 +365,7 @@ pub fn as_simple_fn_call(
                     Some(mf) => mf,
                     None => {
                         _ = errmsg(
-                            part.ln_no,
+                            ln_no,
                             &format!("Unable to determine if function `may-fail`."),
                         );
                         return Err(VError::Handled);
@@ -277,7 +376,7 @@ pub fn as_simple_fn_call(
                     Some(mf) => mf,
                     None => {
                         _ = errmsg(
-                            part.ln_no,
+                            ln_no,
                             &format!("Unable to determine def line of function `{}`.", active_fn),
                         );
                         return Err(VError::Handled);
@@ -330,8 +429,8 @@ pub fn as_fn_call_with_args(
 ) -> Result<Vec<String>, VError> {
     let mut fn_call_name: String = "".to_string();
     let mut next_arg: String = "".to_string();
-    let mut first_char: bool = false;
-    let mut expect_arg: bool = false;
+    let mut post_call: String = "".to_string();
+    let mut read_mode: String = "FirstChar".to_string();
     let trimmed: String;
     let mut fn_args: Vec<String> = Vec::new();
     let mut ln_term: String = "".to_string();
@@ -381,59 +480,102 @@ pub fn as_fn_call_with_args(
     }
 
     for c in trimmed.chars() {
-        if first_char {
-            if !c.is_ascii_alphabetic() {
+        match &read_mode[..] {
+            "FirstChar" => {
+                if !c.is_ascii_alphabetic() {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
+                    );
+                    return Err(VError::Handled);
+                }
+                fn_call_name.push(c);
+                read_mode = "FnName".to_string();
+                continue;
+            }
+            "FnName" => {
+                // else
+                if c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' {
+                    fn_call_name.push(c);
+                    continue;
+                }
+                // else
+                if c == '(' {
+                    // end of function name
+                    read_mode = "ExpectArg".to_string();
+                    continue;
+                } else {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
+                    );
+                    return Err(VError::Handled);
+                }
+            }
+            "ExpectArg" => {
+                if c == ',' {
+                    let trimmed_arg = next_arg.trim();
+                    if trimmed_arg.len() == 0 {
+                        _ = errmsg(ln_no, &format!("FN_CALL: Expected argument, got `,`."));
+                        return Err(VError::Handled);
+                    }
+                    // else:
+                    fn_args.push(trimmed_arg.to_string());
+                    next_arg = "".to_string();
+                    continue;
+                } else if c == ')' {
+                    let trimmed_arg = next_arg.trim();
+                    if trimmed_arg.len() == 0 {
+                        _ = errmsg(ln_no, &format!("FN_CALL: Expected argument, got `)`."));
+                        return Err(VError::Handled);
+                    }
+                    // else:
+                    fn_args.push(trimmed_arg.to_string());
+                    read_mode = "PostCall".to_string();
+                    continue;
+                }
+                // else:
+                next_arg.push(c);
+                continue;
+            }
+            "PostCall" => {
+                post_call.push(c);
+            }
+            _ => unreachable!(),
+        }
+    }
+    post_call = post_call.trim().to_string();
+
+    if as_cond {
+        if post_call.starts_with("! ") {
+            let post_call_rem = post_call[2..].trim();
+            if post_call_rem != "{" {
                 _ = errmsg(
                     ln_no,
-                    &format!("FN_CALL: fn_names must start with alpha char; got `{}`.", c),
+                    &format!("Expected a trailing `{{`; got `{}`.", post_call_rem),
                 );
                 return Err(VError::Handled);
             }
-            fn_call_name.push(c);
-            first_char = false;
-            continue;
-        } else if expect_arg {
-            if c == ',' {
-                let trimmed_arg = next_arg.trim();
-                if trimmed_arg.len() == 0 {
-                    _ = errmsg(ln_no, &format!("FN_CALL: Expected argument, got `,`."));
-                    return Err(VError::Handled);
-                }
-                // else:
-                fn_args.push(trimmed_arg.to_string());
-                next_arg = "".to_string();
-                continue;
-            } else if c == ')' {
-                let trimmed_arg = next_arg.trim();
-                if trimmed_arg.len() == 0 {
-                    _ = errmsg(ln_no, &format!("FN_CALL: Expected argument, got `)`."));
-                    return Err(VError::Handled);
-                }
-                // else:
-                fn_args.push(trimmed_arg.to_string());
-                break;
-            }
-            // else:
-            next_arg.push(c);
-            continue;
-        }
-
-        // else
-        if c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' {
-            fn_call_name.push(c);
-            continue;
-        }
-        // else
-        if c == '(' {
-            // end of function name
-            expect_arg = true;
-            continue;
-        } else {
+        } else if post_call.trim() != "{" {
             _ = errmsg(
                 ln_no,
-                &format!("FN_CALL: Unexpected char `{}` in fn_name.", c),
+                &format!("Expected either `!` or `{{`; got `{}`.", post_call),
             );
             return Err(VError::Handled);
+        }
+    } else {
+        match post_call.trim().chars().nth(0) {
+            Some(c) => match c {
+                ';' | '?' => {}
+                _ => {
+                    _ = errmsg(
+                        ln_no,
+                        &format!("Expected either `;` or `?`; got `{}`.", post_call),
+                    );
+                    return Err(VError::Handled);
+                }
+            },
+            _ => unreachable!(),
         }
     }
 
@@ -583,6 +725,23 @@ pub fn as_fn_call_with_args(
                 }
                 Err(_) => {
                     match &next_argtype[..] {
+                        "bool" => {
+                            if fn_args::is_type_bool(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_bool_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        "char" => {
+                            if fn_args::is_type_char(ln_no, arg, true) {
+                                next_argtype.clone()
+                            } else {
+                                _ = fn_args::get_char_value_str(ln_no, arg, true);
+                                return Err(VError::Handled);
+                            }
+                        }
+                        //----------------------------------------------------//
                         "i8" => {
                             if fn_args::is_type_i8(ln_no, arg, true) {
                                 next_argtype.clone()
@@ -684,7 +843,7 @@ pub fn as_fn_call_with_args(
         }
         outputs::push_var_bind_event(arg, ln_no, "use");
         if next_mutable {
-            // mark as defined twice; to ingnore `set only once` warnings.
+            // mark as defined twice; to ignore `set only once` warnings.
             outputs::push_var_bind_event(arg, ln_no, "def");
             outputs::push_var_bind_event(arg, ln_no, "def");
         }
@@ -703,7 +862,6 @@ pub fn as_fn_call_with_args(
         outputs::lines_main_push(&format!(
             "    equals__bool_bool ._error .{fn_call_name}._error"
         ));
-        // println!("fn `{}`, may-fail; ln_term = `{}`", fn_call_name, ln_term);
         if ln_term == "?^" {
             if active_fn != "main" {
                 // Make sure that calling function is marked as `may-fail`
@@ -770,7 +928,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
     outputs::lines_main_push(&format!("    # {}", line.trim()));
 
     if is_simple_fn_call(&part) {
-        as_simple_fn_call(&part, line, true, false)?;
+        as_simple_fn_call(&part, line, false, true, false)?;
         return Ok(());
     } else if is_fn_call_with_args(&part) {
         as_fn_call_with_args(line, part.ln_no, false, true, false)?;

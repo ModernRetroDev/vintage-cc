@@ -36,7 +36,7 @@ pub fn as_fn_call_return(part: &LinePart, line: &str) -> Result<(), VError> {
 
     next = next.get_next()?;
     if process_fn_call::is_simple_fn_call(&next) {
-        process_fn_call::as_simple_fn_call(&next, line, false, as_cond)?;
+        process_fn_call::as_simple_fn_call(&next, line, true, false, as_cond)?;
     } else if process_fn_call::is_fn_call_with_args(&next) {
         process_fn_call::as_fn_call_with_args(line, ln_no, true, false, as_cond)?;
     } else {
