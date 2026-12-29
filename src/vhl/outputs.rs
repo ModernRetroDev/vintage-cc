@@ -914,7 +914,7 @@ impl FnBlock {
                 _ = errmsg(
                     decl_ln,
                     &format!(
-                        "Immutable {} `{}` has it's value reassigned.",
+                        "Immutable {} `{}` has its value reassigned.",
                         bindtype, varname
                     ),
                 );
@@ -1202,6 +1202,7 @@ static mut ON_FAIL_TERMINATE_LN: u64 = 0;
 static mut ON_FAIL_TERMINATE_LVL: u8 = 1;
 static mut ON_FAIL_TERMINATE_HANDLED: bool = false;
 static mut WARNING_COUNT: u64 = 0;
+static mut PROJECT_DEBUG: bool = true;
 
 pub fn reset() {
     // reset builtin lines to prevent them from being duplicated
@@ -1228,6 +1229,16 @@ pub fn set_on_fail_ln_no(ln_no: u64) {
     unsafe {
         ON_FAIL_TERMINATE_LN = ln_no;
     }
+}
+
+pub fn set_project_debug(debug: bool) {
+    unsafe {
+        PROJECT_DEBUG = debug;
+    }
+}
+
+pub fn get_project_debug() -> bool {
+    unsafe { PROJECT_DEBUG }
 }
 
 pub fn set_on_fail_terminate(level: u8) {
@@ -1260,12 +1271,7 @@ pub fn handle_terminate_now(debug: bool, debug_lvl: u8, errmsg: &str) {
         ON_FAIL_TERMINATE_HANDLED = true;
     }
 
-    if onfail_lvl == 9 {
-        lines_main_push(&format!(
-            "    panic__now \"{}\" {} \"{}\"",
-            srcname, ln_no, errmsg
-        ));
-    } else if debug && onfail_lvl >= debug_lvl {
+    if debug && onfail_lvl >= debug_lvl {
         lines_main_push(&format!(
             "    panic__now \"{}\" {} \"{}\"",
             srcname, ln_no, errmsg
@@ -1300,12 +1306,7 @@ pub fn handle_terminate_on_fail(debug: bool, debug_lvl: u8, errmsg: &str) {
         ON_FAIL_TERMINATE_HANDLED = true;
     }
 
-    if onfail_lvl == 9 {
-        lines_main_push(&format!(
-            "    panic__on_err {} \"{}\" {} \"{}\"",
-            check_var, srcname, ln_no, errmsg
-        ));
-    } else if debug && onfail_lvl >= debug_lvl {
+    if debug && onfail_lvl >= debug_lvl {
         lines_main_push(&format!(
             "    panic__on_err {} \"{}\" {} \"{}\"",
             check_var, srcname, ln_no, errmsg
@@ -1321,6 +1322,13 @@ pub fn handle_traceback_on_fail() {
     let srcname: String;
     let ln_no: String;
     let check_var: String = "._terminate".to_string();
+
+    if !get_project_debug() {
+        lines_main_push(&format!("    if {}", check_var));
+        lines_main_push("        return");
+        lines_main_push("    endif");
+        return;
+    }
 
     builtins::mark_as_used("traceback_next");
     unsafe {

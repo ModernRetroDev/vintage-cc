@@ -250,7 +250,11 @@ pub fn as_slice(part: &LinePart, line: &str) -> Result<(), VError> {
             _ => outputs::set_can_term_in_active_fn(),
         };
         outputs::set_on_fail_terminate(9);
-        outputs::handle_terminate_on_fail(true, 9, "Slice Index Out of Bounds");
+        outputs::handle_terminate_on_fail(
+            outputs::get_project_debug(),
+            9,
+            "Slice Index Out of Bounds",
+        );
     }
     outputs::lines_main_push("");
 

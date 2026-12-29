@@ -26,7 +26,7 @@ pub fn now(part: LinePart, line: &str) -> Result<(), VError> {
 
     outputs::set_can_term_in_active_fn();
     outputs::set_on_fail_terminate(9);
-    outputs::handle_terminate_now(true, 9, &panic_msg);
+    outputs::handle_terminate_now(outputs::get_project_debug(), 9, &panic_msg);
 
     return Ok(());
 }

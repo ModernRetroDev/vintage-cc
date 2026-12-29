@@ -192,6 +192,9 @@ fn process_source(srcfile: &str, s: String, debug: bool, debug_lvl: u8) -> Resul
         return Err(VError::Handled);
     }
 
+    // record the project debug setting for traceback decisions
+    outputs::set_project_debug(debug);
+
     // set the sourcefile name
     outputs::set_on_fail_srcfile(srcfile);
 
