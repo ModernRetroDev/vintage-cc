@@ -4,6 +4,7 @@ pub struct RunCfg {
     pub build: bool,
     pub init: bool,
     pub run: bool,
+    pub version: bool,
     pub debug: bool,
     pub debug_lvl: u8,
     pub level: Option<String>,
@@ -25,6 +26,7 @@ pub fn get_single_runcfg(
         build: false,
         init: false,
         run: false,
+        version: false,
         debug: dbg,
         debug_lvl: dbg_lvl,
         level: Some(level.to_string()),
@@ -33,16 +35,6 @@ pub fn get_single_runcfg(
         arch: Some(arch.to_string()),
     };
 }
-
-// impl RunCfg {
-//     pub fn show(&self) {
-//         println!("RUNCFG:");
-//         println!(" - help:    `{:?}`", self.help);
-//         println!(" - level:   `{:?}`", self.level);
-//         println!(" - srcfile: `{:?}`", self.srcfile);
-//         println!(" - target:  `{:?}`", self.target);
-//     }
-// }
 
 pub fn show_usage() {
     println!("Usage: vintagecc [OPTION]... FILE");
@@ -59,6 +51,7 @@ pub fn show_usage() {
     println!("  -r, --run         Compile & run program described by a `vbld` file");
     println!("  -t, --target=TGT  TGT is the target platform: [c64, f256k, x16]");
     println!("  -a, --arch=ARCH   ARCH is the target architecture: [6502, 65816]");
+    println!("  -v, --version     Print the compiler version number");
     println!();
 }
 
@@ -70,6 +63,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
     let mut build: bool = false;
     let mut init: bool = false;
     let mut run: bool = false;
+    let mut version: bool = false;
     let mut debug: bool = true;
     let mut debug_lvl: u8 = 1;
     let mut level: Option<String> = None;
@@ -104,6 +98,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                 }
                 if arg == "--run" {
                     run = true;
+                    continue;
+                }
+                if arg == "--version" {
+                    version = true;
                     continue;
                 }
                 if arg.starts_with("--debug_lvl=") {
@@ -158,6 +156,10 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
                         run = true;
                         continue;
                     }
+                    "-v" => {
+                        version = true;
+                        continue;
+                    }
                     "-t" => {
                         shortexp = "-t".to_string();
                         continue;
@@ -209,7 +211,9 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         }
     }
 
-    if srcfile.is_none() {
+    if version {
+        // just print the compiler version number
+    } else if srcfile.is_none() {
         show_usage();
         return None;
     }
@@ -219,6 +223,7 @@ pub fn process_args(args: Vec<String>) -> Option<RunCfg> {
         build,
         init,
         run,
+        version,
         debug,
         debug_lvl,
         level,

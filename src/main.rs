@@ -15,6 +15,8 @@ use process_vhl::process_vhl;
 use process_vll::process_vll;
 use std::env;
 
+static VERSION: &str = "2026.12.30";
+
 fn init() {
     process_vhl::init();
 }
@@ -30,6 +32,11 @@ fn main() {
             return;
         }
     };
+
+    if runcfg.version {
+        println!("vintagecc version {}", VERSION);
+        return;
+    }
 
     if runcfg.init {
         process_init(runcfg);
