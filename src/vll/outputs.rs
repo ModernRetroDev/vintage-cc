@@ -2476,16 +2476,14 @@ pub fn set_platform(platform: &str, arch: &str) -> Result<(), VError> {
             CPU_ARCH = "6510".to_string();
             PLATFORM = platform.to_string();
 
-            LINES_PLATFORM_BP.push(".include \"x16.inc\"".to_string());
-            LINES_PLATFORM_BP.push("".to_string());
-            LINES_PLATFORM_BP.push(".org $080D".to_string());
-            LINES_PLATFORM_BP.push(".segment \"STARTUP\"".to_string());
-            LINES_PLATFORM_BP.push(".segment \"INIT\"".to_string());
-            LINES_PLATFORM_BP.push(".segment \"ONCE\"".to_string());
-            LINES_PLATFORM_BP.push(".segment \"CODE\"".to_string());
-            LINES_PLATFORM_BP.push("".to_string());
-            LINES_PLATFORM_BP.push("   jmp fn_main".to_string());
-            LINES_PLATFORM_BP.push("".to_string());
+            match builtins::get_boilerplate_lines() {
+                Some(bp_lines) => {
+                    for ln in bp_lines {
+                        LINES_PLATFORM_BP.push(ln);
+                    }
+                }
+                None => {}
+            }
         },
         "f256k" => unsafe {
             CPU_ARCH = "6502".to_string();
@@ -2544,16 +2542,14 @@ pub fn set_platform(platform: &str, arch: &str) -> Result<(), VError> {
             }
             PLATFORM = platform.to_string();
 
-            LINES_PLATFORM_BP.push(".include \"x16.inc\"".to_string());
-            LINES_PLATFORM_BP.push("".to_string());
-            LINES_PLATFORM_BP.push(".org $080D".to_string());
-            LINES_PLATFORM_BP.push(".segment \"STARTUP\"".to_string());
-            LINES_PLATFORM_BP.push(".segment \"INIT\"".to_string());
-            LINES_PLATFORM_BP.push(".segment \"ONCE\"".to_string());
-            LINES_PLATFORM_BP.push(".segment \"CODE\"".to_string());
-            LINES_PLATFORM_BP.push("".to_string());
-            LINES_PLATFORM_BP.push("   jmp fn_main".to_string());
-            LINES_PLATFORM_BP.push("".to_string());
+            match builtins::get_boilerplate_lines() {
+                Some(bp_lines) => {
+                    for ln in bp_lines {
+                        LINES_PLATFORM_BP.push(ln);
+                    }
+                }
+                None => {}
+            }
         },
         _ => {
             errmsg_nofile(&format!("Unsupported platform `{}`", platform));
